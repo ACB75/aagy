@@ -33,7 +33,7 @@ import aagy_config  # noqa: E402
 
 ENCODING = "utf-8"
 KEY_GH_PROJECTS = "github.projects"
-PORTFOLIO_MARKERS = ("portfolio", "mission control")
+PORTFOLIO_MARKERS = ("portfolio", "mission control", "overview", "general")
 STATUS_SYNONYMS: Dict[str, Tuple[str, ...]] = {
     "backlog": ("backlog",),
     "ready": ("ready", "todo"),
@@ -126,7 +126,7 @@ def discover_projects(
             if num in configured:
                 selected.append(proj)
             continue
-        is_portfolio = any(marker in title for marker in PORTFOLIO_MARKERS)
+        is_portfolio = any(marker in title for marker in PORTFOLIO_MARKERS) or "projects" in title.split()
         is_repo = bool(repo_token) and repo_token in title
         if is_portfolio or is_repo:
             selected.append(proj)

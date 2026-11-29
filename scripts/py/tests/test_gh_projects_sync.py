@@ -74,6 +74,22 @@ def test_discover_projects_selects_portfolio_and_repo(tmp_path):
     assert [p["number"] for p in projects] == [1, 2]
 
 
+def test_discover_projects_matches_projects_overview_title(tmp_path):
+    class OverviewRunner(FakeGhRunner):
+        def __call__(self, argv, cwd):
+            if list(argv)[:3] == ["gh", "project", "list"]:
+                return 0, json.dumps({
+                    "projects": [
+                        {"number": 1, "id": "PVT_1", "title": "🧭 Projects", "closed": False},
+                        {"number": 2, "id": "PVT_2", "title": "⚡ demo-repo · Core", "closed": False},
+                    ]
+                })
+            return super().__call__(argv, cwd)
+
+    projects = gps.discover_projects("owner", "demo-repo", tmp_path, OverviewRunner())
+    assert [p["number"] for p in projects] == [1, 2]
+
+
 def test_sync_item_status_updates_both_portfolio_and_repo_projects(tmp_path):
     run = FakeGhRunner()
     res = gps.sync_item_status("https://github.com/owner/demo-repo/issues/5", "in_review", tmp_path, run=run)
