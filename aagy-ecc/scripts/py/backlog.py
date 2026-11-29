@@ -63,6 +63,7 @@ GIT_REV_PARSE = "rev-parse"
 OPT_FORCE = "--force"
 OPT_QUIET = "--quiet"
 CMD_GH_SYNC = "gh-sync"
+CMD_SESSION_CONTEXT = "session-context"
 
 ID_REGEX = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 ID_MAX = 64
@@ -499,6 +500,32 @@ def op_list(ctx: Context, epic: Optional[str], agent: Optional[str], include_don
             }
         )
     return rows
+
+
+def op_session_context(ctx: Context, task_id: str) -> Dict[str, Any]:
+    """Devuelve el contexto mínimo de una tarea para lanzar una sesión nueva."""
+    backlog = ctx.backlog()
+    task = next((t for t in backlog.tasks if t.task_id == task_id), None)
+    if task is None:
+        raise BacklogError(f"No existe la tarea '{task_id}' en {ctx.repo.todo_path}.")
+    state = load_state(ctx.repo)
+    entry = state["tasks"].get(task.task_id) or {}
+    handoff_file = ctx.repo.quick_dir / f"HANDOFF_{task.task_id}.md"
+    handoff_note: Optional[str] = entry.get("note")
+    if handoff_file.is_file():
+        handoff_note = handoff_file.read_text(encoding=ENCODING).strip() or handoff_note
+    return {
+        "id": task.task_id,
+        "title": task.title,
+        "epic": task.epic,
+        "issue": task.issue,
+        "status": effective_status(task, state),
+        "owner": entry.get("owner"),
+        "branch": entry.get("branch"),
+        "repo_root": str(ctx.repo.root),
+        "handoff_path": str(handoff_file) if handoff_file.is_file() else None,
+        "handoff_note": handoff_note,
+    }
 
 
 def brief_lines(ctx: Context) -> List[str]:
@@ -1193,6 +1220,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--epic", default=None, help="Épica destino al importar issues abiertas.")
     p.add_argument("--check", action="store_true", help="Solo informa de las diferencias issues ↔ TODO.md (exit 1 si hay).")
 
+    p = sub.add_parser(CMD_SESSION_CONTEXT, help="Devuelve el contexto mínimo de una tarea para abrir nueva sesión.")
+    p.add_argument("id")
+
     epic = sub.add_parser("epic", help="Épicas: add, sync, close.")
     esub = epic.add_subparsers(dest="epic_cmd", required=True)
     p = esub.add_parser("add")
@@ -1256,6 +1286,9 @@ def _dispatch_simple(args: argparse.Namespace, ctx: Context) -> Tuple[Any, List[
             f"cerradas={len(res['closed'])}, importadas={len(res['imported'])}"
         )
         return res, [msg]
+    if cmd == CMD_SESSION_CONTEXT:
+        data = op_session_context(ctx, args.id)
+        return data, [f"{data['id']}: {data['title']} ({data['repo_root']})"]
     if cmd == "epic":
         return _dispatch_epic(args, ctx)
     raise KeyError(cmd)
@@ -1333,7 +1366,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         if auto and not ctx.repo.todo_path.is_file():
             return 0
-        if args.cmd in ("init", "add", "list", CMD_GH_SYNC, "epic"):
+        if args.cmd in ("init", "add", "list", CMD_GH_SYNC, "epic", CMD_SESSION_CONTEXT):
             payload, lines = _dispatch_simple(args, ctx)
         else:
             payload, lines = _dispatch_agent(args, ctx)
