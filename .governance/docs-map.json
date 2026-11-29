@@ -10,9 +10,12 @@
   "paths": {
     "doc_root": "doc",
     "governance": "doc/00-governance",
+    "dafo": "doc/00-governance/DAFO.md",
     "local_llm_governance": "doc/00-governance/LOCAL_LLM_GOVERNANCE.md",
     "references": "doc/00-governance/references",
     "templates": "doc/00-governance/templates",
+    "dafo_project_template": "doc/00-governance/templates/TEMPLATE_DAFO_PROYECTO.md",
+    "dafo_plan_template": "doc/00-governance/templates/TEMPLATE_DAFO_PLAN.md",
     "adr_dir": "doc/02-adr",
     "adr_index": "doc/02-adr/README.md",
     "adr_template": "doc/00-governance/templates/TEMPLATE_ADR.md",

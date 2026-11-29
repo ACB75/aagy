@@ -100,6 +100,8 @@ LIFECYCLE_TEMPLATES: Tuple[str, ...] = (
     "04_PROPUESTA_COMMITS_PR.md",
     "TEMPLATE_ADR.md",
     "TEMPLATE_POSTMORTEM.md",
+    "TEMPLATE_DAFO_PROYECTO.md",
+    "TEMPLATE_DAFO_PLAN.md",
     "extensions/EXAMPLE_impact_matrix.md",
 )
 

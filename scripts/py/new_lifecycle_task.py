@@ -35,7 +35,7 @@ ACTIVE_ISSUE_REL = ".governance/active-issue.json"
 ENCODING_UTF8 = "utf-8"
 K_SUB_ISSUE = "sub_issue"
 
-VALID_PHASES: Tuple[str, ...] = ("ALL", "IDEAS", "REQ", "PLAN", "TODO", "DOCS", "REVIEW")
+VALID_PHASES: Tuple[str, ...] = ("ALL", "IDEAS", "REQ", "PLAN", "TODO", "DOCS", "REVIEW", "DAFO", "DAFO_PLAN")
 BRANCH_TYPES: Tuple[str, ...] = ("feat", "fix", "refactor", "infra", "chore", "docs", "test")
 
 PHASE_TEMPLATES: List[Tuple[str, str]] = [
@@ -43,6 +43,8 @@ PHASE_TEMPLATES: List[Tuple[str, str]] = [
     ("PLAN", "02_PLAN_ACCION_ARQUITECTURA.md"),
     ("DOCS", "03_DOCUMENTACION_Y_RELEASE_NOTES.md"),
     ("REVIEW", "04_PROPUESTA_COMMITS_PR.md"),
+    ("DAFO", "TEMPLATE_DAFO_PROYECTO.md"),
+    ("DAFO_PLAN", "TEMPLATE_DAFO_PLAN.md"),
 ]
 
 PHASE_SLICES: Dict[str, Tuple[str, ...]] = {
@@ -51,6 +53,8 @@ PHASE_SLICES: Dict[str, Tuple[str, ...]] = {
     "PLAN": ("PLAN", "DOCS", "REVIEW"),
     "DOCS": ("DOCS", "REVIEW"),
     "REVIEW": ("REVIEW",),
+    "DAFO": ("DAFO",),
+    "DAFO_PLAN": ("DAFO_PLAN",),
 }
 
 _ISSUE_TITLE_RE = re.compile(r"^\[(?P<type>[a-z]+)\]-\[(?P<projects>[^\]]+)\]:\s*(?P<desc>.+)$", re.IGNORECASE)
@@ -573,7 +577,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--phase",
         default="ALL",
         choices=list(VALID_PHASES),
-        help="Punto de entrada del flujo flexible (ALL, IDEAS, REQ, PLAN, TODO, DOCS, REVIEW).",
+        help="Punto de entrada del flujo flexible (ALL, IDEAS, REQ, PLAN, TODO, DOCS, REVIEW, DAFO, DAFO_PLAN).",
     )
     parser.add_argument("--force", action="store_true", help="Sobrescribir archivos existentes")
     parser.add_argument("--dry-run", action="store_true", help="Simular sin modificar archivos")
