@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-11-29: Gobernanza, telemetría `.json` y mejoras MCP de `aagy-local`
+
+1. **`local_model_telemetry.py`**: registro atómico por sesión en `.git/aagy-local/sessions/<session_id>.json` (prompts, respuestas y `analytics`) con redacción automática de `private_globs` (`[REDACTED: private_glob]`), rotación configurable, retrocompatibilidad con `usage.jsonl` y *session sink* HTTP fail-open (`SessionImportRequest`) tras `local_run` y en hook `Stop`.
+2. **MCP y privacidad**: `local_status` visible en `auto`/`tool`/`only` (`[]` solo en `off`), resolución de workspace vía `root` / `roots/list`, `listChanged`, validación JSON con 1 reintento, matchers `read_file` (Antigravity) y `NotebookEdit` (Claude Code) en `local_private_guard.py` con política `ask|block`, y registro automático en `install.ps1`/`install.sh`.
+3. **Gobernanza y documentación**: nuevo estándar [`LOCAL_LLM_GOVERNANCE.md`](00-governance/LOCAL_LLM_GOVERNANCE.md), diagrama [`DGRM_aagy_local_llm_telemetry_flow.mmd`](01-architecture/dgrms/DGRM_aagy_local_llm_telemetry_flow.mmd), actualización de `README.md`, manuales y cierre de [`PM_fix_aagy_local_model_env_fallback_20261125_220641.md`](05-post-mortems/PM_fix_aagy_local_model_env_fallback_20261125_220641.md).
+
+---
+
 ## 2026-11-25: Telemetría viva de sesiones, catálogo y trazabilidad Two-Tier (Opción B)
 
 1. **`live_status.py` y `live_status_render.py`**: nuevo motor Python stdlib (espejado en `aagy-ecc/scripts/py/`) conectado a los hooks `SessionStart` y `Stop` de ambos plugins (`hooks.json` y `aagy-ecc/hooks/hooks.json`).

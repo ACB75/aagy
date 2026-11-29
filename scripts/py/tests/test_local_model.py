@@ -49,7 +49,8 @@ class _FakeOllama(BaseHTTPRequestHandler):
             self._send({"status": "success"})
             return
         user = payload["messages"][1]["content"]
-        self._send({"message": {"content": f"OK:{len(user)}"}})
+        content = json.dumps({"ok": len(user)}) if payload.get("format") == "json" else f"OK:{len(user)}"
+        self._send({"message": {"content": content}})
 
 
 @pytest.fixture()
@@ -219,15 +220,29 @@ def _rpc(server: mcp.Server, *messages: Dict[str, Any]) -> List[Dict[str, Any]]:
     return [json.loads(line) for line in out.getvalue().splitlines()]
 
 
-def test_mcp_empty_tools_without_ollama(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_mcp_status_visible_in_auto_without_ollama_and_empty_in_off(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     for key, value in _env(_dead_url()).items():
         monkeypatch.setenv(key, value)
-    replies = _rpc(mcp.Server(repo),
-                   {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}},
-                   {"jsonrpc": "2.0", "method": "notifications/initialized"},
-                   {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+    replies = _rpc(
+        mcp.Server(repo),
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}},
+        {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+    )
     assert replies[0]["result"]["serverInfo"]["name"] == "aagy-local"
-    assert replies[1]["result"]["tools"] == []
+    assert replies[0]["result"]["capabilities"]["tools"].get("listChanged") is True
+    assert [t["name"] for t in replies[1]["result"]["tools"]] == ["local_status"]
+
+    monkeypatch.setenv("AAGY_LOCAL_MODEL", "off")
+    off_replies = _rpc(
+        mcp.Server(repo),
+        {"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "local_run", "arguments": {"task": "complete", "text": "a"}}},
+    )
+    assert off_replies[0]["result"]["tools"] == []
+    assert off_replies[1]["result"]["isError"] is True
 
 
 def test_mcp_tools_and_call(repo: Path, ollama: str, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -244,3 +259,65 @@ def test_mcp_tools_and_call(repo: Path, ollama: str, monkeypatch: pytest.MonkeyP
     assert payload["result"] == "OK:4" and replies[1]["result"]["isError"] is False
     assert replies[2]["error"]["code"] == mcp.ERR_PARAMS
     assert replies[3]["error"]["code"] == mcp.ERR_METHOD
+
+
+def test_mcp_resolves_explicit_root_from_global_cwd(
+    repo: Path, ollama: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    outside_cwd = tmp_path / "elsewhere"
+    outside_cwd.mkdir()
+    (repo / "sample.txt").write_text("contenido local", encoding="utf-8")
+    gov = repo / ".governance"
+    gov.mkdir()
+    (gov / "aagy.json").write_text(json.dumps({"local_model": {"private_globs": ["secrets/**"]}}), encoding="utf-8")
+    for key, value in _env(ollama).items():
+        monkeypatch.setenv(key, value)
+    replies = _rpc(
+        mcp.Server(outside_cwd),
+        {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "local_status", "arguments": {"root": str(repo)}}},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+         "params": {"name": "local_run", "arguments": {"task": "summarize", "paths": ["sample.txt"], "root": str(repo)}}},
+    )
+    status_payload = json.loads(replies[0]["result"]["content"][0]["text"])
+    run_payload = json.loads(replies[1]["result"]["content"][0]["text"])
+    assert status_payload["effective"] == lm.MODE_TOOL
+    assert replies[1]["result"]["isError"] is False and "error" not in run_payload
+
+
+def test_is_private_supports_recursive_globs(repo: Path) -> None:
+    gov = repo / ".governance"
+    gov.mkdir()
+    (gov / "aagy.json").write_text(
+        json.dumps({"local_model": {"private_globs": ["secrets/**", "**/*.env"]}}),
+        encoding="utf-8",
+    )
+    settings = lm.load_settings(repo, {})
+    assert lm.is_private("secrets/a.txt", settings, repo)
+    assert lm.is_private("secrets/nested/deep/b.txt", settings, repo)
+    assert lm.is_private(".env", settings, repo)
+    assert lm.is_private("infra/prod/.env", settings, repo)
+    assert not lm.is_private("src/app.py", settings, repo)
+
+
+def test_run_json_retries_once_and_fails_structured(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: List[int] = []
+
+    def fake_chat_raw(_settings: lm.Settings, _sys: str, _user: str, _json_fmt: bool, _model: str = "") -> Dict[str, Any]:
+        calls.append(1)
+        if len(calls) == 1:
+            return {"message": {"content": "no es json"}}
+        return {"message": {"content": '{"a": 1}'}, "prompt_eval_count": 10, "eval_count": 5}
+
+    monkeypatch.setattr(lm, "chat_raw", fake_chat_raw)
+    settings = lm.load_settings(repo, _env("http://127.0.0.1:11434"))
+    ok = lm.run_task(settings, {"task": "extract", "text": "x", "params": {"fields": ["a"]}}, repo)
+    assert "error" not in ok and ok["result"] == '{"a": 1}' and len(calls) == 2
+
+    monkeypatch.setattr(lm, "chat_raw", lambda *_a, **_kw: {"message": {"content": "malo siempre"}})
+    bad = lm.run_task(settings, {"task": "extract", "text": "x", "params": {"fields": ["a"]}}, repo)
+    assert "JSON" in bad["error"]
+
+
+def test_register_agy_defaults_to_sys_executable() -> None:
+    args = lm.parse_args(["register-agy"])
+    assert args.python == (sys.executable or "python")

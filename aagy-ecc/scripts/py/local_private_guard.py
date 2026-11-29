@@ -21,7 +21,7 @@ import json
 import os
 from pathlib import Path
 import sys
-from typing import Any, Dict, Optional, Sequence
+from typing import Any, Dict, Optional, Sequence, Tuple
 
 _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
@@ -30,7 +30,8 @@ if str(_HERE) not in sys.path:
 FMT_CLAUDE = "claude"
 FMT_AGY = "agy"
 CONFIRM_SUFFIX = " ¿Lo lee el agente en la nube de todos modos?"
-CLAUDE_READ_TOOLS = frozenset({"Read", "NotebookRead", "Edit", "MultiEdit", "Write"})
+BLOCK_SUFFIX = " Acceso bloqueado por local_model.private_policy=block."
+CLAUDE_READ_TOOLS = frozenset({"Read", "NotebookRead", "NotebookEdit", "Edit", "MultiEdit", "Write"})
 CLAUDE_PATH_KEYS = ("file_path", "notebook_path")
 AGY_PATH_KEYS = ("AbsolutePath", "TargetFile", "Path", "FilePath")
 
@@ -45,27 +46,34 @@ def target_of(payload: Dict[str, Any], fmt: str) -> Optional[str]:
     return next((str(tool_input[k]) for k in CLAUDE_PATH_KEYS if tool_input.get(k)), None)
 
 
-def reason_for(target: str, cwd: Path, environ: Optional[Dict[str, str]] = None) -> Optional[str]:
+def reason_for(target: str, cwd: Path, environ: Optional[Dict[str, str]] = None) -> Tuple[Optional[str], str]:
     import local_model as lm  # noqa: PLC0415 - carga perezosa: el hook no paga la importación si no hay payload
 
     settings = lm.load_settings(cwd, environ)
     if not lm.is_private(target, settings, cwd):
-        return None
+        return None, lm.POLICY_ASK
     status = lm.get_status(settings)
     local = ("usa local_run(task, paths=[...]) del servidor aagy-local para que el contenido no salga del equipo"
              if status.effective == lm.MODE_TOOL else "el modelo local no está disponible ahora")
-    return f"[aagy-local] {target} es privado (local_model.private_globs): {local}."
+    return f"[aagy-local] {target} es privado (local_model.private_globs): {local}.", settings.private_policy
 
 
-def response(reason: Optional[str], fmt: str) -> Dict[str, Any]:
+def response(reason: Optional[str], fmt: str, policy: str = "ask") -> Dict[str, Any]:
+    is_block = policy == "block"
     if fmt == FMT_AGY:
-        return {"decision": "force_ask", "reason": reason + CONFIRM_SUFFIX} if reason else {"decision": "allow"}
+        if not reason:
+            return {"decision": "allow"}
+        decision = "deny" if is_block else "force_ask"
+        suffix = BLOCK_SUFFIX if is_block else CONFIRM_SUFFIX
+        return {"decision": decision, "reason": reason + suffix}
     if not reason:
         return {}
+    decision = "deny" if is_block else "ask"
+    suffix = BLOCK_SUFFIX if is_block else CONFIRM_SUFFIX
     return {"hookSpecificOutput": {
         "hookEventName": "PreToolUse",
-        "permissionDecision": "ask",
-        "permissionDecisionReason": reason + CONFIRM_SUFFIX,
+        "permissionDecision": decision,
+        "permissionDecisionReason": reason + suffix,
     }}
 
 
@@ -74,7 +82,8 @@ def handle(payload: Dict[str, Any], fmt: str) -> Dict[str, Any]:
     if not target:
         return response(None, fmt)
     cwd = Path(str(payload.get("cwd") or os.getcwd()))
-    return response(reason_for(target, cwd), fmt)
+    reason, policy = reason_for(target, cwd)
+    return response(reason, fmt, policy)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

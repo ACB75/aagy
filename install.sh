@@ -59,6 +59,12 @@ case "${TARGET}" in
       cp -f "${SCRIPT_DIR}/plugin.json" "${DEST}/"
       cp -f "${SCRIPT_DIR}/rules/AGENTS.md" "${DEST}/rules/"
     fi
+    if [ "${AAGY_NO_REGISTER_MCP:-0}" != "1" ] && [ -f "${DEST}/scripts/py/local_model.py" ]; then
+      PY="$(command -v python3 || command -v python || true)"
+      if [ -n "${PY}" ]; then
+        "${PY}" "${DEST}/scripts/py/local_model.py" register-agy || true
+      fi
+    fi
     echo "[✓] Unified aagy plugin installed successfully."
     ;;
   *)

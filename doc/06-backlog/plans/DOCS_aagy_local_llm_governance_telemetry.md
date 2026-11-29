@@ -1,0 +1,61 @@
+# Fase 3: Documentación y notas de versión
+
+> **ID de Tarea**: `feat/aagy/local-llm-governance-telemetry`
+> **Fecha**: `2026-11-29` | **Autor/Rol**: `Antigravity / Master`
+> **Estado**: `COMPLETO`
+> **Ubicación en el repo**: `doc/06-backlog/plans/DOCS_aagy_local_llm_governance_telemetry.md` (siguiente versión sugerida: `v5.3.0`)
+
+---
+
+## 0. Estado actual
+
+- **Documentos nuevos creados**:
+  - [`doc/00-governance/LOCAL_LLM_GOVERNANCE.md`](../../00-governance/LOCAL_LLM_GOVERNANCE.md): norma única de gobernanza para modelos locales, privacidad, routing, `.json` de sesiones y *session sink* HTTP.
+  - [`doc/01-architecture/dgrms/DGRM_aagy_local_llm_telemetry_flow.mmd`](../../01-architecture/dgrms/DGRM_aagy_local_llm_telemetry_flow.mmd): diagrama de flujo completo de configuración, privacidad, MCP y telemetría.
+- **Documentos actualizados**:
+  - [`README.md`](../../../README.md), [`aagy-ecc/README.md`](../../../aagy-ecc/README.md), [`.governance/docs-map.json`](../../../.governance/docs-map.json), [`doc/INDEX.md`](../../INDEX.md), [`doc/CONTEXT.md`](../../CONTEXT.md), [`doc/LOG.md`](../../LOG.md).
+  - [`doc/04-operations/runbooks/MANUAL_local_model.md`](../../04-operations/runbooks/MANUAL_local_model.md) y [`doc/01-architecture/api-contracts/README.md`](../../01-architecture/api-contracts/README.md).
+  - [`rules/AGENTS.md`](../../../rules/AGENTS.md), [`skills/aagy-local/SKILL.md`](../../../skills/aagy-local/SKILL.md), [`aagy-ecc/commands/aagy-local.md`](../../../aagy-ecc/commands/aagy-local.md), [`aagy-ecc/commands/model-route.md`](../../../aagy-ecc/commands/model-route.md).
+  - [`doc/05-post-mortems/PM_fix_aagy_local_model_env_fallback_20261125_220641.md`](../../05-post-mortems/PM_fix_aagy_local_model_env_fallback_20261125_220641.md) (completado y marcado `REVISADO`).
+
+## 1. Contexto y objetivos
+
+- **Problema**: Las mejoras de activación MCP (`local_status`, `root`, `listChanged`), guarda `private_globs`, registro `.json` de prompts + respuestas + analytics, *session sink* fail-open y el cierre del postmortem `#137` requerían gobernanza formal y sincronización documental completa.
+- **Objetivo**: Que toda la documentación, contratos, reglas y manuales reflejen fielmente el comportamiento real en ambos plugins (`aagy` y `aagy-ecc`) sin referencias a proyectos consumidores (`consumer_refs` = 0).
+- **Alcance**: Gobernanza, `README.md`, índices, contratos, runbook, skills/comandos, postmortem `#137` y espejo `aagy-ecc/`.
+- **Fuera de alcance**: Documentación propia de proyectos consumidores (se gestiona en cada repositorio consumidor).
+
+## 2. Notas de versión (`v5.3.0` propuesta)
+
+- **feat**: Telemetría `.json` por sesión en `.git/aagy-local/sessions/<session_id>.json` (`local_model_telemetry.py`) con prompts, respuestas y `analytics`; *session sink* HTTP fail-open compatible con `SessionImportRequest`; `local_status` visible en `auto`/`tool`/`only` con `root` / `roots/list` y `listChanged`; registro automático de `aagy-local` en `install.ps1` / `install.sh`; nuevo documento [`LOCAL_LLM_GOVERNANCE.md`](../../00-governance/LOCAL_LLM_GOVERNANCE.md).
+- **fix**: Matchers `read_file` (Antigravity) y `NotebookEdit` (Claude Code) en `local_private_guard.py`; globs recursivos `**` en `is_private`; validación JSON con 1 reintento en `run_task`; bloqueo estricto de `local_run` en `mode=off`; aviso compacto en `SessionStart` cuando `AAGY_ENV_DIR` apunta a ruta inexistente; cierre de [`PM_fix_aagy_local_model_env_fallback_20261125_220641.md`](../../05-post-mortems/PM_fix_aagy_local_model_env_fallback_20261125_220641.md).
+- **sec**: Redacción automática `[REDACTED: private_glob]` en `.json` y *session sink*; política opcional `local_model.private_policy: "block"`; validación de credenciales exclusivamente por variable de entorno (`token_env`) y URL en `DOC-16`.
+- **Retrocompatibilidad**: `100 % retrocompatible`. Se conserva `.git/aagy-local/usage.jsonl` sin contenido; las nuevas claves de `local_model` son opcionales.
+
+## 3. Espina documental
+
+- [x] Gobernanza normativa en `doc/00-governance/LOCAL_LLM_GOVERNANCE.md` y `.governance/docs-map.json`.
+- [x] Manual, contratos, `README.md`, `aagy-ecc/README.md`, `INDEX.md`, `CONTEXT.md` y skills/comandos actualizados.
+- [x] Diagrama [`DGRM_aagy_local_llm_telemetry_flow.mmd`](../../01-architecture/dgrms/DGRM_aagy_local_llm_telemetry_flow.mmd) creado y enlazado.
+- [x] `LOG.md` actualizado (`STATUS.md` se sincroniza al cierre de rama con `live_status.py sync`).
+- [x] Postmortem `#137` (`PM_fix_aagy_local_model_env_fallback_20261125_220641.md`) completado.
+
+## 4. Criterios de aceptación
+
+- [x] **CA-01**: Todo enlace relativo y ruta citada en la documentación existe en el repo (`map_docs.py` y `lint-markdown.ps1` en verde).
+
+## 5. Paridad aagy ↔ aagy-ecc
+
+- `rules/AGENTS.md` y `scripts/py/local_model_telemetry.py` sincronizados en `aagy-ecc/` mediante `sync_aagy_ecc.py`.
+- `skills/aagy-local/SKILL.md` alineada con `aagy-ecc/commands/aagy-local.md` y `aagy-ecc/commands/model-route.md`.
+- `README.md` alineado con `aagy-ecc/README.md`.
+
+## 6. Preguntas abiertas
+
+- Ninguna abierta.
+
+## 7. Referencias
+
+- [`REQ_aagy_local_llm_governance_telemetry.md`](REQ_aagy_local_llm_governance_telemetry.md)
+- [`PLAN_aagy_local_llm_governance_telemetry.md`](PLAN_aagy_local_llm_governance_telemetry.md)
+- [`REVIEW_aagy_local_llm_governance_telemetry.md`](REVIEW_aagy_local_llm_governance_telemetry.md)

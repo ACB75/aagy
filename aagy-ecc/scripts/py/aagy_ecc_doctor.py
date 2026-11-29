@@ -562,7 +562,9 @@ def _ecc_local_registered(ctx: EccContext) -> Optional[bool]:
     if not ctx.installed:
         return None
     mcp = ctx.install_path / ".mcp.json"
-    return mcp.is_file() and "aagy-local" in core.read_text(mcp)
+    if not mcp.is_file() or "aagy-local" not in core.read_text(mcp):
+        return False
+    return (ctx.install_path / "scripts" / "py" / "local_model_mcp.py").is_file()
 
 
 def check_local_model(ctx) -> core.CheckResult:

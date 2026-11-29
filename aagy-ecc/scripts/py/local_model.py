@@ -53,6 +53,7 @@ import fnmatch
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import time
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
@@ -64,6 +65,7 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 import aagy_config  # noqa: E402
+import local_model_telemetry as lmt  # noqa: E402
 
 ENCODING = "utf-8"
 SERVER_NAME = "aagy-local"
@@ -88,6 +90,7 @@ K_FORMAT = "format"
 K_MAX_CHARS = "max_chars"
 K_NUM_CTX = "num_ctx"
 K_CONTENT = "content"
+K_MESSAGE = "message"
 K_DURATION = "duration_ms"
 
 # Variables de atajo del REQ, además de las AAGY_LOCAL_MODEL_<CLAVE> de aagy_config.
@@ -103,6 +106,9 @@ ALIASES: Dict[str, str] = {
 
 FORMAT_TEXT = "text"
 FORMAT_JSON = "json"
+POLICY_ASK = "ask"
+POLICY_BLOCK = "block"
+JSON_RETRY_SUFFIX = " Responde únicamente con un objeto JSON válido, sin texto adicional."
 
 # Catálogo por defecto (P-04): solo tareas sencillas y de una llamada. Son datos, no
 # código; cada proyecto las amplía o quita en local_model.tasks (null quita una).
@@ -158,6 +164,10 @@ class Settings:
     tasks: Mapping[str, Mapping[str, Any]]
     private_globs: Tuple[str, ...]
     project_file: Optional[Path]
+    private_policy: str = POLICY_ASK
+    telemetry: Optional[lmt.TelemetryConfig] = None
+    env_error: str = ""
+    environ: Optional[Mapping[str, str]] = None
 
 
 @dataclass
@@ -202,11 +212,22 @@ def merge_tasks(overrides: Any) -> Dict[str, Dict[str, Any]]:
     return tasks
 
 
+def _env_error(cfg: aagy_config.Config, env: Mapping[str, str]) -> str:
+    if cfg.env.error:
+        return cfg.env.error
+    env_dir = env.get(aagy_config.ENV_DIR_VAR, "").strip()
+    if env_dir and not Path(env_dir).expanduser().is_dir():
+        return f"{aagy_config.ENV_DIR_VAR} apunta a {env_dir}, que no existe."
+    return ""
+
+
 def load_settings(start: Optional[Path] = None, environ: Optional[Mapping[str, str]] = None) -> Settings:
     cfg = aagy_config.load(start, environ)
     env = cfg.environ
     mode = str(_value(cfg, "mode", env) or MODE_AUTO).lower()
     globs = _value(cfg, "private_globs", env) or []
+    raw_policy = str(_value(cfg, "private_policy", env) or POLICY_ASK).strip().lower()
+    policy = POLICY_BLOCK if raw_policy == POLICY_BLOCK else POLICY_ASK
     return Settings(
         mode=mode if mode in MODES else MODE_AUTO,
         url=str(_value(cfg, "url", env) or DEFAULT_URL).rstrip("/"),
@@ -218,6 +239,10 @@ def load_settings(start: Optional[Path] = None, environ: Optional[Mapping[str, s
         tasks=merge_tasks(_value(cfg, "tasks", env)),
         private_globs=tuple(str(g) for g in globs) if isinstance(globs, list) else (),
         project_file=cfg.project.path,
+        private_policy=policy,
+        telemetry=lmt.load_telemetry_config(cfg),
+        env_error=_env_error(cfg, env),
+        environ=dict(env),
     )
 
 
@@ -258,7 +283,7 @@ def get_status(settings: Settings) -> Status:
         return status
     status.tool_model_present = _model_present(settings.tool_model, status.models)
     if not settings.tool_model:
-        status.reason = "Sin modelo de herramienta (local_model.tool)."
+        status.reason = settings.env_error or "Sin modelo de herramienta (local_model.tool)."
     elif not status.tool_model_present:
         status.reason = f"El modelo {settings.tool_model} no está descargado (ollama pull {settings.tool_model})."
     else:
@@ -281,7 +306,7 @@ def chat_raw(settings: Settings, system: str, user: str, json_format: bool, mode
 
 def chat(settings: Settings, system: str, user: str, json_format: bool) -> str:
     data = chat_raw(settings, system, user, json_format)
-    return str(data.get("message", {}).get(K_CONTENT, "")).strip()
+    return str(data.get(K_MESSAGE, {}).get(K_CONTENT, "")).strip()
 
 
 def tokens_per_second(data: Mapping[str, Any]) -> float:
@@ -344,25 +369,57 @@ def _source(args: Mapping[str, Any], root: Path, max_chars: int) -> Tuple[str, b
     return raw[:max_chars], len(raw) > max_chars
 
 
+def _paths_are_private(paths: Any, settings: Settings, root: Path) -> bool:
+    if not isinstance(paths, Sequence) or isinstance(paths, (str, bytes)):
+        return False
+    return any(is_private(str(p), settings, root) for p in paths)
+
+
+def _execute_chat(settings: Settings, instruction: str, content: str, json_format: bool) -> Tuple[str, Dict[str, Any]]:
+    raw = chat_raw(settings, instruction, content, json_format)
+    text = str(raw.get(K_MESSAGE, {}).get(K_CONTENT, "")).strip()
+    if not json_format:
+        return text, raw
+    try:
+        json.loads(text)
+        return text, raw
+    except ValueError:
+        retry_raw = chat_raw(settings, instruction + JSON_RETRY_SUFFIX, content, True)
+        retry_text = str(retry_raw.get(K_MESSAGE, {}).get(K_CONTENT, "")).strip()
+        try:
+            json.loads(retry_text)
+            return retry_text, retry_raw
+        except ValueError as exc:
+            raise LocalModelError(f"La respuesta del modelo local no es JSON válido: {exc}") from exc
+
+
 def run_task(settings: Settings, args: Mapping[str, Any], root: Optional[Path] = None) -> Dict[str, Any]:
     """Ejecuta una tarea del catálogo. Siempre devuelve un dict; ``error`` si algo falla."""
     started = time.monotonic()
+    base = (root or Path.cwd()).resolve()
+    name = str(args.get("task", ""))
     result: Dict[str, Any] = {"model": settings.tool_model, K_DURATION: 0, "truncated": False}
+    raw_data: Dict[str, Any] = {}
+    content = ""
+    private_redacted = _paths_are_private(args.get("paths"), settings, base)
     try:
-        name = str(args.get("task", ""))
+        if settings.mode == MODE_OFF:
+            raise LocalModelError("Modelo local desactivado (mode=off).")
         spec = settings.tasks.get(name)
         if spec is None:
             raise LocalModelError(f"Tarea desconocida '{name}'. Disponibles: {', '.join(sorted(settings.tasks))}")
         if not settings.tool_model:
-            raise LocalModelError("Sin modelo de herramienta (local_model.tool).")
+            raise LocalModelError(settings.env_error or "Sin modelo de herramienta (local_model.tool).")
         instruction = build_instruction(spec, args.get(K_PARAMS) or {})
-        content, truncated = _source(args, (root or Path.cwd()).resolve(), int(spec.get(K_MAX_CHARS, DEFAULT_MAX_CHARS)))
+        content, truncated = _source(args, base, int(spec.get(K_MAX_CHARS, DEFAULT_MAX_CHARS)))
         result["truncated"] = truncated
-        result["result"] = chat(settings, instruction, content, spec.get(K_FORMAT) == FORMAT_JSON)
+        text, raw_data = _execute_chat(settings, instruction, content, spec.get(K_FORMAT) == FORMAT_JSON)
+        result["result"] = text
     except LocalModelError as exc:
         result["error"] = str(exc)
     result[K_DURATION] = int((time.monotonic() - started) * 1000)
-    log_usage(result, str(args.get("task", "")), root)
+    log_usage(result, name, base)
+    lmt.record_from_run(settings, base, name, content, result, raw_data, private_redacted)
     return result
 
 
@@ -424,6 +481,30 @@ def usage_summary(root: Optional[Path] = None) -> Dict[str, Any]:
     return {"calls": calls, "ok": ok, "total_ms": ms, "path": str(path or "")}
 
 
+def _glob_to_regex(pattern: str) -> re.Pattern[str]:
+    norm = pattern.replace("\\", "/").lstrip("/")
+    parts: List[str] = ["^"]
+    idx = 0
+    while idx < len(norm):
+        if norm[idx : idx + 3] == "**/":
+            parts.append("(?:.+/)?")
+            idx += 3
+        elif norm[idx : idx + 2] == "**":
+            parts.append(".*")
+            idx += 2
+        elif norm[idx] == "*":
+            parts.append("[^/]*")
+            idx += 1
+        elif norm[idx] == "?":
+            parts.append("[^/]")
+            idx += 1
+        else:
+            parts.append(re.escape(norm[idx]))
+            idx += 1
+    parts.append("$")
+    return re.compile("".join(parts))
+
+
 def is_private(path: str, settings: Settings, root: Optional[Path] = None) -> bool:
     """True si ``path`` casa con ``local_model.private_globs`` (rutas relativas al proyecto)."""
     if not settings.private_globs:
@@ -432,7 +513,7 @@ def is_private(path: str, settings: Settings, root: Optional[Path] = None) -> bo
     candidate = Path(path)
     resolved = candidate.resolve() if candidate.is_absolute() else (base / candidate).resolve()
     rel = resolved.relative_to(base).as_posix() if _within(resolved, base) else resolved.as_posix()
-    return any(fnmatch.fnmatch(rel, pattern) for pattern in settings.private_globs)
+    return any(_glob_to_regex(pattern).match(rel) or fnmatch.fnmatch(rel, pattern) for pattern in settings.private_globs)
 
 
 # --------------------------------------------------------------------------- escritura de configuración
@@ -619,7 +700,9 @@ def _cmd_only(args: argparse.Namespace, settings: Settings) -> int:
 
 def _cmd_usage(_args: argparse.Namespace, _settings: Settings) -> int:
     summary = usage_summary()
+    sess = lmt.sessions_summary()
     print(f"[aagy-local] {summary['calls']} llamadas ({summary['ok']} sin error), {summary['total_ms']} ms en total. {summary['path']}")
+    print(f"  Sesiones .json: {sess['sessions']} ({sess['prompts']} prompts). {sess['dir']}")
     return 0
 
 
@@ -650,7 +733,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     sub.add_parser("usage", help="Resumen del registro de uso local (sin contenido).")
     p_reg = sub.add_parser("register-agy", help="Registra aagy-local en el mcp_config.json de Antigravity.")
     p_reg.add_argument("--config", type=Path, default=None)
-    p_reg.add_argument("--python", default="python")
+    p_reg.add_argument("--python", default=sys.executable or "python")
     p_setup = sub.add_parser("setup", help="Guarda los modelos en env.json de la máquina, comprueba Ollama y registra Antigravity.")
     p_setup.add_argument("--env-dir", default="", help=f"Carpeta privada de la máquina (por defecto, {aagy_config.ENV_DIR_VAR}).")
     p_setup.add_argument("--url", default="")

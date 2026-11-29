@@ -28,7 +28,7 @@ Sigue las secciones de abajo en orden: Usage, Routing Heuristic, Required Output
 - `haiku`: deterministic, low-risk mechanical changes
 - `sonnet`: default for implementation and refactors
 - `opus`: architecture, deep review, ambiguous requirements
-- `local`: only when the `aagy-local` MCP server is available (`local_status` mode `tool`) and the task is one of its catalog tasks (classify, summarize, extract, translate, complete); run it with `local_run`. Private files always go here with `paths`.
+- `local`: only when `local_status` (passing `root` if needed) reports `effective=tool` and the task fits its one-shot catalog (`classify`, `summarize`, `extract`, `translate`, `complete`) within `max_chars`/`num_ctx`; execute via `local_run` and fall back to `haiku`/`sonnet` on error or insufficient `truncated=true`. Private files (`local_model.private_globs`) always route here with `paths`.
 
 ## Required Output
 

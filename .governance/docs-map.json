@@ -10,6 +10,7 @@
   "paths": {
     "doc_root": "doc",
     "governance": "doc/00-governance",
+    "local_llm_governance": "doc/00-governance/LOCAL_LLM_GOVERNANCE.md",
     "references": "doc/00-governance/references",
     "templates": "doc/00-governance/templates",
     "adr_dir": "doc/02-adr",

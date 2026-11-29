@@ -24,6 +24,7 @@ from local_model import (  # noqa: E402
     Settings, _model_present, _repo_root, build_instruction, chat_raw, get_status, load_settings,
     tokens_per_second,
 )
+import local_model_telemetry as lmt  # noqa: E402
 
 # --------------------------------------------------------------------------- bench (RF-15)
 
@@ -100,12 +101,24 @@ STATUS_FAIL = "FAIL"
 STATUS_SKIP = "SKIP"
 
 
+def _sink_problems(settings: Settings, evidence: List[str]) -> List[str]:
+    tel = settings.telemetry
+    if tel is None or not tel.sink.enabled:
+        return []
+    if not lmt.valid_sink_url(tel.sink.url):
+        return [f"session_sink habilitado pero URL inválida: '{tel.sink.url}'."]
+    evidence.append(f"Session sink: {tel.sink.url}")
+    return []
+
+
 def doctor_findings(start: Optional[Path] = None, registered: Optional[bool] = None,
                     environ: Optional[Mapping[str, str]] = None) -> Tuple[str, str, List[str], List[str]]:
     """(estado, mensaje, evidencias, modelos que faltan) para DOC-16 en los dos doctores."""
     settings = load_settings(start, environ)
     status = get_status(settings)
     evidence = [f"Modo: {settings.mode} (efectivo: {status.effective})", f"Ollama: {settings.url}"]
+    sess = lmt.sessions_summary(start)
+    evidence.append(f"Sesiones .json: {sess['sessions']} ({sess['prompts']} prompts)")
     if settings.mode == MODE_OFF:
         return STATUS_SKIP, "Modelo local apagado (local_model.mode=off).", evidence, []
     if not status.reachable:
@@ -117,14 +130,15 @@ def doctor_findings(start: Optional[Path] = None, registered: Optional[bool] = N
     missing = [m for m in wanted if not _model_present(m, status.models)]
     problems: List[str] = []
     if not settings.tool_model:
-        problems.append("Falta local_model.tool (modelo de herramienta) en la capa de entorno o del proyecto.")
+        problems.append(settings.env_error or "Falta local_model.tool (modelo de herramienta) en la capa de entorno o del proyecto.")
     if missing:
         problems.append(f"Modelos sin descargar: {', '.join(missing)}.")
     if fim_missing:
         problems.append(f"Modelo de autocompletado sin descargar: {settings.fim_model} (ollama pull {settings.fim_model}).")
         missing.append(settings.fim_model)
     if registered is False:
-        problems.append(f"El servidor MCP {SERVER_NAME} no está registrado en el harness.")
+        problems.append(f"El servidor MCP {SERVER_NAME} no está registrado (o su ruta no existe) en el harness.")
+    problems.extend(_sink_problems(settings, evidence))
     unmeasured = [m for m in wanted if m not in measured_models(settings, start) and m not in missing]
     if unmeasured:
         problems.append(f"Modelos sin medir: {', '.join(unmeasured)} (local_model.py bench).")

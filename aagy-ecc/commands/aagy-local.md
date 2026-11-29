@@ -35,10 +35,10 @@ desde la carpeta del repo en el que trabajas.
 ## Reglas
 
 1. Los modelos y la URL se leen con `aagy_config` (`local_model.*`); el plugin no trae nombres de modelo.
-2. Al modelo local solo van tareas sencillas del catálogo (`local_run`). Lo que requiere pensar se queda en Claude.
-3. Con ficheros privados, usa `local_run` con `paths`: su contenido no entra en el contexto. La guarda
-   `local_private_guard.py` avisa antes de leer un fichero de `local_model.private_globs`.
-4. El estado completo lo da DOC-16 del doctor.
+2. Al modelo local solo van tareas sencillas del catálogo (`local_run`). Lo que requiere pensar se queda en Claude; ante error o `truncated=true` insuficiente, aplica fallback en el modelo principal.
+3. En `auto`/`tool`/`only`, `local_status` siempre está visible (pasa `root` si el MCP arrancó fuera del repo). En `off` queda vacío.
+4. Con ficheros privados, usa `local_run` con `paths`: su contenido no entra en el contexto y la telemetría `.json` lo redacta (`log_redact_private=true`). La guarda `local_private_guard.py` protege `Read`/`Edit`/`MultiEdit`/`Write`/`NotebookEdit` según `private_policy`.
+5. Gobernanza y diagnóstico completo: `doc/00-governance/LOCAL_LLM_GOVERNANCE.md` y DOC-16.
 
 ## Paridad
 

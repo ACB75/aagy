@@ -106,6 +106,29 @@ def worktree_notice(cwd: Optional[str]) -> str:
         return ""
 
 
+def local_model_notice(cwd: Optional[str]) -> str:
+    """Aviso compacto (<=160c) si AAGY_ENV_DIR está roto o mode=tool falla."""
+    py_dir = str(plugin_root() / "scripts" / "py")
+    try:
+        if py_dir not in sys.path:
+            sys.path.insert(0, str(py_dir))
+        import local_model as lm  # noqa: PLC0415
+
+        start = Path(cwd) if cwd else Path.cwd()
+        settings = lm.load_settings(start)
+        msg = ""
+        if settings.env_error:
+            msg = f"[aagy-local] {settings.env_error}"
+        elif settings.mode == lm.MODE_TOOL:
+            status = lm.get_status(settings)
+            if status.effective != lm.MODE_TOOL and status.reason:
+                msg = f"[aagy-local] mode=tool sin disponibilidad: {status.reason}"
+        flat = " ".join(msg.split())
+        return flat if len(flat) <= 160 else flat[:157].rstrip() + "..."
+    except Exception:  # noqa: BLE001 - un hook de arranque nunca debe romper la sesión
+        return ""
+
+
 def build_response(rules_file: Optional[Path] = None, extra: str = "") -> Dict[str, Any]:
     """Devuelve el JSON de SessionStart con las reglas (o su índice) y el backlog, o {} si no hay nada."""
     target = rules_file or (plugin_root() / RULES_REL)
@@ -146,7 +169,9 @@ def main() -> int:
         notice = "\n\n".join(p for p in (ONLY_NOTICE, worktree_notice(payload.get("cwd"))) if p)
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": notice}}))
         return 0
-    extra = "\n\n".join(p for p in (worktree_notice(payload.get("cwd")), backlog_brief(payload.get("cwd"))) if p)
+    extra = "\n\n".join(
+        p for p in (worktree_notice(payload.get("cwd")), local_model_notice(payload.get("cwd")), backlog_brief(payload.get("cwd"))) if p
+    )
     response = build_response(extra=extra)
     if response:
         print(json.dumps(response))  # ASCII: independiente de la codificación de stdout

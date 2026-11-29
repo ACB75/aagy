@@ -18,6 +18,7 @@
 ## 2. Gobernanza, Estándares y Guías Manuales (`doc/00-governance/`)
 
 - 📏 **[`doc/00-governance/DOC_STANDARDS.md`](00-governance/DOC_STANDARDS.md)**: Especificación canónica de `/doc` v2, `<folder>/dgrms/` (`.puml`, `.bpmn`, `.mmd`) y compuertas de validación.
+- 🦙 **[`doc/00-governance/LOCAL_LLM_GOVERNANCE.md`](00-governance/LOCAL_LLM_GOVERNANCE.md)**: Gobernanza normativa de modelos locales, privacidad (`private_globs`), telemetría `.json` y *session sink* agnóstico.
 - 🛠️ **[`doc/00-governance/MANUAL_WORKFLOW.md`](00-governance/MANUAL_WORKFLOW.md)**: Guía de paridad 1-a-1 Manual CLI $\leftrightarrow$ Plugin y puntos de entrada flexibles (`IDEAS` $\rightarrow$ `REQ` $\rightarrow$ `PLAN` $\rightarrow$ `TODO`).
 - 🛡️ **[`doc/00-governance/references/the-security-guide.md`](00-governance/references/the-security-guide.md)**: Guía de bastionado de seguridad, secretos y límites en entornos asistidos por agentes.
 - 🏛️ **[`doc/00-governance/references/google-modern-stack.md`](00-governance/references/google-modern-stack.md)**: Alineación con los 5 Pilares de Ingeniería de Google.
@@ -36,6 +37,7 @@
   - **[`DGRM_aagy_agy_environment_architecture.mmd`](01-architecture/dgrms/DGRM_aagy_agy_environment_architecture.mmd)**: Capas de descubrimiento, disclosure progresivo y wakeup reactivo.
   - **[`DGRM_aagy_harness_dual_claude_vs_agy.mmd`](01-architecture/dgrms/DGRM_aagy_harness_dual_claude_vs_agy.mmd)**: Comparativa Claude Code CLI vs Google Antigravity.
   - **[`DGRM_aagy_actors.mmd`](01-architecture/dgrms/DGRM_aagy_actors.mmd)**: Mapa de actores y límites del ecosistema.
+  - **[`DGRM_aagy_local_llm_telemetry_flow.mmd`](01-architecture/dgrms/DGRM_aagy_local_llm_telemetry_flow.mmd)**: Flujo de configuración, guarda `private_globs`, MCP `aagy-local`, sesiones `.json` y *session sink* HTTP.
 
 ---
 
@@ -79,6 +81,7 @@
 ## 7. Post-Mortems SRE 5W (`doc/05-post-mortems/`)
 
 - 🩺 **[`PM_fix_scripts_install_dir_creation_20261120_203232.md`](05-post-mortems/PM_fix_scripts_install_dir_creation_20261120_203232.md)**: Incidente de creación de directorio destino en instalador `install.ps1`.
+- 🦙 **[`PM_fix_aagy_local_model_env_fallback_20261125_220641.md`](05-post-mortems/PM_fix_aagy_local_model_env_fallback_20261125_220641.md)**: Incidente de propagación de `AAGY_ENV_DIR` (fallback `HKCU\Environment`) en `local_model.py` y `aagy_statusline.py`.
 - 📄 **Plantilla Canónica**: [`doc/00-governance/templates/TEMPLATE_POSTMORTEM.md`](00-governance/templates/TEMPLATE_POSTMORTEM.md).
 
 ---

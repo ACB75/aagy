@@ -19,6 +19,7 @@ Uso:
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 import os
 from pathlib import Path
 import re
@@ -508,7 +509,16 @@ def _agy_local_registered() -> Optional[bool]:
     path = local_model.default_agy_config()
     if not path.is_file():
         return False
-    return local_model.SERVER_NAME in core.read_text(path)
+    raw = core.read_text(path)
+    try:
+        data = json.loads(raw or "{}")
+    except ValueError:
+        return local_model.SERVER_NAME in raw
+    entry = (data.get("mcpServers") or {}).get(local_model.SERVER_NAME)
+    if not isinstance(entry, dict):
+        return False
+    args = entry.get("args") or []
+    return bool(args and Path(str(args[0])).is_file())
 
 
 def check_local_model(ctx) -> core.CheckResult:
