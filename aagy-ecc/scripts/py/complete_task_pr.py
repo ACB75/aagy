@@ -41,6 +41,7 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 from validate_branch import validate_branch_name  # noqa: E402
+import gh_projects_sync  # noqa: E402
 
 ENCODING = "utf-8"
 PY = sys.executable or "python"
@@ -232,6 +233,24 @@ def _issue_meta_args(plan: Plan, root: Path, run: Runner) -> List[str]:
     return args
 
 
+def _sync_gh_projects(plan: Plan, number: str, status_key: str, root: Path, run: Runner) -> None:
+    """Actualiza el estado de la issue/PR en GitHub Projects v2 (fail-open)."""
+    try:
+        urls: List[str] = []
+        if number:
+            code, pr_url = run(["gh", "pr", "view", number, "--json", "url", "--jq", ".url"], root)
+            if code == 0 and pr_url.startswith("http"):
+                urls.append(pr_url.strip())
+        if plan.issue > 0:
+            code, iss_url = run(["gh", "issue", "view", str(plan.issue), "--json", "url", "--jq", ".url"], root)
+            if code == 0 and iss_url.startswith("http"):
+                urls.append(iss_url.strip())
+        for url in urls:
+            gh_projects_sync.sync_item_status(url, status_key, root, run=run)
+    except Exception as exc:
+        print(f"[WARN] Sincronización de GitHub Projects omitida: {exc}", file=sys.stderr)
+
+
 def publish(plan: Plan, root: Path, run: Runner) -> str:
     """Push y PR (crea la PR si no existe). Devuelve su número."""
     if run(["git", "push", "-u", "origin", "HEAD"], root)[0] != 0:
@@ -239,6 +258,7 @@ def publish(plan: Plan, root: Path, run: Runner) -> str:
     lookup = ["gh", "pr", "list", "--head", plan.branch, "--base", plan.target, "--json", "number", "--jq", ".[0].number"]
     number = run(lookup, root)[1]
     if number:
+        _sync_gh_projects(plan, number, "in_review", root, run)
         return number
     base = ["gh", "pr", "create", "--base", plan.target, "--head", plan.branch, "--title", plan.title,
             "--body", plan.body, "--assignee", "@me"]
@@ -247,6 +267,7 @@ def publish(plan: Plan, root: Path, run: Runner) -> str:
     number = run(lookup, root)[1]
     if not number:
         raise PhaseError("No encuentro la PR recién creada.")
+    _sync_gh_projects(plan, number, "in_review", root, run)
     return number
 
 
@@ -254,6 +275,7 @@ def merge_and_sync(plan: Plan, number: str, root: Path, run: Runner) -> None:
     """Solo con --merge: squash, borrar la rama y dejar el checkout al día."""
     if run(["gh", "pr", "merge", number, "--squash", "--delete-branch"], root)[0] != 0:
         raise PhaseError(f"No se pudo fusionar la PR #{number} (¿checks o revisiones pendientes?).")
+    _sync_gh_projects(plan, number, "done", root, run)
     (root / ACTIVE_ISSUE_REL).unlink(missing_ok=True)
     role = run([PY, _script("agent_worktree.py"), "where"], root)[1].strip()
     if role in WORKTREE_ROLES:

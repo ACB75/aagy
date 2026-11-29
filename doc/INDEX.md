@@ -1,7 +1,7 @@
 # Índice Maestro de Documentación y Gobernanza (`/doc` v2)
 
-> **Espina Dorsal Documental**: Repositorio [ACB75/aagy](https://github.com/ACB75/aagy) (`aagy` en transición a `aagy`)  
-> **Versión del Esquema**: `2.0.0` | **Última Actualización**: 2026-11-20
+> **Espina Dorsal Documental**: Repositorio [ACB75/aagy](https://github.com/ACB75/aagy)  
+> **Versión del Esquema**: `2.0.0` | **Última Actualización**: 2026-11-29
 
 ---
 
@@ -22,7 +22,8 @@
 - 🛠️ **[`doc/00-governance/MANUAL_WORKFLOW.md`](00-governance/MANUAL_WORKFLOW.md)**: Guía de paridad 1-a-1 Manual CLI $\leftrightarrow$ Plugin y puntos de entrada flexibles (`IDEAS` $\rightarrow$ `REQ` $\rightarrow$ `PLAN` $\rightarrow$ `TODO`).
 - 🛡️ **[`doc/00-governance/references/the-security-guide.md`](00-governance/references/the-security-guide.md)**: Guía de bastionado de seguridad, secretos y límites en entornos asistidos por agentes.
 - 🏛️ **[`doc/00-governance/references/google-modern-stack.md`](00-governance/references/google-modern-stack.md)**: Alineación con los 5 Pilares de Ingeniería de Google.
-- 📋 **[`doc/00-governance/templates/README.md`](00-governance/templates/README.md)**: Índice del ciclo de vida de 4 fases, [`TEMPLATE_ADR.md`](00-governance/templates/TEMPLATE_ADR.md) y [`TEMPLATE_POSTMORTEM.md`](00-governance/templates/TEMPLATE_POSTMORTEM.md).
+- 📊 **[`doc/00-governance/DAFO.md`](00-governance/DAFO.md)**: Matriz DAFO general del proyecto, mapa visual y plan estratégico CAME.
+- 📋 **[`doc/00-governance/templates/README.md`](00-governance/templates/README.md)**: Índice del ciclo de vida de 4 fases, [`TEMPLATE_ADR.md`](00-governance/templates/TEMPLATE_ADR.md), [`TEMPLATE_POSTMORTEM.md`](00-governance/templates/TEMPLATE_POSTMORTEM.md), [`TEMPLATE_DAFO_PROYECTO.md`](00-governance/templates/TEMPLATE_DAFO_PROYECTO.md) y [`TEMPLATE_DAFO_PLAN.md`](00-governance/templates/TEMPLATE_DAFO_PLAN.md).
 
 ---
 
