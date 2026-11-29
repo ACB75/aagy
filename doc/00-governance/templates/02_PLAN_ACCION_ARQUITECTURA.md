@@ -36,31 +36,42 @@ flowchart LR
 - [ ] **REFACTOR**: complejidad ≤ 15, sin literales repetidos, funciones pequeñas.
 - [ ] **VERIFY**: tests, linters, auditoría de seguridad y CI local en verde.
 
-## 4. Decisiones y costes
+## 4. Análisis DAFO de la propuesta
+
+| Dimensión | Evaluación de la propuesta | Vínculo con `DAFO.md` general |
+| :--- | :--- | :--- |
+| **Fortalezas** | `<qué capacidad aporta o reutiliza>` | `F-xx` |
+| **Debilidades** | `<complejidad, deuda o coste introducido>` | `D-xx` |
+| **Oportunidades** | `<extensibilidad o mejora habilitada>` | `O-xx` |
+| **Amenazas** | `<riesgo operativo, seguridad o dependencia>` | `A-xx` |
+
+- **Veredicto**: `GO | DEFER | REVISAR EN DAFO_PLAN` (si compiten varias alternativas, detallar en `DAFO_PLAN_<id_tarea>.md`).
+
+## 5. Decisiones y costes
 
 | Decisión | Alternativa descartada | Coste visible | Coste oculto |
 | :--- | :--- | :--- | :--- |
 | `<decisión>` | `<alternativa>` | `<tiempo, CPU, RAM>` | `<mantenimiento, acoplamiento>` |
 
-## 5. Riesgos y rollback
+## 6. Riesgos y rollback
 
 - **Riesgo**: `<escenario>`. **Mitigación**: `<contramedida>`.
 - **Rollback**: `git revert <sha-del-squash>` y, si hay datos, la migración inversa probada.
 
 <!-- aagy-extensions -->
 
-## 6. Criterios de aceptación
+## 7. Criterios de aceptación
 
 - [ ] **CA-01**: los CA del REQ tienen un test que los cubre.
 
-## 7. Paridad aagy ↔ aagy-ecc
+## 8. Paridad aagy ↔ aagy-ecc
 
 Qué ficheros se espejan (`sync_aagy_ecc.py`) y qué asimetrías hay.
 
-## 8. Preguntas abiertas
+## 9. Preguntas abiertas
 
 - **P-01**: `<pregunta>`. Por defecto: `<valor>`.
 
-## 9. Referencias
+## 10. Referencias
 
-- `REQ_<id_tarea>.md`, `<rutas, ADR, issues>`
+- `REQ_<id_tarea>.md`, `doc/00-governance/DAFO.md`, `<rutas, ADR, issues>`

@@ -99,3 +99,23 @@ def test_cli_check(tmp_path, capsys):
     (tmp_path / "MAL.md").write_text("# nada", encoding="utf-8")
     assert dt.main(["check", str(tmp_path)]) == 1
     assert "MAL.md" in capsys.readouterr().out
+
+
+def test_dafo_templates_and_plan_section(tmp_path):
+    """Las plantillas DAFO y la sección DAFO en PLAN cumplen TEMPLATE_BASE y se instancian."""
+    for name in ("TEMPLATE_DAFO_PROYECTO.md", "TEMPLATE_DAFO_PLAN.md"):
+        assert (TEMPLATES / name).is_file(), name
+        assert (ECC_TEMPLATES / name).is_file(), name
+        assert dt.check_template((TEMPLATES / name).read_text(encoding="utf-8")) == []
+
+    plan_tmpl = (TEMPLATES / "02_PLAN_ACCION_ARQUITECTURA.md").read_text(encoding="utf-8")
+    assert "Análisis DAFO de la propuesta" in plan_tmpl
+    assert dt.check_template(plan_tmpl) == []
+
+    root = _consumer(tmp_path, {"DAFO": ["ext/common.md"], "DAFO_PLAN": ["ext/common.md"]})
+    dafo_files = scaffold_lifecycle_task("feat/demo/x", root, phase="DAFO")
+    dafo_plan_files = scaffold_lifecycle_task("feat/demo/x", root, phase="DAFO_PLAN")
+    assert dafo_files and dafo_files[0].name.startswith("DAFO_")
+    assert dafo_plan_files and dafo_plan_files[0].name.startswith("DAFO_PLAN_")
+    assert "## Común" in dafo_files[0].read_text(encoding="utf-8")
+    assert dt.EXTENSION_MARKER not in dafo_plan_files[0].read_text(encoding="utf-8")
