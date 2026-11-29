@@ -48,4 +48,29 @@
   - **Paridad**: Misma configuración y hooks en `aagy` y `aagy-ecc`.
   - **Artefactos**: `scripts/py/aagy_config.py`, `scripts/py/complete_task_pr.py`, `scripts/py/hook_safety.py`, `rules/AGENTS.md`, tests unitarios.
 
+## Épica: Auditoría integral 2026-11-29 (seguridad, DOC-17, paridad y calidad)
+
+> Remediación derivada de la auditoría integral sobre el plugin, manteniendo agnosticismo estricto (`DOC-17`) y paridad entre ambos harnesses.
+
+- [ ] **Confinar `root` y `url` en el MCP del modelo local y endurecer guardrails de hooks**
+  <!-- aagy-task: id=aagy-local-mcp-y-guardrails-hooks epic=auditoria-integral-2026-11-29 issue=141 -->
+  - **Motivación**: `_effective_root()` en `local_model_mcp.py` acepta rutas fuera de `_client_roots`, `local_model.url` puede ser sobrescrito por repositorios consumidores sin validar esquema ni host, y los guardrails `agent_worktree_guard.py`, `hook_safety.py` y `local_private_guard.py` admiten elusiones (`SEC-14`, `SEC-22`).
+  - **Criterios de aceptación**: `_effective_root()` confinado a `_client_roots`/`self.root`, `local_model.url` restringido a la capa externa o variable dedicada con esquema `http`/`https`, bypass por subcadena y flags destructivos bloqueados, y tests unitarios de seguridad en verde.
+  - **Paridad**: Mismo código y cobertura entre raíz y `aagy-ecc`.
+  - **Artefactos**: `scripts/py/{local_model_mcp,local_model,agent_worktree_guard,hook_safety,local_private_guard}.py`, `scripts/py/tests/`, `aagy-ecc/`.
+
+- [ ] **Purgar fugas DOC-17 de datos locales y añadir locking y rotación al estado persistente**
+  <!-- aagy-task: id=aagy-purga-doc-17-y-locking-estado epic=auditoria-integral-2026-11-29 issue=142 -->
+  - **Motivación**: `.governance/aagy.json`, `aagy-ecc/.aagy-install.json`, ADRs, diagramas, runbooks, post-mortems, tests y `doc/STATUS.md` contienen referencias a proyectos consumidores, rutas absolutas locales, dominios privados, usuario del sistema o UUIDs de sesión; además `local_model_telemetry.py`, `backlog.py` y `self_improve.py` escriben ficheros de estado sin lock o sin rotación (`DOC-02`, `ARCH-16`, `DB-25`).
+  - **Criterios de aceptación**: `consumer_refs` trasladado a la capa de entorno externa, `.aagy-install.json` retirado del control de versiones e ignorado, documentación y tests saneados sin referencias consumidoras/locales, locking + temporales únicos en telemetría/backlog y rotación con cota para `observations.jsonl`.
+  - **Paridad**: Mismos scripts, reglas, `.gitignore` y documentación entre raíz y `aagy-ecc`.
+  - **Artefactos**: `.governance/aagy.json`, `.gitignore`, `aagy-ecc/.aagy-install.json`, `doc/**`, `scripts/py/tests/test_agent_worktree.py`, `scripts/py/{local_model_telemetry,backlog,self_improve}.py`.
+
+- [ ] **Reparar paridad `package.json`, `audit-docs.py`, índice ADR, docs de hooks y worktrees huérfanos**
+  <!-- aagy-task: id=aagy-paridad-manifiestos-audit-docs-y-limpieza epic=auditoria-integral-2026-11-29 issue=143 deps=aagy-local-mcp-y-guardrails-hooks,aagy-purga-doc-17-y-locking-estado -->
+  - **Motivación**: `package.json` sigue en `4.0.0` frente a `5.2.0`, `aagy-ecc/package.json` apunta a un `main` inexistente, `audit-docs.py` falla con la clave `projects` de `docs-map.json` v2 y escanea `.claude/worktrees/`, falta `ADR_aagy_0006` en el índice, `aagy-ecc/README.md` y `hooks/README.md` documentan scripts obsoletos u omiten hooks activos, hay 3 enlaces rotos en `done/`, 4 post-mortems plantilla vacíos, diferencias en `hooks.json`, worktrees huérfanos, hooks git sin instalar y modelos sin benchmark (`DOC-08`, `DOC-09`, `DOC-12`, `ARCH-16`, `ARCH-19`, `DOC-14`/`DOC-16`).
+  - **Criterios de aceptación**: Manifiestos y `hooks.json` alineados en `5.2.0`, `audit-docs.py` compatible con `projects` e ignorando `.claude/worktrees/`, `ADR_aagy_0006` indexado, docs y enlaces reparados, post-mortems saneados, worktrees podados, hooks git instalados, benchmark de modelos completado y chequeos en verde.
+  - **Paridad**: Paridad verificada entre raíz y `aagy-ecc` mediante `audit_plugin_parity.py`.
+  - **Artefactos**: `package.json`, `aagy-ecc/package.json`, `hooks.json`, `aagy-ecc/hooks/hooks.json`, `skills/docs-governance/scripts/audit-docs.py`, `scripts/py/workspace_audit.py`, `README.md`, `CLAUDE.md`, `aagy-ecc/README.md`, `aagy-ecc/hooks/README.md`, `doc/**`.
+
 ## Épica: Flujo GitHub Issues y Projects v2 (cerrada 2026-11-21 por agy)
