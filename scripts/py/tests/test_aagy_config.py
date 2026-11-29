@@ -141,3 +141,16 @@ def test_windows_user_env_dir_fallback(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(cfg, "_user_env_dir", lambda: str(env_root))
     assert cfg.load(tmp_path).lookup("hosts.live.name") == ("prod", cfg.LAYER_ENV)
     assert local_model.load_settings(tmp_path).tool_model == "demo:1b"
+
+
+def test_session_default_model_key_accepted_in_project_and_env(tmp_path: Path):
+    repo = _project(tmp_path, {"session": {"default_model": "pro"}})
+    env_root = _env_dir(tmp_path, {"session": {"default_model": "flash"}})
+    status, message, _ = cfg.doctor_findings(repo, {cfg.ENV_DIR_VAR: str(env_root)})
+    assert status == cfg.STATUS_PASS, message
+    assert cfg.get("session.default_model", start=repo, environ={cfg.ENV_DIR_VAR: str(env_root)}) == "pro"
+    assert cfg.get(
+        "session.default_model",
+        start=repo,
+        environ={cfg.ENV_DIR_VAR: str(env_root), "AAGY_SESSION_DEFAULT_MODEL": "flash_lite"},
+    ) == "flash_lite"

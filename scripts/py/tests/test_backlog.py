@@ -472,3 +472,20 @@ def test_cli_claim_and_done_with_gh_flag(repo: Path, monkeypatch: pytest.MonkeyP
     assert main(["--repo", str(repo), "done", "gh-63", "--agent", "agy", "--no-archive", "--gh"]) == 0
     assert any(c[:2] == ("issue", "close") and "63" in c for c in gh_calls)
 
+
+def test_cli_session_context_returns_task_and_handoff(repo: Path, capsys):
+    ctx = ctx_for(repo)
+    backlog.op_add(ctx, "Preparar sesión automática", None, "auto-sess", None, issue=99)
+    handoff_file = ctx.repo.quick_dir / "HANDOFF_auto-sess.md"
+    handoff_file.parent.mkdir(parents=True, exist_ok=True)
+    handoff_file.write_text("Falta conectar el launcher.", encoding="utf-8")
+
+    capsys.readouterr()
+    assert main(["--repo", str(repo), "--json", "session-context", "auto-sess"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["id"] == "auto-sess"
+    assert payload["title"] == "Preparar sesión automática"
+    assert payload["issue"] == 99
+    assert payload["repo_root"] == str(ctx.repo.root)
+    assert payload["handoff_note"] == "Falta conectar el launcher."
+
