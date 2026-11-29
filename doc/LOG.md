@@ -1,7 +1,15 @@
 # Registro Histórico de Decisiones y Cambios Materiales | AAGY / `aagy` Ecosystem
 
-> **Espina Dorsal de Gobernanza Documental**: [ACB75/aagy](https://github.com/ACB75/aagy) (`aagy` -> `aagy`)  
+> **Espina Dorsal de Gobernanza Documental**: [ACB75/aagy](https://github.com/ACB75/aagy)  
 > **Versión Canónica**: `5.2.0`
+
+---
+
+## 2026-11-29: Sistema DAFO, `gh_projects_sync.py`, `launch_task_session.py` y limpieza documental
+
+1. **Sistema DAFO transversal**: incorporadas [`TEMPLATE_DAFO_PROYECTO.md`](00-governance/templates/TEMPLATE_DAFO_PROYECTO.md), [`TEMPLATE_DAFO_PLAN.md`](00-governance/templates/TEMPLATE_DAFO_PLAN.md), sección `Análisis DAFO` en [`02_PLAN_ACCION_ARQUITECTURA.md`](00-governance/templates/02_PLAN_ACCION_ARQUITECTURA.md), fases `--phase DAFO|DAFO_PLAN` en [`new_lifecycle_task.py`](../scripts/py/new_lifecycle_task.py) y matriz inicial [`DAFO.md`](00-governance/DAFO.md).
+2. **Sincronización local de GitHub Projects v2 (`$0`)**: creado [`gh_projects_sync.py`](../scripts/py/gh_projects_sync.py) (espejado en `aagy-ecc`) e integrado en [`complete_task_pr.py`](../scripts/py/complete_task_pr.py) para mover ítems a `In Review` al abrir PR y a `Done` al fusionar, más reconciliación masiva (`--all`) y limpieza de referencias heredadas en `project-auto-sync.yml`.
+3. **Sesiones y saneamiento**: integrado [`launch_task_session.py`](../scripts/py/launch_task_session.py), purgados worktrees legacy, corregida fuga `consumer_refs` en `test_launch_task_session.py` y actualizados `INDEX.md`, `STATUS.md`, `rules/AGENTS.md` y `engineering-lifecycle/SKILL.md`.
 
 ---
 

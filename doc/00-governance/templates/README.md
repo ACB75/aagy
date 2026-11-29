@@ -1,7 +1,7 @@
 # Plantillas del ciclo de vida (`00-governance/templates/`)
 
 > **Flujo**: `1. Requisitos e impacto` -> `2. Plan y TDD` -> `3. Documentación y notas de versión` -> `4. Commits y PR`
-> **Entradas flexibles**: ver [`MANUAL_WORKFLOW.md`](../MANUAL_WORKFLOW.md) (`IDEAS` | `REQ` | `PLAN` | `TODO`)
+> **Entradas flexibles**: ver [`MANUAL_WORKFLOW.md`](../MANUAL_WORKFLOW.md) (`IDEAS` | `REQ` | `PLAN` | `TODO` | `DAFO` | `DAFO_PLAN`)
 
 ---
 
@@ -28,11 +28,13 @@ La fase 3 va antes que la 4 para que la documentación viaje en el mismo squash 
 | :--- | :--- |
 | [`TEMPLATE_BASE.md`](TEMPLATE_BASE.md) | Esqueleto común. |
 | [`01_TOMA_REQUISITOS_E_IMPACTO.md`](01_TOMA_REQUISITOS_E_IMPACTO.md) | Requisitos funcionales y no funcionales, impacto y retrocompatibilidad. |
-| [`02_PLAN_ACCION_ARQUITECTURA.md`](02_PLAN_ACCION_ARQUITECTURA.md) | Diseño, pasos TDD, decisiones y costes, riesgos y rollback. |
+| [`02_PLAN_ACCION_ARQUITECTURA.md`](02_PLAN_ACCION_ARQUITECTURA.md) | Diseño, pasos TDD, análisis DAFO de la propuesta, decisiones y costes, riesgos y rollback. |
 | [`03_DOCUMENTACION_Y_RELEASE_NOTES.md`](03_DOCUMENTACION_Y_RELEASE_NOTES.md) | Notas de versión y espina documental. |
 | [`04_PROPUESTA_COMMITS_PR.md`](04_PROPUESTA_COMMITS_PR.md) | Título y cuerpo del commit y la PR, revisión previa. |
 | [`TEMPLATE_ADR.md`](TEMPLATE_ADR.md) | Opciones, decisión y consecuencias. |
 | [`TEMPLATE_POSTMORTEM.md`](TEMPLATE_POSTMORTEM.md) | 5W, causa raíz y acciones (sin culpables). |
+| [`TEMPLATE_DAFO_PROYECTO.md`](TEMPLATE_DAFO_PROYECTO.md) | Matriz DAFO general por proyecto, mapa Mermaid y matriz CAME. |
+| [`TEMPLATE_DAFO_PLAN.md`](TEMPLATE_DAFO_PLAN.md) | Comparativa DAFO de propuestas de plan de acción y veredicto `GO/NO-GO`. |
 
 ## 3. Puntos de extensión
 
@@ -47,7 +49,7 @@ Un repo consumidor añade sus propias secciones sin tocar el plugin. Las declara
 }
 ```
 
-Al instanciar una plantilla, `new_lifecycle_task.py` inserta esos ficheros en el marcador `<!-- aagy-extensions -->`. Las claves son `REQ`, `PLAN`, `DOCS` y `REVIEW`, y `*` vale para todas. Las rutas que salen del repo se ignoran. [`extensions/EXAMPLE_impact_matrix.md`](extensions/EXAMPLE_impact_matrix.md) es un ejemplo genérico.
+Al instanciar una plantilla, `new_lifecycle_task.py` inserta esos ficheros en el marcador `<!-- aagy-extensions -->`. Las claves son `REQ`, `PLAN`, `DOCS`, `REVIEW`, `DAFO` y `DAFO_PLAN`, y `*` vale para todas. Las rutas que salen del repo se ignoran. [`extensions/EXAMPLE_impact_matrix.md`](extensions/EXAMPLE_impact_matrix.md) es un ejemplo genérico.
 
 Si el repo no tiene una plantilla, se usa la del plugin. En `aagy-ecc` las plantillas están en `templates/lifecycle/`, copiadas por `sync_aagy_ecc.py`.
 

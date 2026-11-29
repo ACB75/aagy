@@ -1,7 +1,7 @@
 # Estado de Salud y Métricas Operacionales | AAGY / `aagy` Ecosystem
 
 > **Repositorio**: [ACB75/aagy](https://github.com/ACB75/aagy)
-> **Versión**: `5.2.0` (`/doc` v2) | **Fecha de Auditoría**: 2026-11-25
+> **Versión**: `5.2.0` (`/doc` v2) | **Fecha de Auditoría**: 2026-11-29
 > **Estado Operativo Global**: 🟢 **SALUDABLE (VERDE)**
 
 ---
@@ -114,5 +114,5 @@ Los hooks `SessionStart` y `Stop` refrescan automáticamente `.agents/LIVE_TELEM
 
 ## 6. Backlog
 
-[`doc/06-backlog/TODO.md`](06-backlog/TODO.md) está en paridad con las issues abiertas (`backlog.py gh-sync --check`).
+[`doc/06-backlog/TODO.md`](06-backlog/TODO.md) está en paridad con las issues abiertas (`backlog.py gh-sync --check`) y los tableros de GitHub Projects v2 (`gh_projects_sync.py --all`). Matriz estratégica en [`doc/00-governance/DAFO.md`](00-governance/DAFO.md).
 Lo terminado se archiva en `doc/06-backlog/done/`. Historial de versiones en [`LOG.md`](LOG.md).

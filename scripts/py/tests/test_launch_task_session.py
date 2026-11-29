@@ -71,7 +71,7 @@ def test_build_conversation_payload_includes_context_and_project():
     task = {"id": "task-12", "title": "Implementar login", "branch": "feat/api/task-12", "issue": 42, "epic": "auth"}
     payload = lts.build_conversation_payload(
         task,
-        repo_path="c:/Workspace/projects/api",
+        repo_path="/tmp/projects/api",
         model="pro",
         project_id="proj-123",
         handoff_note="Falta añadir tests de integración.",
@@ -82,7 +82,7 @@ def test_build_conversation_payload_includes_context_and_project():
     assert "aagy-task" in payload["tags"]
     prompt_text = payload["prompt"][0]["text"]
     assert "task-12" in prompt_text
-    assert "c:/Workspace/projects/api" in prompt_text
+    assert "/tmp/projects/api" in prompt_text
     assert "feat/api/task-12" in prompt_text
     assert "Falta añadir tests de integración." in prompt_text
 
