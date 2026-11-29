@@ -102,6 +102,16 @@
   "aagy-private-guard": {
     "PreToolUse": [
       {
+        "matcher": "read_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/local_private_guard.py\" --format agy",
+            "timeout": 5
+          }
+        ]
+      },
+      {
         "matcher": "view_file",
         "hooks": [
           {
@@ -186,6 +196,20 @@
           {
             "type": "command",
             "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/live_status.py\" --hook --event stop --agent agy",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "aagy-local-telemetry": {
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/local_model_telemetry.py\" --flush --quiet",
             "timeout": 5
           }
         ]

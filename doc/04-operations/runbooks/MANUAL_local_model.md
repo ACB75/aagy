@@ -1,6 +1,7 @@
 # Manual: Modelo Local con Ollama (`MANUAL_local_model.md`)
 
-> **Motor**: [`local_model.py`](../../../scripts/py/local_model.py)
+> **Motor**: [`local_model.py`](../../../scripts/py/local_model.py) | [`local_model_telemetry.py`](../../../scripts/py/local_model_telemetry.py)
+> **Gobernanza**: [`LOCAL_LLM_GOVERNANCE.md`](../../00-governance/LOCAL_LLM_GOVERNANCE.md)
 > **Claude Code**: `/aagy-local` | **Antigravity**: skill `aagy-local` | **Doctor**: DOC-16
 
 ---
@@ -13,9 +14,9 @@ locales. Sin Ollama todo sigue igual: el modo `auto` se queda en `off`.
 
 | Modo | Qué pasa |
 | :--- | :--- |
-| `auto` (por defecto) | Si Ollama responde y tiene el modelo de herramienta, el servidor MCP `aagy-local` expone `local_status` y `local_run`. Si no, no expone nada. |
-| `off` | El servidor no expone herramientas. |
-| `tool` | Como `auto`, pero forzado: DOC-16 falla si Ollama no responde. |
+| `auto` (por defecto) | Expone `local_status` para diagnóstico; si Ollama responde y tiene `local_model.tool`, expone también `local_run`. |
+| `off` | El servidor no expone herramientas (`tools: []`) y `call_tool` rechaza `local_run`. |
+| `tool` | Como `auto`, pero forzado: DOC-16 falla si Ollama no responde y `SessionStart` avisa en Claude Code. |
 | `only` | Sesión sin modelo en la nube (sección 4). |
 
 ## 2. Configuración
@@ -55,7 +56,29 @@ en una terminal. Con Ollama y el modelo de herramienta descargado, el modo `auto
 más pasos; `local_model.py off` lo apaga.
 
 Tareas propias: `local_model.tasks` añade una tarea (`instruction`, `params`,
-`format` `text` o `json`, `max_chars`) o quita una con `null`.
+`format` `text` o `json`, `max_chars`) o quita una con `null`. En `format="json"`, `run_task` valida JSON y reintenta una vez si falla.
+
+Registro y *session sink* (`.git/aagy-local/sessions/<session_id>.json`):
+
+```json
+{
+  "local_model": {
+    "private_policy": "ask",
+    "log_redact_private": true,
+    "session_log_max_files": 50,
+    "session_sink": {
+      "enabled": false,
+      "url": "http://127.0.0.1:8080/api/v1/sessions/import",
+      "token_env": "SINK_TOKEN",
+      "timeout_s": 3.0,
+      "source": "aagy-local"
+    }
+  }
+}
+```
+
+- Con `log_redact_private: true` (por defecto), los prompts/respuestas procedentes de `private_globs` se redactan como `[REDACTED: private_glob]` conservando las métricas `analytics`.
+- El *session sink* envía `POST` fail-open (`{"sessionId", "title", "source", "rawJson"}`) tras cada `local_run` y como respaldo en el hook `Stop` (`local_model_telemetry.py --flush --quiet`).
 
 ## 3. Uso diario
 
@@ -63,15 +86,15 @@ Tareas propias: `local_model.tasks` añade una tarea (`instruction`, `params`,
 python scripts/py/local_model.py status        # modo pedido y efectivo
 python scripts/py/local_model.py on|off|auto   # guarda local_model.mode
 python scripts/py/local_model.py bench         # precisión y tokens/s
-python scripts/py/local_model.py usage         # llamadas registradas, sin contenido
-python scripts/py/local_model.py register-agy  # registra el servidor en Antigravity
+python scripts/py/local_model.py usage         # resumen de usage.jsonl y sesiones .json
+python scripts/py/local_model.py register-agy  # registra el servidor en Antigravity (usa sys.executable)
 python scripts/py/local_model.py setup ...     # configura la máquina (sección 2)
 ```
 
+En Antigravity, `install.ps1` / `install.sh` (`-Target agy`) registran `aagy-local` automáticamente de forma idempotente (salvo `-NoRegisterMcp` / `AAGY_NO_REGISTER_MCP=1`). Tanto `local_status` como `local_run` admiten el parámetro opcional `root` (y `roots/list`) para resolver `.governance/aagy.json` y `paths` del repositorio activo.
 En Claude Code, `aagy-ecc` registra el servidor en su `.mcp.json`. Los ficheros de
-`local_model.private_globs` pasan por la guarda `local_private_guard.py`: Claude Code
-pregunta antes de leerlos (`ask`) y Antigravity también (`force_ask`, que no se salta con un "Always Allow"
-guardado). En los dos casos el motivo propone `local_run` con `paths`.
+`local_model.private_globs` (incluidos globs `**`) pasan por la guarda `local_private_guard.py`: Claude Code
+pregunta antes de leerlos (`ask` sobre `Read|Edit|MultiEdit|Write|NotebookEdit`) y Antigravity también (`force_ask` sobre `read_file|view_file|edit_file|write_file`), o bloquea con `deny` si `private_policy="block"`. En los dos casos el motivo propone `local_run` con `paths`.
 
 ## 4. Modo solo local
 

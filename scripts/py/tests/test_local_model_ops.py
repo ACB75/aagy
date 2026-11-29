@@ -135,3 +135,75 @@ def test_session_start_only_mode(monkeypatch: pytest.MonkeyPatch, capsys: pytest
     assert ssr.main() == 0
     out = json.loads(capsys.readouterr().out)
     assert "MODO SOLO LOCAL" in out["hookSpecificOutput"]["additionalContext"]
+
+
+def test_guard_covers_read_file_notebook_edit_and_block_policy(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AAGY_OLLAMA_URL", _dead_url())
+    _private_repo(repo)
+
+    # read_file en Antigravity usa Path
+    agy_read = {"toolCall": {"args": {"Path": str(repo / "secrets" / "a.txt")}}, "cwd": str(repo)}
+    assert guard.handle(agy_read, guard.FMT_AGY)["decision"] == "force_ask"
+
+    # NotebookEdit en Claude Code
+    nb_claude = {"tool_name": "NotebookEdit", "tool_input": {"notebook_path": "secrets/nb.ipynb"}, "cwd": str(repo)}
+    assert guard.handle(nb_claude, guard.FMT_CLAUDE)["hookSpecificOutput"]["permissionDecision"] == "ask"
+
+    # Política block -> deny en ambos formatos
+    (repo / ".governance" / "aagy.json").write_text(
+        json.dumps({"local_model": {"private_globs": ["secrets/**"], "private_policy": "block"}}),
+        encoding="utf-8",
+    )
+    assert guard.handle(agy_read, guard.FMT_AGY)["decision"] == "deny"
+    assert guard.handle(nb_claude, guard.FMT_CLAUDE)["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+def test_doctor_validates_session_sink_and_reports_sessions(repo: Path, ollama: str) -> None:
+    (repo / "a.py").write_text("print('x')\n", encoding="utf-8")
+    settings = lm.load_settings(repo, _env(ollama))
+    ops.save_bench([ops.bench_model(settings, MODEL, repo)], ops.bench_path(settings, repo))
+
+    (repo / ".governance").mkdir(exist_ok=True)
+    (repo / ".governance" / "aagy.json").write_text(
+        json.dumps({"local_model": {"session_sink": {"enabled": True, "url": "ftp://bad"}}}),
+        encoding="utf-8",
+    )
+    status, message, _e, _m = ops.doctor_findings(repo, True, _env(ollama))
+    assert status == ops.STATUS_WARN and "session_sink" in message
+
+    (repo / ".governance" / "aagy.json").write_text(
+        json.dumps({"local_model": {"session_sink": {"enabled": True, "url": "http://127.0.0.1:8080/import"}}}),
+        encoding="utf-8",
+    )
+    status_ok, _m_ok, evidence, _miss = ops.doctor_findings(repo, True, _env(ollama))
+    assert status_ok == ops.STATUS_PASS
+    assert any("Sesiones .json" in line for line in evidence)
+
+
+def test_session_start_warns_broken_env_dir(repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    hooks = _REPO_ROOT / "aagy-ecc" / "scripts" / "hooks"
+    if str(hooks) not in sys.path:
+        sys.path.insert(0, str(hooks))
+    import session_start_rules as ssr
+
+    monkeypatch.setenv("AAGY_ENV_DIR", str(tmp_path / "no-existe"))
+    notice = ssr.local_model_notice(str(repo))
+    assert "AAGY_ENV_DIR" in notice and "\n" not in notice
+
+
+def test_run_task_writes_redacted_session_json_and_usage_jsonl(repo: Path, ollama: str) -> None:
+    _private_repo(repo)
+    secret_file = repo / "secrets" / "cred.txt"
+    secret_file.parent.mkdir(parents=True)
+    secret_file.write_text("secreto-super-confidencial", encoding="utf-8")
+
+    settings = lm.load_settings(repo, _env(ollama, AAGY_LOCAL_SESSION_ID="sess-integ"))
+    res = lm.run_task(settings, {"task": "summarize", "paths": ["secrets/cred.txt"]}, repo)
+    assert "error" not in res
+    assert lm.usage_summary(repo)["calls"] == 1
+    session_file = repo / ".git" / "aagy-local" / "sessions" / "sess-integ.json"
+    assert session_file.is_file()
+    raw = session_file.read_text(encoding="utf-8")
+    assert "secreto-super-confidencial" not in raw
+    data = json.loads(raw)
+    assert data["prompts"][0]["private_redacted"] is True

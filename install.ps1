@@ -32,7 +32,9 @@ param(
 
     [string]$Destination,
 
-    [switch]$NoPlugin
+    [switch]$NoPlugin,
+
+    [switch]$NoRegisterMcp
 )
 
 $ErrorActionPreference = "Stop"
@@ -97,6 +99,13 @@ switch ($Target) {
         $syncScript = Join-Path $ScriptRoot "scripts\ps1\aagy-sync.ps1"
         $phase = if ($Profile -eq "full") { "all" } else { "generic" }
         pwsh -NoProfile -File $syncScript -Phase $phase -Clean
+        if (-not $NoRegisterMcp) {
+            $localScript = Join-Path $Destination "scripts\py\local_model.py"
+            if (Test-Path $localScript) {
+                python $localScript register-agy
+                if ($LASTEXITCODE -ne 0) { Write-Warning "No se pudo registrar aagy-local en mcp_config.json." }
+            }
+        }
         Write-Host "[✓] Plugin aagy instalado en Antigravity bajo perfil '$Profile'." -ForegroundColor Green
     }
 }
