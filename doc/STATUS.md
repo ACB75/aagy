@@ -1,7 +1,7 @@
 # Estado de Salud y Métricas Operacionales | AAGY / `aagy` Ecosystem
 
 > **Repositorio**: [ACB75/aagy](https://github.com/ACB75/aagy)
-> **Versión**: `5.2.0` (`/doc` v2) | **Fecha de Auditoría**: 2026-11-29
+> **Versión**: `5.2.0` (`/doc` v2) | **Fecha de Auditoría**: 2026-12-02
 > **Estado Operativo Global**: 🟢 **SALUDABLE (VERDE)**
 
 ---
@@ -14,7 +14,7 @@ activas: el presupuesto es 0 $ ([`MANUAL_ci_local.md`](04-operations/runbooks/MA
 | Paso de `ci_local.py` | Qué comprueba | Estado |
 | :--- | :--- | :---: |
 | `markdownlint` | `.markdownlint.json` en todo el repo | ✅ |
-| `pytest` | 475 tests de `scripts/py/tests/` | ✅ |
+| `pytest` | 524 tests de `scripts/py/tests/` | ✅ |
 | `workspace_audit` | Presupuesto de reglas, `docs-map.json`, descripciones ≤ 200 caracteres, esqueleto de workflows, `consumer_refs` | ✅ |
 | `sonar` | Reglas locales tipo SonarQube (`S1192`, `S3776`, `S108`...) | ✅ |
 | `security` | Secretos e inyecciones de comandos | ✅ |
@@ -47,7 +47,7 @@ Detalle en [`MANUAL_scripts_and_token_optimization.md`](04-operations/runbooks/M
 | Skills | 166 en `skills/` | 14 en núcleo (`generic`); packs opcionales: `angular`, `extras`, `go`, `java-spring`, `network-infra`, `python`, `shared` |
 | Subagentes | 47 en `agents/` | 12 en núcleo (`generic`); resto distribuido en `packs/` |
 | Comandos slash | Equivalentes por skill (sin `commands/`) | 28 en `aagy-ecc/commands/` |
-| Reglas Tier 1 | `rules/AGENTS.md` (7,289 bytes, ~1,919 tokens) | Inyección condensada en `SessionStart` (≤ 2 KB) |
+| Reglas Tier 1 | `rules/AGENTS.md` (7,706 bytes, ~2,028 tokens) | Inyección condensada en `SessionStart` (≤ 2 KB) |
 | Hooks activos | `PostToolUse`, `PreToolUse`, `SessionStart`, `Stop` | `Notification`, `PostToolUse`, `PreCompact`, `PreToolUse`, `SessionEnd`, `SessionStart`, `Stop` |
 <!-- aagy-live-catalog:end -->
 

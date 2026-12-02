@@ -267,6 +267,11 @@ def _check_paid_skills(repo_root: Path, discrepancies: List[str]) -> None:
 # MANUAL_aagy_ecc_parity_and_migration.md): se cubren con Stop + TTL y con `claim`. Notification
 # (avisos de permiso) lo suple la status line del CLI de Antigravity (MANUAL_ui.md §4.1).
 HOOK_ASYMMETRY_EVENTS = frozenset({"PreCompact", "SessionEnd", "Notification"})
+# Asimetría de intérprete (#143, P-07): aagy-ecc usa `P=$(command -v python || command -v python3)`
+# porque Claude Code lanza los hooks en un shell POSIX (Git Bash en Windows). Antigravity no garantiza
+# ese shell en Windows, así que el hooks.json raíz mantiene `python` a secas hasta validarlo en #122.
+AGY_HOOK_INTERPRETER = "python "
+_POSIX_SUBSHELL = "$("
 AGY_PLUGIN_ROOT_REF = "${AAGY_PLUGIN_ROOT}/"
 FILE_HOOKS = "hooks.json"
 DIR_SCRIPTS_PREFIX = "scripts/"
@@ -284,6 +289,17 @@ def hook_coverage(repo_root: Path) -> Tuple[Dict[str, Set[str]], Dict[str, Set[s
     return agy, ecc
 
 
+def _agy_hook_commands(repo_root: Path) -> List[str]:
+    commands: List[str] = []
+    for group in (_load_json_file(repo_root / FILE_HOOKS) or {}).values():
+        for entries in (group.values() if isinstance(group, dict) else ()):
+            for entry in entries if isinstance(entries, list) else ():
+                for hook in (entry.get("hooks") or []) if isinstance(entry, dict) else ():
+                    if isinstance(hook, dict) and isinstance(hook.get("command"), str):
+                        commands.append(hook["command"])
+    return commands
+
+
 def _check_hook_parity(repo_root: Path, discrepancies: List[str]) -> None:
     """RF-11: mismos momentos y mismos motores Python en los dos plugins, salvo la asimetría declarada."""
     agy, ecc = hook_coverage(repo_root)
@@ -295,6 +311,9 @@ def _check_hook_parity(repo_root: Path, discrepancies: List[str]) -> None:
     for event in sorted(shared & set(agy)):
         if agy[event] != ecc[event]:
             discrepancies.append(f"Hooks '{event}' con motores distintos: aagy={sorted(agy[event])}, aagy-ecc={sorted(ecc[event])}.")
+    for command in _agy_hook_commands(repo_root):
+        if not command.startswith(AGY_HOOK_INTERPRETER) or _POSIX_SUBSHELL in command:
+            discrepancies.append(f"hooks.json debe lanzar '{AGY_HOOK_INTERPRETER.strip()}' sin sintaxis POSIX: {command[:80]}")
     agy_file = repo_root / FILE_HOOKS
     raw = agy_file.read_text(encoding="utf-8") if agy_file.is_file() else ""
     if DIR_SCRIPTS_PREFIX in raw.replace(AGY_PLUGIN_ROOT_REF + DIR_SCRIPTS_PREFIX, ""):

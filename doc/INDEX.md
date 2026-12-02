@@ -81,8 +81,8 @@
 
 ## 7. Post-Mortems SRE 5W (`doc/05-post-mortems/`)
 
-- 🩺 **[`PM_fix_scripts_install_dir_creation_20261120_203232.md`](05-post-mortems/PM_fix_scripts_install_dir_creation_20261120_203232.md)**: Incidente de creación de directorio destino en instalador `install.ps1`.
 - 🦙 **[`PM_fix_aagy_local_model_env_fallback_20261125_220641.md`](05-post-mortems/PM_fix_aagy_local_model_env_fallback_20261125_220641.md)**: Incidente de propagación de `AAGY_ENV_DIR` (fallback `HKCU\Environment`) en `local_model.py` y `aagy_statusline.py`.
+- 🗄️ **[`doc/05-post-mortems/archive/`](05-post-mortems/archive/README.md)**: post-mortems generados que quedaron como plantilla sin rellenar (4).
 - 📄 **Plantilla Canónica**: [`doc/00-governance/templates/TEMPLATE_POSTMORTEM.md`](00-governance/templates/TEMPLATE_POSTMORTEM.md).
 
 ---
@@ -96,5 +96,6 @@
 - 🤝 **[`MANUAL_shared_backlog.md`](04-operations/runbooks/MANUAL_shared_backlog.md)**: Backlog compartido entre Claude Code y Antigravity (`backlog.py`).
 - 🦙 **[`MANUAL_local_model.md`](04-operations/runbooks/MANUAL_local_model.md)**: Modelo local con Ollama (`local_model.py`, servidor MCP `aagy-local`, modo solo local y autocompletado).
 - 💶 **[`MANUAL_ci_local.md`](04-operations/runbooks/MANUAL_ci_local.md)**: CI local en `pre-push`, Actions opcionales apagadas y presupuesto 0 $ (`ci_local.py`).
+- 🧰 **[`MANUAL_local_maintenance.md`](04-operations/runbooks/MANUAL_local_maintenance.md)**: Checklist de la máquina de desarrollo fuera de los PR (podar los worktrees temporales de Claude Code, instalar git hooks, `local_model.py bench`).
 - 🖥️ **[`MANUAL_ui.md`](04-operations/runbooks/MANUAL_ui.md)**: UI de Claude Code y Antigravity (status line, avisos de escritorio, `ccusage` opcional y extensiones de VS Code).
 - 🗄️ **[`doc/06-backlog/done/`](06-backlog/done/TODO_Ejecutar_optimizacion_maxima_de_tokens_purgar_archivos_no_us_20261120_215458.md)**: Histórico inmutable de tareas completadas y archivadas.

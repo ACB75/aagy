@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-02: Manifiestos, auditoría documental y hooks alineados (#143)
+
+1. **Manifiestos**: `package.json` raíz en `5.2.0` y `aagy-ecc/package.json` sin el `main` que apuntaba a un `CLAUDE.md` inexistente.
+2. **Hooks**: `hooks.json` (Antigravity) mantiene `python` a secas (asimetría declarada y comprobada en [`audit_plugin_parity.py`](../scripts/py/audit_plugin_parity.py) hasta validarla en #122) e sube a 30 s el timeout del linter; los `PreToolUse` siguen en 5 s y el reciclado de worktrees se queda en 30 s, el máximo que admite `security_audit.py`.
+3. **`audit-docs.py --scope full` en verde**: ignora `.claude/worktrees/`, no toma los nombres de rama por rutas, `ADR-0006` indexado y 7 enlaces rotos reparados.
+4. **Post-mortems**: los 4 que seguían siendo la plantilla pasan a [`05-post-mortems/archive/`](05-post-mortems/archive/README.md) y `workspace_audit.py` avisa de los nuevos sin rellenar. Las operaciones de la máquina de desarrollo van a [`MANUAL_local_maintenance.md`](04-operations/runbooks/MANUAL_local_maintenance.md).
+
+---
+
 ## 2026-11-29: Sistema DAFO, `gh_projects_sync.py`, `launch_task_session.py` y limpieza documental
 
 1. **Sistema DAFO transversal**: incorporadas [`TEMPLATE_DAFO_PROYECTO.md`](00-governance/templates/TEMPLATE_DAFO_PROYECTO.md), [`TEMPLATE_DAFO_PLAN.md`](00-governance/templates/TEMPLATE_DAFO_PLAN.md), sección `Análisis DAFO` en [`02_PLAN_ACCION_ARQUITECTURA.md`](00-governance/templates/02_PLAN_ACCION_ARQUITECTURA.md), fases `--phase DAFO|DAFO_PLAN` en [`new_lifecycle_task.py`](../scripts/py/new_lifecycle_task.py) y matriz inicial [`DAFO.md`](00-governance/DAFO.md).
