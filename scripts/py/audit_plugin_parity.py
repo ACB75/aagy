@@ -289,15 +289,13 @@ def hook_coverage(repo_root: Path) -> Tuple[Dict[str, Set[str]], Dict[str, Set[s
     return agy, ecc
 
 
+_HOOK_COMMAND = re.compile(r'"command":\s*("(?:[^"\\]|\\.)*")')
+
+
 def _agy_hook_commands(repo_root: Path) -> List[str]:
-    commands: List[str] = []
-    for group in (_load_json_file(repo_root / FILE_HOOKS) or {}).values():
-        for entries in (group.values() if isinstance(group, dict) else ()):
-            for entry in entries if isinstance(entries, list) else ():
-                for hook in (entry.get("hooks") or []) if isinstance(entry, dict) else ():
-                    if isinstance(hook, dict) and isinstance(hook.get("command"), str):
-                        commands.append(hook["command"])
-    return commands
+    """Todos los `command` del hooks.json raíz (misma técnica que hook_coverage: JSON serializado)."""
+    raw = json.dumps(_load_json_file(repo_root / FILE_HOOKS) or {})
+    return [json.loads(match) for match in _HOOK_COMMAND.findall(raw)]
 
 
 def _check_hook_parity(repo_root: Path, discrepancies: List[str]) -> None:
