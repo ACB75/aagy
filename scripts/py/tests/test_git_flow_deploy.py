@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -14,6 +15,9 @@ import pytest
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 _PS_SCRIPT = _REPO_ROOT / "scripts" / "ps1" / "git-flow-helper.ps1"
 _SH_SCRIPT = _REPO_ROOT / "scripts" / "sh" / "git-flow-helper.sh"
+# Sin pwsh (contenedores Linux) estos casos salen SKIP, no FAIL: en Windows el recuento de SKIP
+# debe bajar (#122, CA-04).
+requires_pwsh = pytest.mark.skipif(shutil.which("pwsh") is None, reason="necesita pwsh")
 _HOSTS = {"AAGY_HOSTS_SANDBOX": "host-sandbox", "AAGY_HOSTS_LIVE": "host-live"}
 
 
@@ -25,6 +29,7 @@ def _env(with_hosts: bool = True) -> dict:
     return env
 
 
+@requires_pwsh
 def test_dry_run_sandbox_promotion() -> None:
     """Verifica ejecucion en modo -DryRun para promocion a entorno sandbox."""
     proc = subprocess.run(
@@ -52,6 +57,7 @@ def test_dry_run_sandbox_promotion() -> None:
     assert "host-sandbox" in proc.stdout
 
 
+@requires_pwsh
 def test_dry_run_live_promotion() -> None:
     """Verifica ejecucion en modo -DryRun para promocion a entorno live."""
     proc = subprocess.run(
@@ -80,6 +86,7 @@ def test_dry_run_live_promotion() -> None:
     assert "host-live" in proc.stdout
 
 
+@requires_pwsh
 def test_deploy_without_tag_throws() -> None:
     """Verifica que la promocion con -Deploy sin -Tag arroje error."""
     proc = subprocess.run(
@@ -103,7 +110,10 @@ def test_deploy_without_tag_throws() -> None:
 
 def test_deploy_without_declared_host_stops_and_explains() -> None:
     """Sin hosts.sandbox en la configuración no hay valor por defecto: para y dice qué falta."""
-    for cmd in (["pwsh", "-NoProfile", "-File", str(_PS_SCRIPT)], ["sh", str(_SH_SCRIPT)]):
+    cmds = [["sh", str(_SH_SCRIPT)]]
+    if shutil.which("pwsh"):
+        cmds.insert(0, ["pwsh", "-NoProfile", "-File", str(_PS_SCRIPT)])
+    for cmd in cmds:
         proc = subprocess.run([*cmd, "-Action", "promote", "-Tag", "v9.9.9-sandbox", "-Deploy", "-DryRun"],
                               capture_output=True, text=True, check=False, env=_env(with_hosts=False))
         assert proc.returncode != 0

@@ -1,9 +1,12 @@
 """RF-16: sincronización con lista de ficheros y hashes (install_manifest.py apply)."""
 
 import json
+import shutil
 from pathlib import Path
 import subprocess
 import sys
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -103,6 +106,8 @@ def test_sh_sync_hard_dry_run_and_parity_with_ps1(tmp_path):
     out = subprocess.run(["bash", str(sh), "generic", str(dest), "--hard", "--dry-run"],
                          capture_output=True, text=True, check=False).stdout
     assert "[dry-run] [=]" in out and "0 a copiar, 0 a borrar" in out
+    if shutil.which("pwsh") is None:
+        pytest.skip("paridad con aagy-sync.ps1: necesita pwsh (#122, CA-04)")
     home = tmp_path / "home"
     ps1 = REPO_ROOT / "scripts" / "ps1" / "aagy-sync.ps1"
     res = subprocess.run(["pwsh", "-NoProfile", "-File", str(ps1), "-Phase", "generic"],

@@ -1,7 +1,7 @@
 # Manual: UI de Claude Code y Antigravity (`MANUAL_ui.md`)
 
 > **Motor**: [`aagy_ui.py`](../../../scripts/py/aagy_ui.py), [`aagy_statusline.py`](../../../scripts/py/aagy_statusline.py), [`aagy_notify.py`](../../../scripts/py/aagy_notify.py)
-> **Claude Code**: `/aagy-ui` | **Antigravity**: skill `aagy-ui` | **Issues**: #116, #123, #124
+> **Claude Code**: `/aagy-ui` | **Antigravity**: skill `aagy-ui` | **Issues**: #116, #122, #123, #124
 
 ---
 
@@ -151,7 +151,86 @@ python scripts/py/aagy_ui.py vscode --apply  # las añade a .vscode/extensions.j
 `--apply` añade sin quitar nada. Si `extensions.json` tiene comentarios, no lo toca y te deja el bloque para copiar.
 El editor ofrece instalarlas al abrir el repo; nada se instala solo.
 
-## 8. Rollback
+## 8. Validación en Windows 11 (#122)
+
+Pasos para validar la UI y los hooks en un equipo Windows real. Se hacen después de #143, para validar de una vez
+la invocación de Python de los dos `hooks.json`. Marca cada CA en el issue con la salida que veas.
+
+### 8.1. Antes de empezar: Python real, no el alias de la Store
+
+En Windows 11, `python` puede ser el alias de `%LOCALAPPDATA%\Microsoft\WindowsApps\python.exe`. Si no hay un
+Python instalado detrás, no ejecuta nada: abre la Store o sale con 9009. Los hooks de `aagy-ecc` resuelven
+`command -v python` antes que `python3`, y los de Antigravity llaman a `python`, así que con ese alias **los hooks
+no corren y no avisan**: el safety gate queda apagado sin que se note.
+
+```powershell
+where.exe python                                   # la primera línea debe ser una instalación real
+python -c "import sys; print(sys.executable)"      # debe imprimir una ruta, no abrir la Store
+```
+
+Si la primera ruta de `where.exe` está en `WindowsApps` y el segundo comando falla, instala Python (python.org o
+`winget install Python.Python.3.13`) o desactiva los alias en *Configuración > Aplicaciones > Configuración
+avanzada de aplicaciones > Alias de ejecución de aplicaciones* (`python.exe` y `python3.exe`). El Python de la Store
+instalado de verdad sí sirve: responde y el doctor lo da por bueno. `/aagy-ecc-doctor --only DOC-10` y
+`aagy-doctor --only DOC-10` hacen la misma comprobación (`doctor_core.is_windows_store_stub`).
+
+### 8.2. Criterios
+
+| CA | Cómo se valida | Resultado esperado |
+| :--- | :--- | :--- |
+| CA-01 | `python scripts/py/aagy_ui.py statusline on` y una respuesta de Claude Code | La línea de la sección 2 (modelo, rama, contexto, coste, modo local, tarea) |
+| CA-02 | `$env:AAGY_UI_NOTIFY='on'` y el comando de abajo según el shell; luego una acción que pida permiso | Un toast con «prueba» y otro del hook `Notification` |
+| CA-03 | Reinstalar el plugin (sección 8.3) y abrir una sesión nueva | `aagy_ui.py repair` corrige la ruta de `statusLine` en `~/.claude/settings.json` |
+| CA-04 | `python scripts/py/ci_local.py run` | Verde y **sin** los SKIP «necesita pwsh» (ver abajo) |
+| CA-05 | En Antigravity, `/aagy-ui` y un turno de más de `ui.notify_min_s` | Estado en una línea y aviso de `Stop` |
+| CA-06 | `python scripts/py/aagy_ui.py statusline on --harness agy` y el CLI de Antigravity | La misma línea, con `cmd /c` |
+| CA-07 | Sección 7 de [MANUAL_aagy_doctor.md](MANUAL_aagy_doctor.md) | Documentado |
+| #143 | Sección 8.4 | Los hooks de Antigravity corren con `python` en Windows |
+
+CA-02 depende del shell. En PowerShell, `echo {"message":"prueba"}` es un *scriptblock* y no manda JSON válido:
+
+```powershell
+'{"message":"prueba"}' | python scripts/py/aagy_notify.py --event notification   # PowerShell
+```
+
+```bat
+echo {"message":"prueba"} | python scripts/py/aagy_notify.py --event notification
+```
+
+El segundo es para `cmd`. En Git Bash, `echo '{"message":"prueba"}' | ...` como en la sección 4.1.
+
+CA-04: `ci_local.py` pasa `-rs` a pytest, que lista cada SKIP con su motivo. Sin `pwsh` (contenedores Linux) salen
+4 SKIP «necesita pwsh»: 3 de `test_git_flow_deploy.py` y la parte de paridad con `aagy-sync.ps1` de
+`test_hard_sync.py`. En Windows con `pwsh` deben ejecutarse, así que ese recuento tiene que bajar a 0. Un verde con
+esos 4 SKIP no valida la CA-04.
+
+### 8.3. Reinstalar el plugin de Claude Code
+
+Desde una terminal **fuera** de Claude Code (una sesión con hooks rotos no puede ejecutar nada):
+
+```powershell
+claude plugin uninstall aagy-ecc@aagy-ecc
+pwsh -NoProfile -File install.ps1 -Target aagy-ecc
+```
+
+`claude plugin update` no refresca la caché de un plugin de marketplace local aunque cambien los ficheros: hace
+falta desinstalar e instalar.
+
+### 8.4. Hooks de Antigravity con `python` (#143)
+
+El `hooks.json` raíz llama a `python "${AAGY_PLUGIN_ROOT}/scripts/py/<hook>.py"`, sin la alternativa `python3` de
+`aagy-ecc` (asimetría P-07 del REQ de parcheo). Hay que comprobar que Antigravity en Windows los ejecuta:
+
+1. Haz la comprobación de la sección 8.1 en la misma cuenta con la que corre Antigravity.
+2. Pide al agente de Antigravity que ejecute `git checkout -b prueba-sin-formato`. El hook `PreToolUse`
+   (`hook_safety.py`) lo tiene que denegar por el nombre de rama. Si el comando se ejecuta, los hooks no corren:
+   revisa el `python` que ve Antigravity (variable `PATH` del proceso, no la de tu terminal). Todos los hooks
+   de agy usan el mismo `python`, así que esta prueba vale para `PostToolUse` y `Stop`.
+
+Anota en el issue el resultado y la salida de `where.exe python`. Si falla, la decisión P-07 (mantener `python`)
+se revisa en #143.
+
+## 9. Rollback
 
 `python scripts/py/aagy_ui.py statusline off` y `AAGY_UI_NOTIFY=off`. Para quitarlo del todo, `git revert` del
 squash y reinstalar el plugin.

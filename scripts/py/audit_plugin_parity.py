@@ -301,6 +301,20 @@ def _check_hook_parity(repo_root: Path, discrepancies: List[str]) -> None:
         discrepancies.append(f"hooks.json usa rutas relativas: usa '{AGY_PLUGIN_ROOT_REF}scripts/py/...'.")
 
 
+AGY_ROOT_REF = re.compile(r"\$\{AAGY_PLUGIN_ROOT\}/([A-Za-z0-9_./-]+)")
+
+
+def _check_agy_hook_targets(repo_root: Path, discrepancies: List[str]) -> None:
+    """H-13 (#122): cada script de hooks.json (raíz) debe existir. Un hook que apunta a un script borrado
+    hace que Python salga con 2, que en PreToolUse se lee como bloqueo: deja la sesión sin comandos."""
+    agy_file = repo_root / FILE_HOOKS
+    if not agy_file.is_file():
+        return
+    for rel in sorted(set(AGY_ROOT_REF.findall(agy_file.read_text(encoding="utf-8")))):
+        if not (repo_root / rel).is_file():
+            discrepancies.append(f"hooks.json referencia '{rel}', que no existe en el plugin aagy.")
+
+
 def _check_workflow_skeleton(repo_root: Path, discrepancies: List[str]) -> None:
     """RF-05/RF-06: todos los workflows (propios y heredados) cumplen el esqueleto común."""
     for item in workflow_skeleton.audit(repo_root):
@@ -335,6 +349,7 @@ def audit_parity(repo_root: Path) -> ParityAuditResult:
     _check_paid_skills(repo_root, discrepancies)
     _check_workflow_skeleton(repo_root, discrepancies)
     _check_hook_parity(repo_root, discrepancies)
+    _check_agy_hook_targets(repo_root, discrepancies)
     _check_consumer_refs(repo_root, discrepancies)
 
     root_skills_count = _count_dirs(repo_root / DIR_SKILLS)
