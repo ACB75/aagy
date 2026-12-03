@@ -149,5 +149,5 @@ nueva y ejecuta `/aagy-ecc-doctor`.
 
 **Prevención**: `audit_plugin_parity.py` falla si un script referenciado en `aagy-ecc/hooks/hooks.json` o en el
 `hooks.json` raíz no existe, así que un renombrado no llega a `main` con los hooks rotos. Lo que no evita es que una
-caché antigua siga apuntando a nombres viejos: para eso está el despachador único de hooks con nombre estable
-(REQ de parcheo, P-03).
+caché antigua siga apuntando a nombres viejos. Desde #156, `PreToolUse` pasa por un único despachador con nombre
+estable (`hook_pretool.py`, P-03 del REQ de parcheo): los guardas que se renombren por dentro ya no rompen la caché.

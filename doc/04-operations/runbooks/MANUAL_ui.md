@@ -223,7 +223,7 @@ El `hooks.json` raíz llama a `python "${AAGY_PLUGIN_ROOT}/scripts/py/<hook>.py"
 
 1. Haz la comprobación de la sección 8.1 en la misma cuenta con la que corre Antigravity.
 2. Pide al agente de Antigravity que ejecute `git checkout -b prueba-sin-formato`. El hook `PreToolUse`
-   (`hook_safety.py`) lo tiene que denegar por el nombre de rama. Si el comando se ejecuta, los hooks no corren:
+   (`hook_pretool.py`, despachador único) lo tiene que denegar por el nombre de rama. Si el comando se ejecuta, los hooks no corren:
    revisa el `python` que ve Antigravity (variable `PATH` del proceso, no la de tu terminal). Todos los hooks
    de agy usan el mismo `python`, así que esta prueba vale para `PostToolUse` y `Stop`.
 
