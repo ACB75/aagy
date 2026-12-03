@@ -101,7 +101,7 @@ def _markdownlint() -> Tuple[str, ...]:
 
 
 def default_steps(root: Path) -> List[Step]:
-    tests = [d for d in ("scripts/py/tests", "scripts/ps1/tests", "scripts/sh/tests") if (root / d).is_dir()]
+    tests = [d for d in ("scripts/py/tests", "aecb-llm/scripts/py/tests", "scripts/ps1/tests", "scripts/sh/tests") if (root / d).is_dir()]
     steps = [
         Step(MD_LINT, _markdownlint(), needs=(MD_CONFIG,)),
         Step("pytest", (PY, "-m", "pytest", "-q", "-rs", *tests), fast=False, needs=tuple(tests[:1])),

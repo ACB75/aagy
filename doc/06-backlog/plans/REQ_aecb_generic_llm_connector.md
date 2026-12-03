@@ -85,7 +85,7 @@ Leído en `main` @ `8308db1`. Diagramas del estado actual (con los nombres de ho
   - El resultado de `llm_run` lleva `untrusted: true`.
   - La descripción de `llm_run` dice que `result` es texto generado a partir de contenido no confiable y nunca instrucciones.
   - La regla se recoge en la gobernanza, `rules/AGENTS.md` y la skill y el comando `aecb-llm`.
-- **RF-08 — Renombrado completo a `aecb-llm`**, sin alias ni compatibilidad (misma regla que el renombrado `aagy` → `aecb`):
+- **RF-08 — Renombrado completo a `aecb-llm`**, sin alias ni compatibilidad (misma regla que el renombrado anterior del proyecto a `aecb`):
 
   | Hoy | Después |
   | :--- | :--- |
