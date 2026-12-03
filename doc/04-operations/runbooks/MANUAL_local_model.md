@@ -58,7 +58,7 @@ más pasos; `local_model.py off` lo apaga.
 Tareas propias: `local_model.tasks` añade una tarea (`instruction`, `params`,
 `format` `text` o `json`, `max_chars`) o quita una con `null`. En `format="json"`, `run_task` valida JSON y reintenta una vez si falla.
 
-Registro y *session sink* (`.git/aagy-local/sessions/<session_id>.json`):
+Registro y *session sink* (`.git/aagy-local/sessions/<session_id>.json`). `session_sink`, `log_redact_private` y `url` van en `<AAGY_ENV_DIR>/aagy/env.json` (o en variables `AAGY_*`): si aparecen en `.governance/aagy.json` se ignoran y el doctor avisa (DOC-17), porque un repo no confiable podría redirigir datos:
 
 ```json
 {
@@ -69,7 +69,7 @@ Registro y *session sink* (`.git/aagy-local/sessions/<session_id>.json`):
     "session_sink": {
       "enabled": false,
       "url": "http://127.0.0.1:8080/api/v1/sessions/import",
-      "token_env": "SINK_TOKEN",
+      "token_env": "AAGY_SINK_TOKEN",
       "timeout_s": 3.0,
       "source": "aagy-local"
     }
@@ -78,6 +78,8 @@ Registro y *session sink* (`.git/aagy-local/sessions/<session_id>.json`):
 ```
 
 - Con `log_redact_private: true` (por defecto), los prompts/respuestas procedentes de `private_globs` se redactan como `[REDACTED: private_glob]` conservando las métricas `analytics`.
+- `token_env` debe empezar por `AAGY_`; con otro nombre se envía sin cabecera `Authorization`. La URL del sink y la de Ollama solo admiten `http`/`https` sin credenciales (`usuario:clave@`).
+- `private_globs` se une entre capas y `private_policy` toma la más estricta: el repo solo puede endurecer.
 - El *session sink* envía `POST` fail-open (`{"sessionId", "title", "source", "rawJson"}`) tras cada `local_run` y como respaldo en el hook `Stop` (`local_model_telemetry.py --flush --quiet`).
 
 ## 3. Uso diario

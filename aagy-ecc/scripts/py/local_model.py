@@ -28,6 +28,11 @@ Configuración (se lee con aagy_config; gana la primera capa que tenga la clave)
 | ``local_model.tasks``      | —                          | catálogo del plugin      |
 | ``local_model.private_globs`` | —                       | ``[]``                   |
 
+``local_model.url`` solo se acepta del entorno (``env.json`` o variables), nunca
+de ``.governance/aagy.json`` (``aagy_config.ENV_ONLY_KEYS``), y debe ser
+``http``/``https`` sin credenciales. ``private_globs`` se une entre capas y
+``private_policy`` toma la más estricta: el repo solo puede endurecer.
+
 El plugin no trae nombres de modelo: van en la capa de entorno
 (``<AAGY_ENV_DIR>/aagy/env.json``) o en la del proyecto.
 
@@ -58,6 +63,7 @@ import sys
 import time
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 import urllib.error
+import urllib.parse
 import urllib.request
 
 _HERE = Path(__file__).resolve().parent
@@ -199,6 +205,39 @@ def _as_int(value: Any, default: int) -> int:
         return default
 
 
+def _all_values(cfg: aagy_config.Config, key: str, environ: Mapping[str, str]) -> List[Any]:
+    """Valores de ``local_model.<key>`` en todas las capas (atajo, variable, proyecto, entorno)."""
+    alias = ALIASES.get(key)
+    raw = environ.get(alias, "").strip() if alias else ""
+    found: List[Any] = [raw] if raw else []
+    return found + [value for value, _layer in cfg.values(f"{KEY_ROOT}.{key}")]
+
+
+def merged_private_globs(cfg: aagy_config.Config, environ: Mapping[str, str]) -> Tuple[str, ...]:
+    """Unión de ``private_globs`` de todas las capas: ninguna puede quitar lo que otra protege."""
+    globs: List[str] = []
+    for value in _all_values(cfg, "private_globs", environ):
+        if isinstance(value, list):
+            globs.extend(str(g) for g in value if str(g).strip())
+    return tuple(dict.fromkeys(globs))
+
+
+def strictest_policy(cfg: aagy_config.Config, environ: Mapping[str, str]) -> str:
+    """``block`` si alguna capa lo pide; si no, ``ask``."""
+    values = (str(v or "").strip().lower() for v in _all_values(cfg, "private_policy", environ))
+    return POLICY_BLOCK if POLICY_BLOCK in values else POLICY_ASK
+
+
+def url_problem(url: str) -> str:
+    """Motivo por el que ``url`` no vale como endpoint (vacío si vale): solo http/https y sin credenciales."""
+    parsed = urllib.parse.urlsplit(url.strip())
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
+        return f"URL no válida para Ollama (solo http/https con host): {url}"
+    if parsed.username or parsed.password:
+        return "La URL de Ollama no puede llevar credenciales (usuario:clave@)."
+    return ""
+
+
 def merge_tasks(overrides: Any) -> Dict[str, Dict[str, Any]]:
     """Catálogo del plugin más el del proyecto. ``null`` quita una tarea; un objeto la añade o la amplía."""
     tasks = {name: dict(spec) for name, spec in DEFAULT_TASKS.items()}
@@ -225,9 +264,8 @@ def load_settings(start: Optional[Path] = None, environ: Optional[Mapping[str, s
     cfg = aagy_config.load(start, environ)
     env = cfg.environ
     mode = str(_value(cfg, "mode", env) or MODE_AUTO).lower()
-    globs = _value(cfg, "private_globs", env) or []
-    raw_policy = str(_value(cfg, "private_policy", env) or POLICY_ASK).strip().lower()
-    policy = POLICY_BLOCK if raw_policy == POLICY_BLOCK else POLICY_ASK
+    globs = merged_private_globs(cfg, env)
+    policy = strictest_policy(cfg, env)
     return Settings(
         mode=mode if mode in MODES else MODE_AUTO,
         url=str(_value(cfg, "url", env) or DEFAULT_URL).rstrip("/"),
@@ -237,7 +275,7 @@ def load_settings(start: Optional[Path] = None, environ: Optional[Mapping[str, s
         num_ctx=_as_int(_value(cfg, K_NUM_CTX, env), DEFAULT_NUM_CTX),
         timeout_s=float(_as_int(_value(cfg, "timeout_s", env), DEFAULT_TIMEOUT_S)),
         tasks=merge_tasks(_value(cfg, "tasks", env)),
-        private_globs=tuple(str(g) for g in globs) if isinstance(globs, list) else (),
+        private_globs=globs,
         project_file=cfg.project.path,
         private_policy=policy,
         telemetry=lmt.load_telemetry_config(cfg),
@@ -249,6 +287,9 @@ def load_settings(start: Optional[Path] = None, environ: Optional[Mapping[str, s
 # --------------------------------------------------------------------------- Ollama
 
 def _http_json(url: str, payload: Optional[Mapping[str, Any]], timeout: float) -> Dict[str, Any]:
+    problem = url_problem(url)
+    if problem:
+        raise LocalModelError(problem)
     data = json.dumps(payload).encode(ENCODING) if payload is not None else None
     request = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
     try:

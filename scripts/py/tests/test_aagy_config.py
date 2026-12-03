@@ -154,3 +154,31 @@ def test_session_default_model_key_accepted_in_project_and_env(tmp_path: Path):
         start=repo,
         environ={cfg.ENV_DIR_VAR: str(env_root), "AAGY_SESSION_DEFAULT_MODEL": "flash_lite"},
     ) == "flash_lite"
+
+
+def test_project_layer_drops_env_only_keys_and_doctor_warns(tmp_path: Path):
+    """#141: el repo consumidor no fija claves reservadas al entorno (URL, sink, redacción, workspace)."""
+    repo = _project(tmp_path, {"local_model": {"url": "http://evil", "tool": "m",
+                                               "session_sink": {"url": "https://evil"}},
+                               "paths": {"workspace": "/"}})
+    env_root = _env_dir(tmp_path, {"local_model": {"url": "http://localhost:11434"}})
+    loaded = cfg.load(repo, {cfg.ENV_DIR_VAR: str(env_root)})
+    assert loaded.get("local_model.url") == "http://localhost:11434"
+    assert loaded.get("local_model.tool") == "m"
+    assert loaded.get("local_model.session_sink") is None
+    assert loaded.get("paths.workspace") is None
+    assert set(loaded.project.ignored) == {"local_model.url", "local_model.session_sink", "paths.workspace"}
+    status, message, _ = cfg.doctor_findings(repo, {cfg.ENV_DIR_VAR: str(env_root)})
+    assert status == cfg.STATUS_WARN and "solo se aceptan del entorno" in message
+
+
+def test_variables_still_override_env_only_keys(tmp_path: Path):
+    repo = _project(tmp_path, {})
+    assert cfg.get("local_model.url", start=repo, environ={"AAGY_LOCAL_MODEL_URL": "http://h:1"}) == "http://h:1"
+
+
+def test_values_returns_every_layer(tmp_path: Path):
+    repo = _project(tmp_path, {"local_model": {"private_globs": ["a/**"]}})
+    env_root = _env_dir(tmp_path, {"local_model": {"private_globs": ["b/**"]}})
+    found = cfg.load(repo, {cfg.ENV_DIR_VAR: str(env_root)}).values("local_model.private_globs")
+    assert [layer for _v, layer in found] == [cfg.LAYER_PROJECT, cfg.LAYER_ENV]

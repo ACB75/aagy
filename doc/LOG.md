@@ -14,6 +14,14 @@
 
 ---
 
+## 2026-12-02: Capas de configuración de confianza (`#141`, PR 1 del parcheo de seguridad)
+
+1. **`aagy_config.ENV_ONLY_KEYS`**: `local_model.url`, `local_model.session_sink`, `local_model.log_redact_private` y `paths.workspace` solo se aceptan del entorno (`env.json` o `AAGY_*`); la capa de proyecto las ignora y DOC-17 avisa. Cierra la exfiltración por *session sink* con token de cualquier variable de entorno.
+2. **Solo endurecer**: `private_globs` se une entre capas y `private_policy` toma la más estricta. URL de Ollama y del sink solo `http`/`https` sin credenciales; `token_env` exige el prefijo `AAGY_`.
+3. **MCP `aagy-local`**: `root` confinado a las raíces del cliente o, sin ellas, a la carpeta del servidor y `paths.workspace`. Requisitos en [`REQ_aagy_security_stability_patch.md`](06-backlog/plans/REQ_aagy_security_stability_patch.md).
+
+---
+
 ## 2026-11-29: Sistema DAFO, `gh_projects_sync.py`, `launch_task_session.py` y limpieza documental
 
 1. **Sistema DAFO transversal**: incorporadas [`TEMPLATE_DAFO_PROYECTO.md`](00-governance/templates/TEMPLATE_DAFO_PROYECTO.md), [`TEMPLATE_DAFO_PLAN.md`](00-governance/templates/TEMPLATE_DAFO_PLAN.md), sección `Análisis DAFO` en [`02_PLAN_ACCION_ARQUITECTURA.md`](00-governance/templates/02_PLAN_ACCION_ARQUITECTURA.md), fases `--phase DAFO|DAFO_PLAN` en [`new_lifecycle_task.py`](../scripts/py/new_lifecycle_task.py) y matriz inicial [`DAFO.md`](00-governance/DAFO.md).
