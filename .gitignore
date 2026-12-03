@@ -122,3 +122,7 @@ aecb-claude/.aecb-install.json
 .aecb-backlog/
 .governance/active-issue.json
 .governance/local-model-bench.json
+
+# Datos de coverage.py
+.coverage
+.coverage.*
