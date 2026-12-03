@@ -1,10 +1,14 @@
 from __future__ import annotations
 
 from pathlib import Path
+import sys
+
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 SH_DIR = REPO_ROOT / "scripts" / "sh"
+sys.path.insert(0, str(REPO_ROOT / "scripts" / "py"))
+import doctor_core  # noqa: E402
 
 EXPECTED_SH_SCRIPTS = [
     "aagy.sh",
@@ -37,7 +41,10 @@ def test_launcher_is_agnostic_and_forwards_to_python():
     content = launcher.read_text(encoding="utf-8")
     assert not [w for w in _consumer_terms() if w in content.lower()]
     assert "../py" in content
-    cmd = ['bash'] + [str(launcher)]
+    bash = doctor_core.posix_shell("bash")  # en Windows, Git Bash y no el de WSL (#122, CA-04)
+    if bash is None:
+        pytest.skip("necesita bash POSIX (en Windows, Git Bash)")
+    cmd = [bash, launcher.as_posix()]
     listed = subprocess.run(cmd + ["help"], capture_output=True, text=True, check=False)
     assert listed.returncode == 0 and "complete-task-pr" in listed.stdout
     ran = subprocess.run(cmd + ["validate-branch", "--branch", "feat/app/x"], capture_output=True, text=True, check=False)

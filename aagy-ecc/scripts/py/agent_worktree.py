@@ -169,10 +169,11 @@ class PrInfo:
 
 def pr_info(cwd: Path, branch: str) -> Optional[PrInfo]:
     """PR más reciente de la rama, o None si no hay PR. Sin gh lanza EXIT_NO_GH."""
-    if shutil.which("gh") is None:
+    gh = shutil.which("gh")  # ruta completa: en Windows también encuentra gh.cmd (PATHEXT)
+    if gh is None:
         raise WorktreeError("Falta gh (GitHub CLI): sin él no se puede saber si la PR está fusionada.", EXIT_NO_GH)
     res = run(
-        ["gh", "pr", "list", "--head", branch, "--state", "all", "--limit", "1", OPT_JSON, "state,headRefOid,number"],
+        [gh, "pr", "list", "--head", branch, "--state", "all", "--limit", "1", OPT_JSON, "state,headRefOid,number"],
         cwd, GH_TIMEOUT,
     )
     if not res.ok:
@@ -452,7 +453,7 @@ def _cmd_guard(args: argparse.Namespace) -> int:
         reason = None
     response = guard.guard_response(reason, args.format)
     if response:
-        print(json.dumps(response, ensure_ascii=False))
+        print(json.dumps(response, ensure_ascii=True))
     return EXIT_OK
 
 

@@ -202,7 +202,9 @@ El segundo es para `cmd`. En Git Bash, `echo '{"message":"prueba"}' | ...` como 
 CA-04: `ci_local.py` pasa `-rs` a pytest, que lista cada SKIP con su motivo. Sin `pwsh` (contenedores Linux) salen
 4 SKIP «necesita pwsh»: 3 de `test_git_flow_deploy.py` y la parte de paridad con `aagy-sync.ps1` de
 `test_hard_sync.py`. En Windows con `pwsh` deben ejecutarse, así que ese recuento tiene que bajar a 0. Un verde con
-esos 4 SKIP no valida la CA-04.
+esos 4 SKIP no valida la CA-04. Los tests que lanzan scripts `.sh` usan `doctor_core.posix_shell`: en Windows
+buscan el `bash`/`sh` de Git y descartan el `bash.exe` de WSL (`System32`), que puede ir antes en el `PATH` y no
+entiende rutas de Windows. `DOC-10` de `/aagy-ecc-doctor` hace la misma comprobación.
 
 ### 8.3. Reinstalar el plugin de Claude Code
 

@@ -38,6 +38,8 @@ def fake_gh(tmp_path, monkeypatch):
         encoding="utf-8",
     )
     script.chmod(script.stat().st_mode | stat.S_IEXEC)
+    if os.name == "nt":  # Windows no ejecuta scripts con shebang: envoltorio .cmd (#122, CA-04)
+        (bin_dir / "gh.cmd").write_text(f'@"{sys.executable}" "{script}" %*\r\n', encoding="utf-8")
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
 
     def set_pr(state_name: str, head: str = "", number: int = 7) -> None:

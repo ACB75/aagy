@@ -321,3 +321,22 @@ def test_repo_check_gets_a_longer_timeout():
     assert core.check_timeout("DOC-14", 5.0) == core.REPO_CHECK_TIMEOUT_S
     assert core.check_timeout("DOC-01", 5.0) == 5.0
     assert core.check_timeout("DOC-14", 60.0) == 60.0
+
+
+def test_posix_shell_skips_wsl_launcher_on_windows(tmp_path, monkeypatch):
+    """#122: en Windows, `bash` puede ser el de WSL (System32); los hooks y los tests necesitan Git Bash."""
+    assert core.is_wsl_launcher(r"C:\Windows\System32\bash.exe")
+    assert core.is_wsl_launcher(r"C:\Users\x\AppData\Local\Microsoft\WindowsApps\bash.exe")
+    assert not core.is_wsl_launcher(r"C:\Program Files\Git\bin\bash.exe")
+    git_root = tmp_path / "Git"
+    (git_root / "cmd").mkdir(parents=True)
+    (git_root / "bin").mkdir()
+    (git_root / "bin" / "bash.exe").write_text("", encoding="utf-8")
+    paths = {"bash": r"C:\Windows\System32\bash.exe", "git": str(git_root / "cmd" / "git.exe")}
+    monkeypatch.setattr(core, "which", paths.get)
+    monkeypatch.setattr(core.sys, "platform", "win32")
+    monkeypatch.delenv("CLAUDE_CODE_GIT_BASH_PATH", raising=False)
+    assert core.posix_shell("bash") == str(git_root / "bin" / "bash.exe")
+    monkeypatch.setattr(core.sys, "platform", "linux")
+    assert core.posix_shell("bash") == r"C:\Windows\System32\bash.exe"
+

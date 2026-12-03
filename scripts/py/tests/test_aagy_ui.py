@@ -116,6 +116,8 @@ def test_segments_from_config(repo: Path) -> None:
 def test_plain_mode_for_agy(repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
     _claim(repo, agent="agy")
     monkeypatch.chdir(repo)
+    # Hermético: sin esto, agy_context() lee el transcript real de Antigravity de la máquina (#122).
+    monkeypatch.setattr(sl, "agy_context", lambda transcript=None: {})
     assert sl.main(["--plain", "--agent", "agy"]) == 0
     out = capsys.readouterr().out.strip()
     assert out == "feat/aagy/demo | local:auto | #116 ui-statusline"

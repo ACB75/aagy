@@ -469,6 +469,30 @@ def which(name: str) -> Optional[str]:
     return shutil.which(name)
 
 
+def is_wsl_launcher(path: str) -> bool:
+    """True si es el bash.exe de WSL (System32 o WindowsApps): no es el bash POSIX de Git que usan los hooks."""
+    low = path.replace("/", "\\").lower()
+    return "\\system32\\" in low or "\\windowsapps\\" in low
+
+
+def posix_shell(name: str = "bash") -> Optional[str]:
+    """Ruta de un `bash`/`sh` POSIX real. En Windows descarta el lanzador de WSL, que puede ir antes en el PATH
+    y no entiende rutas de Windows, y busca el de Git (CLAUDE_CODE_GIT_BASH_PATH o junto a git.exe)."""
+    found = which(name)
+    if sys.platform != "win32" or (found and not is_wsl_launcher(found)):
+        return found
+    candidates: List[Path] = []
+    env_bash = os.environ.get("CLAUDE_CODE_GIT_BASH_PATH")
+    if env_bash:
+        candidates.append(Path(env_bash).with_name(f"{name}.exe"))
+    git = which("git")
+    if git:
+        root = Path(git).resolve().parent.parent  # <Git>/cmd/git.exe, <Git>/bin/git.exe o <Git>/mingw64/bin/git.exe
+        for base in (root, root.parent):
+            candidates += [base / "bin" / f"{name}.exe", base / "usr" / "bin" / f"{name}.exe"]
+    return next((str(c) for c in candidates if c.is_file()), None)
+
+
 def run_capture(argv: Sequence[str], stdin: str = "", timeout_s: float = 4.0, cwd: Optional[Path] = None) -> Tuple[int, str, str]:
     """Ejecuta un comando con límite de tiempo. Devuelve (exit, stdout, stderr); -1 si no se pudo ejecutar."""
     try:

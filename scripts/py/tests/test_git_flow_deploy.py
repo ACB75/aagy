@@ -15,6 +15,12 @@ import pytest
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 _PS_SCRIPT = _REPO_ROOT / "scripts" / "ps1" / "git-flow-helper.ps1"
 _SH_SCRIPT = _REPO_ROOT / "scripts" / "sh" / "git-flow-helper.sh"
+sys.path.insert(0, str(_REPO_ROOT / "scripts" / "py"))
+import doctor_core  # noqa: E402
+
+# sh POSIX real: en Windows, el de Git (no está en el PATH por defecto ni vale el de WSL) (#122, CA-04).
+_SH = doctor_core.posix_shell("sh")
+requires_sh = pytest.mark.skipif(_SH is None, reason="necesita sh POSIX (en Windows, Git Bash)")
 # Sin pwsh (contenedores Linux) estos casos salen SKIP, no FAIL: en Windows el recuento de SKIP
 # debe bajar (#122, CA-04).
 requires_pwsh = pytest.mark.skipif(shutil.which("pwsh") is None, reason="necesita pwsh")
@@ -108,9 +114,10 @@ def test_deploy_without_tag_throws() -> None:
     assert proc.returncode != 0
 
 
+@requires_sh
 def test_deploy_without_declared_host_stops_and_explains() -> None:
     """Sin hosts.sandbox en la configuración no hay valor por defecto: para y dice qué falta."""
-    cmds = [["sh", str(_SH_SCRIPT)]]
+    cmds = [[_SH, _SH_SCRIPT.as_posix()]]
     if shutil.which("pwsh"):
         cmds.insert(0, ["pwsh", "-NoProfile", "-File", str(_PS_SCRIPT)])
     for cmd in cmds:
@@ -120,7 +127,8 @@ def test_deploy_without_declared_host_stops_and_explains() -> None:
         assert "hosts.sandbox" in proc.stdout + proc.stderr
 
 
+@requires_sh
 def test_sh_dry_run_uses_declared_host() -> None:
-    proc = subprocess.run(["sh", str(_SH_SCRIPT), "-Action", "promote", "-Tag", "v9.9.9", "-Deploy",
+    proc = subprocess.run([_SH, _SH_SCRIPT.as_posix(), "-Action", "promote", "-Tag", "v9.9.9", "-Deploy",
                            "-Environment", "live", "-DryRun"], capture_output=True, text=True, check=False, env=_env())
     assert proc.returncode == 0 and "host-live" in proc.stdout
