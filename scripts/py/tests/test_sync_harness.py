@@ -148,6 +148,36 @@ def test_post_write_lint_cli_never_fails():
     assert proc.returncode == 0
 
 
+def test_post_write_resolve_linter_cmd_fallbacks(tmp_path: Path, monkeypatch):
+    nested = tmp_path / "doc"
+    nested.mkdir()
+    local_bin = tmp_path / "node_modules" / ".bin"
+    local_bin.mkdir(parents=True)
+
+    # 1. Global gana sobre local y npx
+    monkeypatch.setattr(post_write_lint.shutil, "which", lambda name, path=None: f"/usr/bin/{name}" if path is None else None)
+    assert post_write_lint.resolve_linter_cmd(nested) == ["/usr/bin/markdownlint"]
+
+    # 2. Local node_modules/.bin gana sobre npx cuando falta global
+    def fake_which_local(name, path=None):
+        if path == str(local_bin) and name == "markdownlint":
+            return str(local_bin / "markdownlint")
+        if path is None and name == "npx":
+            return "/usr/bin/npx"
+        return None
+
+    monkeypatch.setattr(post_write_lint.shutil, "which", fake_which_local)
+    assert post_write_lint.resolve_linter_cmd(nested) == [str(local_bin / "markdownlint")]
+
+    # 3. Fallback a npx --yes markdownlint-cli si no hay binario global ni local
+    monkeypatch.setattr(post_write_lint.shutil, "which", lambda name, path=None: "/usr/bin/npx" if (path is None and name == "npx") else None)
+    assert post_write_lint.resolve_linter_cmd(nested) == ["/usr/bin/npx", "--yes", "markdownlint-cli"]
+
+    # 4. None si no existe ninguno
+    monkeypatch.setattr(post_write_lint.shutil, "which", lambda name, path=None: None)
+    assert post_write_lint.resolve_linter_cmd(nested) is None
+
+
 def test_session_start_injects_rules(tmp_path: Path):
     import session_start_rules
     rules = tmp_path / "AGENTS.md"
