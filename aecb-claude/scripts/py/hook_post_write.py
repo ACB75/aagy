@@ -20,11 +20,12 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-from typing import Any, Optional, Sequence
+from typing import Any, List, Optional, Sequence
 
 FMT_CLAUDE = "claude"
 FMT_AGY = "agy"
 CONFIG_NAME = ".markdownlint.json"
+LINT_BIN = "markdownlint"
 LINT_TIMEOUT_SEC = 20
 AGY_PATH_KEYS = ("TargetFile", "AbsolutePath", "Path", "FilePath")
 
@@ -32,6 +33,19 @@ AGY_PATH_KEYS = ("TargetFile", "AbsolutePath", "Path", "FilePath")
 def find_config(start: Path) -> Optional[Path]:
     """Busca .markdownlint.json desde la carpeta del fichero hacia arriba."""
     return next((d / CONFIG_NAME for d in (start, *start.parents) if (d / CONFIG_NAME).is_file()), None)
+
+
+def resolve_linter_cmd(start: Path) -> Optional[List[str]]:
+    """Resuelve el comando base de markdownlint: global, local en node_modules o npx."""
+    global_bin = shutil.which(LINT_BIN)
+    if global_bin:
+        return [global_bin]
+    for parent in (start, *start.parents):
+        local_bin = shutil.which(LINT_BIN, path=str(parent / "node_modules" / ".bin"))
+        if local_bin:
+            return [local_bin]
+    npx = shutil.which("npx")
+    return [npx, "--yes", "markdownlint-cli"] if npx else None
 
 
 def extract_path(payload: Any, fmt: str) -> Optional[Path]:
@@ -55,12 +69,13 @@ def lint_markdown(path: Path) -> bool:
     """Formatea el fichero con markdownlint si procede. True si se ejecutó."""
     if path.suffix.lower() != ".md" or not path.is_file():
         return False
-    config = find_config(path.resolve().parent)
-    linter = shutil.which("markdownlint")
-    if config is None or linter is None:
+    start = path.resolve().parent
+    config = find_config(start)
+    cmd = resolve_linter_cmd(start) if config is not None else None
+    if config is None or cmd is None:
         return False
     try:
-        subprocess.run([linter, "--config", str(config), "--fix", str(path)],  # noqa: S603
+        subprocess.run([*cmd, "--config", str(config), "--fix", str(path)],  # noqa: S603
                        capture_output=True, timeout=LINT_TIMEOUT_SEC, check=False)
     except (OSError, subprocess.SubprocessError):
         return False
