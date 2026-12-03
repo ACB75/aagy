@@ -61,6 +61,7 @@ MIRRORED_PY_MODULES: Tuple[str, ...] = (
     "docs_map.py",
     "doc_templates.py",
     "hook_safety.py",
+    "hook_pretool.py",
     "hook_post_write.py",
     "workflow_skeleton.py",
     "consumer_refs.py",
