@@ -208,3 +208,33 @@ def test_request_with_ca_bundle_still_works_over_http(servers: Tuple[str, type, 
         pytest.skip("Sin bundle de CA del sistema en esta máquina.")
     base, _, _, _ = servers
     assert http.request_json(f"{base}/models", None, 2.0, ca_bundle=cafile) == {"ok": True}
+
+
+def test_request_sends_extra_headers_and_returns_response_headers(servers) -> None:
+    first_url, first_handler, _, _ = servers
+    response = http.request(f"{first_url}/ok", {"a": 1}, timeout=2,
+                            headers={"Authorization": "Bearer x", "Accept": "application/json"})
+    assert response.content_type == "application/json"
+    assert response.headers["content-type"].startswith("application/json")
+    assert json.loads(response.body) == {"echo": {"a": 1}}
+    assert first_handler.seen[-1]["auth"] == "Bearer x"
+
+
+def test_request_extra_header_does_not_follow_redirect(servers) -> None:
+    first_url, first_handler, second_url, second_handler = servers
+    first_handler.redirect_to = f"{second_url}/stolen"
+    with pytest.raises(http.HttpError, match="redirecci"):
+        http.request(f"{first_url}/redirect", None, timeout=2, headers={"Authorization": "Bearer x"})
+    assert second_handler.seen == []
+
+
+def test_request_rejects_invalid_header_values(servers) -> None:
+    first_url, _, _, _ = servers
+    with pytest.raises(http.HttpError) as exc:
+        http.request(f"{first_url}/ok", None, timeout=2, headers={"X-Bad": "a\r\nInjected: 1"})
+    assert "Injected" not in str(exc.value)
+
+
+def test_request_rejects_bad_url() -> None:
+    with pytest.raises(http.HttpError):
+        http.request("ftp://x/y", None, timeout=1)

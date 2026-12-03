@@ -27,6 +27,9 @@ import aecb_llm_env
 CACHE_FILE = "mcp-catalog-cache.json"
 SCHEMA_VERSION = 1
 MAX_DESCRIPTION_CHARS = 2000
+K_DESCRIPTION = "description"
+K_INPUT_SCHEMA = "inputSchema"
+K_ANNOTATIONS = "annotations"
 BOOL_ANNOTATIONS = ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint")
 
 Version = Optional[Tuple[int, int]]
@@ -69,9 +72,9 @@ class ToolMetadata:
     def to_cache_dict(self) -> Dict[str, Any]:
         return {
             "name": self.name,
-            "description": self.description,
-            "inputSchema": self.input_schema,
-            "annotations": self.annotations,
+            K_DESCRIPTION: self.description,
+            K_INPUT_SCHEMA: self.input_schema,
+            K_ANNOTATIONS: self.annotations,
         }
 
     def to_describe_dict(self) -> Dict[str, Any]:
@@ -79,9 +82,9 @@ class ToolMetadata:
         return {
             "server": self.server,
             "tool": self.name,
-            "description": self.description,
-            "inputSchema": self.input_schema,
-            "annotations": dict(self.annotations),
+            K_DESCRIPTION: self.description,
+            K_INPUT_SCHEMA: self.input_schema,
+            K_ANNOTATIONS: dict(self.annotations),
             "untrusted": True,
         }
 
@@ -90,9 +93,9 @@ class ToolMetadata:
         name = str(raw.get("name") or "").strip()
         if not name:
             raise CacheError(f"Herramienta sin nombre en {server}.")
-        description = " ".join(str(raw.get("description") or "").split())[:MAX_DESCRIPTION_CHARS]
-        schema = raw.get("inputSchema")
-        annotations = raw.get("annotations")
+        description = " ".join(str(raw.get(K_DESCRIPTION) or "").split())[:MAX_DESCRIPTION_CHARS]
+        schema = raw.get(K_INPUT_SCHEMA)
+        annotations = raw.get(K_ANNOTATIONS)
         clean_annotations: Dict[str, Any] = {}
         if isinstance(annotations, Mapping):
             for key, value in annotations.items():

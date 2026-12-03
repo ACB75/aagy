@@ -88,6 +88,14 @@ def test_invalid_role_env_is_rejected(tmp_path: Path) -> None:
         reg.load_registry(environ)
 
 
+@pytest.mark.parametrize("value, expected", [(None, 300), ("x", 300), (0, 300), (5, 5)])
+def test_pool_timeouts_are_sanitized(tmp_path: Path, value: Any, expected: int) -> None:
+    block = {} if value is None else {"idle_timeout_s": value, "call_timeout_s": value}
+    config = reg.load_registry(_env_with(tmp_path, {"mcp_proxy": block}, {"servers": []})).config
+    assert config.idle_timeout_s == expected
+    assert config.call_timeout_s == (30 if expected == 300 else expected)
+
+
 # --- validación del registry --------------------------------------------------
 
 @pytest.mark.parametrize("data", [
