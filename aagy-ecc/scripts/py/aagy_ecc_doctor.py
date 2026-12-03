@@ -4,7 +4,7 @@
 
 Revisa el plugin aagy-ecc instalado en Claude Code (marketplace, plugin
 habilitado, copia en caché, hooks y comandos), el repo aagy de origen y el
-proyecto actual con el catálogo común DOC-01..DOC-17 de doctor_core.py, el
+proyecto actual con el catálogo común DOC-01..DOC-18 de doctor_core.py, el
 mismo que usa /aagy-doctor en Antigravity (paridad 1:1).
 
 Fuente propia de aagy-ecc (no es un espejo). doctor_core.py, install_manifest.py
@@ -557,6 +557,15 @@ def check_external_config(ctx) -> core.CheckResult:
     status, message, evidence = aagy_config.doctor_findings(ctx.project_dir)
     return core.result("DOC-17", status, message, *evidence)
 
+def check_security_policy(ctx) -> core.CheckResult:
+    """DOC-18: política de seguridad (.governance/aagy-security.json, solo endurecer) y EXCEPTIONS.md."""
+    try:
+        import security_governance  # noqa: PLC0415 - mismo directorio que el doctor
+    except ImportError:
+        return core.result("DOC-18", core.STATUS_SKIP, "security_governance.py no está instalado junto al doctor.")
+    status, message, evidence = security_governance.doctor_findings(ctx.project_dir)
+    return core.result("DOC-18", status, message, *evidence)
+
 
 def _ecc_local_registered(ctx: EccContext) -> Optional[bool]:
     if not ctx.installed:
@@ -598,6 +607,7 @@ REGISTRY: Dict[str, core.CheckFunc] = {
     "DOC-15": check_agent_worktrees,
     "DOC-16": check_local_model,
     "DOC-17": check_external_config,
+    "DOC-18": check_security_policy,
 }
 
 

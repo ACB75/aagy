@@ -70,6 +70,7 @@ V2_DEFAULTS: Dict[str, str] = {
     "governance": "doc/00-governance",
     "references": "doc/00-governance/references",
     "templates": "doc/00-governance/templates",
+    "security_governance": "doc/00-governance/security",
     ROLE_ADR_DIR: "doc/02-adr",
     ROLE_ADR_INDEX: "doc/02-adr/README.md",
     "adr_template": "doc/00-governance/templates/TEMPLATE_ADR.md",

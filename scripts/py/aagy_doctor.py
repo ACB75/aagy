@@ -500,6 +500,15 @@ def check_external_config(ctx) -> core.CheckResult:
     status, message, evidence = aagy_config.doctor_findings(ctx.project_dir)
     return core.result("DOC-17", status, message, *evidence)
 
+def check_security_policy(ctx) -> core.CheckResult:
+    """DOC-18: política de seguridad (.governance/aagy-security.json, solo endurecer) y EXCEPTIONS.md."""
+    try:
+        import security_governance  # noqa: PLC0415 - mismo directorio que el doctor
+    except ImportError:
+        return core.result("DOC-18", core.STATUS_SKIP, "security_governance.py no está instalado junto al doctor.")
+    status, message, evidence = security_governance.doctor_findings(ctx.project_dir)
+    return core.result("DOC-18", status, message, *evidence)
+
 
 def _agy_local_registered() -> Optional[bool]:
     try:
@@ -552,6 +561,7 @@ REGISTRY: Dict[str, core.CheckFunc] = {
     "DOC-15": check_agent_worktrees,
     "DOC-16": check_local_model,
     "DOC-17": check_external_config,
+    "DOC-18": check_security_policy,
 }
 
 
