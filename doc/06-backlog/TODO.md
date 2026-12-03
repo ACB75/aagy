@@ -3,7 +3,7 @@
 > **Directiva de Agente Autónomo:**
 >
 > 1. **Orden Topológico:** Resuelve las tareas en el orden de este fichero y respeta `deps=` (números de issue que tienen que estar cerrados antes). Las épicas #103, #80 y #91 están cerradas, igual que #122 y la auditoría #141-#143.
-> 2. **Flujo Git:** Una rama `<type>/<project>/<name>` y un PR por tarea, con tests unitarios/e2e en verde. Sin `auto-merge`: el merge lo hace una persona.
+> 2. **Flujo Git:** Una rama `<type>/<project>/<name>` y un PR por tarea, con tests unitarios/e2e en verde. Sin `auto-merge` por defecto: el merge lo hace una persona. Única excepción: el modo `auto` opcional (#175), con todos los gates en verde.
 > 3. **Tarea Final Obligatoria:** Cada ronda de épicas termina con una tarea que revisa toda la documentación y borra lo desfasado (como #97). Depende de todas las demás: cualquier épica o tarea nueva se añade a su `deps=`.
 > 4. **Paridad issues ↔ TODO:** Toda issue abierta tiene aquí su tarea con `issue=<N>`, y toda tarea con `issue=` apunta a una issue abierta. Las ideas en `Draft` de `IDEAS.md` no necesitan issue. Lo comprueba `python scripts/py/backlog.py gh-sync --check`; issues, PR y tareas comparten secciones (Motivación, Criterios de aceptación, Paridad, Artefactos).
 
@@ -44,7 +44,7 @@
     - **Modo `auto`**: los flujos de TODO/issues ejecutan commit, creación de PR y auto-merge automáticamente **solo** si todos los tests y quality gates pasan en verde (`exit 0`).
     - **Modo `manual`** (por defecto): salta un guardrail explícito de confirmación ante cada commit, PR, push o acción destructiva.
   - **Paridad**: Misma configuración y hooks en `aecb` y `aecb-claude`.
-  - **Artefactos**: `scripts/py/aecb_config.py`, `scripts/py/complete_task_pr.py`, `scripts/py/hook_safety.py`, `rules/AGENTS.md`, tests unitarios.
+  - **Artefactos**: `scripts/py/aecb_config.py`, `scripts/py/complete_task_pr.py`, `scripts/py/hook_safety.py`, `rules/AGENTS.md`, tests unitarios. Al implementarlo, alinear los textos que aún dicen "sin auto-merge" sin matizar (`skills/engineering-lifecycle/SKILL.md`, `agents/lifecycle-coordinator.md`, plantilla y `REVIEW` de fase 4, `MANUAL_WORKFLOW.md`, `complete_task_pr.py`).
 
 ## Épica: Auditoría integral 2026-11-29 (seguridad, DOC-17, paridad y calidad) (cerrada 2026-12-03 por claude)
 
