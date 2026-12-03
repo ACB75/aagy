@@ -163,19 +163,21 @@ def test_doctor_validates_session_sink_and_reports_sessions(repo: Path, ollama: 
     settings = lm.load_settings(repo, _env(ollama))
     ops.save_bench([ops.bench_model(settings, MODEL, repo)], ops.bench_path(settings, repo))
 
-    (repo / ".governance").mkdir(exist_ok=True)
-    (repo / ".governance" / "aagy.json").write_text(
+    env_json = repo.parent / "@env" / "aagy" / "env.json"
+    env_json.parent.mkdir(parents=True, exist_ok=True)
+    env = _env(ollama, AAGY_ENV_DIR=str(env_json.parent.parent))
+    env_json.write_text(
         json.dumps({"local_model": {"session_sink": {"enabled": True, "url": "ftp://bad"}}}),
         encoding="utf-8",
     )
-    status, message, _e, _m = ops.doctor_findings(repo, True, _env(ollama))
+    status, message, _e, _m = ops.doctor_findings(repo, True, env)
     assert status == ops.STATUS_WARN and "session_sink" in message
 
-    (repo / ".governance" / "aagy.json").write_text(
+    env_json.write_text(
         json.dumps({"local_model": {"session_sink": {"enabled": True, "url": "http://127.0.0.1:8080/import"}}}),
         encoding="utf-8",
     )
-    status_ok, _m_ok, evidence, _miss = ops.doctor_findings(repo, True, _env(ollama))
+    status_ok, _m_ok, evidence, _miss = ops.doctor_findings(repo, True, env)
     assert status_ok == ops.STATUS_PASS
     assert any("Sesiones .json" in line for line in evidence)
 

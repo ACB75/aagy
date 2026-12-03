@@ -22,6 +22,7 @@ import sys
 import time
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 import urllib.error
+import urllib.parse
 import urllib.request
 
 _HERE = Path(__file__).resolve().parent
@@ -133,9 +134,20 @@ def _clamp_timeout(value: Any) -> float:
     return max(MIN_SINK_TIMEOUT_S, min(MAX_SINK_TIMEOUT_S, parsed))
 
 
+TOKEN_ENV_PREFIX = "AAGY_"
+
+
 def valid_sink_url(url: str) -> bool:
-    low = url.strip().lower()
-    return low.startswith("http://") or low.startswith("https://")
+    """Solo http/https con host y sin credenciales en la URL."""
+    parsed = urllib.parse.urlsplit(url.strip())
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
+        return False
+    return not (parsed.username or parsed.password)
+
+
+def valid_token_env(name: str) -> bool:
+    """El token del sink solo sale de variables ``AAGY_*``: nunca de una variable cualquiera (p. ej. GH_TOKEN)."""
+    return name.startswith(TOKEN_ENV_PREFIX) and len(name) > len(TOKEN_ENV_PREFIX)
 
 
 def load_telemetry_config(cfg: aagy_config.Config) -> TelemetryConfig:
@@ -280,7 +292,7 @@ def push_session_sink(record_path: Path, sink: SessionSinkConfig, environ: Mappi
         logger.debug("Payload inválido para sink %s: %s", record_path, exc)
         return False
     headers = {"Content-Type": "application/json"}
-    if sink.token_env:
+    if sink.token_env and valid_token_env(sink.token_env):
         token = environ.get(sink.token_env, "").strip()
         if token:
             headers["Authorization"] = f"Bearer {token}"
