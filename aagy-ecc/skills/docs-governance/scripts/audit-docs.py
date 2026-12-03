@@ -43,6 +43,12 @@ ADR_INLINE_SUCCESSOR_RE = re.compile(
 )
 IGNORED_DIRS = {".git", ".governance", ".venv", "node_modules", "vendor", "__pycache__"}
 IGNORED_REFERENCE_MARKERS = ("*", "{", "}", "<", ">", "…", "...")
+# Worktrees temporales de agentes (Claude Code): copias del repo, no documentación propia.
+IGNORED_DIR_PREFIXES = ((".claude", "worktrees"),)
+# Nombres de rama `<type>/<project>/<name>` citados en el texto (no son rutas).
+BRANCH_NAME_RE = re.compile(
+    r"(?:feat|fix|refactor|infra|chore|docs|test|ci|perf|build|style)/[a-z0-9-]+/[a-z0-9._-]+"
+)
 GIT_TIMEOUT_SECONDS = 5
 
 
@@ -216,11 +222,18 @@ def role_path(root: Path, roles: dict[str, str], role: str) -> Path:
     return root / roles[role]
 
 
+def is_ignored_markdown(relative: Path) -> bool:
+    parts = relative.parts
+    if any(part in IGNORED_DIRS for part in parts):
+        return True
+    return any(parts[: len(prefix)] == prefix for prefix in IGNORED_DIR_PREFIXES)
+
+
 def markdown_files(root: Path, report: Report) -> list[Path]:
     result: list[Path] = []
     for path in root.rglob("*.md"):
         relative = path.relative_to(root)
-        if any(part in IGNORED_DIRS for part in relative.parts):
+        if is_ignored_markdown(relative):
             continue
         resolved = resolved_within_root(root, path)
         if resolved is None:
@@ -312,6 +325,8 @@ def plausible_code_path(value: str) -> bool:
     if value.startswith(("http://", "https://", "$", ".governance/")):
         return False
     if re.fullmatch(r"/[a-z0-9-]+", value):
+        return False
+    if BRANCH_NAME_RE.fullmatch(value) and not Path(value).suffix:
         return False
     return "/" in value
 

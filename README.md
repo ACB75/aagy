@@ -36,7 +36,7 @@ flowchart TD
 
 | Distribución | Destino | Características Clave | Presupuesto en Reposo |
 | :--- | :--- | :--- | :--- |
-| **`aagy` (Raíz)** | Google Antigravity & Gemini (`~/.gemini/config/plugins/aagy`) | **Tier 1 Global**: [`rules/AGENTS.md`](rules/AGENTS.md), perfil `generic` (17 skills y 12 subagentes) y [`hooks.json`](hooks.json) (`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`). **Tier 2**: 168 skills y 47 subagentes en total, instalados por perfil de stack. | Descripciones ≤ 200 caracteres; topes comprobados en CI ([`MANUAL_scripts_and_token_optimization.md`](doc/04-operations/runbooks/MANUAL_scripts_and_token_optimization.md)). |
+| **`aagy` (Raíz)** | Google Antigravity & Gemini (`~/.gemini/config/plugins/aagy`) | **Tier 1 Global**: [`rules/AGENTS.md`](rules/AGENTS.md), perfil `generic` (16 skills y 12 subagentes) y [`hooks.json`](hooks.json) (`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`). **Tier 2**: 166 skills y 47 subagentes en total, instalados por perfil de stack. | Descripciones ≤ 200 caracteres; topes comprobados en CI ([`MANUAL_scripts_and_token_optimization.md`](doc/04-operations/runbooks/MANUAL_scripts_and_token_optimization.md)). |
 | **[`aagy-ecc`](aagy-ecc/README.md)** | Anthropic Claude Code (`aagy-ecc/`) | Plugin hermano con espejo generado de `skills/`, `agents/` y `rules/AGENTS.md` ([`sync_aagy_ecc.py`](scripts/py/sync_aagy_ecc.py)), hooks propios de Claude Code (`SessionStart` reglas, `PreToolUse` safety gate, `PostToolUse` markdownlint, `Stop` self-improve), `commands/` y [`project-template/`](aagy-ecc/project-template/CLAUDE.md); deriva bloqueada por [`audit_plugin_parity.py`](scripts/py/audit_plugin_parity.py). | Paridad 100% con `aagy`. |
 
 ---
@@ -78,7 +78,7 @@ bash scripts/sh/aagy-sync.sh --repo /ruta/a/mi-repo
 
 ## 4. Estructura Consolidada de Scripts (`scripts/{py,ps1,sh}/tests/`)
 
-Toda la automatización del ecosistema reside en tres motores multi-runtime con suites `pytest` dedicadas (`154/154` tests) y **paridad manual 1-a-1** (cualquier flujo es ejecutable desde terminal sin depender del plugin):
+Toda la automatización del ecosistema reside en tres motores multi-runtime con suites `pytest` dedicadas (`602` tests en `scripts/py/tests/`) y **paridad manual 1-a-1** (cualquier flujo es ejecutable desde terminal sin depender del plugin):
 
 - **[`scripts/py/`](scripts/py/)**: Motores Python 3 stdlib pura (`docs_map.py`, `new_lifecycle_task.py`, `self_improve.py`, `instinct_manager.py`, `workspace_audit.py`, `sonar_audit.py`, `security_audit.py`, `audit_plugin_parity.py`, `map_docs.py`, `archive_todo.py`, `sync_ideas_todo.py`, `format_commit.py`, `validate_branch.py`, `generate_postmortem.py`, `aagy_config.py`, `local_model.py`, `local_model_mcp.py`, `local_model_telemetry.py`, `local_private_guard.py`) y pruebas en `scripts/py/tests/`.
 - **[`scripts/ps1/`](scripts/ps1/)**: Wrappers nativos para Windows PowerShell 7 (`aagy complete-task-pr`, `aagy new-lifecycle-task`, `aagy workspace-audit`, `aagy self-improve`, `aagy-sync.ps1`, `lint-markdown.ps1`, `aagy map-docs`, etc.) y pruebas en `scripts/ps1/tests/`.
@@ -127,5 +127,5 @@ La documentación sigue el estándar **`/doc` v2** gobernado por [`.governance/d
 - 🏛️ **[`doc/02-adr/README.md`](doc/02-adr/README.md)**: Índice de Architecture Decision Records (`ADR-0001`..`ADR-0003`).
 - 🔄 **[`doc/03-domain-and-flows/`](doc/03-domain-and-flows/)**: Flujos de dominio y diagramas PlantUML / BPMN2.
 - ⚙️ **[`doc/04-operations/`](doc/04-operations/runbooks/MANUAL_unified_self_improvement.md)**: Runbooks operativos (incluyendo [`MANUAL_local_model.md`](doc/04-operations/runbooks/MANUAL_local_model.md)) y guías de configuración.
-- 🩺 **[`doc/05-post-mortems/`](doc/05-post-mortems/PM_fix_scripts_install_dir_creation_20261120_203232.md)**: Autopsias SRE 5-Whys (*blameless*).
+- 🩺 **[`doc/05-post-mortems/`](doc/05-post-mortems/PM_fix_aagy_local_model_env_fallback_20261125_220641.md)**: Autopsias SRE 5-Whys (*blameless*).
 - 📋 **[`doc/06-backlog/TODO.md`](doc/06-backlog/TODO.md)**: Backlog activo, [`IDEAS.md`](doc/06-backlog/IDEAS.md), planes `REQ_*.md` y archivo histórico `doc/06-backlog/done/`.

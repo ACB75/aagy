@@ -47,6 +47,7 @@ from instinct_manager import (
     sanitize_slug,
     save_instinct,
 )
+from file_lock import LockTimeout, file_lock, write_atomic
 from security_audit import scan_agentshield_hooks, scan_agentshield_skills
 from workspace_audit import (
     MAX_RULE_FILE_BYTES,
@@ -72,6 +73,14 @@ STATUS_NOT_FOUND: str = "NOT_FOUND"
 DIR_AGENTS: str = ".agents"
 DIR_INSTINCTS: str = "instincts"
 OBSERVATIONS_FILENAME: str = "observations.jsonl"
+CANDIDATES_FILENAME: str = "discovered_candidates.json"
+# Cota de observations.jsonl: al pasar de MAX_OBSERVATIONS_BYTES se reescribe con las
+# últimas KEEP_OBSERVATIONS líneas (bajo lock, para no perder líneas de otro proceso).
+MAX_OBSERVATIONS_BYTES: int = 512 * 1024
+KEEP_OBSERVATIONS: int = 1000
+LOCK_SUFFIX: str = ".lock"
+LOCK_WAIT_SECONDS: float = 2.0
+LOCK_STALE_SECONDS: float = 30.0
 PROPOSALS_SUBDIR: str = "proposals"
 SKILL_MD_FILENAME: str = "SKILL.md"
 DEFAULT_MIN_OCCURRENCES: int = 2
@@ -200,13 +209,36 @@ def record_observation(
     }
 
     try:
-        with obs_path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
-    except OSError as exc:
+        append_observation(obs_path, json.dumps(entry, ensure_ascii=False))
+    except (OSError, LockTimeout) as exc:
         logger.debug("No se pudo escribir observación en %s: %s", obs_path, exc)
         return None
 
     return entry
+
+
+def _lock_for(path: Path) -> Path:
+    return path.with_name(path.name + LOCK_SUFFIX)
+
+
+def append_observation(
+    obs_path: Path, line: str, max_bytes: int = MAX_OBSERVATIONS_BYTES, keep: int = KEEP_OBSERVATIONS
+) -> None:
+    """Añade una línea a ``observations.jsonl`` bajo lock y lo recorta si supera la cota."""
+    with file_lock(_lock_for(obs_path), wait_seconds=LOCK_WAIT_SECONDS, stale_seconds=LOCK_STALE_SECONDS):
+        with obs_path.open("a", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+        if obs_path.stat().st_size <= max_bytes:
+            return
+        lines = [ln for ln in obs_path.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
+        kept: List[str] = []
+        budget = max_bytes // 2  # deja margen para no recortar en cada escritura
+        for ln in reversed(lines[-max(1, keep):]):
+            budget -= len(ln.encode("utf-8")) + 1
+            if budget < 0 and kept:
+                break
+            kept.append(ln)
+        write_atomic(obs_path, "\n".join(reversed(kept)) + "\n")
 
 
 def _ingest_single_learning(
@@ -359,9 +391,9 @@ def capture_stop_event(
         if candidates:
             snap_dir = resolve_plugin_data_dir(plugin_data_dir) / DIR_INSTINCTS
             snap_dir.mkdir(parents=True, exist_ok=True)
-            (snap_dir / "discovered_candidates.json").write_text(
+            write_atomic(
+                snap_dir / CANDIDATES_FILENAME,
                 json.dumps({"candidates": [c.to_dict() for c in candidates]}, indent=2),
-                encoding="utf-8",
             )
     except Exception as exc:
         logger.debug("Aislamiento de fallo en hook Stop: %s", exc)

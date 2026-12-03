@@ -2,7 +2,7 @@
 
 > **ID de Tarea**: `feat/aagy/devsecops-supply-chain-guardrails`
 > **Fecha**: `2026-11-29` | **Autor/Rol**: `Antigravity / Arquitecto DevSecOps`
-> **Estado**: `LISTO PARA EJECUCIÓN`
+> **Estado**: `LISTO PARA EJECUCIÓN (revisado 2026-12-02: ver sección 10)`
 > **Ubicación en el repo**: `doc/06-backlog/plans/PLAN_aagy_devsecops_supply_chain_guardrails.md` (requisitos en `doc/06-backlog/plans/REQ_aagy_devsecops_supply_chain_guardrails.md`)
 
 ---
@@ -97,6 +97,7 @@ flowchart LR
 }
 ```
 
+- **Regla "solo endurecer" (misma que #141, `ENV_ONLY_KEYS`)**: la política efectiva es la fusión de la del entorno (`env.json` clave `security`, o `AAGY_SECURITY_MODE`) y la del repo, quedándose siempre con el valor **más estricto**: `mode` = máximo de `off < warn < enforce`; `fail_closed_on_missing` = OR; `require_pinned_installs` = OR; `required_tools` = unión; `allowed_registries` = intersección si ambas capas lo declaran; `severity_gate.block_on` = unión. Si el repo intenta relajar, se ignora ese valor y `DOC-18` avisa.
 - **Retrocompatibilidad**: Si no existe `.governance/aagy-security.json`, `security_policy.load_policy(repo_root)` devuelve una instancia por defecto con `mode="warn"` y `fail_closed_on_missing=False`.
 - **`aagy_config.py`**: Se añade `"security"` a `PROJECT_KEYS` por si algún proyecto declara metadatos auxiliares en `.governance/aagy.json`, manteniendo `.governance/aagy-security.json` como contrato principal para evitar sobrecargar `DOC-17`.
 - **Nuevo check `DOC-18` ("Política y gobernanza de seguridad")**: Registrado en `DOC_CATALOG` de `scripts/py/doctor_core.py` e implementado simétricamente en `scripts/py/aagy_doctor.py` y `aagy-ecc/scripts/py/aagy_ecc_doctor.py`. Valida: JSON válido (`schema_version == 1`), existencia de `doc/00-governance/security/` si está declarada en `.governance/docs-map.json`, ausencia de excepciones caducadas y validez del triplete en `VERIFICATION_MATRIX.md` (`SKIP` limpio si el repo aún no adopta `.governance/aagy-security.json`, `FAIL`/`WARN` según `mode`).
@@ -105,18 +106,18 @@ flowchart LR
 
 1. **`scripts/py/security_policy.py` (Nuevo, `<= 350` líneas)**:
    - Carga y validación estricta de `.governance/aagy-security.json`.
-   - **`emit_security_event(...)`** con esquema canónico **IFCT122 M4**: `timestamp` (UTC `YYYY-MM-DDTHH:MM:SSZ`), `event_id`, `event_type` (`tool_guard|manifest_guard|git_hook|ci_gate|audit_degradation`), `source`, `actor_type`, `actor_id`, `action`, `resource_type`, `resource_id`, `result` (`allowed|warned|denied|passed|failed|degraded`), `correlation_id` (UUID/hash corto no secreto). Sanitiza CRLF y tokens/secretos antes de serializar JSONL, rota al superar `max_bytes` y ante error de disco emite un aviso no bloqueante a `stderr` sin perder trazabilidad ni colgar el flujo (*DoS-safe*).
+   - **`emit_security_event(...)`** (evento neutro `security-event`; el mapeo a IFCT122 M4 vive solo en la documentación): `timestamp` (UTC `YYYY-MM-DDTHH:MM:SSZ`), `event_id`, `event_type` (`tool_guard|manifest_guard|git_hook|ci_gate|audit_degradation`), `source`, `actor_type`, `actor_id`, `action`, `resource_type`, `resource_id`, `result` (`allowed|warned|denied|passed|failed|degraded`), `correlation_id` (UUID/hash corto no secreto). Sanitiza CRLF y tokens/secretos antes de serializar JSONL, rota al superar `max_bytes` bajo el lock entre procesos de `file_lock.py` (#142, sin crear otro módulo) y ante error de disco emite un aviso no bloqueante a `stderr` sin perder trazabilidad ni colgar el flujo (*DoS-safe*).
    - **Parser de `EXCEPTIONS.md`**: Valida columnas obligatorias M1 (1.6.5.6) + M4 (4.8.6): `id`, `control_or_cve`, `justification`, `risk`, `compensating_control`, `owner`, `approver`, `review_date`, `expiry_date`, `remediation_plan`. Marca fallo en `enforce` ante fecha caducada, campo `compensating_control` vacío o `owner == approver` cuando `require_separation_of_duties=true`.
-   - **Evaluador M5 de `VERIFICATION_MATRIX.md`**: Compara `git_commit` (`HEAD`) y `policy_sha256` contra los registrados en la matriz; si difieren, degrada controles dependientes a estado **`Pendiente`**. Evalúa los 4 estados (`Cumple`, `Incumple`, `Pendiente`, `No aplicable` con justificación obligatoria) y calcula la decisión de salida sin promediar controles obligatorios: `Incumple` o `Pendiente` en control obligatorio => **`BLOQUEAR`**; solo hallazgos opcionales mitigados con fecha y responsable => **`APROBAR CON CONDICIONES`**; todos los obligatorios `Cumple` (o `No aplicable` justificado) => **`APROBAR`**.
+   - **Evaluador M5 de `VERIFICATION_MATRIX.md`**: Compara `git_commit` (`HEAD`) y `policy_sha256` contra los registrados en la matriz; si difieren, degrada controles dependientes a estado **`Pendiente`**. Evalúa los 4 estados (`Cumple`, `Incumple`, `Pendiente`, `No aplicable` con justificación obligatoria) y calcula la decisión de salida `release-gate` sin promediar controles obligatorios: `Incumple` o `Pendiente` en control obligatorio => **`BLOQUEAR`**; solo hallazgos opcionales mitigados con fecha y responsable => **`APROBAR CON CONDICIONES`**; todos los obligatorios `Cumple` (o `No aplicable` justificado) => **`APROBAR`**.
 
-2. **Guardarailes en tiempo real (`< 200ms`, solo stdlib)**:
+2. **Guardarailes en tiempo real (`< 200ms`, solo stdlib, PR 1)**: todas las guardas se importan en el **despachador único `PreToolUse` de #141**; no se añade ningún proceso Python por llamada.
    - **`scripts/py/hook_safety.py`**: Conserva las 5 reglas destructivas actuales y `validate_branch.command_rejection`, añadiendo 3 grupos compilados:
      - *Remote untrusted execution*: `curl|bash/sh`, `wget|sh`, `iwr|iex`, `Invoke-Expression`, `<(curl...)` / `<(wget...)`.
-     - *Security control / TLS bypass*: `git commit/push --no-verify`, `GIT_HOOKS_BYPASS=1`, `AAGY_CI_SKIP=1` en flujos productivos, `curl -k`/`--insecure`, `NODE_TLS_REJECT_UNAUTHORIZED=0`, `--trusted-host`.
+     - *Security control / TLS bypass*: `git commit/push --no-verify`, `GIT_HOOKS_BYPASS=1`, `AAGY_CI_SKIP=1` en flujos productivos, `curl`/`wget` con `-k`/`--insecure`/`--no-check-certificate` (nunca `-k` suelto: `pytest -k`, `sort -k` y `ssh-keygen -k` son legítimos), `--no-verify` en `ask` (modo `warn`) o `deny` (`enforce`), `NODE_TLS_REJECT_UNAUTHORIZED=0`, `--trusted-host`.
      - *Supply chain risk flags*: `pip install` con `--index-url`/`--extra-index-url` usando `http://` o dominio fuera de `allowed_registries`, URLs `git+https://` sin `@<40-hex>`, `--unsafe-perm`, y avisos/bloqueos ante `npm install` / `pip install` sin lockfile o `--require-hashes` cuando `require_pinned_installs=true`.
      - Soporta `--format agy` (`toolCall.args.CommandLine`) y `--format claude` (`tool_input.command`) registrando siempre `emit_security_event` en `deny`/`warn`.
    - **`scripts/py/hook_manifest_guard.py` (Nuevo, `<= 250` líneas)**:
-     - Hook `PreToolUse` sobre `write_file` / `edit_file` (`hooks.json`) y `Write|Edit|MultiEdit` (`aagy-ecc/hooks/hooks.json`), respetando `audit_plugin_parity.py`.
+     - Guarda importada por el despachador `PreToolUse` sobre `write_file` / `edit_file` (agy) y `Write|Edit|MultiEdit` (Claude); no se registra como hook propio en `hooks.json`.
      - Filtra por extensión/ruta en `< 5ms` y solo analiza: manifiestos (`package.json`, `requirements*.txt`, `pyproject.toml`, `pom.xml`, `go.mod`, `.npmrc`, `pip.conf`), contenedores (`Dockerfile*`, `docker-compose*.yml`), workflows (`.github/workflows/*.yml`), configs agentic/MCP (`.mcp.json`, `mcp_config.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `.claude/settings*.json`) y `.env*`.
      - Inspecciona el payload entrante (`content`/`Replacement`/`new_string`/`TargetFile`): bloquea en `enforce` (advierte en `warn`) imágenes `:latest`, `uses:` en Actions sin SHA de 40 caracteres hexadecimales, `permissions: write-all`, overrides `ANTHROPIC_BASE_URL` no confiables (referencia CVE-2026-21852 en `the-security-guide.md`), secretos en claro o registros `npm`/`pip` HTTP.
    - **Git Hooks locales (`scripts/py/hooks/pre-commit`, `scripts/sh/hooks/pre-commit`)**:
@@ -124,13 +125,11 @@ flowchart LR
      - Elimina mensajes que sugieran usar `--no-verify` o `GIT_HOOKS_BYPASS=1` como atajo normal.
 
 3. **Motor SAST / OWASP 2025 y Supply Chain (`ci_local.py` y CLI $0)**:
-   - **`scripts/py/security_audit.py` + `scripts/py/security_rules_catalog.py`** (para mantener cada fichero `<= 400` líneas):
-     - Extiende escaneo a `.java`, `.xml`, `.properties`, `.go`, `.html`, `.sql`, `.tf`, `Dockerfile`, `.github/workflows/*.yml`, `.mcp.json`, `.claude/settings*.json` y `doc/00-governance/security/evidences/**` (verificando que las evidencias no filtren tokens, cookies ni PII real — IFCT122 M3 5.4.7 / M5 4.3). Excluye con precisión fixtures sintéticos de test únicamente fuera de evidencias.
-     - Modela `SecurityFinding` tipado con `owasp_2025` (`A01`..`A10`), `cwe` y `kind` (`"vulnerability"` vs `"hotspot"`, siguiendo M3 2.4.11) cubriendo: `A01`/`A07` (hotspots de rutas sin auth/decorador y CORS `*` + credentials), `A02` (`DEBUG=True`, cookies sin `HttpOnly`/`Secure`/`SameSite`, `http://` externo no local, `USER root` sin justificación), `A03`/`A08` (deserialización `pickle.loads`/`yaml.load` sin `SafeLoader`, Actions sin SHA, `:latest`, SRI/MCP sin pin), `A04` (catálogo ampliado de secretos + hashing `md5`/`sha1`/`sha256` aplicado a `password` en lugar de `Argon2id`/`bcrypt`/`PBKDF2`/`scrypt` + TLS deshabilitado), `A05` (SQL concat/f-string, `eval`/`exec`, `innerHTML`/`dangerouslySetInnerHTML`, `subprocess` con `shell=True`, Path Traversal/SSRF/XXE), `A09` (`logger.*(request...)`, `.__dict__`, logging sin redacción ni escape CRLF), `A10` (`except: pass`, auth *fail-open*, retorno directo de tracebacks).
-     - Añade modo `--staged` para `pre-commit` y adaptadores opcionales OSS (`--external-tools`) para `gitleaks`, `semgrep`, `bandit`, `gosec`, `trivy config` sin coste.
+   - **SAST delegado (PR 3, sin SAST ad-hoc)**: el plugin no reimplementa OWASP Top 10:2025 con regex. `scripts/py/sast_adapters.py` (nuevo) ejecuta las herramientas OSS instaladas (`semgrep --config p/owasp-top-ten --json`, `bandit -f json`, `gosec -fmt json`, `gitleaks detect --report-format json`, `trivy config -f json`) con timeout por herramienta y normaliza su salida a `SecurityFinding` (`tool`, `rule_id`, `owasp_2025`, `cwe`, `severity`, `kind`) a partir de los metadatos de cada herramienta. Sin herramienta: `SKIP`, o `FAIL` si está en `required_tools` con `fail_closed_on_missing`.
+   - **`scripts/py/security_audit.py`** amplía solo lo propio del arnés: `.mcp.json`/`.claude/settings*.json` (overrides `ANTHROPIC_BASE_URL`, secretos en claro), secretos en `doc/00-governance/security/evidences/**` y CRLF/PII en logs del plugin. Añade `--staged` para `pre-commit`.
    - **`scripts/py/supply_chain_audit.py` (Nuevo, `<= 380` líneas)**:
      - Detecta stacks presentes y audita: lockfiles requeridos por stack, `.npmrc`/`pip.conf` (dependency confusion / `ignore-scripts` en Node), workflows `.github/workflows/*.yml` (`uses:` SHA de 40 hex, `permissions:` explícito sin `write-all`, prohibición de `${{ github.event.* }}` directo dentro de `run:`), contenedores (`:latest`), servidores MCP en `.mcp.json`/`mcp_config.json`.
-     - Ejecuta herramientas SCA gratuitas detectadas (`pip-audit`, `npm audit --audit-level=high`, `govulncheck`, `trivy fs`, `mvn`); aplica política *fail-closed* si falta alguna herramienta listada en `required_tools` cuando `fail_closed_on_missing=true`.
+     - Ejecuta, con timeout por herramienta (resultado `degraded` sin red, nunca falso `PASS`), herramientas SCA gratuitas detectadas (`pip-audit`, `npm audit --audit-level=high`, `govulncheck`, `trivy fs`, `mvn`); aplica política *fail-closed* si falta alguna herramienta listada en `required_tools` cuando `fail_closed_on_missing=true`.
      - Soporte opcional `--sbom` (CycloneDX/SPDX JSON mediante herramienta local como `cyclonedx-py`/`trivy`) calculando SHA-256 (distinguiendo hash de firma digital verificable) y guardando evidencia sanitizada en `doc/00-governance/security/evidences/`.
      - Ejecuta validación de `EXCEPTIONS.md` y del estado de `VERIFICATION_MATRIX.md` (con flag `--release-check` para emitir veredicto `APROBAR|APROBAR CON CONDICIONES|BLOQUEAR`).
    - **`scripts/py/ci_local.py`**:
@@ -190,7 +189,7 @@ flowchart LR
   - **Mitigación**: Si el cambio introducido en un parche de seguridad genera regresión funcional, **no se revierte ciegamente** a la versión vulnerable sin aplicar primero una medida de contención temporal (p. ej. deshabilitar el endpoint/flujo afectado o imponer `"mode": "enforce"` en un control compensatorio) y registrar la nueva evidencia en `VERIFICATION_MATRIX.md`.
 - **Riesgo 4 — Desincronización de paridad `aagy ↔ aagy-ecc` o Windows/POSIX**:
   - **Mitigación**: `MIRRORED_PY_MODULES` + `CORE_PROFILE` + `test_hook_parity.py` + `test_doctor_parity.py` y uso exclusivo de `\n` en scripts `.sh`.
-- **Plan de rollback (`< 1 min`)**: En cualquier repositorio consumidor, fijar `"mode": "off"` y `"fail_closed_on_missing": false` en `.governance/aagy-security.json`. En `aagy`, `git revert <sha-del-squash>` sobre el commit de la feature (previa contención si hubiera algún bug crítico abierto).
+- **Plan de rollback (`< 1 min`)**: En la máquina afectada, fijar `security.mode = "off"` en `env.json` o `AAGY_SECURITY_MODE=off` (el repo consumidor no puede relajar la política). En `aagy`, `git revert <sha-del-squash>` sobre el commit de la feature (previa contención si hubiera algún bug crítico abierto).
 
 ## 6. Criterios de aceptación
 
@@ -198,7 +197,7 @@ flowchart LR
 - [ ] **CA-02**: Cubierto por `scripts/py/tests/test_hook_manifest_guard.py` y `scripts/py/tests/test_github_templates.py` (tags `:latest`, Actions sin SHA, overrides MCP/env y `ci-quality-gate.yml` fijado por SHA).
 - [ ] **CA-03**: Cubierto por `scripts/py/tests/test_supply_chain_audit.py` y `test_ci_local.py` (`enforce` + `fail_closed_on_missing=true` falla ante herramienta ausente en `required_tools`, estado M5 `Pendiente`).
 - [ ] **CA-04**: Cubierto por `scripts/py/tests/test_security_policy.py` y `test_supply_chain_audit.py` (`EXCEPTIONS.md` caducada, sin `compensating_control` o con `owner == approver` -> `FAIL`).
-- [ ] **CA-05**: Cubierto por `scripts/py/tests/test_security_audit.py` (cobertura poliglota OWASP 2025 `A01`–`A10`, distinción `vulnerability|hotspot`, PII/CRLF en logs, y secretos en `evidences/*.md`).
+- [ ] **CA-05**: Cubierto por `scripts/py/tests/test_sast_adapters.py` (normalización de salidas JSON de `semgrep`/`bandit`/`gosec`/`gitleaks` a `owasp_2025`/`cwe`/`kind`, `SKIP`/`FAIL` sin herramienta, timeout) y `test_security_audit.py` (secretos en `evidences/*.md`, overrides MCP, CRLF/PII).
 - [ ] **CA-06**: Cubierto por `scripts/py/tests/test_security_policy.py` y `test_supply_chain_audit.py` (triplete candidato M5 invalida evidencias al cambiar `HEAD` o `policy_sha256`, 4 estados y decisión `BLOQUEAR` si falta control obligatorio).
 - [ ] **CA-07**: Cubierto por `scripts/py/tests/test_git_hooks.py`, `test_doctor_core.py` y `test_doctor_parity.py` (`pre-commit` bloquea secreto/pin staged y `DOC-18` opera con paridad 1:1 en ambos plugins).
 - [ ] **CA-08**: Cubierto por `ci_local.py run`, `test_sync_aagy_ecc.py`, `test_audit_plugin_parity.py`, `test_hook_parity.py`, `test_workspace_audit.py` y `test_consumer_refs.py` (en verde, `< 3000` tokens *eager*, `0` consumer refs).
@@ -227,3 +226,29 @@ flowchart LR
 - OWASP Top 10:2025 (`A01`–`A10`), OWASP API Security Top 10:2023, OWASP ASVS 5.0, NIST SP 800-218 (SSDF), NIST SP 800-161, NIST SP 800-92.
 - Guía interna de seguridad agentic: `doc/00-governance/references/the-security-guide.md`.
 - ADRs: `doc/02-adr/ADR_aagy_0001_two_tier_global_plugin_and_project_scaffolding.md`, `doc/02-adr/ADR_aagy_0004_stack_profiles_declared_by_consumer_repo.md`.
+
+## 10. Revisión 2026-12-02 y entrega en 3 PRs
+
+Cambios aprobados respecto a la versión del 2026-11-29 (detalle en la sección 9 del REQ):
+
+- SAST OWASP delegado en herramientas existentes (`sast_adapters.py`); se descarta `security_rules_catalog.py`.
+- Regla "solo endurecer" para `.governance/aagy-security.json` (sección 2.3).
+- Nombres neutros: `security-event`, `release-gate`.
+- `-k` solo con `curl`/`wget`; `--no-verify` en `ask` con `warn`.
+- Guardas nuevas dentro del despachador único `PreToolUse` de #141; log con `file_lock.py` de #142.
+- Timeout por herramienta SCA/SAST y resultado `degraded` sin red.
+
+| PR | Rama | Alcance | Depende de |
+| :--- | :--- | :--- | :--- |
+| 1 | `feat/aagy/realtime-guardrails` | CA-01, CA-02: `hook_safety.py`, `hook_manifest_guard.py`, `pre-commit`, `ci-quality-gate.yml` por SHA | PR de guardas de #141 (despachador) y `file_lock.py` (#142) |
+| 2 | `feat/aagy/security-policy-supply-chain` | CA-03, CA-04, CA-07: `security_policy.py`, `supply_chain_audit.py`, `ci_local.py`, `DOC-18`, plantillas `doc/00-governance/security/` | — |
+| 3 | `feat/aagy/release-gate-sast` | CA-05, CA-06: `sast_adapters.py`, `security_audit.py`, matriz `release-gate` | PR 2 |
+
+CA-08 (paridad, tokens *eager*, `0` referencias a consumidores) se comprueba en los tres.
+
+Ajustes al implementar (2026-12-03):
+
+- `security_policy.py` se queda en la carga de la política; `EXCEPTIONS.md`, DOC-18 y la puerta `release-gate` viven en `security_governance.py` (cada módulo por debajo de 400 líneas).
+- Las reglas de `semgrep` (`semgrep_config`) solo se fijan en la máquina: un repo no puede cambiarlas.
+- En lugar de dos skills y un agente nuevos (sección 2.4.4) se crea una sola skill lazy, `devsecops-verification` (perfil `generic`), para no inflar el catálogo *eager*; `security-reviewer` ya cubre la revisión. Va en el PR 3.
+- Orden real: PR 2 (#158), PR 3 (#159, apilado sobre #158) y PR 1 sobre el despachador `hook_pretool.py` de #141 (#156).

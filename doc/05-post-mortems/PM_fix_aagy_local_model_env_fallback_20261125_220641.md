@@ -1,7 +1,7 @@
 # Postmortem 5W: fix/aagy/local-model-env-fallback
 
 > **ID de Tarea**: `fix/aagy/local-model-env-fallback`
-> **Fecha**: `2026-11-25T22:06:41Z` | **Autor/Rol**: `ACB75`
+> **Fecha**: `2026-11-25T22:06:41Z` | **Autor/Rol**: `mantenedor`
 > **Estado**: `REVISADO`
 > **Ubicación en el repo**: `doc/05-post-mortems/PM_fix_aagy_local_model_env_fallback_20261125_220641.md`
 
@@ -46,9 +46,9 @@ Sin culpables: el objetivo es reforzar sistemas, guardrails y procesos.
 
 | Tipo | Acción | Responsable | Prioridad | Estado |
 | :--- | :--- | :--- | :--- | :--- |
-| Mitigación | Propagar `environ` directo en `load_settings` y `load_ui` (`#137`, `7ce3470`) | `ACB75` | P0 | Resuelto |
-| Prevención | Test de regresión `test_windows_user_env_dir_fallback` en `test_aagy_config.py` | `ACB75` | P1 | Resuelto |
-| Prevención | Aviso en `SessionStart`/`status` y `local_status` visible cuando `AAGY_ENV_DIR` apunta a ruta inexistente | `Antigravity / Master` | P1 | En progreso (`feat/aagy/local-llm-governance-telemetry`) |
+| Mitigación | Propagar `environ` directo en `load_settings` y `load_ui` (`#137`, `7ce3470`) | `mantenedor` | P0 | Resuelto |
+| Prevención | Test de regresión `test_windows_user_env_dir_fallback` en `test_aagy_config.py` | `mantenedor` | P1 | Resuelto |
+| Prevención | Aviso en `SessionStart`/`status` y `local_status` visible cuando `AAGY_ENV_DIR` apunta a ruta inexistente | `Antigravity / mantenedor` | P1 | En progreso (`feat/aagy/local-llm-governance-telemetry`) |
 
 ## 5. Criterios de aceptación
 

@@ -2,7 +2,7 @@
 
 **Date**: 2026-11-21
 **Status**: accepted
-**Deciders**: Master
+**Deciders**: mantenedor
 **Runbook**: [`MANUAL_shared_backlog.md`](../04-operations/runbooks/MANUAL_shared_backlog.md)
 
 ## Context
