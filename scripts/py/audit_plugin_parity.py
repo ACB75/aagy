@@ -16,6 +16,7 @@ import json
 import logging
 from pathlib import Path
 import re
+import subprocess
 import sys
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
@@ -24,6 +25,7 @@ if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
 from sync_harness import compare as sync_compare  # noqa: E402
+import aecb_migrate  # noqa: E402
 import consumer_refs  # noqa: E402
 import harness_registry  # noqa: E402
 import workflow_skeleton  # noqa: E402
@@ -44,8 +46,8 @@ DIR_AECB_CLAUDE = "aecb-claude"
 DIR_AECB_AGY = "aecb-agy"
 PLUGIN_ROOT_REF = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([A-Za-z0-9_./-]+)")
 DIR_SCRIPTS_PY = Path("scripts", "py")
-DOCTOR_AECB = DIR_SCRIPTS_PY / "aecb_doctor.py"
-DOCTOR_AECB_CLAUDE = Path(DIR_AECB_CLAUDE) / DIR_SCRIPTS_PY / "aecb_claude_doctor.py"
+DOCTOR_AECB = DIR_SCRIPTS_PY / "doctor_agy.py"
+DOCTOR_AECB_CLAUDE = Path(DIR_AECB_CLAUDE) / DIR_SCRIPTS_PY / "doctor_claude.py"
 DOCTOR_CATALOG = DIR_SCRIPTS_PY / "doctor_core.py"
 DOCTOR_REGISTRY_ID = re.compile(r'^\s*"(DOC-\d{2})"\s*:', re.MULTILINE)
 DOCTOR_CATALOG_ID = re.compile(r'CheckSpec\("(DOC-\d{2})"')
@@ -182,8 +184,8 @@ def _doctor_ids(path: Path, pattern: "re.Pattern[str]") -> Tuple[str, ...]:
 
 
 def _check_doctor_parity(repo_root: Path, discrepancies: List[str]) -> None:
-    """/aecb-doctor y /aecb-claude-doctor deben implementar exactamente los mismos checks del catálogo (1:1)."""
-    doctors = {"aecb_doctor.py": repo_root / DOCTOR_AECB, "aecb_claude_doctor.py": repo_root / DOCTOR_AECB_CLAUDE}
+    """/aecb-doctor y /aecb-doctor deben implementar exactamente los mismos checks del catálogo (1:1)."""
+    doctors = {"doctor_agy.py": repo_root / DOCTOR_AECB, "doctor_claude.py": repo_root / DOCTOR_AECB_CLAUDE}
     present = {name: path for name, path in doctors.items() if path.is_file()}
     if not present:
         return
@@ -391,6 +393,55 @@ def _check_consumer_refs(repo_root: Path, discrepancies: List[str]) -> None:
         discrepancies.append(f"... y {len(in_plugins) - 10} referencias más (python scripts/py/consumer_refs.py).")
 
 
+# Guardián del nombre anterior: solo el módulo de migración (y su test) puede nombrarlo.
+LEGACY_NAME = re.compile(re.escape(aecb_migrate.OLD), re.IGNORECASE)
+LEGACY_ALLOWED = frozenset({
+    "scripts/py/aecb_migrate.py",
+    "scripts/py/tests/test_aecb_migrate.py",
+    f"{DIR_AECB_CLAUDE}/scripts/py/aecb_migrate.py",
+})
+_IGNORED_PARTS = frozenset({".git", "__pycache__", ".pytest_cache", "node_modules"})
+
+
+def _repo_files(repo_root: Path) -> List[str]:
+    """Ficheros versionados (git ls-files) o, fuera de git, todos menos los ignorados."""
+    try:
+        out = subprocess.run(["git", "-C", str(repo_root), "ls-files", "-z"], capture_output=True, text=True, check=True)
+        files = [f for f in out.stdout.split("\0") if f]
+    except (OSError, subprocess.CalledProcessError):
+        files = []
+    if files:
+        return files
+    return [p.relative_to(repo_root).as_posix() for p in repo_root.rglob("*")
+            if p.is_file() and not _IGNORED_PARTS.intersection(p.relative_to(repo_root).parts)]
+
+
+def legacy_name_hits(repo_root: Path) -> List[str]:
+    """Rutas y ficheros que todavía nombran al proyecto anterior (fuera de la lista permitida)."""
+    hits: List[str] = []
+    for rel in _repo_files(repo_root):
+        if rel in LEGACY_ALLOWED:
+            continue
+        if LEGACY_NAME.search(rel):
+            hits.append(rel)
+            continue
+        try:
+            data = (repo_root / rel).read_bytes()
+        except OSError:
+            continue
+        if b"\0" not in data[:8000] and LEGACY_NAME.search(data.decode("utf-8", errors="ignore")):
+            hits.append(rel)
+    return hits
+
+
+def _check_legacy_name(repo_root: Path, discrepancies: List[str]) -> None:
+    hits = legacy_name_hits(repo_root)
+    for rel in hits[:10]:
+        discrepancies.append(f"'{rel}' nombra al proyecto anterior: solo aecb_migrate.py puede hacerlo.")
+    if len(hits) > 10:
+        discrepancies.append(f"... y {len(hits) - 10} ficheros más con el nombre anterior.")
+
+
 def audit_parity(repo_root: Path) -> ParityAuditResult:
     """
     Ejecuta la auditoría de paridad completa entre Anything Everything Can Believe y Claude Code.
@@ -409,6 +460,7 @@ def audit_parity(repo_root: Path) -> ParityAuditResult:
     _check_hook_parity(repo_root, discrepancies)
     _check_agy_hook_targets(repo_root, discrepancies)
     _check_consumer_refs(repo_root, discrepancies)
+    _check_legacy_name(repo_root, discrepancies)
 
     root_skills_count = _count_dirs(repo_root / DIR_SKILLS)
     root_agents_count = _count_md(repo_root / DIR_AGENTS)

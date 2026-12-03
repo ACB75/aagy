@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -32,8 +33,8 @@ def _registry(**overrides):
 # --------------------------------------------------------------------------- #
 # Catálogo y registro
 # --------------------------------------------------------------------------- #
-def test_catalog_has_fifteen_unique_ids():
-    assert core.CATALOG_IDS == tuple(f"DOC-{n:02d}" for n in range(1, 19))
+def test_catalog_has_unique_sequential_ids():
+    assert core.CATALOG_IDS == tuple(f"DOC-{n:02d}" for n in range(1, 20))
     assert json.loads(core.catalog_json())[0] == {"id": "DOC-01", "name": "Runtime del harness", "scope": core.SCOPE_INSTALL}
 
 
@@ -342,3 +343,16 @@ def test_posix_shell_skips_wsl_launcher_on_windows(tmp_path, monkeypatch):
     monkeypatch.setattr(core.sys, "platform", "linux")
     assert core.posix_shell("bash") == r"C:\Windows\System32\bash.exe"
 
+
+def test_check_legacy_passes_on_clean_home_and_fails_with_leftovers(tmp_path: Path, monkeypatch):
+    import aecb_migrate  # el único módulo que conoce los nombres anteriores
+
+    for key in [k for k in os.environ if k.startswith(aecb_migrate.OLD_ENV_PREFIX)]:
+        monkeypatch.delenv(key)
+    home = tmp_path / "home"
+    home.mkdir()
+    assert core.check_legacy(tmp_path / "proyecto", home).status == core.STATUS_PASS
+    (home / f".{aecb_migrate.OLD}").mkdir()
+    result = core.check_legacy(tmp_path / "proyecto", home)
+    assert result.status == core.STATUS_FAIL and result.fix is not None
+    assert result.fix.argv[1].endswith("aecb_migrate.py") and "--yes" in result.fix.argv

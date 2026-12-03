@@ -1,6 +1,6 @@
 ---
 name: aecb-doctor
-description: "Diagnose global aecb plugin health (DOC-01..17) via aecb_doctor.py."
+description: "Diagnose aecb in Antigravity (DOC-01..19, old-install leftovers); --harness all checks every harness."
 metadata:
   origin: AECB
 ---
@@ -23,8 +23,12 @@ El plugin instalado no incluye `scripts/`. Usa el repo de origen que registra el
 2. Ejecuta, con salida JSON:
 
 ```bash
-python "<source_repo>/scripts/py/aecb_doctor.py" --json
+python "<source_repo>/scripts/py/aecb_doctor.py" --harness agy --json
 ```
+
+Con `--harness all` valida todas las implementaciones del registro (`harnesses.json`).
+Si DOC-19 da FAIL quedan restos de la instalación anterior: `--fix` lanza la migración
+(`aecb_migrate.py`), que enseña el plan y pide confirmación antes de tocar nada.
 
 Si no hay manifiesto (instalación anterior a esta versión), ejecútalo desde el
 repo aecb o con el wrapper:
@@ -56,4 +60,4 @@ pwsh -NoProfile -File <PLUGIN>/scripts/ps1/aecb.ps1 aecb-doctor --fix     # arre
 
 ## Paridad
 
-Claude Code: comando `/aecb-claude-doctor`. Los dos ejecutan el mismo catálogo `DOC-01` a `DOC-18` (`doctor_core.py`).
+Claude Code: comando `/aecb-doctor`. Los dos ejecutan el mismo catálogo `DOC-01` a `DOC-18` (`doctor_core.py`).

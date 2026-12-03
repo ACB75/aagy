@@ -49,6 +49,8 @@ STATUS_SYNCED = "SYNCED"
 MIRRORED_PY_MODULES: Tuple[str, ...] = (
     "self_improve.py",
     "harness_registry.py",
+    "aecb_doctor.py",
+    "aecb_migrate.py",
     "aecb_config.py",
     "aecb_statusline.py",
     "aecb_notify.py",

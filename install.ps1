@@ -49,6 +49,13 @@ if ($Target -eq "aecb-claude") {
     $Target = "claude"
 }
 
+# 0. Restos de la instalación anterior: aecb_migrate.py enseña el plan y pide confirmación
+#    antes de tocar nada (sin restos no pregunta). Si no se confirma, no se instala.
+python (Join-Path $ScriptRoot "scripts\py\aecb_migrate.py")
+if ($LASTEXITCODE -ne 0) {
+    throw "Migración no completada (código $LASTEXITCODE). Revisa el plan y repite: python scripts/py/aecb_migrate.py"
+}
+
 switch ($Target) {
     "claude" {
         $sourceDir = Join-Path $ScriptRoot "aecb-claude"
@@ -58,7 +65,7 @@ switch ($Target) {
         python (Join-Path $ScriptRoot "scripts\py\sync_harness.py") --repo-root $ScriptRoot
         if ($LASTEXITCODE -ne 0) { throw "Falló la sincronización de aecb-claude." }
 
-        # 1b. Manifiesto de instalación para /aecb-claude-doctor (viaja con el plugin a la caché de Claude Code)
+        # 1b. Manifiesto de instalación para /aecb-doctor (viaja con el plugin a la caché de Claude Code)
         python (Join-Path $ScriptRoot "scripts\py\install_manifest.py") write --dest $sourceDir --harness claude --profile full --repo-root $ScriptRoot
 
         # 2. Instalar como plugin de Claude Code (marketplace local + plugin)

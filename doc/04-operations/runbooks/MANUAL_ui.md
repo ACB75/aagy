@@ -171,7 +171,7 @@ python -c "import sys; print(sys.executable)"      # debe imprimir una ruta, no 
 Si la primera ruta de `where.exe` está en `WindowsApps` y el segundo comando falla, instala Python (python.org o
 `winget install Python.Python.3.13`) o desactiva los alias en *Configuración > Aplicaciones > Configuración
 avanzada de aplicaciones > Alias de ejecución de aplicaciones* (`python.exe` y `python3.exe`). El Python de la Store
-instalado de verdad sí sirve: responde y el doctor lo da por bueno. `/aecb-claude-doctor --only DOC-10` y
+instalado de verdad sí sirve: responde y el doctor lo da por bueno. `/aecb-doctor --only DOC-10` y
 `aecb-doctor --only DOC-10` hacen la misma comprobación (`doctor_core.is_windows_store_stub`).
 
 ### 8.2. Criterios
@@ -204,7 +204,7 @@ CA-04: `ci_local.py` pasa `-rs` a pytest, que lista cada SKIP con su motivo. Sin
 `test_hard_sync.py`. En Windows con `pwsh` deben ejecutarse, así que ese recuento tiene que bajar a 0. Un verde con
 esos 4 SKIP no valida la CA-04. Los tests que lanzan scripts `.sh` usan `doctor_core.posix_shell`: en Windows
 buscan el `bash`/`sh` de Git y descartan el `bash.exe` de WSL (`System32`), que puede ir antes en el `PATH` y no
-entiende rutas de Windows. `DOC-10` de `/aecb-claude-doctor` hace la misma comprobación.
+entiende rutas de Windows. `DOC-10` de `/aecb-doctor` hace la misma comprobación.
 
 ### 8.3. Reinstalar el plugin de Claude Code
 

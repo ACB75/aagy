@@ -15,6 +15,7 @@
 | [**0004**](ADR_aecb_0004_stack_profiles_declared_by_consumer_repo.md) | Perfiles de Stack Declarados por el Repositorio Consumidor (Plugin Desacoplado) | `accepted` | 2026-11-21 |
 | [**0005**](ADR_aecb_0005_shared_backlog_multi_harness.md) | Backlog Compartido entre Claude Code y Antigravity | `accepted` | 2026-11-21 |
 | [**0006**](ADR_aecb_0006_agent_worktrees.md) | Un Worktree Fijo por Agente y Reciclado tras el Merge | `accepted` | 2026-11-22 |
+| [**0007**](ADR_aecb_0007_rename_and_harness_registry.md) | Rename a `aecb` y Registro de Harnesses | `accepted` | 2026-12-03 |
 
 ---
 

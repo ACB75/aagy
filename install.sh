@@ -20,6 +20,20 @@ if [ "${TARGET}" = "aecb-claude" ]; then
   TARGET="claude"
 fi
 
+# 0. Restos de la instalación anterior: aecb_migrate.py enseña el plan y pide confirmación
+#    antes de tocar nada (sin restos no pregunta). Si no se confirma, no se instala.
+MIGRATE_PY="$(command -v python3 || command -v python || true)"
+if [ -n "${MIGRATE_PY}" ]; then
+  set +e
+  "${MIGRATE_PY}" "${SCRIPT_DIR}/scripts/py/aecb_migrate.py"
+  MIGRATE_CODE=$?
+  set -e
+  if [ "${MIGRATE_CODE}" -ne 0 ]; then
+    echo "[!] Migration not completed (exit ${MIGRATE_CODE}). Review the plan above and rerun: ${MIGRATE_PY} scripts/py/aecb_migrate.py" >&2
+    exit "${MIGRATE_CODE}"
+  fi
+fi
+
 case "${TARGET}" in
   claude)
     SOURCE_DIR="${SCRIPT_DIR}/aecb-claude"

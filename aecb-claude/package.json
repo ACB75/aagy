@@ -1,7 +1,7 @@
 {
   "name": "aecb-claude",
   "displayName": "Anything Everything Can Believe for Claude Code (aecb-claude)",
-  "version": "5.2.0",
+  "version": "6.0.0",
   "description": "Anything Everything Can Believe (aecb-claude) distribution tailored for Claude Code, hooks, slash commands, and multi-agent parity with aecb.",
   "license": "MIT",
   "scripts": {

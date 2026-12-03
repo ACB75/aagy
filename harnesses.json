@@ -45,7 +45,7 @@
         "pre_tool_safety": ["hook:PreToolUse"],
         "post_write_lint": ["hook:PostToolUse"],
         "stop_self_improve": ["hook:Stop"],
-        "doctor": ["file:commands/aecb-claude-doctor.md"],
+        "doctor": ["file:commands/aecb-doctor.md"],
         "local_model": ["file:commands/aecb-local.md", "file:.mcp.json"],
         "ui": ["file:commands/aecb-ui.md"]
       }

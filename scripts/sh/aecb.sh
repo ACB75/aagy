@@ -21,7 +21,7 @@ if [ "$CMD" = "help" ] || [ "$CMD" = "-h" ] || [ "$CMD" = "--help" ]; then
 fi
 shift
 SCRIPT="$PY_DIR/${CMD//-/_}.py"
-# Los motores propios de aecb-claude (aecb-claude-doctor) viven en su carpeta.
+# Los motores propios de aecb-claude (doctor_claude) viven en su carpeta.
 [ -f "$SCRIPT" ] || SCRIPT="$SCRIPT_DIR/../../aecb-claude/scripts/py/${CMD//-/_}.py"
 if [ ! -f "$SCRIPT" ]; then
     echo "[aecb] Comando desconocido: '$CMD'. Ejecuta 'aecb help'." >&2

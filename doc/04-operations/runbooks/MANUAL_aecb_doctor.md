@@ -1,52 +1,55 @@
-# Manual de los Doctors: `/aecb-doctor` y `/aecb-claude-doctor`
+# Manual del Doctor: `/aecb-doctor`
 
-> **Versión**: `4.1.0` | **Fecha**: 2026-11-20
+> **Versión**: `6.0.0` | **Fecha**: 2026-12-03
 
 ---
 
-## 1. Qué Son
+## 1. Qué Es
 
-Dos comandos de diagnóstico, uno por harness, con el **mismo catálogo de 15 checks** (`DOC-01` a `DOC-15`):
+Un solo comando de diagnóstico para todos los harnesses, con el **mismo catálogo de 19 checks** (`DOC-01` a `DOC-19`).
+El punto de entrada [`aecb_doctor.py`](../../../scripts/py/aecb_doctor.py) elige la implementación de cada harness:
 
-| Harness | Punto de entrada | Motor |
+| Harness | Punto de entrada | Implementación |
 | :--- | :--- | :--- |
-| Antigravity / Gemini | Skill [`aecb-doctor`](../../../aecb-agy/skills/aecb-doctor/SKILL.md) | [`scripts/py/aecb_doctor.py`](../../../scripts/py/aecb_doctor.py) |
-| Claude Code | Comando [`/aecb-claude-doctor`](../../../aecb-claude/commands/aecb-claude-doctor.md) | [`aecb-claude/scripts/py/aecb_claude_doctor.py`](../../../aecb-claude/scripts/py/aecb_claude_doctor.py) |
+| Antigravity / Gemini (`agy`) | Skill [`aecb-doctor`](../../../aecb-agy/skills/aecb-doctor/SKILL.md) | [`scripts/py/doctor_agy.py`](../../../scripts/py/doctor_agy.py) |
+| Claude Code (`claude`) | Comando [`/aecb-doctor`](../../../aecb-claude/commands/aecb-doctor.md) | [`aecb-claude/scripts/py/doctor_claude.py`](../../../aecb-claude/scripts/py/doctor_claude.py) |
 
-El catálogo vive una sola vez en [`doctor_core.py`](../../../scripts/py/doctor_core.py). Cada doctor tiene que implementar
-todos sus IDs: si falta o sobra alguno, el doctor no arranca y [`audit_plugin_parity.py`](../../../scripts/py/audit_plugin_parity.py)
-falla. Así los dos doctors van separados, pero no pueden comprobar cosas distintas.
+Sin `--harness`, revisa el harness en el que se ejecuta (Claude Code si hay `CLAUDE_PLUGIN_ROOT` o `CLAUDECODE`;
+si no, Antigravity). `--harness <id>` revisa ese harness y `--harness all` todos los de
+[`harnesses.json`](../../../harnesses.json); con `--json` devuelve `{harness: informe}` y el código de salida es el peor.
+
+El catálogo vive una sola vez en [`doctor_core.py`](../../../scripts/py/doctor_core.py). Cada implementación tiene que
+cubrir todos sus IDs: si falta o sobra alguno, el doctor no arranca y
+[`audit_plugin_parity.py`](../../../scripts/py/audit_plugin_parity.py) falla. Un harness nuevo añade su
+`doctor_<id>.py` y su entrada en `harnesses.json`.
 
 ---
 
 ## 2. Uso
 
 ```powershell
-# Antigravity (desde el repo aecb)
-pwsh -NoProfile -File scripts/ps1/aecb.ps1 aecb-doctor           # informe legible
-pwsh -NoProfile -File scripts/ps1/aecb.ps1 aecb-doctor --json     # JSON
-pwsh -NoProfile -File scripts/ps1/aecb.ps1 aecb-doctor --fix      # arreglos con confirmación
-
-# Claude Code (fuera de una sesión)
-pwsh -NoProfile -File scripts/ps1/aecb.ps1 aecb-claude-doctor
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 aecb-doctor                    # harness actual, informe legible
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 aecb-doctor --harness claude   # un harness concreto
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 aecb-doctor --harness all --json
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 aecb-doctor --fix              # arreglos con confirmación
 ```
 
 ```bash
-scripts/sh/aecb.sh aecb-doctor [--json] [--fix] [--yes] [--strict] [--only DOC-05,DOC-09]
-scripts/sh/aecb.sh aecb-claude-doctor [--json] [--fix] [--yes] [--strict] [--only DOC-05,DOC-09]
+scripts/sh/aecb.sh aecb-doctor [--harness agy|claude|all] [--json] [--fix] [--yes] [--strict] [--only DOC-05,DOC-09]
 ```
 
-Dentro de Claude Code basta con `/aecb-claude-doctor` (o `/aecb-claude-doctor --fix`).
+Dentro de Claude Code basta con `/aecb-doctor` (o `/aecb-doctor --fix`).
 
 | Opción | Efecto |
 | :--- | :--- |
+| `--harness` | `agy`, `claude` o `all` (por defecto, el harness actual). |
 | `--json` | Salida JSON: `target`, `plugin_dir`, `version`, `summary` y `checks[]` (`id`, `name`, `scope`, `status`, `message`, `evidence`, `fix`). |
 | `--strict` | Un WARN cuenta como fallo. |
 | `--only` / `--skip` | Filtra por IDs. |
 | `--fix` | Propone los arreglos de los WARN/FAIL y los aplica uno a uno tras confirmarlos. Sin terminal interactiva no aplica nada. |
 | `--yes` | Con `--fix`, aplica sin preguntar. |
 | `--repo-root`, `--project`, `--home` | Rutas alternativas (repo de origen, proyecto, home). |
-| `--plugin-dir` | Plugin a revisar. `aecb_claude_doctor.py` acepta además `--claude-home`. |
+| `--plugin-dir` | Plugin a revisar. `doctor_claude.py` acepta además `--claude-home`. |
 | `--list-checks` | Imprime el catálogo y sale. |
 
 **Códigos de salida**: `0` sin FAIL, `1` con algún FAIL (o WARN con `--strict`), `2` error interno del doctor.
@@ -55,11 +58,11 @@ Dentro de Claude Code basta con `/aecb-claude-doctor` (o `/aecb-claude-doctor --
 
 ## 3. Catálogo de Checks
 
-| ID | Check | `/aecb-doctor` | `/aecb-claude-doctor` |
+| ID | Check | `--harness agy` | `--harness claude` |
 | :- | :--- | :--- | :--- |
 | `DOC-01` | Runtime del harness | `antigravity` en el PATH (`SKIP` si no está) | `claude --version` |
 | `DOC-02` | Plugin instalado | Existe `~/.gemini/config/plugins/aecb-agy` | Marketplace registrado, plugin instalado y habilitado |
-| `DOC-03` | Manifiestos | `plugin.json` con `name: aecb` | `plugin.json` y `marketplace.json` coherentes |
+| `DOC-03` | Manifiestos | `plugin.json` con `name: aecb-agy` | `plugin.json` y `marketplace.json` coherentes |
 | `DOC-04` | Versión y manifiesto | `.aecb-install.json`, versión igual al repo y ficheros sin editar, borrar ni huérfanos | Lo mismo sobre la copia en caché |
 | `DOC-05` | Reglas Tier 1 | `rules/AGENTS.md` ≤ 24 KB / ≤ 16.000 tokens e igual al repo | Las reglas que inyecta `SessionStart` |
 | `DOC-06` | Skills y agentes | Frontmatter y recuento frente a la fase instalada | Frontmatter y recuento frente a `aecb-claude/` |
@@ -72,6 +75,10 @@ Dentro de Claude Code basta con `/aecb-claude-doctor` (o `/aecb-claude-doctor --
 | `DOC-13` | Proyecto | `.agents/` del proyecto | `CLAUDE.md` / `.claude/` frente a `project-template/` |
 | `DOC-14` | Repo | Paridad y git hooks | Espejo `IN_SYNC` y paridad |
 | `DOC-15` | Worktrees de agente | `<repo>-aecb-agy` y `<repo>-aecb-claude` presentes, sin `main` en checkout (si el repo los usa) | Igual |
+| `DOC-16` | Modelo local | Ollama y modelos de `env.json` (`local_model.py`) | Igual |
+| `DOC-17` | Configuración externa | Capas `AECB_*` / `.governance/aecb.json` / `env.json` válidas | Igual |
+| `DOC-18` | Política de seguridad | `.governance/aecb-security.json` válido | Igual |
+| `DOC-19` | Restos de la instalación anterior | Plan de [`aecb_migrate.py`](../../../scripts/py/aecb_migrate.py) vacío en el home y el proyecto; `--fix` lo aplica tras confirmar | Igual |
 
 Los smoke tests usan una cadena que coincide con el patrón bloqueado; nunca se ejecuta un comando destructivo.
 
@@ -145,7 +152,7 @@ pwsh -NoProfile -File install.ps1 -Target aecb-claude      # o: sh install.sh ae
 ```
 
 `claude plugin update` no basta: no refresca la caché de un plugin de marketplace local. Después, abre una sesión
-nueva y ejecuta `/aecb-claude-doctor`.
+nueva y ejecuta `/aecb-doctor`.
 
 **Prevención**: `audit_plugin_parity.py` falla si un script referenciado en `aecb-claude/hooks/hooks.json` o en el
 `hooks.json` raíz no existe, así que un renombrado no llega a `main` con los hooks rotos. Lo que no evita es que una

@@ -15,20 +15,6 @@
 
 > El proyecto pasa a llamarse `aecb` (*Anything Everything Can Believe*). La raíz es genérica y cada harness tiene su implementación en `aecb-<harness>/` (`aecb-agy`, `aecb-claude`), declarada en `harnesses.json`. Rename completo, sin compatibilidad con los nombres anteriores.
 
-- [ ] **Rename completo a `aecb` con raíz genérica, `aecb-agy/`, `aecb-claude/` y registro de harnesses**
-  <!-- aecb-task: id=aecb-rename-estructura epic=rename-aecb issue=163 -->
-  - **Motivación**: Un solo nombre para todo el proyecto y una estructura que admite más harnesses sin tocar el núcleo.
-  - **Criterios de aceptación**: `harnesses.json`; la raíz no se instala; `sync_harness.py` y `audit_plugin_parity.py` trabajan con N harnesses; ningún resto del nombre anterior; CI local en verde.
-  - **Paridad**: `aecb-agy` y `aecb-claude` implementan las mismas capacidades del registro.
-  - **Artefactos**: `harnesses.json`, `aecb-agy/`, `aecb-claude/`, `scripts/py/{harness_registry,sync_harness,audit_plugin_parity}.py`, todo el repo.
-
-- [ ] **Migración sin legado al reinstalar, `/aecb-doctor --harness` y versión 6.0.0**
-  <!-- aecb-task: id=aecb-migracion-doctor epic=rename-aecb issue=164 deps=163 -->
-  - **Motivación**: Las instalaciones anteriores se migran por completo al reinstalar, avisando y pidiendo confirmación antes; no se toleran nombres viejos.
-  - **Criterios de aceptación**: `aecb_migrate.py` (plan → confirmación → aplicar → informe, `--dry-run`, idempotente); un único doctor con `--harness <id>|all`; guardián de CI contra el nombre anterior; 6.0.0 en todos los manifiestos.
-  - **Paridad**: La misma migración y el mismo doctor para todos los harnesses del registro.
-  - **Artefactos**: `scripts/py/{aecb_migrate,aecb_doctor}.py`, `install.*`, `scripts/{ps1,sh}/aecb-sync.*`, `doc/02-adr/`.
-
 ## Épica: UI de Claude Code y Antigravity (#116)
 
 > Status line, avisos de escritorio, `ccusage` opcional y extensiones de VS Code (#116, PR #119), con paridad hasta donde Antigravity lo permite. Runbook: doc/04-operations/runbooks/MANUAL_ui.md
@@ -37,7 +23,7 @@
   <!-- aecb-task: id=ui-windows-validation epic=ui-de-claude-code-y-antigravity-116 issue=122 deps=116 -->
   - Pendiente, no se hace todavía: cerrar las sesiones de Claude, `git pull --ff-only origin main`,
     `aecb-sync.ps1 generic -Hard`, reinstalar aecb-claude (sale de la caché 4.4.0), abrir una sesión nueva y
-    pasar `/aecb-doctor` y `/aecb-claude-doctor` antes de revisar los criterios.
+    pasar `/aecb-doctor` y `/aecb-doctor` antes de revisar los criterios.
 
 ## Épica: Plugin autónomo, automejora coste/rendimiento y modos de operación
 

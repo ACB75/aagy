@@ -12,7 +12,7 @@
       "name": "aecb-claude",
       "source": "./",
       "description": "Skills, subagentes, reglas y hooks de aecb para Claude Code, con paridad verificada por audit_plugin_parity.py.",
-      "version": "5.2.0",
+      "version": "6.0.0",
       "author": {
         "name": "ACB75",
         "url": "https://github.com/ACB75"
@@ -25,7 +25,7 @@
     },
     {
       "name": "aecb-claude-network-infra",
-      "version": "5.2.0",
+      "version": "6.0.0",
       "description": "Paquete opcional de aecb-claude con las skills y subagentes del perfil 'network-infra'. Requiere aecb-claude.",
       "author": {
         "name": "ACB75",
@@ -40,7 +40,7 @@
     },
     {
       "name": "aecb-claude-java-spring",
-      "version": "5.2.0",
+      "version": "6.0.0",
       "description": "Paquete opcional de aecb-claude con las skills y subagentes del perfil 'java-spring'. Requiere aecb-claude.",
       "author": {
         "name": "ACB75",
@@ -55,7 +55,7 @@
     },
     {
       "name": "aecb-claude-angular",
-      "version": "5.2.0",
+      "version": "6.0.0",
       "description": "Paquete opcional de aecb-claude con las skills y subagentes del perfil 'angular'. Requiere aecb-claude.",
       "author": {
         "name": "ACB75",
@@ -70,7 +70,7 @@
     },
     {
       "name": "aecb-claude-go",
-      "version": "5.2.0",
+      "version": "6.0.0",
       "description": "Paquete opcional de aecb-claude con las skills y subagentes del perfil 'go'. Requiere aecb-claude.",
       "author": {
         "name": "ACB75",
@@ -85,7 +85,7 @@
     },
     {
       "name": "aecb-claude-python",
-      "version": "5.2.0",
+      "version": "6.0.0",
       "description": "Paquete opcional de aecb-claude con las skills y subagentes del perfil 'python'. Requiere aecb-claude.",
       "author": {
         "name": "ACB75",
@@ -100,7 +100,7 @@
     },
     {
       "name": "aecb-claude-shared",
-      "version": "5.2.0",
+      "version": "6.0.0",
       "description": "Paquete opcional de aecb-claude con las skills y subagentes del perfil 'shared'. Requiere aecb-claude.",
       "author": {
         "name": "ACB75",
@@ -115,7 +115,7 @@
     },
     {
       "name": "aecb-claude-extras",
-      "version": "5.2.0",
+      "version": "6.0.0",
       "description": "Paquete opcional de aecb-claude con las skills y subagentes del perfil 'extras'. Requiere aecb-claude.",
       "author": {
         "name": "ACB75",

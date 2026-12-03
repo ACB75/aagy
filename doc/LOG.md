@@ -177,14 +177,14 @@ Versión mayor: se retiran los envoltorios `.ps1`/`.sh` y los comandos cambian d
 
 ---
 
-## 2026-11-21: Comandos de Diagnóstico `/aecb-doctor` y `/aecb-claude-doctor`
+## 2026-11-21: Comandos de Diagnóstico `/aecb-doctor` y `/aecb-doctor`
 
 ### Hitos y Decisiones Materiales
 
-1. **Dos doctors con paridad 1:1**: [`aecb_doctor.py`](../scripts/py/aecb_doctor.py) (Antigravity) y [`aecb_claude_doctor.py`](../aecb-claude/scripts/py/aecb_claude_doctor.py) (Claude Code) implementan el catálogo común `DOC-01..14` de [`doctor_core.py`](../scripts/py/doctor_core.py). [`audit_plugin_parity.py`](../scripts/py/audit_plugin_parity.py) falla si sus IDs divergen.
+1. **Dos doctors con paridad 1:1**: [`aecb_doctor.py`](../scripts/py/aecb_doctor.py) (Antigravity) y [`doctor_claude.py`](../aecb-claude/scripts/py/doctor_claude.py) (Claude Code) implementan el catálogo común `DOC-01..14` de [`doctor_core.py`](../scripts/py/doctor_core.py). [`audit_plugin_parity.py`](../scripts/py/audit_plugin_parity.py) falla si sus IDs divergen.
 2. **Solo lectura por defecto**: `--fix` muestra el plan y aplica cada arreglo tras confirmarlo (`--yes` para no preguntar). Salida humana o `--json`; exit `0`/`1`/`2`.
 3. **Manifiesto de instalación**: los instaladores escriben `.aecb-install.json` (harness, fase, versión, commit, repo de origen) con [`install_manifest.py`](../scripts/py/install_manifest.py).
-4. **Puntos de entrada**: skill [`aecb-doctor`](../aecb-agy/skills/aecb-doctor/SKILL.md) (añadida a la fase `generic` y excluida del espejo de aecb-claude) y comando [`/aecb-claude-doctor`](../aecb-claude/commands/aecb-claude-doctor.md). Wrappers en `scripts/ps1/` y `scripts/sh/`. Requisitos y plan en `doc/06-backlog/plans/`; manual en [`MANUAL_aecb_doctor.md`](04-operations/runbooks/MANUAL_aecb_doctor.md).
+4. **Puntos de entrada**: skill [`aecb-doctor`](../aecb-agy/skills/aecb-doctor/SKILL.md) (añadida a la fase `generic` y excluida del espejo de aecb-claude) y comando [`/aecb-doctor`](../aecb-claude/commands/aecb-doctor.md). Wrappers en `scripts/ps1/` y `scripts/sh/`. Requisitos y plan en `doc/06-backlog/plans/`; manual en [`MANUAL_aecb_doctor.md`](04-operations/runbooks/MANUAL_aecb_doctor.md).
 
 ---
 

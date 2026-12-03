@@ -51,7 +51,7 @@ OWN_ALIASES: Dict[str, Tuple[str, ...]] = {SECTION_WHEN: ("Cuándo usarla",)}
 OWN_WORKFLOWS = frozenset({
     "aecb-agy/skills/aecb-doctor", "aecb-agy/skills/aecb-local", "skills/agent-worktrees", "skills/shared-backlog",
     "skills/engineering-lifecycle", "skills/todo-lifecycle", "skills/gemini-deep-ops",
-    "commands/aecb-claude-doctor", "commands/aecb-local", "commands/aecb-todo", "commands/aecb-worktree",
+    "commands/aecb-doctor", "commands/aecb-local", "commands/aecb-todo", "commands/aecb-worktree",
     "commands/epic-claim", "commands/epic-close", "commands/epic-decompose", "commands/epic-sync",
     "agents/lifecycle-coordinator", "agents/todo-archiver",
 })

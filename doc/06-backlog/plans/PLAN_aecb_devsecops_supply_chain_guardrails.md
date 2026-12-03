@@ -10,7 +10,7 @@
 ## 0. Estado actual
 
 - **Piezas reutilizables existentes**:
-  - Configuración por capas y catálogo Doctor (`scripts/py/aecb_config.py`, `scripts/py/doctor_core.py`, `scripts/py/aecb_doctor.py`, `aecb-claude/scripts/py/aecb_claude_doctor.py`).
+  - Configuración por capas y catálogo Doctor (`scripts/py/aecb_config.py`, `scripts/py/doctor_core.py`, `scripts/py/aecb_doctor.py`, `aecb-claude/scripts/py/doctor_claude.py`).
   - Hooks multi-harness y parser de rutas (`hooks.json`, `aecb-claude/hooks/hooks.json`, `scripts/py/hook_safety.py`, `scripts/py/hook_post_write.py` con `extract_path`, `scripts/py/validate_branch.py`).
   - Auditorías e higiene CI (`scripts/py/ci_local.py`, `scripts/py/security_audit.py`, `scripts/py/sonar_audit.py`, `scripts/py/workspace_audit.py`, `scripts/py/consumer_refs.py`).
   - Espejo, paridad y mapa documental (`scripts/py/sync_harness.py`, `scripts/py/audit_plugin_parity.py`, `scripts/py/docs_map.py`, `scripts/sh/aecb-sync.sh`, `scripts/ps1/aecb-sync.ps1`).
@@ -51,7 +51,7 @@ flowchart LR
     CILocal --> FastScan
     CILocal --> SupplyGate["supply_chain_audit.py (Lockfiles, SCA, CI SHA, SBOM, M5)"]
     SupplyGate --> GovDir["doc/00-governance/security/ (Matrix, Exceptions, Evidences)"]
-    Core --> Doctor18["DOC-18 (doctor_core / aecb_doctor / aecb_claude_doctor)"]
+    Core --> Doctor18["DOC-18 (doctor_core / aecb_doctor / doctor_claude)"]
 ```
 
 ### 2.2. Patrones, tipado, inmutabilidad y calidad SonarQube A
@@ -100,7 +100,7 @@ flowchart LR
 - **Regla "solo endurecer" (misma que #141, `ENV_ONLY_KEYS`)**: la política efectiva es la fusión de la del entorno (`env.json` clave `security`, o `AECB_SECURITY_MODE`) y la del repo, quedándose siempre con el valor **más estricto**: `mode` = máximo de `off < warn < enforce`; `fail_closed_on_missing` = OR; `require_pinned_installs` = OR; `required_tools` = unión; `allowed_registries` = intersección si ambas capas lo declaran; `severity_gate.block_on` = unión. Si el repo intenta relajar, se ignora ese valor y `DOC-18` avisa.
 - **Retrocompatibilidad**: Si no existe `.governance/aecb-security.json`, `security_policy.load_policy(repo_root)` devuelve una instancia por defecto con `mode="warn"` y `fail_closed_on_missing=False`.
 - **`aecb_config.py`**: Se añade `"security"` a `PROJECT_KEYS` por si algún proyecto declara metadatos auxiliares en `.governance/aecb.json`, manteniendo `.governance/aecb-security.json` como contrato principal para evitar sobrecargar `DOC-17`.
-- **Nuevo check `DOC-18` ("Política y gobernanza de seguridad")**: Registrado en `DOC_CATALOG` de `scripts/py/doctor_core.py` e implementado simétricamente en `scripts/py/aecb_doctor.py` y `aecb-claude/scripts/py/aecb_claude_doctor.py`. Valida: JSON válido (`schema_version == 1`), existencia de `doc/00-governance/security/` si está declarada en `.governance/docs-map.json`, ausencia de excepciones caducadas y validez del triplete en `VERIFICATION_MATRIX.md` (`SKIP` limpio si el repo aún no adopta `.governance/aecb-security.json`, `FAIL`/`WARN` según `mode`).
+- **Nuevo check `DOC-18` ("Política y gobernanza de seguridad")**: Registrado en `DOC_CATALOG` de `scripts/py/doctor_core.py` e implementado simétricamente en `scripts/py/aecb_doctor.py` y `aecb-claude/scripts/py/doctor_claude.py`. Valida: JSON válido (`schema_version == 1`), existencia de `doc/00-governance/security/` si está declarada en `.governance/docs-map.json`, ausencia de excepciones caducadas y validez del triplete en `VERIFICATION_MATRIX.md` (`SKIP` limpio si el repo aún no adopta `.governance/aecb-security.json`, `FAIL`/`WARN` según `mode`).
 
 ### 2.4. Módulos y responsabilidades técnicas
 
@@ -164,7 +164,7 @@ flowchart LR
   1. `security_policy.py` + `aecb_config.py` + `docs_map.py` + `.governance/docs-map.json` + carpeta inicial `doc/00-governance/security/` (espejada en `aecb-claude`).
   2. `hook_safety.py` + `hook_manifest_guard.py` + `hooks.json` + `aecb-claude/hooks/hooks.json` + `pre-commit` hooks.
   3. `security_rules_catalog.py` + `security_audit.py` + `supply_chain_audit.py` + `ci_local.py` + `templates/github-actions/ci-quality-gate.yml`.
-  4. `doctor_core.py` (`DOC-18`) + `aecb_doctor.py` + `aecb_claude_doctor.py` + `workspace_audit.py`.
+  4. `doctor_core.py` (`DOC-18`) + `aecb_doctor.py` + `doctor_claude.py` + `workspace_audit.py`.
   5. Skills y agentes actualizados/nuevos + `aecb-sync.sh` / `aecb-sync.ps1` + `sync_harness.py` (`MIRRORED_PY_MODULES`, `SECURITY_TEMPLATES`).
 - [ ] **REFACTOR**: Revisar complejidad ciclomática `<= 15`, tamaño de cada módulo `<= 400` líneas, extracción de constantes (`S1192`), normalización CRLF/UTF-8 y ejecución de `python scripts/py/sync_harness.py --fix`.
 - [ ] **VERIFY**: Ejecutar `pytest`, `sonar_audit.py`, `security_audit.py`, `supply_chain_audit.py`, `workspace_audit.py`, `doc_templates.py check`, `consumer_refs.py`, `lint-markdown.ps1`, `audit_plugin_parity.py` y `ci_local.py run` en verde sobre los componentes nuevos y modificados.
@@ -211,7 +211,7 @@ flowchart LR
 - **Asimetrías declaradas**:
   - `hooks.json` (`aecb`): top-level nombrado por grupo (`aecb-safety-gate`, `aecb-manifest-guard`), matchers `run_command` / `write_file` / `edit_file`, `--format agy`.
   - `aecb-claude/hooks/hooks.json` (`claude`): objeto `hooks` estándar con matchers `Bash|PowerShell` y `Write|Edit|MultiEdit`, `--format claude`. Ambos ejecutan exactamente los mismos módulos `hook_safety.py` y `hook_manifest_guard.py` (verificado por `test_hook_parity.py`).
-  - Doctors (`aecb_doctor.py` vs `aecb_claude_doctor.py`): implementan idéntico catálogo `DOC-01..DOC-18` desde `doctor_core.py` (verificado por `test_doctor_parity.py`).
+  - Doctors (`aecb_doctor.py` vs `doctor_claude.py`): implementan idéntico catálogo `DOC-01..DOC-18` desde `doctor_core.py` (verificado por `test_doctor_parity.py`).
 
 ## 8. Preguntas abiertas
 
