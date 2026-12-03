@@ -160,7 +160,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     payload = loaded if isinstance(loaded, dict) else {}
     out = render(decide(payload, raw, args.format, args.agent or args.format, args.guards), args.format)
     if out:
-        print(json.dumps(out, ensure_ascii=False))
+        print(json.dumps(out, ensure_ascii=True))
     return 0
 
 

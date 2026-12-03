@@ -183,7 +183,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     except Exception:  # noqa: BLE001 - fail-open ante errores de infraestructura (P-02)
         out = response("", args.format)
     if out:
-        print(json.dumps(out, ensure_ascii=False))
+        print(json.dumps(out, ensure_ascii=True))
     return 0
 
 

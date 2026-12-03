@@ -142,6 +142,19 @@ def test_audit_parity_detects_missing_hook_script(mock_repo_structure: Path):
     assert any("scripts/hooks/safety_check.py" in d for d in result.discrepancies)
 
 
+def test_audit_parity_detects_missing_agy_hook_script(mock_repo_structure: Path):
+    """H-13 (#122): un script borrado en hooks.json raíz bloquearía la sesión; la auditoría lo detecta."""
+    (mock_repo_structure / "hooks.json").write_text(json.dumps({"g": {"Stop": [{"matcher": "*", "hooks": [
+        {"type": "command", "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/gone.py\""}
+    ]}]}}), encoding="utf-8")
+    result = audit_parity(mock_repo_structure)
+    assert any("scripts/py/gone.py" in d and "aagy" in d for d in result.discrepancies)
+    (mock_repo_structure / "scripts" / "py").mkdir(parents=True)
+    (mock_repo_structure / "scripts" / "py" / "gone.py").write_text("# hook", encoding="utf-8")
+    result = audit_parity(mock_repo_structure)
+    assert not any("gone.py" in d for d in result.discrepancies)
+
+
 def test_audit_parity_detects_version_mismatch(mock_repo_structure: Path):
     manifest = mock_repo_structure / "aagy-ecc" / ".claude-plugin" / "plugin.json"
     manifest.write_text(json.dumps({"name": "aagy-ecc", "version": "9.9.9"}), encoding="utf-8")

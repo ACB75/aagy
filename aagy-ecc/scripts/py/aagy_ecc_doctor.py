@@ -394,17 +394,17 @@ def hook_python() -> Optional[str]:
 
 
 def check_interpreters(ctx: EccContext) -> core.CheckResult:
-    bash = core.which("bash")
+    bash = core.posix_shell("bash")  # en Windows, Git Bash; el bash.exe de WSL no vale para los hooks
     first = hook_python()
     notes = [f"bash: {bash or 'no encontrado'}", f"markdownlint {'disponible' if core.which('markdownlint') else 'no instalado (opcional)'}"]
     if not bash:
-        return core.result("DOC-10", core.STATUS_FAIL, "Los hooks necesitan bash (en Windows, Git Bash en el PATH).", *notes)
+        return core.result("DOC-10", core.STATUS_FAIL, "Los hooks necesitan bash POSIX (en Windows, Git Bash; el de WSL no vale).", *notes)
     if first and core.is_windows_store_stub(first):
         return core.result("DOC-10", core.STATUS_FAIL, f"'{first}' es el alias de la Microsoft Store, no un Python real.", *notes)
     ok, message = core.required_interpreter(("python", "python3"), MIN_PYTHON, "Python")
     if not ok:
         return core.result("DOC-10", core.STATUS_FAIL, message, *notes)
-    return core.result("DOC-10", core.STATUS_PASS, f"{message}; bash disponible.", notes[1])
+    return core.result("DOC-10", core.STATUS_PASS, f"{message}; bash: {bash}.", notes[1])
 
 
 FMT_ARG = "--format"

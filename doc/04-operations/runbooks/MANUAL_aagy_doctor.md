@@ -126,3 +126,28 @@ El doctor usa `source_repo` para encontrar el repo de origen y comparar versione
   skill más que aagy-ecc.
 - **Formato interno de Claude Code**: `DOC-02` lee `~/.claude/plugins/installed_plugins.json` (v1 y v2),
   `known_marketplaces.json` y `settings.json`. Si el formato cambia, sale WARN, nunca FAIL por un error de lectura.
+
+---
+
+## 7. Actualizar desde `4.4.0` (caché con hooks rotos)
+
+**Síntoma**: en una sesión de Claude Code con `aagy-ecc` `4.4.0` en caché, **todos** los comandos salen bloqueados.
+
+**Causa**: los hooks de esa versión apuntan a `scripts/hooks/safety_check.py` y `scripts/hooks/worktree_guard.py`,
+que ya no existen. Python sale con código `2` cuando no encuentra el script (`can't open file`), y Claude Code
+lee un `2` de un hook `PreToolUse` como «bloquear». Por eso la sesión no puede ni reinstalar el plugin.
+
+**Solución**: reinstalar desde una terminal **fuera** de Claude Code (PowerShell, `cmd` o Git Bash):
+
+```powershell
+claude plugin uninstall aagy-ecc@aagy-ecc
+pwsh -NoProfile -File install.ps1 -Target aagy-ecc      # o: sh install.sh aagy-ecc
+```
+
+`claude plugin update` no basta: no refresca la caché de un plugin de marketplace local. Después, abre una sesión
+nueva y ejecuta `/aagy-ecc-doctor`.
+
+**Prevención**: `audit_plugin_parity.py` falla si un script referenciado en `aagy-ecc/hooks/hooks.json` o en el
+`hooks.json` raíz no existe, así que un renombrado no llega a `main` con los hooks rotos. Lo que no evita es que una
+caché antigua siga apuntando a nombres viejos. Desde #156, `PreToolUse` pasa por un único despachador con nombre
+estable (`hook_pretool.py`, P-03 del REQ de parcheo): los guardas que se renombren por dentro ya no rompen la caché.

@@ -1,12 +1,16 @@
 """RF-16: sincronización con lista de ficheros y hashes (install_manifest.py apply)."""
 
 import json
+import shutil
 from pathlib import Path
 import subprocess
 import sys
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import doctor_core  # noqa: E402
 import install_manifest as im  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -97,12 +101,17 @@ def test_v1_manifest_without_files_still_reads(tmp_path):
 
 def test_sh_sync_hard_dry_run_and_parity_with_ps1(tmp_path):
     dest = tmp_path / "plug"
-    sh = REPO_ROOT / "scripts" / "sh" / "aagy-sync.sh"
-    assert subprocess.run(["bash", str(sh), "generic", str(dest)], capture_output=True, check=False).returncode == 0
+    sh = (REPO_ROOT / "scripts" / "sh" / "aagy-sync.sh").as_posix()
+    bash = doctor_core.posix_shell("bash")  # en Windows, Git Bash y no el de WSL (#122, CA-04)
+    if bash is None:
+        pytest.skip("necesita bash POSIX (en Windows, Git Bash)")
+    assert subprocess.run([bash, sh, "generic", dest.as_posix()], capture_output=True, check=False).returncode == 0
     sh_files = set(im.read_manifest(dest).files["generic"])
-    out = subprocess.run(["bash", str(sh), "generic", str(dest), "--hard", "--dry-run"],
+    out = subprocess.run([bash, sh, "generic", dest.as_posix(), "--hard", "--dry-run"],
                          capture_output=True, text=True, check=False).stdout
     assert "[dry-run] [=]" in out and "0 a copiar, 0 a borrar" in out
+    if shutil.which("pwsh") is None:
+        pytest.skip("paridad con aagy-sync.ps1: necesita pwsh (#122, CA-04)")
     home = tmp_path / "home"
     ps1 = REPO_ROOT / "scripts" / "ps1" / "aagy-sync.ps1"
     res = subprocess.run(["pwsh", "-NoProfile", "-File", str(ps1), "-Phase", "generic"],

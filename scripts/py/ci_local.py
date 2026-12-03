@@ -104,7 +104,7 @@ def default_steps(root: Path) -> List[Step]:
     tests = [d for d in ("scripts/py/tests", "scripts/ps1/tests", "scripts/sh/tests") if (root / d).is_dir()]
     steps = [
         Step(MD_LINT, _markdownlint(), needs=(MD_CONFIG,)),
-        Step("pytest", (PY, "-m", "pytest", "-q", *tests), fast=False, needs=tuple(tests[:1])),
+        Step("pytest", (PY, "-m", "pytest", "-q", "-rs", *tests), fast=False, needs=tuple(tests[:1])),
         Step("workspace_audit", (PY, _script(root, "workspace_audit.py"), "--skip-sonar", "--skip-security"),
              needs=("scripts/py/workspace_audit.py",)),
         Step("sonar", (PY, _script(root, "sonar_audit.py")), needs=("scripts/py/sonar_audit.py",)),
