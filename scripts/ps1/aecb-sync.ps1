@@ -149,7 +149,9 @@ if ($Repo) {
     $py = Get-Command python -ErrorAction SilentlyContinue
     if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
     if (-not $py) { throw "Python es necesario para -Repo." }
-    $action = if ($Phase -eq "status") { "status" } else { "install" }
+    # Con -Repo y sin -Phase se instala (como aecb-sync.sh --repo); "status" solo si se pide explícitamente.
+    $phaseGiven = $PSBoundParameters.ContainsKey("Phase")
+    $action = if ($phaseGiven -and $Phase -eq "status") { "status" } else { "install" }
     if ($action -eq "install") {
         # Restos de la instalación anterior en el repo: plan + confirmación antes de tocar nada.
         & $py.Source (Join-Path $RepoRoot "scripts\py\aecb_migrate.py") --repo $Repo

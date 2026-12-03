@@ -53,6 +53,23 @@ def test_launcher_is_agnostic_and_forwards_to_python():
     assert unknown.returncode == 2
 
 
+@pytest.mark.skipif(shutil.which("pwsh") is None or shutil.which("git") is None, reason="necesita pwsh y git")
+def test_sync_repo_without_phase_runs_migration_first(tmp_path):
+    """-Repo sin -Phase instala: migra primero los nombres anteriores en vez de buscar ya aecb-profiles.json."""
+    import subprocess
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    gov = tmp_path / ".governance"
+    gov.mkdir()
+    (gov / "aagy-profiles.json").write_text('{"profiles": ["python"]}', encoding="utf-8")
+    cmd = ["pwsh", "-NoProfile", "-File", str(PS1_DIR / "aecb-sync.ps1"), "-Repo", str(tmp_path)]
+    ran = subprocess.run(cmd, capture_output=True, text=True, check=False, stdin=subprocess.DEVNULL)
+    out = ran.stdout + ran.stderr
+    assert ran.returncode != 0
+    assert "aecb-profiles.json: el repositorio debe declarar" not in out
+    assert "aecb-migrate" in out or "Migración no completada" in out
+    assert (gov / "aagy-profiles.json").is_file(), "sin confirmación no se toca nada"
+
+
 def _consumer_terms():
     """Términos de consumer_refs del repo (.governance/aecb.json): el plugin no los conoce."""
     import json
