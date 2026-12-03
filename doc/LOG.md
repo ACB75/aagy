@@ -14,6 +14,15 @@
 
 ---
 
+## 2026-12-02: Guardas de hooks y despachador único PreToolUse (`#141`, PR 2 del parcheo de seguridad)
+
+1. **`hook_pretool.py`**: un solo proceso Python por llamada ejecuta `hook_safety`, la guarda de worktree y `local_private_guard` (antes tres procesos); fail-open por guarda y `--guards` por matcher en Antigravity.
+2. **`hook_safety.py`**: borrado recursivo de raíces con cualquier orden de flags (`rm`, `Remove-Item`), `DROP TABLE`/`TRUNCATE` desde clientes SQL, flush de firewall y `Format-Volume`; con JSON roto aplica los patrones al comando en bruto.
+3. **Guarda de worktree**: el gestor solo se exime como única llamada directa; `git -c`, `config`, `remote` y `reflog` que escriben, y `find -delete/-exec` y `sort -o`, ya no cuentan como lectura.
+4. **`local_private_guard.py`**: cubre `Grep`/`grep_search` sobre carpetas con privados y comandos de shell que los nombran. `audit_plugin_parity.py` comprueba que los scripts de los hooks existen.
+
+---
+
 ## 2026-11-29: Sistema DAFO, `gh_projects_sync.py`, `launch_task_session.py` y limpieza documental
 
 1. **Sistema DAFO transversal**: incorporadas [`TEMPLATE_DAFO_PROYECTO.md`](00-governance/templates/TEMPLATE_DAFO_PROYECTO.md), [`TEMPLATE_DAFO_PLAN.md`](00-governance/templates/TEMPLATE_DAFO_PLAN.md), sección `Análisis DAFO` en [`02_PLAN_ACCION_ARQUITECTURA.md`](00-governance/templates/02_PLAN_ACCION_ARQUITECTURA.md), fases `--phase DAFO|DAFO_PLAN` en [`new_lifecycle_task.py`](../scripts/py/new_lifecycle_task.py) y matriz inicial [`DAFO.md`](00-governance/DAFO.md).

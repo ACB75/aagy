@@ -8,8 +8,7 @@ y nunca bloquean por error propio (fail-open). En `aagy`, el instalador sustituy
 
 | Momento | Evento Claude Code | Motor (`scripts/py/`) | En `aagy` (Antigravity) |
 | :--- | :--- | :--- | :--- |
-| Antes de un comando | `PreToolUse` `Bash\|PowerShell` | `hook_safety.py --format claude` | `run_command`, `--format agy` |
-| Antes de escribir | `PreToolUse` | `agent_worktree.py guard`, `local_private_guard.py` | `run_command`, `write_file`, `edit_file`, `view_file` |
+| Antes de usar una herramienta | `PreToolUse` `Bash\|PowerShell\|Read\|Write\|Edit\|MultiEdit\|Notebook*\|Grep\|EnterWorktree` | `hook_pretool.py --format claude` (un solo proceso: `hook_safety`, guarda de worktree y `local_private_guard`) | `run_command` (todas), `write_file`/`edit_file` (`--guards worktree,private`), `read_file`/`view_file`/`grep_search` (`--guards private`) |
 | Después de escribir | `PostToolUse` | `hook_post_write.py --format claude` | `write_file`, `edit_file`, `--format agy` |
 | Fin de turno | `Stop` | `self_improve.py --capture-stop`, `backlog.py checkpoint --auto` | `Stop` |
 | Inicio | `SessionStart` | `scripts/hooks/session_start_rules.py`, `agent_worktree.py recycle` | `SessionStart` con `agent_worktree.py recycle --agent agy`; las reglas las lee de forma nativa |

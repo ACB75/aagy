@@ -80,3 +80,19 @@ def test_real_agy_hook_timeouts_match_ecc_where_needed():
     assert all(t == 5 for _, t in timeouts["PreToolUse"])
     assert all(t == 30 for _, t in timeouts["PostToolUse"])
     assert [t for c, t in timeouts["SessionStart"] if "recycle" in c] == [30]
+
+
+def test_detects_hooks_pointing_to_missing_scripts(tmp_path):
+    """RF-14 (#141): un hook hacia un script inexistente bloquea sesiones; el audit lo detecta."""
+    ecc = {"Stop": _cmd("backlog.py", "${CLAUDE_PLUGIN_ROOT}/")}
+    _write_hooks(tmp_path, {"g": {"Stop": _cmd("backlog.py")}}, ecc)
+    problems = parity.missing_hook_scripts(tmp_path)
+    assert len(problems) == 2 and all("backlog.py" in p for p in problems)
+    for root in (tmp_path, tmp_path / "aagy-ecc"):
+        (root / "scripts" / "py").mkdir(parents=True, exist_ok=True)
+        (root / "scripts" / "py" / "backlog.py").write_text("", encoding="utf-8")
+    assert parity.missing_hook_scripts(tmp_path) == []
+
+
+def test_real_hooks_point_to_existing_scripts():
+    assert parity.missing_hook_scripts(REPO_ROOT) == []

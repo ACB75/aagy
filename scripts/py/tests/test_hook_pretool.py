@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Pruebas del safety gate ampliado y del despachador único PreToolUse (#141)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+import pytest
+
+_SCRIPTS_DIR = Path(__file__).resolve().parent.parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+
+import hook_pretool  # noqa: E402
+import hook_safety  # noqa: E402
+
+# Corpus explícito (CA-03): lo que se bloquea y los falsos positivos que no deben bloquearse.
+DENIED = [
+    "rm -rf /", "rm -fr /", "rm -r -f /", "rm -rf ~", "rm -rf $HOME", "rm -rf ~/", "sudo rm -rf /*",
+    "rm --recursive --force /", "rm -rf --no-preserve-root /x", "rm -rf /etc", "ls && rm -rf /",
+    "Remove-Item -Recurse -Force C:\\", "Remove-Item C:\\ -Recurse", "ri -r -fo $env:USERPROFILE",
+    'psql -c "DROP TABLE users"', "mysql -e 'TRUNCATE TABLE t'", "DROP DATABASE x", "DROP SCHEMA public CASCADE",
+    "iptables -F", "iptables -t nat -F", "nft flush ruleset", "ufw disable",
+    "netsh advfirewall set allprofiles state off", "Set-NetFirewallProfile -Profile Domain -Enabled False",
+    "Format-Volume -DriveLetter D", "mkfs.ext4 /dev/sdb", "dd if=/dev/zero of=/dev/sda", "cat x > /dev/nvme0n1",
+]
+ALLOWED = [
+    "ls", "rm -rf ./build", "rm -rf node_modules", "rm -r /tmp/x", "rm -f /tmp/a", "rm -rf ~/.cache/pip",
+    'grep -rn "DROP TABLE" migrations/', "pytest -k drop", "git config --get user.name",
+    "Remove-Item .\\dist -Recurse -Force", "echo rm -rf /", "iptables -L", "sort -k2 f.txt", "cat /etc/hosts",
+]
+
+
+@pytest.mark.parametrize("command", DENIED)
+def test_safety_denies_corpus(command: str) -> None:
+    assert hook_safety.find_dangerous(command), command
+
+
+@pytest.mark.parametrize("command", ALLOWED)
+def test_safety_allows_false_positive_corpus(command: str) -> None:
+    assert hook_safety.find_dangerous(command) is None, command
+
+
+def test_safety_applies_patterns_to_raw_text_when_json_is_broken() -> None:
+    assert hook_safety.command_from_raw('{"tool_input": {"command": "rm -rf /"', "claude") == "rm -rf /"
+    assert hook_safety.command_from_raw('{"toolCall": {"args": {"CommandLine": "ls \\"x\\""', "agy") == 'ls "x"'
+    assert hook_safety.deny_reason(hook_safety.command_from_raw('roto; rm -rf /', "claude"))
+
+
+def _run(payload: object, *args: str, raw: str = "") -> dict:
+    text = raw or json.dumps(payload)
+    proc = subprocess.run([sys.executable, str(_SCRIPTS_DIR / "hook_pretool.py"), *args], input=text,
+                          capture_output=True, text=True, timeout=20, check=False)
+    assert proc.returncode == 0, proc.stderr
+    return json.loads(proc.stdout) if proc.stdout.strip() else {}
+
+
+def test_dispatcher_denies_in_both_formats(tmp_path: Path) -> None:
+    out = _run({"tool_name": "Bash", "tool_input": {"command": "rm -fr /"}, "cwd": str(tmp_path)}, "--format", "claude")
+    assert out["hookSpecificOutput"]["permissionDecision"] == "deny"
+    out = _run({"toolCall": {"args": {"CommandLine": "rm -fr /"}}, "cwd": str(tmp_path)}, "--format", "agy")
+    assert out["decision"] == "deny"
+    assert _run({"toolCall": {"args": {"CommandLine": "ls"}}, "cwd": str(tmp_path)}, "--format", "agy") == {"decision": "allow"}
+    assert _run({"tool_name": "Bash", "tool_input": {"command": "ls"}, "cwd": str(tmp_path)}, "--format", "claude") == {}
+
+
+def test_dispatcher_denies_on_broken_json() -> None:
+    out = _run({}, "--format", "claude", raw='{"tool_input": {"command": "rm -rf /"')
+    assert out["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+def test_dispatcher_guard_subset() -> None:
+    payload = {"toolCall": {"args": {"CommandLine": "rm -fr /"}}}
+    assert _run(payload, "--format", "agy", "--guards", "private") == {"decision": "allow"}
+
+
+def test_dispatcher_is_fail_open_per_guard(monkeypatch: pytest.MonkeyPatch) -> None:
+    def broken(*_args: object) -> None:
+        raise RuntimeError("roto")
+
+    monkeypatch.setitem(hook_pretool.GUARDS, hook_pretool.GUARD_WORKTREE, broken)
+    payload = {"tool_name": "Bash", "tool_input": {"command": "rm -fr /"}}
+    decision = hook_pretool.decide(payload, json.dumps(payload), "claude", "claude")
+    assert decision is not None and decision[0] == hook_pretool.DENY
+    assert hook_pretool.decide({"tool_name": "Bash", "tool_input": {"command": "ls"}}, "", "claude", "claude") is None
+
+
+def test_deny_wins_over_ask(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(hook_pretool.GUARDS, hook_pretool.GUARD_SAFETY, lambda *_a: None)
+    monkeypatch.setitem(hook_pretool.GUARDS, hook_pretool.GUARD_WORKTREE, lambda *_a: ("ask", "w"))
+    monkeypatch.setitem(hook_pretool.GUARDS, hook_pretool.GUARD_PRIVATE, lambda *_a: ("deny", "p"))
+    assert hook_pretool.decide({}, "", "claude", "claude") == ("deny", "p")
+
+
+def test_dispatcher_latency_budget(tmp_path: Path) -> None:
+    """RNF-04: un único proceso por llamada; margen amplio para máquinas lentas de CI."""
+    payload = {"tool_name": "Bash", "tool_input": {"command": "ls"}, "cwd": str(tmp_path)}
+    start = time.perf_counter()
+    _run(payload, "--format", "claude")
+    assert time.perf_counter() - start < 2.0

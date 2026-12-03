@@ -94,7 +94,7 @@ python scripts/py/local_model.py setup ...     # configura la máquina (sección
 En Antigravity, `install.ps1` / `install.sh` (`-Target agy`) registran `aagy-local` automáticamente de forma idempotente (salvo `-NoRegisterMcp` / `AAGY_NO_REGISTER_MCP=1`). Tanto `local_status` como `local_run` admiten el parámetro opcional `root` (y `roots/list`) para resolver `.governance/aagy.json` y `paths` del repositorio activo.
 En Claude Code, `aagy-ecc` registra el servidor en su `.mcp.json`. Los ficheros de
 `local_model.private_globs` (incluidos globs `**`) pasan por la guarda `local_private_guard.py`: Claude Code
-pregunta antes de leerlos (`ask` sobre `Read|Edit|MultiEdit|Write|NotebookEdit`) y Antigravity también (`force_ask` sobre `read_file|view_file|edit_file|write_file`), o bloquea con `deny` si `private_policy="block"`. En los dos casos el motivo propone `local_run` con `paths`.
+pregunta antes de leerlos (`ask` sobre `Read|Edit|MultiEdit|Write|NotebookEdit`, `Grep` sobre una carpeta que los contiene y comandos `Bash`/`PowerShell` que los nombran) y Antigravity también (`force_ask` sobre `read_file|view_file|edit_file|write_file|grep_search` y `run_command`), o bloquea con `deny` si `private_policy="block"`. En los dos casos el motivo propone `local_run` con `paths`. La detección en shell es heurística (rutas que aparecen en el comando): es defensa en profundidad, no una frontera.
 
 ## 4. Modo solo local
 

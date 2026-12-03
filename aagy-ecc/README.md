@@ -19,10 +19,10 @@ subagentes, reglas y motores Python, generada desde la raíz por
 | Skills | `skills/` (166) | `skills/` (perfil `generic`) + paquetes opcionales en `packs/` |
 | Subagentes | `agents/` | `agents/` (perfil `generic`) + paquetes opcionales en `packs/` |
 | Reglas Tier 1 | `rules/AGENTS.md` siempre cargado | índice de `rules/AGENTS.md` (espejo) inyectado por el hook `SessionStart`, con la ruta del texto completo |
-| Safety gate | `PreToolUse` `run_command` → `scripts/py/hook_safety.py --format agy` | `PreToolUse` `Bash\|PowerShell` → `scripts/py/hook_safety.py --format claude` (espejo) |
+| Safety gate y guardas | `PreToolUse` `run_command` (y escrituras y lecturas) → `scripts/py/hook_pretool.py --format agy` | `PreToolUse` → `scripts/py/hook_pretool.py --format claude` (espejo; un solo proceso: `hook_safety`, guarda de worktree y `local_private_guard`) |
 | Linter Markdown | `PostToolUse` `write_file`/`edit_file` → `scripts/py/hook_post_write.py --format agy` | `PostToolUse` `Write\|Edit\|MultiEdit` → `scripts/py/hook_post_write.py --format claude` (espejo) |
 | Self-improve | `Stop` → `self_improve.py --capture-stop` | `Stop` → `scripts/py/self_improve.py --capture-stop` (espejo) |
-| Resto de hooks | Guarda de worktrees, guarda de privados, backlog, UI, estado vivo y telemetría local | Los mismos motores; tabla completa en [`hooks/README.md`](hooks/README.md) |
+| Resto de hooks | Backlog, reciclado de worktrees, UI, estado vivo y telemetría local | Los mismos motores; tabla completa en [`hooks/README.md`](hooks/README.md) |
 | Comandos slash | — | `commands/` (propios de Claude Code) |
 
 ---

@@ -78,7 +78,7 @@ bash scripts/sh/aagy-sync.sh --repo /ruta/a/mi-repo
 
 ## 4. Estructura Consolidada de Scripts (`scripts/{py,ps1,sh}/tests/`)
 
-Toda la automatización del ecosistema reside en tres motores multi-runtime con suites `pytest` dedicadas (`524` tests en `scripts/py/tests/`) y **paridad manual 1-a-1** (cualquier flujo es ejecutable desde terminal sin depender del plugin):
+Toda la automatización del ecosistema reside en tres motores multi-runtime con suites `pytest` dedicadas (`578` tests en `scripts/py/tests/`) y **paridad manual 1-a-1** (cualquier flujo es ejecutable desde terminal sin depender del plugin):
 
 - **[`scripts/py/`](scripts/py/)**: Motores Python 3 stdlib pura (`docs_map.py`, `new_lifecycle_task.py`, `self_improve.py`, `instinct_manager.py`, `workspace_audit.py`, `sonar_audit.py`, `security_audit.py`, `audit_plugin_parity.py`, `map_docs.py`, `archive_todo.py`, `sync_ideas_todo.py`, `format_commit.py`, `validate_branch.py`, `generate_postmortem.py`, `aagy_config.py`, `local_model.py`, `local_model_mcp.py`, `local_model_telemetry.py`, `local_private_guard.py`) y pruebas en `scripts/py/tests/`.
 - **[`scripts/ps1/`](scripts/ps1/)**: Wrappers nativos para Windows PowerShell 7 (`aagy complete-task-pr`, `aagy new-lifecycle-task`, `aagy workspace-audit`, `aagy self-improve`, `aagy-sync.ps1`, `lint-markdown.ps1`, `aagy map-docs`, etc.) y pruebas en `scripts/ps1/tests/`.

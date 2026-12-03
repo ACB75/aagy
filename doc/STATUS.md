@@ -14,7 +14,7 @@ activas: el presupuesto es 0 $ ([`MANUAL_ci_local.md`](04-operations/runbooks/MA
 | Paso de `ci_local.py` | Qué comprueba | Estado |
 | :--- | :--- | :---: |
 | `markdownlint` | `.markdownlint.json` en todo el repo | ✅ |
-| `pytest` | 524 tests de `scripts/py/tests/` | ✅ |
+| `pytest` | 578 tests de `scripts/py/tests/` | ✅ |
 | `workspace_audit` | Presupuesto de reglas, `docs-map.json`, descripciones ≤ 200 caracteres, esqueleto de workflows, `consumer_refs` | ✅ |
 | `sonar` | Reglas locales tipo SonarQube (`S1192`, `S3776`, `S108`...) | ✅ |
 | `security` | Secretos e inyecciones de comandos | ✅ |
