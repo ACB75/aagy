@@ -66,6 +66,8 @@ DEFAULT_REGISTRIES: Tuple[str, ...] = (
     "https://proxy.golang.org",
 )
 DEFAULT_TOOL_TIMEOUT_S = 120
+DEFAULT_SEMGREP_CONFIG = "p/owasp-top-ten"
+KEY_SEMGREP = "semgrep_config"
 MIN_TOOL_TIMEOUT_S = 5
 MAX_TOOL_TIMEOUT_S = 1800
 
@@ -90,6 +92,7 @@ class SecurityPolicy:
     tool_timeout_s: int = DEFAULT_TOOL_TIMEOUT_S
     exceptions_file: str = DEFAULT_EXCEPTIONS
     verification_matrix: str = DEFAULT_MATRIX
+    semgrep_config: str = DEFAULT_SEMGREP_CONFIG
 
     @property
     def enforcing(self) -> bool:
@@ -192,6 +195,9 @@ def _apply_trusted(policy: SecurityPolicy, data: Mapping[str, Any], errors: List
     registries = _str_list(data.get(KEY_REGISTRIES))
     if registries is not None:
         changes[KEY_REGISTRIES] = registries
+    semgrep = data.get(KEY_SEMGREP)
+    if isinstance(semgrep, str) and semgrep.strip():
+        changes[KEY_SEMGREP] = semgrep.strip()
     timeout = data.get(KEY_TIMEOUT)
     if isinstance(timeout, int) and not isinstance(timeout, bool):
         changes[KEY_TIMEOUT] = max(MIN_TOOL_TIMEOUT_S, min(MAX_TOOL_TIMEOUT_S, timeout))
@@ -263,6 +269,8 @@ def _apply_repo(policy: SecurityPolicy, data: Mapping[str, Any], root: Path,
     timeout = data.get(KEY_TIMEOUT)
     if isinstance(timeout, int) and not isinstance(timeout, bool) and timeout > policy.tool_timeout_s:
         changes[KEY_TIMEOUT] = min(MAX_TOOL_TIMEOUT_S, timeout)
+    if data.get(KEY_SEMGREP) not in (None, policy.semgrep_config):
+        ignored.append(f"{KEY_SEMGREP} solo se fija en la máquina (env.json)")
     changes["exceptions_file"] = _repo_path(root, gov.get("exceptions_file"), policy.exceptions_file, errors)
     changes["verification_matrix"] = _repo_path(root, gov.get("verification_matrix"),
                                                 policy.verification_matrix, errors)

@@ -60,6 +60,7 @@ MIRRORED_PY_MODULES: Tuple[str, ...] = (
     "security_policy.py",
     "security_governance.py",
     "supply_chain_audit.py",
+    "sast_adapters.py",
     "workspace_audit.py",
     "docs_map.py",
     "doc_templates.py",
@@ -110,6 +111,8 @@ LIFECYCLE_TEMPLATES: Tuple[str, ...] = (
     "extensions/EXAMPLE_impact_matrix.md",
     "security/README.md",
     "security/EXCEPTIONS.md",
+    "security/VERIFICATION_MATRIX.md",
+    "security/SECURITY_BACKLOG.md",
     "security/evidences/README.md",
 )
 
