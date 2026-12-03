@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-02: Guardas de hooks y despachador único PreToolUse (`#141`, PR 2 del parcheo de seguridad)
+
+1. **`hook_pretool.py`**: un solo proceso Python por llamada ejecuta `hook_safety`, la guarda de worktree y `local_private_guard` (antes tres procesos); fail-open por guarda y `--guards` por matcher en Antigravity.
+2. **`hook_safety.py`**: borrado recursivo de raíces con cualquier orden de flags (`rm`, `Remove-Item`), `DROP TABLE`/`TRUNCATE` desde clientes SQL, flush de firewall y `Format-Volume`; con JSON roto aplica los patrones al comando en bruto.
+3. **Guarda de worktree**: el gestor solo se exime como única llamada directa; `git -c`, `config`, `remote` y `reflog` que escriben, y `find -delete/-exec` y `sort -o`, ya no cuentan como lectura.
+4. **`local_private_guard.py`**: cubre `Grep`/`grep_search` sobre carpetas con privados y comandos de shell que los nombran. `audit_plugin_parity.py` comprueba que los scripts de los hooks existen.
+
+---
+
 ## 2026-12-02: Capas de configuración de confianza (`#141`, PR 1 del parcheo de seguridad)
 
 1. **`aagy_config.ENV_ONLY_KEYS`**: `local_model.url`, `local_model.session_sink`, `local_model.log_redact_private` y `paths.workspace` solo se aceptan del entorno (`env.json` o `AAGY_*`); la capa de proyecto las ignora y DOC-17 avisa. Cierra la exfiltración por *session sink* con token de cualquier variable de entorno.

@@ -3,7 +3,9 @@
 Guarda de ficheros privados (local_private_guard.py), hook PreToolUse.
 
 Si el agente va a leer un fichero que casa con ``local_model.private_globs``
-(``.governance/aagy.json``), avisa de que es privado y propone ``local_run`` con
+(``.governance/aagy.json``), ya sea con una herramienta de fichero, con ``Grep``
+/ ``grep_search`` sobre una carpeta que lo contiene o con un comando de shell que
+lo nombra (#141), avisa de que es privado y propone ``local_run`` con
 ``paths`` del servidor ``aagy-local``, para que el contenido no salga del equipo.
 
 - Claude Code (``--format claude``): decisión ``ask``; el usuario confirma o no.
@@ -17,11 +19,14 @@ Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass, field
 import json
 import os
 from pathlib import Path
+import re
+import shlex
 import sys
-from typing import Any, Dict, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
@@ -32,30 +37,142 @@ FMT_AGY = "agy"
 CONFIRM_SUFFIX = " ¿Lo lee el agente en la nube de todos modos?"
 BLOCK_SUFFIX = " Acceso bloqueado por local_model.private_policy=block."
 CLAUDE_READ_TOOLS = frozenset({"Read", "NotebookRead", "NotebookEdit", "Edit", "MultiEdit", "Write"})
+CLAUDE_SEARCH_TOOLS = frozenset({"Grep"})
+CLAUDE_SHELL_TOOLS = frozenset({"Bash", "PowerShell"})
 CLAUDE_PATH_KEYS = ("file_path", "notebook_path")
 AGY_PATH_KEYS = ("AbsolutePath", "TargetFile", "Path", "FilePath")
+AGY_SEARCH_KEYS = ("SearchPath", "SearchDirectory", "DirectoryPath")
+SEARCH_COMMANDS = frozenset({"grep", "egrep", "rg", "ag", "ack", "findstr", "select-string", "sls"})
+SKIP_DIRS = frozenset({".git", "node_modules", "__pycache__", ".venv", "venv"})
+WALK_LIMIT = 5000
+_WILDCARD = re.compile(r"[*?\[]")
+
+
+@dataclass
+class Targets:
+    """Lo que la herramienta va a leer: ficheros concretos y carpetas en las que busca contenido."""
+    files: List[str] = field(default_factory=list)
+    search_dirs: List[str] = field(default_factory=list)
+
+
+def _shell_words(command: str) -> List[str]:
+    try:
+        words = shlex.split(command, posix=False)
+    except ValueError:
+        words = command.split()
+    return [w.strip("\"'") for w in words]
+
+
+def shell_targets(command: str) -> Targets:
+    """Rutas que menciona un comando de shell; si busca contenido (grep, rg...), también sus carpetas."""
+    targets = Targets()
+    segments = re.split(r"\s*(?:&&|\|\||;|\||\r?\n)\s*", command)
+    for segment in filter(str.strip, segments):
+        words = _shell_words(segment)
+        if not words:
+            continue
+        searches = words[0].lower().rsplit("/", 1)[-1].removesuffix(".exe") in SEARCH_COMMANDS
+        for word in words[1:]:
+            if not word or word.startswith("-"):
+                continue
+            path = word.replace("\\", "/")
+            targets.files.append(path)
+            if searches:
+                targets.search_dirs.append(path)
+    return targets
+
+
+def targets_of(payload: Dict[str, Any], fmt: str) -> Targets:
+    if fmt == FMT_AGY:
+        args = (payload.get("toolCall") or {}).get("args") or {}
+        if args.get("CommandLine"):
+            return shell_targets(str(args["CommandLine"]))
+        found = Targets(files=[str(args[k]) for k in AGY_PATH_KEYS if args.get(k)][:1])
+        found.search_dirs.extend(str(args[k]) for k in AGY_SEARCH_KEYS if args.get(k))
+        return found
+    name = str(payload.get("tool_name") or "")
+    tool_input = payload.get("tool_input") or {}
+    if name in CLAUDE_SHELL_TOOLS:
+        return shell_targets(str(tool_input.get("command") or ""))
+    if name in CLAUDE_SEARCH_TOOLS:
+        path = str(tool_input.get("path") or ".")
+        return Targets(files=[path], search_dirs=[path])
+    if name in CLAUDE_READ_TOOLS:
+        return Targets(files=[str(tool_input[k]) for k in CLAUDE_PATH_KEYS if tool_input.get(k)][:1])
+    return Targets()
 
 
 def target_of(payload: Dict[str, Any], fmt: str) -> Optional[str]:
-    if fmt == FMT_AGY:
-        args = (payload.get("toolCall") or {}).get("args") or {}
-        return next((str(args[k]) for k in AGY_PATH_KEYS if args.get(k)), None)
-    if str(payload.get("tool_name") or "") not in CLAUDE_READ_TOOLS:
-        return None
-    tool_input = payload.get("tool_input") or {}
-    return next((str(tool_input[k]) for k in CLAUDE_PATH_KEYS if tool_input.get(k)), None)
+    """Compatibilidad: el primer fichero que se va a leer, o None."""
+    found = targets_of(payload, fmt)
+    return found.files[0] if found.files else None
+
+
+def _static_prefix(pattern: str) -> str:
+    parts: List[str] = []
+    for part in pattern.replace("\\", "/").split("/"):
+        if _WILDCARD.search(part):
+            break
+        parts.append(part)
+    return "/".join(p for p in parts if p)
+
+
+def _within(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+        return True
+    except ValueError:
+        return False
+
+
+def _walk_has_private(folder: Path, settings: Any, cwd: Path, lm: Any) -> bool:
+    seen = 0
+    for current, dirs, files in os.walk(folder):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        for name in files:
+            seen += 1
+            if lm.is_private(str(Path(current) / name), settings, cwd):
+                return True
+            if seen >= WALK_LIMIT:
+                return False
+    return False
+
+
+def search_reaches_private(raw: str, settings: Any, cwd: Path, lm: Any) -> bool:
+    """True si buscar contenido en ``raw`` (carpeta) puede devolver texto de un fichero privado."""
+    folder = (cwd / raw).resolve() if not Path(raw).is_absolute() else Path(raw).resolve()
+    if not folder.is_dir():
+        return False
+    for pattern in settings.private_globs:
+        prefix = _static_prefix(pattern)
+        if not prefix:
+            return _walk_has_private(folder, settings, cwd, lm)
+        private_root = (cwd / prefix).resolve()
+        if _within(folder, private_root) or (_within(private_root, folder) and private_root.exists()):
+            return True
+    return False
 
 
 def reason_for(target: str, cwd: Path, environ: Optional[Dict[str, str]] = None) -> Tuple[Optional[str], str]:
+    """Compatibilidad: motivo para un único fichero."""
+    return reason_for_targets(Targets(files=[target]), cwd, environ)
+
+
+def reason_for_targets(targets: Targets, cwd: Path, environ: Optional[Dict[str, str]] = None) -> Tuple[Optional[str], str]:
     import local_model as lm  # noqa: PLC0415 - carga perezosa: el hook no paga la importación si no hay payload
 
     settings = lm.load_settings(cwd, environ)
-    if not lm.is_private(target, settings, cwd):
+    if not settings.private_globs:
+        return None, lm.POLICY_ASK
+    hit = next((f for f in targets.files if lm.is_private(f, settings, cwd)), None)
+    if hit is None:
+        hit = next((d for d in targets.search_dirs if search_reaches_private(d, settings, cwd, lm)), None)
+    if hit is None:
         return None, lm.POLICY_ASK
     status = lm.get_status(settings)
     local = ("usa local_run(task, paths=[...]) del servidor aagy-local para que el contenido no salga del equipo"
              if status.effective == lm.MODE_TOOL else "el modelo local no está disponible ahora")
-    return f"[aagy-local] {target} es privado (local_model.private_globs): {local}.", settings.private_policy
+    return f"[aagy-local] {hit} es privado o contiene ficheros privados (local_model.private_globs): {local}.", settings.private_policy
 
 
 def response(reason: Optional[str], fmt: str, policy: str = "ask") -> Dict[str, Any]:
@@ -78,11 +195,11 @@ def response(reason: Optional[str], fmt: str, policy: str = "ask") -> Dict[str, 
 
 
 def handle(payload: Dict[str, Any], fmt: str) -> Dict[str, Any]:
-    target = target_of(payload, fmt)
-    if not target:
+    targets = targets_of(payload, fmt)
+    if not targets.files and not targets.search_dirs:
         return response(None, fmt)
     cwd = Path(str(payload.get("cwd") or os.getcwd()))
-    reason, policy = reason_for(target, cwd)
+    reason, policy = reason_for_targets(targets, cwd)
     return response(reason, fmt, policy)
 
 

@@ -350,3 +350,30 @@ def test_guard_ignores_harmless_redirects_and_native_worktrees(active):
     assert guard.guard_file("claude", native, "a.py") is None
     assert guard.guard_command("claude", native, f"git -C {main} commit -m x")
     assert guard.guard_command("claude", claude, "git status 2>&1") is None
+
+
+def test_guard_bypasses_closed_141(active):
+    """#141: el nombre del gestor no exime comandos encadenados, y git -c / config / remote / find -delete escriben."""
+    claude, main = active.worktrees["claude"], active.main
+    denied = [
+        f"echo agent_worktree.py; rm -f {main}/README.md",
+        f"python scripts/py/agent_worktree.py where && rm -f {main}/README.md",
+        "echo agent_worktree.py && git worktree remove ../app-aagy",
+        f'git -C "{main}" config user.name x',
+        f'git -C "{main}" remote add evil https://example.invalid/x.git',
+        f'git -C "{main}" reflog expire --all',
+        f'git -C "{main}" -c core.fsmonitor=touch status',
+        f"find {main} -name '*.md' -delete",
+        f"sort -o {main}/README.md {main}/README.md",
+    ]
+    for command in denied:
+        assert guard.guard_command("claude", claude, command), command
+    allowed = [
+        f'git -C "{main}" config --get user.name',
+        f'git -C "{main}" remote -v',
+        f'git -C "{main}" reflog show -1',
+        f"find {main} -name '*.md'",
+        "python scripts/py/agent_worktree.py where --agent claude",
+    ]
+    for command in allowed:
+        assert guard.guard_command("claude", claude, command) is None, command
