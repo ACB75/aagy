@@ -144,9 +144,9 @@ def test_rotate_sessions_limits_files(repo: Path) -> None:
 
 
 def test_session_sink_pushes_import_payload_with_bearer_token(repo: Path, sink_server: str) -> None:
-    sink = lmt.SessionSinkConfig(enabled=True, url=sink_server, token_env="SINK_TOKEN", timeout_s=3.0, source="aagy-local")
+    sink = lmt.SessionSinkConfig(enabled=True, url=sink_server, token_env="AAGY_SINK_TOKEN", timeout_s=3.0, source="aagy-local")
     cfg = lmt.TelemetryConfig(redact_private=True, max_sessions=10, sink=sink)
-    env = {"AAGY_LOCAL_SESSION_ID": "sess-sink", "SINK_TOKEN": "tok-123"}
+    env = {"AAGY_LOCAL_SESSION_ID": "sess-sink", "AAGY_SINK_TOKEN": "tok-123"}
 
     path = lmt.record_call(repo, cfg, _record("hola", "mundo"), env)
     assert path is not None and len(_SinkHandler.received) == 1
@@ -183,9 +183,9 @@ def test_session_sink_is_fail_open_on_error_and_unreachable(repo: Path, sink_ser
 
 
 def test_load_telemetry_config_clamps_timeout(repo: Path) -> None:
-    gov = repo / ".governance"
-    gov.mkdir()
-    (gov / "aagy.json").write_text(
+    env_root = repo.parent / "@env"
+    (env_root / "aagy").mkdir(parents=True)
+    (env_root / "aagy" / "env.json").write_text(
         json.dumps({
             "local_model": {
                 "log_redact_private": False,
@@ -195,9 +195,19 @@ def test_load_telemetry_config_clamps_timeout(repo: Path) -> None:
         }),
         encoding="utf-8",
     )
-    cfg = aagy_config.load(repo, {})
+    cfg = aagy_config.load(repo, {aagy_config.ENV_DIR_VAR: str(env_root)})
     tel = lmt.load_telemetry_config(cfg)
     assert tel.redact_private is False
     assert tel.max_sessions == 12
     assert tel.sink.enabled is True
     assert tel.sink.timeout_s == lmt.MAX_SINK_TIMEOUT_S
+
+
+def test_sink_rejects_credentials_in_url_and_foreign_token_env() -> None:
+    """#141: el sink no acepta usuario:clave@ en la URL ni tokens fuera de AAGY_*."""
+    assert lmt.valid_sink_url("https://host/api") is True
+    assert lmt.valid_sink_url("https://u:p@host/api") is False
+    assert lmt.valid_sink_url("file:///tmp/x") is False
+    assert lmt.valid_token_env("AAGY_SINK_TOKEN") is True
+    assert lmt.valid_token_env("GH_TOKEN") is False
+    assert lmt.valid_token_env("AAGY_") is False
