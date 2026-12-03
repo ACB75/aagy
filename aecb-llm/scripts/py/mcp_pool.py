@@ -222,7 +222,8 @@ class HttpClient:
         with self._lock:
             self._next_id += 1
             request_id = self._next_id
-            response = self._post({JSONRPC: JSONRPC_VERSION, "id": request_id, "method": method, "params": dict(params)})
+            message = {JSONRPC: JSONRPC_VERSION, "id": request_id, "method": method, "params": dict(params)}
+            response = self._post(message)
             if method == INITIALIZE:
                 self._session = response.headers.get("mcp-session-id", "")
         if response.content_type == "text/event-stream":

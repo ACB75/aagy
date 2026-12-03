@@ -96,6 +96,11 @@ def test_pool_timeouts_are_sanitized(tmp_path: Path, value: Any, expected: int) 
     assert config.call_timeout_s == (30 if expected == 300 else expected)
 
 
+def test_max_output_chars_from_env_layer(tmp_path: Path) -> None:
+    environ = _env_with(tmp_path, {"mcp_proxy": {"max_output_chars": 100}}, {"servers": []})
+    assert reg.load_registry(environ).config.max_output_chars == 100
+
+
 # --- validación del registry --------------------------------------------------
 
 @pytest.mark.parametrize("data", [

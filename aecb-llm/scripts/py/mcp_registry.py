@@ -32,6 +32,7 @@ DEFAULT_ROLE_ENV = "AECB_MCP_ROLE"
 DEFAULT_CATALOG_TTL_S = 3600
 DEFAULT_IDLE_TIMEOUT_S = 300
 DEFAULT_CALL_TIMEOUT_S = 30
+DEFAULT_MAX_OUTPUT_CHARS = 8000
 TRANSPORT_STDIO = "stdio"
 TRANSPORT_HTTP = "http"
 MAX_SYNONYM_GROUPS = 64
@@ -70,6 +71,7 @@ class ProxyConfig:
     catalog_ttl_s: int = DEFAULT_CATALOG_TTL_S
     idle_timeout_s: int = DEFAULT_IDLE_TIMEOUT_S
     call_timeout_s: int = DEFAULT_CALL_TIMEOUT_S
+    max_output_chars: int = DEFAULT_MAX_OUTPUT_CHARS
     synonyms: Tuple[Tuple[str, ...], ...] = ()
 
 
@@ -343,6 +345,7 @@ def load_config(environ: Optional[Mapping[str, str]] = None) -> ProxyConfig:
         catalog_ttl_s=_seconds(block.get("catalog_ttl_s"), DEFAULT_CATALOG_TTL_S, 0),
         idle_timeout_s=_seconds(block.get("idle_timeout_s"), DEFAULT_IDLE_TIMEOUT_S, 1),
         call_timeout_s=_seconds(block.get("call_timeout_s"), DEFAULT_CALL_TIMEOUT_S, 1),
+        max_output_chars=_seconds(block.get("max_output_chars"), DEFAULT_MAX_OUTPUT_CHARS, 1),
         synonyms=parse_synonyms(block.get("synonyms")),
     )
 
