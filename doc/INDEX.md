@@ -43,6 +43,7 @@
   - **[`DGRM_aecb_llm_connector_local_run_sequence.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_local_run_sequence.mmd)**: Secuencia de una llamada `local_run` de extremo a extremo.
   - **[`DGRM_aecb_llm_connector_modes.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_modes.mmd)**: Modos `auto`, `off`, `tool` y `only`, y el modo efectivo.
   - **[`DGRM_aecb_llm_connector_config_layers.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_config_layers.mmd)**: Resolución de la configuración del conector en tres capas.
+  - **[`DGRM_aecb_llm_connector_target_c.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_target_c.mmd)**: Arquitectura objetivo `aecb-llm` (opción C): plugin aislado, conector local y remoto, proxy MCP opcional.
   - **[`DGRM_aecb_llm_connector_target_b.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_target_b.mmd)**: Arquitectura objetivo `aecb-llm` (estrategia B): plugin fino con API OpenAI y gateway fuera del plugin.
   - **[`DGRM_aecb_llm_connector_scaling_path.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_scaling_path.mmd)**: Camino de escalado del conector, de una máquina a empresa.
   - **[`DGRM_aecb_llm_connector_lazy_proxy_signals.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_lazy_proxy_signals.mmd)**: Cuándo pasar a un lazy proxy MCP fuera del plugin.
