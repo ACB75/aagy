@@ -1,0 +1,12 @@
+flowchart TD
+  S["mode pedido"] --> Q{"mode?"}
+  Q -->|off| OFF["tools: [] y local_run rechazado"]
+  Q -->|"auto / tool"| P["GET /api/tags"]
+  P -->|"no responde"| E0["effective = off<br/>solo local_status"]
+  P -->|"responde"| M{"local_model.tool<br/>descargado?"}
+  M -->|no| E0
+  M -->|"sí"| E1["effective = tool<br/>local_status + local_run"]
+  Q -->|only| O{"harness"}
+  O -->|claude| OC["preflight modelo only<br/>ANTHROPIC_BASE_URL = Ollama<br/>claude --model only"]
+  O -->|agy| OA["SDK google-antigravity<br/>LocalOpenAIAgentConfig url/v1<br/>bucle agy-local"]
+  OC --> R["SessionStart: reglas reducidas"]

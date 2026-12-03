@@ -1,0 +1,19 @@
+flowchart TB
+  subgraph E0["Etapa 0: hoy"]
+    P0["aecb-local"] --> O0["Ollama en la misma máquina"]
+  end
+  subgraph E1["Etapa 1: KISS"]
+    P1["aecb-local + endpoints"] --> O1["Ollama local"]
+    P1 -.->|"respaldo"| N1["Otro nodo del home-lab"]
+  end
+  subgraph E2["Etapa 2: home-lab compartido"]
+    P2["aecb-local en cada equipo"] --> G2["Gateway OpenAI-compatible del home-lab (fuera del plugin)"]
+    G2 --> N2a["Nodo GPU 1"]
+    G2 --> N2b["Nodo GPU 2"]
+  end
+  subgraph E3["Etapa 3: empresa"]
+    P3["aecb-local en cada puesto"] -->|"token por usuario"| G3["Gateway corporativo: SSO, cuotas, auditoría, registro de modelos"]
+    G3 --> N3["Granja de inferencia o proveedores aprobados"]
+    P3 -.->|"session sink"| A3["Auditoría central"]
+  end
+  E0 --> E1 --> E2 --> E3
