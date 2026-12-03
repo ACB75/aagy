@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from pathlib import Path
+import shutil
+
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
@@ -35,6 +37,7 @@ def test_ps1_scripts_valid_structure():
         ), f"Script {script_name} must contain PowerShell structure or documentation"
 
 
+@pytest.mark.skipif(shutil.which("pwsh") is None, reason="necesita pwsh")
 def test_launcher_is_agnostic_and_forwards_to_python():
     import subprocess
     launcher = PS1_DIR / "aagy.ps1"
