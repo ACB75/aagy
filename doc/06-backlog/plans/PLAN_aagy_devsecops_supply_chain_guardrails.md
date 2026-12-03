@@ -244,4 +244,11 @@ Cambios aprobados respecto a la versión del 2026-11-29 (detalle en la sección 
 | 2 | `feat/aagy/security-policy-supply-chain` | CA-03, CA-04, CA-07: `security_policy.py`, `supply_chain_audit.py`, `ci_local.py`, `DOC-18`, plantillas `doc/00-governance/security/` | — |
 | 3 | `feat/aagy/release-gate-sast` | CA-05, CA-06: `sast_adapters.py`, `security_audit.py`, matriz `release-gate` | PR 2 |
 
-CA-08 (paridad, tokens *eager*, `0` referencias a consumidores) se comprueba en los tres. Las skills y el agente nuevos (sección 2.4.4) van en el PR 2.
+CA-08 (paridad, tokens *eager*, `0` referencias a consumidores) se comprueba en los tres.
+
+Ajustes al implementar (2026-12-03):
+
+- `security_policy.py` se queda en la carga de la política; `EXCEPTIONS.md`, DOC-18 y la puerta `release-gate` viven en `security_governance.py` (cada módulo por debajo de 400 líneas).
+- Las reglas de `semgrep` (`semgrep_config`) solo se fijan en la máquina: un repo no puede cambiarlas.
+- En lugar de dos skills y un agente nuevos (sección 2.4.4) se crea una sola skill lazy, `devsecops-verification` (perfil `generic`), para no inflar el catálogo *eager*; `security-reviewer` ya cubre la revisión. Va en el PR 3.
+- Orden real: PR 2 (#158), PR 3 (#159, apilado sobre #158) y PR 1 sobre el despachador `hook_pretool.py` de #141 (#156).
