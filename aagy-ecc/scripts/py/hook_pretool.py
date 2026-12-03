@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""
+Despachador único de PreToolUse (hook_pretool.py) para los dos plugins.
+
+Un solo proceso de Python por llamada a herramienta ejecuta, en orden, las tres
+guardas que antes eran tres hooks separados (#141, P-03):
+
+1. ``safety``: comandos catastróficos y ramas mal nombradas (hook_safety.py).
+2. ``worktree``: escrituras fuera del worktree del agente (agent_worktree_guard.py).
+3. ``private``: lecturas de ficheros privados del modelo local (local_private_guard.py).
+
+La primera denegación gana; si nadie deniega, vale la pregunta de ``private``.
+Cada guarda es fail-open por separado: si una falla, avisa por stderr y las
+demás siguen, para que un fallo interno nunca bloquee todas las herramientas.
+
+- ``--format claude``: payload de Claude Code; responde ``hookSpecificOutput``.
+- ``--format agy``: payload de Antigravity; responde ``{"decision": ...}``.
+- ``--guards``: subconjunto por matcher (p. ej. ``private`` en ``read_file``).
+
+Uso::
+
+    python hook_pretool.py --format claude --agent claude
+    python hook_pretool.py --format agy --agent agy --guards worktree,private
+
+Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+FMT_CLAUDE = "claude"
+FMT_AGY = "agy"
+GUARD_SAFETY = "safety"
+GUARD_WORKTREE = "worktree"
+GUARD_PRIVATE = "private"
+ALL_GUARDS: Tuple[str, ...] = (GUARD_SAFETY, GUARD_WORKTREE, GUARD_PRIVATE)
+DENY = "deny"
+ALLOW = "allow"
+K_DECISION = "decision"
+
+# Una decisión: (decisión, motivo). Vacía si la guarda no tiene nada que decir.
+Decision = Tuple[str, str]
+
+
+def _safety(payload: Dict[str, Any], raw: str, fmt: str, _agent: str) -> Optional[Decision]:
+    import hook_safety  # noqa: PLC0415 - carga perezosa por guarda
+
+    command = hook_safety.extract_command(payload, fmt) if payload else hook_safety.command_from_raw(raw, fmt)
+    reason = hook_safety.deny_reason(command)
+    return (DENY, reason) if reason else None
+
+
+def _worktree(payload: Dict[str, Any], _raw: str, fmt: str, agent: str) -> Optional[Decision]:
+    import agent_worktree_guard as guard  # noqa: PLC0415
+
+    reason = guard.guard_payload(agent, payload, fmt)
+    return (DENY, reason) if reason else None
+
+
+def _private(payload: Dict[str, Any], _raw: str, fmt: str, _agent: str) -> Optional[Decision]:
+    import local_private_guard as private  # noqa: PLC0415
+
+    out = private.handle(payload, fmt)
+    if fmt == FMT_AGY:
+        decision = str(out.get(K_DECISION) or ALLOW)
+        return None if decision == ALLOW else (decision, str(out.get("reason") or ""))
+    spec = out.get("hookSpecificOutput") or {}
+    if not spec:
+        return None
+    return str(spec.get("permissionDecision") or ""), str(spec.get("permissionDecisionReason") or "")
+
+
+GUARDS: Dict[str, Callable[[Dict[str, Any], str, str, str], Optional[Decision]]] = {
+    GUARD_SAFETY: _safety,
+    GUARD_WORKTREE: _worktree,
+    GUARD_PRIVATE: _private,
+}
+
+
+def decide(payload: Dict[str, Any], raw: str, fmt: str, agent: str, guards: Sequence[str] = ALL_GUARDS) -> Optional[Decision]:
+    """La decisión combinada: la primera denegación, o la primera pregunta, o None."""
+    pending: Optional[Decision] = None
+    for name in guards:
+        try:
+            decision = GUARDS[name](payload, raw, fmt, agent)
+        except Exception as exc:  # noqa: BLE001 - fail-open por guarda (RNF-03)
+            print(f"[aagy-hook] guarda '{name}' falló y se omite: {exc}", file=sys.stderr)
+            continue
+        if decision is None:
+            continue
+        if decision[0] == DENY:
+            return decision
+        pending = pending or decision
+    return pending
+
+
+def render(decision: Optional[Decision], fmt: str) -> Dict[str, Any]:
+    if fmt == FMT_AGY:
+        return {K_DECISION: decision[0], "reason": decision[1]} if decision else {K_DECISION: ALLOW}
+    if decision is None:
+        return {}
+    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": decision[0],
+                                   "permissionDecisionReason": decision[1]}}
+
+
+def parse_guards(raw: str) -> List[str]:
+    names = [n.strip() for n in raw.split(",") if n.strip()]
+    unknown = [n for n in names if n not in GUARDS]
+    if unknown:
+        raise argparse.ArgumentTypeError(f"Guardas desconocidas: {', '.join(unknown)}")
+    return names or list(ALL_GUARDS)
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="Despachador único PreToolUse (Claude Code y Antigravity).")
+    parser.add_argument("--format", choices=(FMT_CLAUDE, FMT_AGY), default=FMT_CLAUDE)
+    parser.add_argument("--agent", choices=(FMT_CLAUDE, FMT_AGY), default=None, help="Por defecto, el de --format.")
+    parser.add_argument("--guards", type=parse_guards, default=list(ALL_GUARDS), help="safety,worktree,private")
+    args = parser.parse_args(argv)
+    raw = ""
+    try:
+        raw = sys.stdin.read() if sys.stdin is not None and not sys.stdin.isatty() else ""
+    except OSError:
+        raw = ""
+    try:
+        loaded = json.loads(raw) if raw.strip() else {}
+    except ValueError:
+        loaded = {}
+    payload = loaded if isinstance(loaded, dict) else {}
+    out = render(decide(payload, raw, args.format, args.agent or args.format, args.guards), args.format)
+    if out:
+        print(json.dumps(out, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
