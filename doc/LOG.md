@@ -5,6 +5,13 @@
 
 ---
 
+## 2026-12-03: Ranura `local_model.code` y tareas de codificación básica `code_*` con prompts en `aagy-local`
+
+1. **`local_model.py` y `local_model_mcp.py`**: añadida ranura agnóstica `local_model.code` (`AAGY_LOCAL_CODE_MODEL`), `strict_code_model`, parámetro opcional `model_role` (`auto|tool|code`) con cadena de fallback `code -> only -> tool`, entrada opcional sin `paths`/`text` para tareas generativas y 4 tareas de codificación básica (`code_gen`, `code_refactor`, `code_test`, `code_prompt`) con `params.prompt`.
+2. **Paridad, gobernanza y tests**: añadida suite [`test_local_model_code.py`](../scripts/py/tests/test_local_model_code.py), espejado completo en `aagy-ecc/` y actualizados `LOCAL_LLM_GOVERNANCE.md`, `rules/AGENTS.md` y `skills/aagy-local/SKILL.md`.
+
+---
+
 ## 2026-12-02: Manifiestos, auditoría documental y hooks alineados (#143)
 
 1. **Manifiestos**: `package.json` raíz en `5.2.0` y `aagy-ecc/package.json` sin el `main` que apuntaba a un `CLAUDE.md` inexistente.
