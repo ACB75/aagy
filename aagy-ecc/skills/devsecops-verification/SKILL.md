@@ -30,6 +30,7 @@ Se carga sola cuando la tarea encaja con su `description`, o al pedirla por su n
 - `DEGRADED` (salida 75): sin red o timeout. No es un `PASS`: repite con red antes de aprobar.
 - `WAIVED`: cubierto por una excepción vigente.
 - Plantillas: `<PLUGIN>/doc/00-governance/templates/security/` (en aagy-ecc, `templates/lifecycle/security/`).
+
 ## Reglas
 
 - Si algo de aquí choca con `rules/AGENTS.md`, manda `rules/AGENTS.md`.
