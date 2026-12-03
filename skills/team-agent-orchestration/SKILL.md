@@ -2,7 +2,7 @@
 name: team-agent-orchestration
 description: "Run team-based orchestration for agent squads: work items with owners and scope, agent Kanban state, branch isolation, control pane..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Team Agent Orchestration
@@ -125,4 +125,4 @@ Finish each orchestration pass with:
 
 ## Paridad
 
-Claude Code: el mismo skill `team-agent-orchestration` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `team-agent-orchestration` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

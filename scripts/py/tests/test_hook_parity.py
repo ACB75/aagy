@@ -24,16 +24,17 @@ def test_every_hook_engine_exists_in_both_plugins():
     agy, ecc = parity.hook_coverage(REPO_ROOT)
     for script in set().union(*agy.values(), *ecc.values()):
         assert (REPO_ROOT / "scripts" / "py" / script).is_file(), script
-        assert (REPO_ROOT / "aagy-ecc" / "scripts" / "py" / script).is_file(), script
+        assert (REPO_ROOT / "aecb-claude" / "scripts" / "py" / script).is_file(), script
 
 
 def _write_hooks(root: Path, agy: dict, ecc: dict) -> None:
-    (root / "aagy-ecc" / "hooks").mkdir(parents=True)
-    (root / "hooks.json").write_text(json.dumps(agy), encoding="utf-8")
-    (root / "aagy-ecc" / "hooks" / "hooks.json").write_text(json.dumps({"hooks": ecc}), encoding="utf-8")
+    (root / "aecb-claude" / "hooks").mkdir(parents=True)
+    (root / "aecb-agy").mkdir(parents=True, exist_ok=True)
+    (root / "aecb-agy" / "hooks.json").write_text(json.dumps(agy), encoding="utf-8")
+    (root / "aecb-claude" / "hooks" / "hooks.json").write_text(json.dumps({"hooks": ecc}), encoding="utf-8")
 
 
-def _cmd(script: str, root: str = "${AAGY_PLUGIN_ROOT}/") -> list:
+def _cmd(script: str, root: str = "${AECB_PLUGIN_ROOT}/") -> list:
     return [{"matcher": "*", "hooks": [{"command": f'python "{root}scripts/py/{script}"'}]}]
 
 
@@ -56,7 +57,7 @@ def test_post_write_extracts_agy_and_claude_paths(tmp_path):
 
 def test_agy_hooks_keep_plain_python_without_posix_syntax(tmp_path):
     """#143 (P-07): el hooks.json de Antigravity no usa `$(command -v ...)` hasta validarlo en #122."""
-    posix = 'P=$(command -v python || command -v python3); "$P" "${AAGY_PLUGIN_ROOT}/scripts/py/self_improve.py"'
+    posix = 'P=$(command -v python || command -v python3); "$P" "${AECB_PLUGIN_ROOT}/scripts/py/self_improve.py"'
     _write_hooks(
         tmp_path,
         {"g": {"Stop": [{"matcher": "*", "hooks": [{"command": posix}]}]}},
@@ -70,7 +71,7 @@ def test_agy_hooks_keep_plain_python_without_posix_syntax(tmp_path):
 def test_real_agy_hook_timeouts_match_ecc_where_needed():
     """#143: PreToolUse en 5 s y lint (PostToolUse) igualado hacia arriba; el reciclado de agy se queda
     en 30 s porque security_audit (SEC-AGENTSHIELD-HOOK-TIMEOUT) no admite más en hooks.json."""
-    agy = json.loads((REPO_ROOT / "hooks.json").read_text(encoding="utf-8"))
+    agy = json.loads((REPO_ROOT / "aecb-agy" / "hooks.json").read_text(encoding="utf-8"))
     timeouts = {}
     for group in agy.values():
         for event, entries in group.items():
@@ -88,7 +89,7 @@ def test_detects_hooks_pointing_to_missing_scripts(tmp_path):
     _write_hooks(tmp_path, {"g": {"Stop": _cmd("backlog.py")}}, ecc)
     problems = parity.missing_hook_scripts(tmp_path)
     assert len(problems) == 2 and all("backlog.py" in p for p in problems)
-    for root in (tmp_path, tmp_path / "aagy-ecc"):
+    for root in (tmp_path, tmp_path / "aecb-claude"):
         (root / "scripts" / "py").mkdir(parents=True, exist_ok=True)
         (root / "scripts" / "py" / "backlog.py").write_text("", encoding="utf-8")
     assert parity.missing_hook_scripts(tmp_path) == []

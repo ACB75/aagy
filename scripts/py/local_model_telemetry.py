@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Telemetría estructurada por sesión y session sink HTTP para aagy-local.
+Telemetría estructurada por sesión y session sink HTTP para aecb-local.
 
-Registra cada invocación a ``local_run`` en ``.git/aagy-local/sessions/<session_id>.json``
+Registra cada invocación a ``local_run`` en ``.git/aecb-local/sessions/<session_id>.json``
 con prompt, respuesta y métricas (``analytics``), redactando contenido sensible
 cuando procede de ``local_model.private_globs``. Opcionalmente envía el JSON al
 *session sink* HTTP configurado (payload compatible con ``SessionImportRequest``)
-en modo fail-open. Solo stdlib de Python; se espeja en aagy-ecc/.
+en modo fail-open. Solo stdlib de Python; se espeja en aecb-claude/.
 """
 
 from __future__ import annotations
@@ -29,17 +29,17 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-import aagy_config  # noqa: E402
+import aecb_config  # noqa: E402
 from file_lock import LockTimeout, file_lock, write_atomic  # noqa: E402
 
 logger = logging.getLogger("local-model-telemetry")
 
 ENCODING = "utf-8"
-SERVER_NAME = "aagy-local"
+SERVER_NAME = "aecb-local"
 SESSIONS_SUBDIR = "sessions"
-DEFAULT_SOURCE = "aagy-local"
+DEFAULT_SOURCE = "aecb-local"
 REDACTED_MARKER = "[REDACTED: private_glob]"
-SESSION_ENV_VAR = "AAGY_LOCAL_SESSION_ID"
+SESSION_ENV_VAR = "AECB_LOCAL_SESSION_ID"
 
 DEFAULT_MAX_SESSIONS = 50
 # Cota de prompts por fichero de sesión: record_call reescribe la sesión entera en
@@ -134,7 +134,7 @@ def _clamp_timeout(value: Any) -> float:
     return max(MIN_SINK_TIMEOUT_S, min(MAX_SINK_TIMEOUT_S, parsed))
 
 
-TOKEN_ENV_PREFIX = "AAGY_"
+TOKEN_ENV_PREFIX = "AECB_"
 
 
 def valid_sink_url(url: str) -> bool:
@@ -146,11 +146,11 @@ def valid_sink_url(url: str) -> bool:
 
 
 def valid_token_env(name: str) -> bool:
-    """El token del sink solo sale de variables ``AAGY_*``: nunca de una variable cualquiera (p. ej. GH_TOKEN)."""
+    """El token del sink solo sale de variables ``AECB_*``: nunca de una variable cualquiera (p. ej. GH_TOKEN)."""
     return name.startswith(TOKEN_ENV_PREFIX) and len(name) > len(TOKEN_ENV_PREFIX)
 
 
-def load_telemetry_config(cfg: aagy_config.Config) -> TelemetryConfig:
+def load_telemetry_config(cfg: aecb_config.Config) -> TelemetryConfig:
     redact = _as_bool(cfg.get("local_model.log_redact_private"), True)
     max_sessions = _as_int(cfg.get("local_model.session_log_max_files"), DEFAULT_MAX_SESSIONS)
     max_prompts = _as_int(cfg.get("local_model.session_log_max_prompts"), DEFAULT_MAX_PROMPTS)
@@ -298,7 +298,7 @@ def push_session_sink(record_path: Path, sink: SessionSinkConfig, environ: Mappi
             headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(sink.url, data=body, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=sink.timeout_s) as resp:  # noqa: S310 - URL configurada en aagy_config
+        with urllib.request.urlopen(req, timeout=sink.timeout_s) as resp:  # noqa: S310 - URL configurada en aecb_config
             return 200 <= int(getattr(resp, "status", 200)) < 300
     except (urllib.error.URLError, OSError, ValueError) as exc:
         logger.debug("Error enviando sesión al sink %s: %s", sink.url, exc)
@@ -317,7 +317,7 @@ def record_call(root: Optional[Path], config: TelemetryConfig, record: CallRecor
     try:
         # El servidor MCP y el hook Stop son procesos distintos: lock entre procesos.
         with file_lock(target.with_name(target.name + LOCK_SUFFIX), wait_seconds=LOCK_WAIT_S, stale_seconds=LOCK_STALE_S):
-            session = _load_or_init_session(target, session_id, f"aagy-local: {base.name}", config.sink.source)
+            session = _load_or_init_session(target, session_id, f"aecb-local: {base.name}", config.sink.source)
             prompts = list(session.get(K_PROMPTS, []))
             prompts.append(_build_entry(_next_prompt_id(prompts), record, config.redact_private))
             prompts = prompts[-max(1, config.max_prompts):]
@@ -363,7 +363,7 @@ def record_from_run(settings: Any, root: Path, task: str, prompt_text: str,
 
 def sync_latest_session(root: Optional[Path] = None, environ: Optional[Mapping[str, str]] = None) -> int:
     base = (root or Path.cwd()).resolve()
-    cfg = aagy_config.load(base, environ)
+    cfg = aecb_config.load(base, environ)
     tel = load_telemetry_config(cfg)
     if not tel.sink.enabled:
         return 0
@@ -398,7 +398,7 @@ def sessions_summary(root: Optional[Path] = None) -> Dict[str, Any]:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Telemetría .json y session sink de aagy-local.")
+    parser = argparse.ArgumentParser(description="Telemetría .json y session sink de aecb-local.")
     parser.add_argument("--flush", action="store_true", help="Reenvía la última sesión al sink si está activo.")
     parser.add_argument("--root", type=Path, default=None, help="Raíz del repositorio.")
     parser.add_argument("--quiet", action="store_true", help="Silencia errores (fail-open para hooks).")
@@ -410,7 +410,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
     except Exception as exc:  # noqa: BLE001 - fail-open para hooks
         if not args.quiet:
-            print(f"[aagy-local] {exc}", file=sys.stderr)
+            print(f"[aecb-local] {exc}", file=sys.stderr)
         return 0 if args.quiet else 1
 
 

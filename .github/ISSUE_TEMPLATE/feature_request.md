@@ -1,7 +1,7 @@
 ---
 name: Feature Request (feat)
-about: Proponer una funcionalidad nueva para aagy / aagy-ecc
-title: "[feat]-[aagy,aagy-ecc]: "
+about: Proponer una funcionalidad nueva para aecb-agy / aecb-claude
+title: "[feat]-[aecb,aecb-claude]: "
 labels:
   - enhancement
   - harness:both
@@ -19,10 +19,10 @@ Problema o necesidad, y por qué ahora.
 
 - [ ] **CA-01**: Dado `<contexto>`, cuando `<acción>`, entonces `<resultado verificable>`.
 
-## 3. Paridad aagy ↔ aagy-ecc
+## 3. Paridad aecb-agy ↔ aecb-claude
 
-- [ ] Aplica a `aagy` (Antigravity)
-- [ ] Aplica a `aagy-ecc` (Claude Code)
+- [ ] Aplica a `aecb` (Antigravity)
+- [ ] Aplica a `aecb-claude` (Claude Code)
 - [ ] Asimetría declarada si un harness no lo permite
 
 ## 4. Artefactos

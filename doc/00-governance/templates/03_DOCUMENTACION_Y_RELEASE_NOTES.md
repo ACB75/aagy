@@ -33,13 +33,13 @@ Qué documentos describen hoy lo que cambia y cuáles quedan desfasados.
 - [ ] `STATUS.md` (métricas) y `LOG.md` (hito y PR).
 - [ ] Postmortem si la rama es `fix/*` (`generate_postmortem.py`).
 
-<!-- aagy-extensions -->
+<!-- aecb-extensions -->
 
 ## 4. Criterios de aceptación
 
 - [ ] **CA-01**: ningún documento cita scripts, rutas o flujos que no existan.
 
-## 5. Paridad aagy ↔ aagy-ecc
+## 5. Paridad aecb-agy ↔ aecb-claude
 
 Documentos que existen en un plugin y deben existir en el otro.
 

@@ -2,7 +2,7 @@
 name: gemini-deep-ops
 description: "Large log analysis and 5W postmortem sections on demand, with the local model first. Zero tokens at rest."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # gemini-deep-ops
@@ -22,7 +22,7 @@ python <PLUGIN>/scripts/py/gemini_deep_ops.py analyze-log --file <ruta/al.log>
 python <PLUGIN>/scripts/py/gemini_deep_ops.py postmortem --issue fix/<proyecto>/<id> --file <ruta/al.log>
 ```
 
-Envoltorios: `<PLUGIN>/scripts/ps1/aagy.ps1 gemini-deep-ops` y `<PLUGIN>/scripts/sh/aagy.sh gemini-deep-ops`.
+Envoltorios: `<PLUGIN>/scripts/ps1/aecb.ps1 gemini-deep-ops` y `<PLUGIN>/scripts/sh/aecb.sh gemini-deep-ops`.
 
 ## Qué hacer
 
@@ -36,4 +36,4 @@ Envoltorios: `<PLUGIN>/scripts/ps1/aagy.ps1 gemini-deep-ops` y `<PLUGIN>/scripts
 
 ## Paridad
 
-Claude Code: la skill viaja en el paquete `extras` de `aagy-ecc`. Mismo script.
+Claude Code: la skill viaja en el paquete `extras` de `aecb-claude`. Mismo script.

@@ -2,7 +2,7 @@
 name: regex-vs-llm-structured-text
 description: "Decision framework for parsing structured text (quizzes, forms, invoices, receipts, tables) with a hybrid regex-first pipeline — regex..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Regex vs LLM for Structured Text Parsing
@@ -230,4 +230,4 @@ From a production quiz parsing pipeline (410 items):
 
 ## Paridad
 
-Claude Code: el mismo skill `regex-vs-llm-structured-text` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `regex-vs-llm-structured-text` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

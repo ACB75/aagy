@@ -47,14 +47,14 @@ Qué problema o decisión táctica se evalúa hoy, qué componentes afecta y con
 - **Justificación**: por qué supera a las alternativas bajo presupuesto `$0` y reglas de calidad vigentes.
 - **Condición de reversión**: qué señal en ejecución o verificación obliga a revertir o reabrir el análisis.
 
-<!-- aagy-extensions -->
+<!-- aecb-extensions -->
 
 ## 6. Criterios de aceptación
 
 - [ ] **CA-01**: Se han evaluado al menos dos opciones (o una opción frente al estado actual) con sus 4 cuadrantes DAFO.
 - [ ] **CA-02**: El veredicto enlaza explícitamente con los IDs afectados en `doc/00-governance/DAFO.md` y pasa a `02_PLAN_ACCION_ARQUITECTURA.md`.
 
-## 7. Paridad aagy ↔ aagy-ecc
+## 7. Paridad aecb-agy ↔ aecb-claude
 
 Plantilla agnóstica instanciable con `new_lifecycle_task.py --phase DAFO_PLAN` en ambos harnesses.
 

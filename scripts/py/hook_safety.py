@@ -11,7 +11,7 @@ de ``<tipo>/<proyecto>/<nombre>`` (validate_branch.py).
 
 Solo stdlib. Si el payload no es JSON, aplica los patrones al texto en bruto;
 ante un error de infraestructura deja pasar (fail-open) para no bloquear la sesión. Se espeja en
-aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -108,7 +108,7 @@ def find_dangerous(command: str) -> Optional[str]:
 
 
 ONE_LINE_MAX = 160
-VERBOSE_VAR = "AAGY_HOOK_VERBOSE"
+VERBOSE_VAR = "AECB_HOOK_VERBOSE"
 
 
 def one_line(text: str, limit: int = ONE_LINE_MAX) -> str:
@@ -122,7 +122,7 @@ def deny_reason(command: str, verbose: bool = False) -> str:
         return ""
     pattern = find_dangerous(command)
     if pattern is not None:
-        reason = f"[SAFETY-GUARD] Comando bloqueado por regla de seguridad aagy: {command}"
+        reason = f"[SAFETY-GUARD] Comando bloqueado por regla de seguridad aecb: {command}"
         return f"{reason} (patrón: {pattern})" if verbose else one_line(reason)
     rejection = command_rejection(command)
     return rejection if verbose else one_line(rejection)

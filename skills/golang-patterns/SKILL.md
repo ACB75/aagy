@@ -2,7 +2,7 @@
 name: golang-patterns
 description: "Idiomatic Go patterns, clean architecture, concurrency, and error handling for Go microservices. Not for non-Go code."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Go Development Patterns
@@ -681,4 +681,4 @@ func (c *Counter) Increment() { c.n++ }        // Pointer receiver
 
 ## Paridad
 
-Claude Code: el mismo skill `golang-patterns` en el paquete `aagy-ecc-go`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `golang-patterns` en el paquete `aecb-claude-go`, espejado desde la raíz por `sync_harness.py`.

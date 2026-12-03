@@ -2,7 +2,7 @@
 name: jpa-patterns
 description: "JPA/Hibernate entity, transaction, pagination, and N+1 query patterns. Do not use on pure JdbcClient projects."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # JPA/Hibernate Patterns
@@ -170,4 +170,4 @@ spring.jpa.properties.hibernate.jdbc.lob.non_contextual_creation=true
 
 ## Paridad
 
-Claude Code: el mismo skill `jpa-patterns` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `jpa-patterns` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

@@ -1,8 +1,8 @@
 ---
 name: automation-audit-ops
-description: "Evidence-first automation inventory and overlap audit workflow for AAGY."
+description: "Evidence-first automation inventory and overlap audit workflow for AECB."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Automation Audit Ops
@@ -17,12 +17,12 @@ This is an audit-first operator skill. The job is to produce an evidence-backed 
 
 ## Skill Stack
 
-Pull these AAGY-native skills into the workflow when relevant:
+Pull these AECB-native skills into the workflow when relevant:
 
 - `workspace-surface-audit` for connector, MCP, hook, and app inventory
 - `knowledge-ops` when the audit needs to reconcile live repo truth with durable context
 - `github-ops` when the answer depends on CI, scheduled workflows, issues, or PR automation
-- `aagy-tools-cost-audit` when the real problem is webhook fanout, queued jobs, or billing burn in the sibling app repo
+- `aecb-tools-cost-audit` when the real problem is webhook fanout, queued jobs, or billing burn in the sibling app repo
 - `research-ops` when local inventory must be compared against current platform support or public docs
 - `verification-loop` for proving post-fix state instead of relying on assumed recovery
 
@@ -30,7 +30,7 @@ Pull these AAGY-native skills into the workflow when relevant:
 
 - user asks "what automations do I have", "what is live", "what is broken", or "what overlaps"
 - the task spans cron jobs, GitHub Actions, local hooks, MCP servers, connectors, wrappers, or app integrations
-- the user wants to know what was ported from another agent system and what still needs to be rebuilt inside AAGY
+- the user wants to know what was ported from another agent system and what still needs to be rebuilt inside AECB
 - the workspace has accumulated multiple ways to do the same thing and the user wants one canonical lane
 
 ## Guardrails
@@ -106,7 +106,7 @@ For each overlapping or suspect surface, return one call:
 - cut
 - fix next
 
-The value is in collapsing noisy automation into one canonical AAGY lane, not in preserving every historical path.
+The value is in collapsing noisy automation into one canonical AECB lane, not in preserving every historical path.
 
 ## Output Format
 
@@ -129,7 +129,7 @@ RECOMMENDATION
 - cut
 - fix next
 
-NEXT AAGY MOVE
+NEXT AECB MOVE
 - exact skill / hook / workflow / app lane to strengthen
 ```
 
@@ -148,4 +148,4 @@ NEXT AAGY MOVE
 
 ## Paridad
 
-Claude Code: el mismo skill `automation-audit-ops` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `automation-audit-ops` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

@@ -2,7 +2,7 @@
 name: ai-regression-testing
 description: "Regression testing strategies for AI-assisted development. Sandbox-mode API testing without database dependencies, automated bug-check..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # AI Regression Testing
@@ -398,4 +398,4 @@ No bug in /api/user/notifications  → Don't write test (yet)
 
 ## Paridad
 
-Claude Code: el mismo skill `ai-regression-testing` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `ai-regression-testing` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

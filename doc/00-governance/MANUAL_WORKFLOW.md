@@ -1,6 +1,6 @@
 # Guía de Flujo Manual y Paridad 1-a-1 (`MANUAL_WORKFLOW.md`)
 
-> **Principio Operativo**: Cualquier flujo automatizado por el plugin (`aagy` / `aagy`) puede ejecutarse de forma determinista desde terminal (`pwsh`, `bash` o `python`) sin depender del agente.  
+> **Principio Operativo**: Cualquier flujo automatizado por el plugin (`aecb` / `aecb`) puede ejecutarse de forma determinista desde terminal (`pwsh`, `bash` o `python`) sin depender del agente.  
 > **Contrato de Rutas**: [`.governance/docs-map.json`](../../.governance/docs-map.json) | **Estándar**: [`DOC_STANDARDS.md`](DOC_STANDARDS.md)
 
 ---
@@ -21,51 +21,51 @@ El ciclo de vida no impone burocracia lineal rígida cuando el alcance ya está 
 
 ```powershell
 # Entrada 1: Registrar idea en doc/06-backlog/IDEAS.md
-pwsh -NoProfile -File scripts/ps1/aagy.ps1 new-lifecycle-task --task-id "feat/aagy/mi-idea" --phase IDEAS
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 new-lifecycle-task --task-id "feat/aecb/mi-idea" --phase IDEAS
 
 # Transformar ideas Approved -> TODO.md (metodología 7 fases)
-pwsh -NoProfile -File scripts/ps1/aagy.ps1 sync-ideas-todo
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 sync-ideas-todo
 
 # Entrada 2: Ciclo completo 4 fases (REQ + PLAN + DOCS + REVIEW)
-pwsh -NoProfile -File scripts/ps1/aagy.ps1 new-lifecycle-task --task-id "feat/app/export-csv" --phase REQ
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 new-lifecycle-task --task-id "feat/app/export-csv" --phase REQ
 
 # Entrada 3: Saltar REQ e iniciar directo en PLAN
-pwsh -NoProfile -File scripts/ps1/aagy.ps1 new-lifecycle-task --task-id "refactor/scripts/cache" --phase PLAN
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 new-lifecycle-task --task-id "refactor/scripts/cache" --phase PLAN
 
 # Entrada 4: Tarea rápida directa a TODO.md + quick/
-pwsh -NoProfile -File scripts/ps1/aagy.ps1 new-lifecycle-task --task-id "fix/doc/broken-anchor" --phase TODO
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 new-lifecycle-task --task-id "fix/doc/broken-anchor" --phase TODO
 ```
 
 En Linux / WSL / macOS (`bash`):
 
 ```bash
-bash scripts/sh/aagy.sh new-lifecycle-task --task-id "refactor/scripts/cache" --phase PLAN
-bash scripts/sh/aagy.sh sync-ideas-todo
+bash scripts/sh/aecb.sh new-lifecycle-task --task-id "refactor/scripts/cache" --phase PLAN
+bash scripts/sh/aecb.sh sync-ideas-todo
 ```
 
 ---
 
-## 2. Matriz de Paridad 1-a-1 Manual $\leftrightarrow$ Plugin (`aagy` / `aagy`)
+## 2. Matriz de Paridad 1-a-1 Manual $\leftrightarrow$ Plugin (`aecb` / `aecb`)
 
 | Capacidad del Plugin / Agente | Windows 11 (`pwsh`) | Linux / WSL (`bash`) | Núcleo Python (`scripts/py/`) |
 | :--- | :--- | :--- | :--- |
 | **Resolver rutas (`docs-map.json`)** | `python scripts/py/docs_map.py --key <k>` | `python3 scripts/py/docs_map.py --key <k>` | [`docs_map.py`](../../scripts/py/docs_map.py) |
 | **Validar nombre de rama** | `python scripts/py/validate_branch.py` | `python3 scripts/py/validate_branch.py` | [`validate_branch.py`](../../scripts/py/validate_branch.py) |
-| **Instanciar ciclo de vida** | `scripts/ps1/aagy.ps1 new-lifecycle-task` | `scripts/sh/aagy.sh new-lifecycle-task` | [`new_lifecycle_task.py`](../../scripts/py/new_lifecycle_task.py) |
-| **Ingerir `IDEAS.md` $\rightarrow$ `TODO.md`** | `scripts/ps1/aagy.ps1 sync-ideas-todo` | `scripts/sh/aagy.sh sync-ideas-todo` | [`sync_ideas_todo.py`](../../scripts/py/sync_ideas_todo.py) |
-| **Archivar TODOs `[x]` $\rightarrow$ `done/`** | `scripts/ps1/aagy.ps1 archive-todo` | `scripts/sh/aagy.sh archive-todo` | [`archive_todo.py`](../../scripts/py/archive_todo.py) |
-| **Backlog compartido Claude $\leftrightarrow$ Antigravity** | `scripts/ps1/aagy.ps1 backlog` | `scripts/sh/aagy.sh backlog` | [`backlog.py`](../../scripts/py/backlog.py) |
-| **Generar Post-Mortem 5W (`fix/*`)** | `scripts/ps1/aagy.ps1 generate-postmortem` | `scripts/sh/aagy.sh generate-postmortem` | [`generate_postmortem.py`](../../scripts/py/generate_postmortem.py) |
-| **Auditar enlaces y `docs-map.json`** | `scripts/ps1/aagy.ps1 map-docs` | `scripts/sh/aagy.sh map-docs` | [`map_docs.py`](../../scripts/py/map_docs.py) |
+| **Instanciar ciclo de vida** | `scripts/ps1/aecb.ps1 new-lifecycle-task` | `scripts/sh/aecb.sh new-lifecycle-task` | [`new_lifecycle_task.py`](../../scripts/py/new_lifecycle_task.py) |
+| **Ingerir `IDEAS.md` $\rightarrow$ `TODO.md`** | `scripts/ps1/aecb.ps1 sync-ideas-todo` | `scripts/sh/aecb.sh sync-ideas-todo` | [`sync_ideas_todo.py`](../../scripts/py/sync_ideas_todo.py) |
+| **Archivar TODOs `[x]` $\rightarrow$ `done/`** | `scripts/ps1/aecb.ps1 archive-todo` | `scripts/sh/aecb.sh archive-todo` | [`archive_todo.py`](../../scripts/py/archive_todo.py) |
+| **Backlog compartido Claude $\leftrightarrow$ Antigravity** | `scripts/ps1/aecb.ps1 backlog` | `scripts/sh/aecb.sh backlog` | [`backlog.py`](../../scripts/py/backlog.py) |
+| **Generar Post-Mortem 5W (`fix/*`)** | `scripts/ps1/aecb.ps1 generate-postmortem` | `scripts/sh/aecb.sh generate-postmortem` | [`generate_postmortem.py`](../../scripts/py/generate_postmortem.py) |
+| **Auditar enlaces y `docs-map.json`** | `scripts/ps1/aecb.ps1 map-docs` | `scripts/sh/aecb.sh map-docs` | [`map_docs.py`](../../scripts/py/map_docs.py) |
 | **Lint/Fix Markdown (DavidAnson)** | `scripts/ps1/lint-markdown.ps1` | `scripts/sh/lint-markdown.sh` | *(Invoca `npx markdownlint-cli`)* |
-| **Auditoría Workspace & Budget** | `scripts/ps1/aagy.ps1 workspace-audit` | `scripts/sh/aagy.sh workspace-audit` | [`workspace_audit.py`](../../scripts/py/workspace_audit.py) |
-| **SonarQube Rating A Gate** | `scripts/ps1/aagy.ps1 sonar-audit` | `scripts/sh/aagy.sh sonar-audit` | [`sonar_audit.py`](../../scripts/py/sonar_audit.py) |
-| **Seguridad y AgentShield** | `scripts/ps1/aagy.ps1 security-audit` | `scripts/sh/aagy.sh security-audit` | [`security_audit.py`](../../scripts/py/security_audit.py) |
-| **Validar formato de commit** | `scripts/ps1/aagy.ps1 format-commit` | `scripts/sh/aagy.sh format-commit` | [`format_commit.py`](../../scripts/py/format_commit.py) |
-| **Paridad `aagy` $\leftrightarrow$ `aagy`** | `scripts/ps1/aagy.ps1 audit-plugin-parity` | `scripts/sh/aagy.sh audit-plugin-parity` | [`audit_plugin_parity.py`](../../scripts/py/audit_plugin_parity.py) |
-| **Autodescubrimiento y automejora** | `scripts/ps1/aagy.ps1 self-improve` | `scripts/sh/aagy.sh self-improve` | [`self_improve.py`](../../scripts/py/self_improve.py) |
-| **Gestión de instintos doble nivel** | `scripts/ps1/aagy.ps1 instinct-manager` | `scripts/sh/aagy.sh instinct-manager` | [`instinct_manager.py`](../../scripts/py/instinct_manager.py) |
-| **Revisión previa e integración PR** | `scripts/ps1/aagy.ps1 complete-task-pr` | `scripts/sh/aagy.sh complete-task-pr` | [`complete_task_pr.py`](../../scripts/py/complete_task_pr.py) |
+| **Auditoría Workspace & Budget** | `scripts/ps1/aecb.ps1 workspace-audit` | `scripts/sh/aecb.sh workspace-audit` | [`workspace_audit.py`](../../scripts/py/workspace_audit.py) |
+| **SonarQube Rating A Gate** | `scripts/ps1/aecb.ps1 sonar-audit` | `scripts/sh/aecb.sh sonar-audit` | [`sonar_audit.py`](../../scripts/py/sonar_audit.py) |
+| **Seguridad y AgentShield** | `scripts/ps1/aecb.ps1 security-audit` | `scripts/sh/aecb.sh security-audit` | [`security_audit.py`](../../scripts/py/security_audit.py) |
+| **Validar formato de commit** | `scripts/ps1/aecb.ps1 format-commit` | `scripts/sh/aecb.sh format-commit` | [`format_commit.py`](../../scripts/py/format_commit.py) |
+| **Paridad `aecb` $\leftrightarrow$ `aecb`** | `scripts/ps1/aecb.ps1 audit-plugin-parity` | `scripts/sh/aecb.sh audit-plugin-parity` | [`audit_plugin_parity.py`](../../scripts/py/audit_plugin_parity.py) |
+| **Autodescubrimiento y automejora** | `scripts/ps1/aecb.ps1 self-improve` | `scripts/sh/aecb.sh self-improve` | [`self_improve.py`](../../scripts/py/self_improve.py) |
+| **Gestión de instintos doble nivel** | `scripts/ps1/aecb.ps1 instinct-manager` | `scripts/sh/aecb.sh instinct-manager` | [`instinct_manager.py`](../../scripts/py/instinct_manager.py) |
+| **Revisión previa e integración PR** | `scripts/ps1/aecb.ps1 complete-task-pr` | `scripts/sh/aecb.sh complete-task-pr` | [`complete_task_pr.py`](../../scripts/py/complete_task_pr.py) |
 | **Promoción Multi-Tier / CD** | `scripts/ps1/git-flow-helper.ps1` | `scripts/sh/git-flow-helper.sh` | *(Tags `vX.Y.Z-sandbox` / `vX.Y.Z`)* |
 
 ---
@@ -77,11 +77,11 @@ Secuencia recomendada para completar una tarea manualmente desde línea de coman
 ```powershell
 # 1. Crear rama aislada desde main actualizado y validar gobernanza
 git checkout main; git pull origin main
-git checkout -b feat/aagy/mi-cambio
+git checkout -b feat/aecb/mi-cambio
 python scripts/py/validate_branch.py
 
 # 2. (Opcional) Instanciar plantilla del punto de entrada elegido
-pwsh -NoProfile -File scripts/ps1/aagy.ps1 new-lifecycle-task --task-id "feat/aagy/mi-cambio" --phase PLAN
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 new-lifecycle-task --task-id "feat/aecb/mi-cambio" --phase PLAN
 
 # 3. Implementar siguiendo TDD (RED -> GREEN -> REFACTOR) y verificar suites completas
 python -m pytest scripts/py/tests scripts/ps1/tests scripts/sh/tests -q
@@ -90,6 +90,6 @@ python -m pytest scripts/py/tests scripts/ps1/tests scripts/sh/tests -q
 python scripts/py/ci_local.py run
 
 # 5. Revisión previa y PR (sin auto-merge: la fusiona una persona)
-python scripts/py/complete_task_pr.py --review-only --title "[feat]-[aagy]: descripcion concisa"
-python scripts/py/complete_task_pr.py --yes --title "[feat]-[aagy]: descripcion concisa"
+python scripts/py/complete_task_pr.py --review-only --title "[feat]-[aecb]: descripcion concisa"
+python scripts/py/complete_task_pr.py --yes --title "[feat]-[aecb]: descripcion concisa"
 ```

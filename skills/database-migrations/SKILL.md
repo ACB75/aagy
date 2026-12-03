@@ -2,7 +2,7 @@
 name: database-migrations
 description: "Safe forward-only SQL schema migrations, zero-downtime expand-contract, and concurrent indexing."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Database Migration Patterns
@@ -439,4 +439,4 @@ Day 7: Migration drops old status column
 
 ## Paridad
 
-Claude Code: el mismo skill `database-migrations` en el paquete `aagy-ecc-java-spring`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `database-migrations` en el paquete `aecb-claude-java-spring`, espejado desde la raíz por `sync_harness.py`.

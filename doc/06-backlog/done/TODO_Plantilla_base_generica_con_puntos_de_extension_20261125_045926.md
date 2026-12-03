@@ -13,7 +13,7 @@ completed_at: "2026-11-25 04:59:26"
 
 ### Detalle Original
 
-  <!-- aagy-task: id=generic-template-base epic=plantilla-generica-ampliable-y-paridad-entre-plugins-91 issue=92 -->
+  <!-- aecb-task: id=generic-template-base epic=plantilla-generica-ampliable-y-paridad-entre-plugins-91 issue=92 -->
 
 ## 2. Verificación y Criterios de Aceptación
 
@@ -25,7 +25,7 @@ TEMPLATE_BASE.md, plantillas genéricas, extensiones en docs-map.json (template_
 
 ## 4. Metadatos de Integración y Commit
 
-- **Rama / PR**: `feat/aagy/generic-template-base`
+- **Rama / PR**: `feat/aecb/generic-template-base`
 - **Commit SHA**: `48a4aa8`
 - **Fecha**: `2026-11-25 04:59:26`
 - **Gobernanza**: Quality Gate A / markdownlint OK

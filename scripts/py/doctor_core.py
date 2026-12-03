@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Núcleo común de los doctors de aagy (doctor_core.py).
+Núcleo común de los doctors de aecb (doctor_core.py).
 
 Define el catálogo único de checks DOC-01..DOC-18 que comparten
-/aagy-doctor (Antigravity) y /aagy-ecc-doctor (Claude Code), el modelo de
+/aecb-doctor (Antigravity) y /aecb-claude-doctor (Claude Code), el modelo de
 resultados, el runner con límite de tiempo por check, la salida humana y
 JSON, los códigos de salida y el plan de arreglos (--fix) con confirmación.
 
@@ -11,8 +11,8 @@ Cada doctor registra exactamente una implementación por ID del catálogo:
 si falta o sobra alguno, el runner falla. Así los dos doctors son
 independientes pero no pueden divergir en qué comprueban (paridad 1:1).
 
-Python 3 stdlib pura. Se espeja en aagy-ecc/scripts/py/ mediante
-sync_aagy_ecc.py; se edita aquí, nunca en el espejo.
+Python 3 stdlib pura. Se espeja en aecb-claude/scripts/py/ mediante
+sync_harness.py; se edita aquí, nunca en el espejo.
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ EXIT_INTERNAL = 2
 
 DEFAULT_CHECK_TIMEOUT_S = 5.0
 REPO_CHECK_TIMEOUT_S = 30.0
-MANIFEST_FILE = ".aagy-install.json"
+MANIFEST_FILE = ".aecb-install.json"
 MAX_SKILL_DESC = 140
 MAX_AGENT_DESC = 120
 MAX_RULE_FILE_BYTES = 24_000
@@ -560,10 +560,10 @@ def writable_dir(path: Path) -> bool:
 
 
 def find_repo_root(start: Path) -> Optional[Path]:
-    """Sube desde start hasta encontrar el repo aagy (plugin.json raíz + aagy-ecc/)."""
+    """Sube desde start hasta encontrar el repo aecb (harnesses.json raíz + aecb-agy/ y aecb-claude/)."""
     for directory in (start, *start.parents):
-        manifest = load_json_dict(directory / "plugin.json")
-        if manifest and manifest.get("name") == "aagy" and (directory / "aagy-ecc").is_dir():
+        registry = load_json_dict(directory / "harnesses.json")
+        if registry and (directory / "aecb-agy").is_dir() and (directory / "aecb-claude").is_dir():
             return directory
     return None
 
@@ -585,7 +585,7 @@ def build_parser(description: str) -> argparse.ArgumentParser:
     parser.add_argument("--yes", action="store_true", help="Con --fix, aplica sin preguntar.")
     parser.add_argument("--verbose", action="store_true", help="Muestra también la evidencia de los PASS.")
     parser.add_argument("--list-checks", action="store_true", help="Imprime el catálogo de checks y sale.")
-    parser.add_argument("--repo-root", type=Path, default=None, help="Raíz del repo aagy (activa los checks de repo).")
+    parser.add_argument("--repo-root", type=Path, default=None, help="Raíz del repo aecb (activa los checks de repo).")
     parser.add_argument("--project", type=Path, default=None, help="Proyecto a revisar (por defecto, el directorio actual).")
     parser.add_argument("--home", type=Path, default=None, help="Directorio home alternativo (pruebas).")
     parser.add_argument("--timeout", type=float, default=DEFAULT_CHECK_TIMEOUT_S, help="Límite por check en segundos.")

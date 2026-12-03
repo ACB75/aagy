@@ -1,7 +1,7 @@
 # Manual de Operación: Promoción On-Demand de Skills (Tier 2 a Tier 1)
 
 > **Referencia de Gobernanza**: Arquitectura Modular Two-Tier y Presupuesto de Contexto  
-> **Ámbito**: Ecosistema Antigravity (`AGY`), Plugin `aagy` y Repositorio Base  
+> **Ámbito**: Ecosistema Antigravity (`AGY`), Plugin `aecb` y Repositorio Base  
 > **Fecha de Publicación**: `2026-11-20`  
 
 ---
@@ -10,10 +10,10 @@
 
 Para mantener una experiencia de desarrollo ágil con bajo consumo de tokens en reposo y a la vez disponer de un catálogo amplio de especialización técnica, el ecosistema adopta una estructura de dos niveles:
 
-1. **Tier 1 (Always-On Global Plugin `~/.gemini/config/plugins/aagy/skills/`)**:
+1. **Tier 1 (Always-On Global Plugin `~/.gemini/config/plugins/aecb-agy/skills/`)**:
    - Aloja solo las 17 skills del perfil `generic` (como `engineering-lifecycle`, `sre-reliability`, `verification-loop`, `tdd-workflow`).
    - Mantiene una huella ligera de ~945 tokens en reposo en la ventana del sistema.
-2. **Tier 2 (Repositorio Base `skills/` en `ACB75/aagy`)**:
+2. **Tier 2 (Repositorio Base `skills/` en `ACB75/aecb`)**:
    - Alberga las 168 skills del catálogo (diagnóstico BGP, depuración de memoria, optimizaciones Postgres, devtools).
    - Coste de 0 tokens en reposo mientras permanezcan en el repositorio.
 
@@ -28,19 +28,19 @@ Cuando una tarea específica requiere una skill de Tier 2, esta puede promoverse
 En Windows 11 (`pwsh`):
 
 ```powershell
-pwsh -File scripts/ps1/aagy.ps1 skill-promotion --promote network-bgp-diagnostics
+pwsh -File scripts/ps1/aecb.ps1 skill-promotion --promote network-bgp-diagnostics
 ```
 
 En Linux o WSL (`bash` / `sh`):
 
 ```sh
-./scripts/sh/aagy.sh skill-promotion --promote network-bgp-diagnostics
+./scripts/sh/aecb.sh skill-promotion --promote network-bgp-diagnostics
 ```
 
 ### 2.2. Listar Skills Promovidas
 
 ```powershell
-pwsh -File scripts/ps1/aagy.ps1 skill-promotion --promote --list
+pwsh -File scripts/ps1/aecb.ps1 skill-promotion --promote --list
 ```
 
 ### 2.3. Desactivar / Retirar una Skill
@@ -48,7 +48,7 @@ pwsh -File scripts/ps1/aagy.ps1 skill-promotion --promote --list
 Una vez concluida la tarea y fusionada la PR:
 
 ```powershell
-pwsh -File scripts/ps1/aagy.ps1 skill-promotion --demote network-bgp-diagnostics
+pwsh -File scripts/ps1/aecb.ps1 skill-promotion --demote network-bgp-diagnostics
 ```
 
 ---

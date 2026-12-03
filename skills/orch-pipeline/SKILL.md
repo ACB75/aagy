@@ -2,14 +2,14 @@
 name: orch-pipeline
 description: "Shared orchestration engine behind the orch-* skill family — the gated Research-Plan-TDD-Review-Commit pipeline, size classifier, agent..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Orchestrator Pipeline (shared engine)
 
 The `orch-*` skills are thin wrappers. They do not re-implement any work — they
 classify the request, choose which phases of *this* pipeline run, and delegate
-each phase to an existing AAGY agent or command. This file is that pipeline.
+each phase to an existing AECB agent or command. This file is that pipeline.
 
 ## Uso
 
@@ -43,7 +43,7 @@ Sigue las secciones de abajo en orden: When to Use, The operation family, Step 0
 | `orch-refine-code` | refactor | behavior stays, structure improves | restructure while keeping tests green |
 | `orch-build-mvp` | mvp | bootstrap from a design/spec doc | ingest doc → vertical slices |
 
-> These wrappers **compose** existing AAGY commands rather than replace them:
+> These wrappers **compose** existing AECB commands rather than replace them:
 > `/feature-dev`, `/plan`, `/code-review`, `/build-fix`, `/refactor-clean`, and
 > `/gan-build`, plus the `tdd-workflow` skill. The orch-* family adds the shared
 > size classifier and the two gates
@@ -135,4 +135,4 @@ The pipeline carries no hidden state — the planning docs *are* the handoff:
 
 ## Paridad
 
-Claude Code: el mismo skill `orch-pipeline` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `orch-pipeline` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

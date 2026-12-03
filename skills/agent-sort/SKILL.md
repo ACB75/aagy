@@ -1,23 +1,23 @@
 ---
 name: agent-sort
-description: "Build an evidence-backed AAGY install plan. Use to trim AAGY to what a project actually needs instead of loading the full bundle."
+description: "Build an evidence-backed AECB install plan. Use to trim AECB to what a project actually needs instead of loading the full bundle."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Agent Sort
 
-Use this skill when a repo needs a project-specific AAGY surface instead of the default full install.
+Use this skill when a repo needs a project-specific AECB surface instead of the default full install.
 
 ## Uso
 
 Se carga sola cuando la tarea encaja con su `description`, o al pedirla por su nombre: `agent-sort`.
 
-The goal is not to guess what "feels useful." The goal is to classify AAGY components with evidence from the actual codebase.
+The goal is not to guess what "feels useful." The goal is to classify AECB components with evidence from the actual codebase.
 
 ## When to Use
 
-- A project only needs a subset of AAGY and full installs are too noisy
+- A project only needs a subset of AECB and full installs are too noisy
 - The repo stack is clear, but nobody wants to hand-curate skills one by one
 - A team wants a repeatable install decision backed by grep evidence instead of opinion
 - You need to separate always-loaded daily workflow surfaces from searchable library/reference surfaces
@@ -29,7 +29,7 @@ The goal is not to guess what "feels useful." The goal is to classify AAGY compo
 - Every DAILY decision must cite concrete repo evidence
 - LIBRARY does not mean "delete"; it means "keep accessible without loading by default"
 - Do not install hooks, rules, or scripts that the current repo cannot use
-- Prefer AAGY-native surfaces; do not introduce a second install system
+- Prefer AECB-native surfaces; do not introduce a second install system
 
 ## Outputs
 
@@ -188,7 +188,7 @@ Return a compact report with:
 
 If the next step is interactive installation or repair, hand off to:
 
-- `configure-aagy`
+- `configure-aecb`
 
 If the next step is overlap cleanup or catalog review, hand off to:
 
@@ -221,4 +221,4 @@ VERIFICATION
 
 ## Paridad
 
-Claude Code: el mismo skill `agent-sort` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `agent-sort` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

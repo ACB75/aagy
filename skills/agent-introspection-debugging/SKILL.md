@@ -2,7 +2,7 @@
 name: agent-introspection-debugging
 description: "Structured self-debugging workflow for AI agent failu. Use when an agent run fails and you need a reproducible diagnosis instead of a retry."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Agent Introspection Debugging
@@ -15,7 +15,7 @@ Se carga sola cuando la tarea encaja con su `description`, o al pedirla por su n
 
 ## Qué hacer
 
-Sigue las secciones de abajo en orden: When to Activate, Scope Boundaries, Four-Phase Loop, Recovery Heuristics, Integration with AAGY, Output Standard.
+Sigue las secciones de abajo en orden: When to Activate, Scope Boundaries, Four-Phase Loop, Recovery Heuristics, Integration with AECB, Output Standard.
 
 This is a workflow skill, not a hidden runtime. It teaches the agent to debug itself systematically before escalating to a human.
 
@@ -39,7 +39,7 @@ Activate this skill for:
 Do not use this skill as the primary source for:
 
 - feature verification after code changes; use `verification-loop`
-- framework-specific debugging when a narrower AAGY skill already exists
+- framework-specific debugging when a narrower AECB skill already exists
 - runtime promises the current harness cannot enforce automatically
 
 ## Four-Phase Loop
@@ -151,7 +151,7 @@ Good pattern:
 - run one direct check
 - change the plan only if the check supports it
 
-## Integration with AAGY
+## Integration with AECB
 
 - Use `verification-loop` after recovery if code was changed.
 - Use `agent-self-evaluation` (`<PLUGIN>/scripts/py/self_improve.py`) when the failure pattern is worth turning into an instinct or later skill.
@@ -171,4 +171,4 @@ Always provide:
 
 ## Paridad
 
-Claude Code: el mismo skill `agent-introspection-debugging` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `agent-introspection-debugging` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

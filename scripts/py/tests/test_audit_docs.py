@@ -13,8 +13,8 @@ _SPEC.loader.exec_module(audit_docs)
 
 
 def test_branch_names_are_not_code_paths():
-    assert not audit_docs.plausible_code_path("fix/aagy-ecc/branch-naming")
-    assert not audit_docs.plausible_code_path("chore/aagy/manifests-audit-docs")
+    assert not audit_docs.plausible_code_path("fix/aecb-claude/branch-naming")
+    assert not audit_docs.plausible_code_path("chore/aecb/manifests-audit-docs")
     assert audit_docs.plausible_code_path("scripts/py/validate_branch.py")
     assert audit_docs.plausible_code_path("docs/adr/README.md")
 

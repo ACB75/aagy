@@ -341,4 +341,4 @@ Cost-awareness check:
 
 ## Paridad
 
-Claude Code: el mismo subagente `code-reviewer` en el núcleo de `aagy-ecc`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo subagente `code-reviewer` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.

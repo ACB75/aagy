@@ -13,7 +13,7 @@ completed_at: "2026-11-25 05:41:17"
 
 ### Detalle Original
 
-  <!-- aagy-task: id=single-launcher epic=plugin-agnostico-presupuesto-0-y-sin-duplicar-103 issue=106 deps=95,96 -->
+  <!-- aecb-task: id=single-launcher epic=plugin-agnostico-presupuesto-0-y-sin-duplicar-103 issue=106 deps=95,96 -->
 
 ## 2. Verificación y Criterios de Aceptación
 
@@ -21,11 +21,11 @@ completed_at: "2026-11-25 05:41:17"
 
 ## 3. Entregables y Notas de Cierre
 
-PR de #106: lanzador único aagy.ps1/aagy.sh, 26 envoltorios fuera, paquete shared en aagy-ecc (una copia por skill/agente) y sin nombres de usuario en mensajes.
+PR de #106: lanzador único aecb.ps1/aecb.sh, 26 envoltorios fuera, paquete shared en aecb-claude (una copia por skill/agente) y sin nombres de usuario en mensajes.
 
 ## 4. Metadatos de Integración y Commit
 
-- **Rama / PR**: `refactor/aagy/single-launcher`
+- **Rama / PR**: `refactor/aecb/single-launcher`
 - **Commit SHA**: `755b766`
 - **Fecha**: `2026-11-25 05:41:17`
 - **Gobernanza**: Quality Gate A / markdownlint OK

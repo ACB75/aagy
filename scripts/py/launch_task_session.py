@@ -2,7 +2,7 @@
 """
 Lanzador de nueva sesión de Antigravity para una tarea de TODO.md / shared-backlog.
 
-Resuelve el modelo definido por el usuario mediante aagy_config.py (con fallback
+Resuelve el modelo definido por el usuario mediante aecb_config.py (con fallback
 al modelo activo de la sesión actual), calcula el modelo recommended según la
 complejidad de la tarea y lanza la conversación vía ConversationService/CreateConversation
 usando el modelo del usuario salvo que se acepte explícitamente el recommended.
@@ -23,7 +23,7 @@ _SCRIPT_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
-import aagy_config as cfg  # noqa: E402
+import aecb_config as cfg  # noqa: E402
 
 ENCODING = "utf-8"
 CONFIG_KEY_MODEL = "session.default_model"
@@ -51,7 +51,7 @@ def resolve_user_model(
     environ: Optional[Mapping[str, str]] = None,
     current_model: Optional[str] = None,
 ) -> Tuple[str, str]:
-    """Resuelve (modelo, origen) siguiendo las 3 capas de aagy_config y fallback."""
+    """Resuelve (modelo, origen) siguiendo las 3 capas de aecb_config y fallback."""
     loaded = cfg.load(start, environ)
     value, layer = loaded.lookup(CONFIG_KEY_MODEL)
     if isinstance(value, str) and value.strip():
@@ -117,7 +117,7 @@ def build_conversation_payload(
     task_id = str(task.get("id") or "task")
     title = str(task.get("title") or "Nueva tarea")
     conv_title = f"[{task_id}] {title}"[:MAX_TITLE_LEN]
-    tags = ["aagy-task"]
+    tags = ["aecb-task"]
     if task.get("epic"):
         tags.append(str(task["epic"]))
     payload: Dict[str, Any] = {

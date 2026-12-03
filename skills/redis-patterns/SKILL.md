@@ -2,7 +2,7 @@
 name: redis-patterns
 description: "Redis data structure patterns, caching strategies, distributed locks, rate limiting, pub/sub, and connection management for production..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Redis Patterns
@@ -405,4 +405,4 @@ Use Pub/Sub for fire-and-forget. Switch to Streams if you need guaranteed delive
 
 ## Paridad
 
-Claude Code: el mismo skill `redis-patterns` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `redis-patterns` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

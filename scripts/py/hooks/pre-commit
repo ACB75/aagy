@@ -9,8 +9,8 @@ if [ -z "$REPO_ROOT" ]; then
 fi
 PY="$(command -v python || command -v python3)"
 GUARD="$REPO_ROOT/scripts/py/hook_manifest_guard.py"
-if [ ! -f "$GUARD" ] && [ -n "$AAGY_PLUGIN_ROOT" ]; then
-    GUARD="$AAGY_PLUGIN_ROOT/scripts/py/hook_manifest_guard.py"
+if [ ! -f "$GUARD" ] && [ -n "$AECB_PLUGIN_ROOT" ]; then
+    GUARD="$AECB_PLUGIN_ROOT/scripts/py/hook_manifest_guard.py"
 fi
 
 # Bypass de emergencia: queda registrado como security-event (no es un atajo rutinario).

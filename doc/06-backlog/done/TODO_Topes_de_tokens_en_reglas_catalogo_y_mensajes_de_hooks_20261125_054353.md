@@ -13,7 +13,7 @@ completed_at: "2026-11-25 05:43:53"
 
 ### Detalle Original
 
-  <!-- aagy-task: id=token-budget epic=plugin-agnostico-presupuesto-0-y-sin-duplicar-103 issue=107 deps=94,96 -->
+  <!-- aecb-task: id=token-budget epic=plugin-agnostico-presupuesto-0-y-sin-duplicar-103 issue=107 deps=94,96 -->
 
 ## 2. Verificación y Criterios de Aceptación
 
@@ -25,7 +25,7 @@ PR de #107: tope de 2 KB en el índice de SessionStart, plantilla CLAUDE.md sin 
 
 ## 4. Metadatos de Integración y Commit
 
-- **Rama / PR**: `chore/aagy/token-caps`
+- **Rama / PR**: `chore/aecb/token-caps`
 - **Commit SHA**: `84bcffc`
 - **Fecha**: `2026-11-25 05:43:53`
 - **Gobernanza**: Quality Gate A / markdownlint OK

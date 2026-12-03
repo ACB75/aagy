@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Manifiesto de instalación de aagy / aagy-ecc (install_manifest.py).
+Manifiesto de instalación de aecb-agy / aecb-claude (install_manifest.py).
 
-Los instaladores (install.ps1, install.sh, aagy-sync.ps1, aagy-sync.sh)
-escriben `.aagy-install.json` en el destino para que los doctors sepan qué
+Los instaladores (install.ps1, install.sh, aecb-sync.ps1, aecb-sync.sh)
+escriben `.aecb-install.json` en el destino para que los doctors sepan qué
 se instaló: harness, perfil, versión, commit, fecha, repo de origen y la lista
 de ficheros instalados por perfil, con su hash SHA-256 (RF-16).
 
@@ -40,14 +40,14 @@ import subprocess
 import sys
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
-MANIFEST_FILE = ".aagy-install.json"
+MANIFEST_FILE = ".aecb-install.json"
 MANIFEST_SCHEMA = 2
 HARNESS_AGY = "agy"
 HARNESS_CLAUDE = "claude"
 HARNESSES = (HARNESS_AGY, HARNESS_CLAUDE)
 ENCODING = "utf-8"
 GIT_TIMEOUT_S = 3
-# En aagy-ecc los packs son plugins aparte: no forman parte de la copia instalada del núcleo.
+# En aecb-claude los packs son plugins aparte: no forman parte de la copia instalada del núcleo.
 CLAUDE_EXCLUDE_TOP = ("packs",)
 # Nunca forman parte de lo instalado: datos de ejecución y cachés.
 SKIP_PARTS = frozenset({".data", "__pycache__", ".pytest_cache", ".git", ".DS_Store", "Thumbs.db"})
@@ -58,7 +58,7 @@ FileHashes = Dict[str, str]
 
 @dataclass(frozen=True)
 class InstallManifest:
-    """Contenido de .aagy-install.json."""
+    """Contenido de .aecb-install.json."""
     harness: str
     profile: str
     version: str
@@ -80,11 +80,11 @@ def default_repo_root() -> Path:
 
 
 def read_version(repo_root: Path, harness: str) -> str:
-    """Versión del plugin según el harness (plugin.json raíz o el de aagy-ecc)."""
+    """Versión del plugin según el harness (aecb-agy/plugin.json o el de aecb-claude)."""
     if harness == HARNESS_CLAUDE:
-        manifest = repo_root / "aagy-ecc" / ".claude-plugin" / "plugin.json"
+        manifest = repo_root / "aecb-claude" / ".claude-plugin" / "plugin.json"
     else:
-        manifest = repo_root / "plugin.json"
+        manifest = repo_root / "aecb-agy" / "plugin.json"
     try:
         data = json.loads(manifest.read_text(encoding=ENCODING))
     except (OSError, ValueError):
@@ -307,12 +307,12 @@ def read_manifest(dest: Path) -> Optional[InstallManifest]:
 
 
 def parse_args(args: Optional[Sequence[str]] = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Escribe o muestra el manifiesto de instalación .aagy-install.json.")
+    parser = argparse.ArgumentParser(description="Escribe o muestra el manifiesto de instalación .aecb-install.json.")
     parser.add_argument("action", choices=("write", "apply", "show"))
     parser.add_argument("--dest", type=Path, required=True, help="Directorio de instalación.")
     parser.add_argument("--harness", choices=HARNESSES, default=HARNESS_AGY)
     parser.add_argument("--profile", default="generic", help="Perfil o fase instalada (generic, all, infra...).")
-    parser.add_argument("--repo-root", type=Path, default=None, help="Raíz del repo aagy de origen.")
+    parser.add_argument("--repo-root", type=Path, default=None, help="Raíz del repo aecb de origen.")
     parser.add_argument("--stage", type=Path, default=None, help="apply: copia nueva preparada por el instalador.")
     parser.add_argument("--hard", action="store_true", help="apply: borra los ficheros que el perfil ya no trae.")
     parser.add_argument("--force", action="store_true", help="apply: pisa también los ficheros editados a mano.")

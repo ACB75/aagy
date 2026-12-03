@@ -45,7 +45,7 @@ ALLOWED_TYPES: frozenset[str] = frozenset({
 })
 
 # Lista de proyectos de commit: la declara el repo consumidor en ``projects`` de
-# ``.governance/aagy.json`` (aagy_config). Sin lista, vale cualquier slug en minúsculas.
+# ``.governance/aecb.json`` (aecb_config). Sin lista, vale cualquier slug en minúsculas.
 PROJECTS_KEY = "projects"
 FROM_CONFIG = object()
 PROJECT_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
@@ -54,9 +54,9 @@ PROJECT_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 def allowed_projects(start: Optional[Path] = None) -> Optional[frozenset[str]]:
     """Proyectos declarados por el repo consumidor, o ``None`` si no declara ninguno."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import aagy_config  # noqa: E402  (mismo directorio; se espeja junto a este script)
+    import aecb_config  # noqa: E402  (mismo directorio; se espeja junto a este script)
 
-    declared = aagy_config.get(PROJECTS_KEY, None, start)
+    declared = aecb_config.get(PROJECTS_KEY, None, start)
     if not isinstance(declared, list) or not declared:
         return None
     return frozenset(str(p).strip().lower() for p in declared if str(p).strip())
@@ -132,7 +132,7 @@ def _validate_header(first_line: str, allowed: Optional[frozenset[str]]) -> Tupl
             f"  Formatos validos admitidos:\n"
             f"    - feat-doc: <titulo>              (formato rapido por proyecto)\n"
             f"    - feat(doc): <titulo>             (Conventional Commits estandar)\n"
-            f"    - feat-[doc]: <titulo>            (monorepo extendido, ej. feat-[aagy]: ...)\n"
+            f"    - feat-[doc]: <titulo>            (monorepo extendido, ej. feat-[aecb]: ...)\n"
             f"    - feat: <titulo>                  (Conventional Commits simple)\n"
             f"  Tipos permitidos: {', '.join(sorted(ALLOWED_TYPES))}"
         )

@@ -2,7 +2,7 @@
 name: accessibility
 description: "Audit and implement accessible UI to WCAG 2.2 Level AA across Web, iOS, and Android — semantic ARIA roles and labels, accessibility..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Accessibility (WCAG 2.2)
@@ -147,4 +147,4 @@ Switch(
 
 ## Paridad
 
-Claude Code: el mismo skill `accessibility` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `accessibility` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

@@ -3,7 +3,7 @@ name: recursive-decision-ledger
 description: 'Run repeated rollouts ("Prime Gauss" style recursive prompting) while keeping an append-only decision ledger of trials, marks...'
 license: MIT
 metadata:
-  origin: AAGY
+  origin: AECB
 tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 
@@ -99,4 +99,4 @@ below threshold.
 
 ## Paridad
 
-Claude Code: el mismo skill `recursive-decision-ledger` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `recursive-decision-ledger` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

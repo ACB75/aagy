@@ -2,7 +2,7 @@
 name: github-ops
 description: "GitHub repository operations, automation, and management. Issue triage, PR management, CI/CD operations, release management, and..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # GitHub Operations
@@ -170,4 +170,4 @@ Before completing any GitHub operations task:
 
 ## Paridad
 
-Claude Code: el mismo skill `github-ops` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `github-ops` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

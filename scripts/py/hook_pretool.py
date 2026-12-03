@@ -26,7 +26,7 @@ Uso::
     python hook_pretool.py --format claude --agent claude
     python hook_pretool.py --format agy --agent agy --guards worktree,private
 
-Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -115,7 +115,7 @@ def decide(payload: Dict[str, Any], raw: str, fmt: str, agent: str, guards: Sequ
         try:
             decision = GUARDS[name](payload, raw, fmt, agent)
         except Exception as exc:  # noqa: BLE001 - fail-open por guarda (RNF-03)
-            print(f"[aagy-hook] guarda '{name}' falló y se omite: {exc}", file=sys.stderr)
+            print(f"[aecb-hook] guarda '{name}' falló y se omite: {exc}", file=sys.stderr)
             continue
         if decision is None:
             continue

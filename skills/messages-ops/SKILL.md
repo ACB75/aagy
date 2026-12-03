@@ -1,8 +1,8 @@
 ---
 name: messages-ops
-description: "Evidence-first live messaging workflow for AAGY."
+description: "Evidence-first live messaging workflow for AECB."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Messages Ops
@@ -17,7 +17,7 @@ This is not email work. If the dominant surface is a mailbox, use `email-ops`.
 
 ## Skill Stack
 
-Pull these AAGY-native skills into the workflow when relevant:
+Pull these AECB-native skills into the workflow when relevant:
 
 - `email-ops` when the message task is really mailbox work
 - `connections-optimizer` when the DM thread belongs to outbound network work
@@ -110,4 +110,4 @@ STATUS
 
 ## Paridad
 
-Claude Code: el mismo skill `messages-ops` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `messages-ops` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

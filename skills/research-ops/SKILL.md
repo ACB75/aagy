@@ -1,8 +1,8 @@
 ---
 name: research-ops
-description: "Evidence-first current-state research workflow for AAGY."
+description: "Evidence-first current-state research workflow for AECB."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Research Ops
@@ -17,7 +17,7 @@ This is the operator wrapper around the repo's research stack. It coordinates na
 
 ## Skill Stack
 
-Pull these AAGY-native skills into the workflow when relevant:
+Pull these AECB-native skills into the workflow when relevant:
 
 - `documentation-lookup` for official API/framework documentation
 - `search-first` to check existing local code, docs, and packages before external lookups
@@ -116,4 +116,4 @@ RECOMMENDATION
 
 ## Paridad
 
-Claude Code: el mismo skill `research-ops` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `research-ops` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

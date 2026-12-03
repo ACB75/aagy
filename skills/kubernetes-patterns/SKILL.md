@@ -2,7 +2,7 @@
 name: kubernetes-patterns
 description: "Kubernetes manifests, probes, resource limits, RBAC, NetworkPolicies, and secret management. Not for Docker Compose."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Kubernetes Patterns
@@ -760,4 +760,4 @@ spec:
 
 ## Paridad
 
-Claude Code: el mismo skill `kubernetes-patterns` en el paquete `aagy-ecc-shared`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `kubernetes-patterns` en el paquete `aecb-claude-shared`, espejado desde la raíz por `sync_harness.py`.

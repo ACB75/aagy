@@ -3,7 +3,7 @@ name: growth-log
 description: "Write growth log entries that extract reusable patterns from completed work — root cause, transferable rule, and a recognizable signal..."
 metadata:
   version: 1.1.0
-  origin: AAGY
+  origin: AECB
 ---
 
 # Growth Log Skill
@@ -139,4 +139,4 @@ Having enforcement without methodology → empty entries. Having methodology wit
 
 ## Paridad
 
-Claude Code: el mismo skill `growth-log` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `growth-log` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

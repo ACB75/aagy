@@ -2,7 +2,7 @@
 name: todo-lifecycle
 description: "Shape TODO.md tasks with the common sections and archive completed items."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # todo-lifecycle
@@ -23,11 +23,11 @@ python <PLUGIN>/scripts/py/archive_todo.py --complete "<título>" --notes "<entr
 python <PLUGIN>/scripts/py/backlog.py gh-sync --check
 ```
 
-Envoltorios: `<PLUGIN>/scripts/ps1/aagy.ps1 archive-todo` y `<PLUGIN>/scripts/sh/aagy.sh archive-todo`.
+Envoltorios: `<PLUGIN>/scripts/ps1/aecb.ps1 archive-todo` y `<PLUGIN>/scripts/sh/aecb.sh archive-todo`.
 
 ## Qué hacer
 
-1. Una tarea es `- [ ] **Título**` seguida de `<!-- aagy-task: id=... epic=... issue=N deps=a,b -->`.
+1. Una tarea es `- [ ] **Título**` seguida de `<!-- aecb-task: id=... epic=... issue=N deps=a,b -->`.
 2. Su issue (o su nota `QUICK_`) lleva las secciones comunes: Motivación, Criterios de aceptación, Paridad y Artefactos.
 3. Al terminar, marca `[x]` y archiva con `archive_todo.py`.
 
@@ -40,4 +40,4 @@ Envoltorios: `<PLUGIN>/scripts/ps1/aagy.ps1 archive-todo` y `<PLUGIN>/scripts/sh
 
 ## Paridad
 
-Claude Code: la skill se espeja en `aagy-ecc`; `/aagy-todo` usa el mismo backlog. Mismos scripts.
+Claude Code: la skill se espeja en `aecb-claude`; `/aecb-todo` usa el mismo backlog. Mismos scripts.

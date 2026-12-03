@@ -2,7 +2,7 @@
 name: agent-security-hardening
 description: "Security hardening for AI agent frameworks that process untrusted content, invoke tools, write workspace files, manage runtime..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Agent Security Hardening
@@ -191,4 +191,4 @@ Redact before values enter the logger, tracer, exception, or model context. Add 
 
 ## Paridad
 
-Claude Code: el mismo skill `agent-security-hardening` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `agent-security-hardening` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

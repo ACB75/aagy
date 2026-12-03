@@ -13,7 +13,7 @@ completed_at: "2026-11-24 21:28:57"
 
 ### Detalle Original
 
-  <!-- aagy-task: id=config-layers epic=plugin-agnostico-presupuesto-0-y-sin-duplicar-103 issue=104 -->
+  <!-- aecb-task: id=config-layers epic=plugin-agnostico-presupuesto-0-y-sin-duplicar-103 issue=104 -->
 
 ## 2. Verificación y Criterios de Aceptación
 

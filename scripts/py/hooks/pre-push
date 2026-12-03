@@ -1,8 +1,8 @@
 #!/bin/sh
 # Git hook: pre-push
-# CI local de aagy (presupuesto 0 $): las mismas comprobaciones que la plantilla opcional
+# CI local de aecb (presupuesto 0 $): las mismas comprobaciones que la plantilla opcional
 # de GitHub Actions, ejecutadas en el equipo antes de publicar.
-# Saltar una vez: GIT_HOOKS_BYPASS=1 git push   (o AAGY_CI_SKIP=1)
+# Saltar una vez: GIT_HOOKS_BYPASS=1 git push   (o AECB_CI_SKIP=1)
 
 if [ "$GIT_HOOKS_BYPASS" = "1" ]; then
     exit 0

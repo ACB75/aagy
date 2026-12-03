@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 # Asistente de ciclo de vida Git para cualquier repo consumidor (Trunk-Based Development con promoción y PRs).
-# Los hosts Live y Sandbox salen de aagy_config (hosts.live, hosts.sandbox); no hay valores por defecto.
+# Los hosts Live y Sandbox salen de aecb_config (hosts.live, hosts.sandbox); no hay valores por defecto.
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -42,9 +42,9 @@ if [ "$ACTION" = "promote" ]; then
 
     if [ "$DEPLOY" -eq 1 ]; then
         PYTHON="$(command -v python3 || command -v python)"
-        if ! TARGET_HOST="$("$PYTHON" "$SCRIPT_DIR/../py/aagy_config.py" get "hosts.$ENV" 2>/dev/null)" || [ -z "$TARGET_HOST" ]; then
+        if ! TARGET_HOST="$("$PYTHON" "$SCRIPT_DIR/../py/aecb_config.py" get "hosts.$ENV" 2>/dev/null)" || [ -z "$TARGET_HOST" ]; then
             ENV_UPPER="$(printf '%s' "$ENV" | tr '[:lower:]' '[:upper:]')"
-            echo "Falta el host de '$ENV'. Declara 'hosts.$ENV' en <AAGY_ENV_DIR>/aagy/env.json o exporta AAGY_HOSTS_$ENV_UPPER." >&2
+            echo "Falta el host de '$ENV'. Declara 'hosts.$ENV' en <AECB_ENV_DIR>/aecb/env.json o exporta AECB_HOSTS_$ENV_UPPER." >&2
             exit 1
         fi
 
@@ -73,7 +73,7 @@ elif [ "$ACTION" = "status" ]; then
     git status
 else
     # Redirigir a complete-task si aplica
-    if [ -f "$SCRIPT_DIR/aagy.sh" ]; then
-        exec "$SCRIPT_DIR/aagy.sh" complete-task-pr "$@"
+    if [ -f "$SCRIPT_DIR/aecb.sh" ]; then
+        exec "$SCRIPT_DIR/aecb.sh" complete-task-pr "$@"
     fi
 fi

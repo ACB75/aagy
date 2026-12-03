@@ -2,7 +2,7 @@
 name: content-hash-cache-pattern
 description: "Cache expensive file processing results. Use when repeated file processing is slow and results should be cached and invalidated by content."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Content-Hash File Cache Pattern
@@ -171,4 +171,4 @@ data = dataclasses.asdict(entry)  # Use manual serialization instead
 
 ## Paridad
 
-Claude Code: el mismo skill `content-hash-cache-pattern` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `content-hash-cache-pattern` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

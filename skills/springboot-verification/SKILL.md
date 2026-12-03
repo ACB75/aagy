@@ -2,7 +2,7 @@
 name: springboot-verification
 description: "Spring Boot verification loop covering Maven build, JaCoCo 80%+ check, secret scan, and actuator hardening."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Spring Boot Verification Loop
@@ -250,4 +250,4 @@ Issues to Fix:
 
 ## Paridad
 
-Claude Code: el mismo skill `springboot-verification` en el paquete `aagy-ecc-java-spring`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `springboot-verification` en el paquete `aecb-claude-java-spring`, espejado desde la raíz por `sync_harness.py`.

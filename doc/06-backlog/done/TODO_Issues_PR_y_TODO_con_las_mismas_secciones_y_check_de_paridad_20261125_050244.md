@@ -13,7 +13,7 @@ completed_at: "2026-11-25 05:02:44"
 
 ### Detalle Original
 
-  <!-- aagy-task: id=generic-template-issues-todo epic=plantilla-generica-ampliable-y-paridad-entre-plugins-91 issue=93 deps=92 -->
+  <!-- aecb-task: id=generic-template-issues-todo epic=plantilla-generica-ampliable-y-paridad-entre-plugins-91 issue=93 deps=92 -->
 
 ## 2. Verificación y Criterios de Aceptación
 
@@ -25,7 +25,7 @@ Secciones comunes en issues, PR y notas de tarea; backlog.py gh-sync --check; do
 
 ## 4. Metadatos de Integración y Commit
 
-- **Rama / PR**: `feat/aagy/issues-todo-parity`
+- **Rama / PR**: `feat/aecb/issues-todo-parity`
 - **Commit SHA**: `9150934`
 - **Fecha**: `2026-11-25 05:02:44`
 - **Gobernanza**: Quality Gate A / markdownlint OK

@@ -2,7 +2,7 @@
 name: angular-developer
 description: "Angular 21+ standalone components, OnPush, inject(), Signals, @if/@for, functional guards, and Angular Material."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Angular Developer Guidelines
@@ -164,4 +164,4 @@ When working with Angular tooling, consult the following references:
 
 ## Paridad
 
-Claude Code: el mismo skill `angular-developer` en el paquete `aagy-ecc-angular`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `angular-developer` en el paquete `aecb-claude-angular`, espejado desde la raíz por `sync_harness.py`.

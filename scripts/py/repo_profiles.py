@@ -2,15 +2,15 @@
 """
 Perfiles de stack por repositorio consumidor (repo_profiles.py).
 
-El plugin aagy no conoce a sus consumidores: es cada repositorio el que declara
-en `.governance/aagy-profiles.json` los perfiles de stack que necesita
+El plugin aecb no conoce a sus consumidores: es cada repositorio el que declara
+en `.governance/aecb-profiles.json` los perfiles de stack que necesita
 (`{"profiles": ["java-spring", "go"]}`). Este script instala la unión de esos
 perfiles (sin lo que ya aporta el perfil global `generic`) en `<repo>/.agents/`,
-registra lo instalado en `.agents/.aagy-profiles.lock.json` y mantiene un bloque
+registra lo instalado en `.agents/.aecb-profiles.lock.json` y mantiene un bloque
 gestionado en `.agents/.gitignore` para que las copias no se versionen.
 
-Las listas de cada perfil se leen de `scripts/sh/aagy-sync.sh` (fuente única,
-igual que /aagy-doctor). Solo toca los elementos que gestiona: las skills y
+Las listas de cada perfil se leen de `scripts/sh/aecb-sync.sh` (fuente única,
+igual que /aecb-doctor). Solo toca los elementos que gestiona: las skills y
 agentes propios del repositorio nunca se modifican.
 
 Uso:
@@ -32,20 +32,20 @@ _SCRIPT_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
-from aagy_doctor import expected_catalog  # noqa: E402
+from aecb_doctor import expected_catalog  # noqa: E402
 
-PROFILES_FILE = ".governance/aagy-profiles.json"
+PROFILES_FILE = ".governance/aecb-profiles.json"
 AGENTS_DIR = ".agents"
-LOCK_FILE = ".aagy-profiles.lock.json"
+LOCK_FILE = ".aecb-profiles.lock.json"
 GITIGNORE_FILE = ".gitignore"
 GLOBAL_PROFILE = "generic"
 FORBIDDEN_PROFILES = frozenset({GLOBAL_PROFILE, "all", "status"})
 KEY_PROFILES = "profiles"
 KEY_SKILLS = "skills"
 KEY_AGENTS = "agents"
-BLOCK_BEGIN = "# BEGIN aagy-profiles (gestionado por repo_profiles.py; no editar)"
-BLOCK_END = "# END aagy-profiles"
-DEFAULT_AAGY_ROOT = Path(__file__).resolve().parents[2]
+BLOCK_BEGIN = "# BEGIN aecb-profiles (gestionado por repo_profiles.py; no editar)"
+BLOCK_END = "# END aecb-profiles"
+DEFAULT_AECB_ROOT = Path(__file__).resolve().parents[2]
 
 
 @dataclass(frozen=True)
@@ -73,15 +73,15 @@ def read_profiles(repo: Path) -> Tuple[str, ...]:
     return tuple(dict.fromkeys(profiles))
 
 
-def resolve_selection(aagy_root: Path, profiles: Sequence[str]) -> Selection:
+def resolve_selection(aecb_root: Path, profiles: Sequence[str]) -> Selection:
     """Unión de skills/agentes de los perfiles, menos lo que ya instala el perfil global."""
-    base = expected_catalog(aagy_root, GLOBAL_PROFILE) or ((), ())
+    base = expected_catalog(aecb_root, GLOBAL_PROFILE) or ((), ())
     skills: Dict[str, None] = {}
     agents: Dict[str, None] = {}
     for profile in profiles:
-        catalog = expected_catalog(aagy_root, profile)
+        catalog = expected_catalog(aecb_root, profile)
         if catalog is None:
-            raise ValueError(f"Perfil desconocido: '{profile}' (ver scripts/sh/aagy-sync.sh).")
+            raise ValueError(f"Perfil desconocido: '{profile}' (ver scripts/sh/aecb-sync.sh).")
         skills.update(dict.fromkeys(s for s in catalog[0] if s not in base[0]))
         agents.update(dict.fromkeys(a for a in catalog[1] if a not in base[1]))
     return Selection(tuple(profiles), tuple(skills), tuple(agents))
@@ -133,9 +133,9 @@ def _write_gitignore_block(dest: Path, skills: Sequence[str], agents: Sequence[s
     gitignore.write_text((body + "\n\n" if body else "") + "\n".join(lines) + "\n", encoding="utf-8")
 
 
-def install(repo: Path, aagy_root: Path = DEFAULT_AAGY_ROOT) -> Tuple[Selection, List[str]]:
+def install(repo: Path, aecb_root: Path = DEFAULT_AECB_ROOT) -> Tuple[Selection, List[str]]:
     """Instala/actualiza los perfiles del repositorio de forma idempotente."""
-    selection = resolve_selection(aagy_root, read_profiles(repo))
+    selection = resolve_selection(aecb_root, read_profiles(repo))
     dest = repo / AGENTS_DIR
     previous = _read_lock(dest)
     for name in set(previous[KEY_SKILLS]) - set(selection.skills):
@@ -143,8 +143,8 @@ def install(repo: Path, aagy_root: Path = DEFAULT_AAGY_ROOT) -> Tuple[Selection,
     for name in set(previous[KEY_AGENTS]) - set(selection.agents):
         _remove(dest / KEY_AGENTS / name)
     warnings: List[str] = []
-    skills = _install_items(aagy_root / KEY_SKILLS, dest / KEY_SKILLS, selection.skills, set(previous[KEY_SKILLS]), warnings)
-    agents = _install_items(aagy_root / KEY_AGENTS, dest / KEY_AGENTS, selection.agents, set(previous[KEY_AGENTS]), warnings)
+    skills = _install_items(aecb_root / KEY_SKILLS, dest / KEY_SKILLS, selection.skills, set(previous[KEY_SKILLS]), warnings)
+    agents = _install_items(aecb_root / KEY_AGENTS, dest / KEY_AGENTS, selection.agents, set(previous[KEY_AGENTS]), warnings)
     lock = {KEY_PROFILES: list(selection.profiles), KEY_SKILLS: skills, KEY_AGENTS: agents}
     (dest / LOCK_FILE).write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
     _write_gitignore_block(dest, skills, agents)
@@ -155,7 +155,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Instala en <repo>/.agents/ los perfiles de stack que declara el repo.")
     parser.add_argument("action", choices=("install", "status"))
     parser.add_argument("--repo", type=Path, required=True, help="Raíz del repositorio consumidor.")
-    parser.add_argument("--aagy-root", type=Path, default=DEFAULT_AAGY_ROOT, help="Raíz del repo aagy de origen.")
+    parser.add_argument("--aecb-root", type=Path, default=DEFAULT_AECB_ROOT, help="Raíz del repo aecb de origen.")
     return parser.parse_args(argv)
 
 
@@ -169,7 +169,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(f"Skills gestionadas ({len(lock[KEY_SKILLS])}): {', '.join(lock[KEY_SKILLS])}")
             print(f"Agentes gestionados ({len(lock[KEY_AGENTS])}): {', '.join(lock[KEY_AGENTS])}")
             return 0
-        selection, warnings = install(repo, args.aagy_root.resolve())
+        selection, warnings = install(repo, args.aecb_root.resolve())
     except ValueError as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 1

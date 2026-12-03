@@ -13,7 +13,7 @@ completed_at: "2026-11-25 05:08:25"
 
 ### Detalle Original
 
-  <!-- aagy-task: id=generic-template-workflows epic=plantilla-generica-ampliable-y-paridad-entre-plugins-91 issue=94 deps=92 -->
+  <!-- aecb-task: id=generic-template-workflows epic=plantilla-generica-ampliable-y-paridad-entre-plugins-91 issue=94 deps=92 -->
 
 ## 2. Verificación y Criterios de Aceptación
 
@@ -25,7 +25,7 @@ workflow_skeleton.py (FAIL en propios, WARN en heredados), integrado en audit_pl
 
 ## 4. Metadatos de Integración y Commit
 
-- **Rama / PR**: `feat/aagy/workflow-skeleton`
+- **Rama / PR**: `feat/aecb/workflow-skeleton`
 - **Commit SHA**: `aaf7fe1`
 - **Fecha**: `2026-11-25 05:08:25`
 - **Gobernanza**: Quality Gate A / markdownlint OK

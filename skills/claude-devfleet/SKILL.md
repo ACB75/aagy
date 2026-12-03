@@ -18,7 +18,7 @@ Use this skill when you need to dispatch multiple Claude Code agents to work on 
 
 ## Setup
 
-The DevFleet server is a separate project, not bundled with AAGY. Install and
+The DevFleet server is a separate project, not bundled with AECB. Install and
 run it from its repository first: <https://github.com/LEC-AI/claude-devfleet>
 
 Then connect the running instance via MCP:
@@ -119,4 +119,4 @@ DevFleet runs up to 3 concurrent agents by default (configurable via `DEVFLEET_M
 
 ## Paridad
 
-Claude Code: el mismo skill `claude-devfleet` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `claude-devfleet` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

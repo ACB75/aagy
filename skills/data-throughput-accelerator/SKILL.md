@@ -3,7 +3,7 @@ name: data-throughput-accelerator
 description: "High-throughput batching, Kafka streaming, and bulk DB ingestion with row/timestamp verification."
 license: MIT
 metadata:
-  origin: AAGY
+  origin: AECB
 tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 
@@ -83,4 +83,4 @@ Data throughput result:
 
 ## Paridad
 
-Claude Code: el mismo skill `data-throughput-accelerator` en el paquete `aagy-ecc-go`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `data-throughput-accelerator` en el paquete `aecb-claude-go`, espejado desde la raíz por `sync_harness.py`.

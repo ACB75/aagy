@@ -128,4 +128,4 @@ Release-critical paths should target pass^3 stability before merge.
 
 ## Paridad
 
-Claude Code: el mismo subagente `tdd-guide` en el núcleo de `aagy-ecc`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo subagente `tdd-guide` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.

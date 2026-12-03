@@ -2,7 +2,7 @@
 name: devsecops-verification
 description: "Run supply-chain, delegated SAST and release-gate checks under the repo security policy before a release."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # DevSecOps Verification
@@ -29,15 +29,15 @@ Se carga sola cuando la tarea encaja con su `description`, o al pedirla por su n
 - `FAIL`: bloquea. Corrige o documenta una excepción válida.
 - `DEGRADED` (salida 75): sin red o timeout. No es un `PASS`: repite con red antes de aprobar.
 - `WAIVED`: cubierto por una excepción vigente.
-- Plantillas: `<PLUGIN>/doc/00-governance/templates/security/` (en aagy-ecc, `templates/lifecycle/security/`).
+- Plantillas: `<PLUGIN>/doc/00-governance/templates/security/` (en aecb-claude, `templates/lifecycle/security/`).
 
 ## Reglas
 
 - Si algo de aquí choca con `rules/AGENTS.md`, manda `rules/AGENTS.md`.
 - No escribas datos de proyectos consumidores, credenciales ni PII en evidencias o informes.
 - No reimplementes análisis OWASP con regex: usa las herramientas que el gate delega.
-- La política del repo (`.governance/aagy-security.json`) solo endurece. No propongas relajarla en el repo; un rollback de emergencia va en `env.json` (`security.mode`) o `AAGY_SECURITY_MODE`, en la máquina.
+- La política del repo (`.governance/aecb-security.json`) solo endurece. No propongas relajarla en el repo; un rollback de emergencia va en `env.json` (`security.mode`) o `AECB_SECURITY_MODE`, en la máquina.
 
 ## Paridad
 
-Misma skill en `aagy` y `aagy-ecc` (perfil `generic`); los scripts son los mismos espejados por `sync_aagy_ecc.py`.
+Misma skill en `aecb` y `aecb-claude` (perfil `generic`); los scripts son los mismos espejados por `sync_harness.py`.

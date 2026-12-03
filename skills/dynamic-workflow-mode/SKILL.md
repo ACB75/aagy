@@ -2,7 +2,7 @@
 name: dynamic-workflow-mode
 description: "Design task-local harnesses, ev. Use when building a task-local harness, adding eval gates, or extracting a reusable skill from ad-hoc work."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Dynamic Workflow Mode
@@ -98,7 +98,7 @@ Dynamic workflow mode becomes team-usable when it exposes state. Record these ch
 - **Gate**: test results, browser screenshots, security review, and merge readiness.
 - **Handoff**: what is done, what failed, what needs a human decision.
 
-If the repo has AAGY2 state enabled, prefer adding or reading checkpoints through the AAGY control pane or state-store-backed scripts instead of scattering untracked notes.
+If the repo has AECB2 state enabled, prefer adding or reading checkpoints through the AECB control pane or state-store-backed scripts instead of scattering untracked notes.
 
 ## Eval Gates
 
@@ -133,4 +133,4 @@ Finish with:
 
 ## Paridad
 
-Claude Code: el mismo skill `dynamic-workflow-mode` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `dynamic-workflow-mode` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

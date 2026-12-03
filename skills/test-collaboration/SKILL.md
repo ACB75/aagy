@@ -146,7 +146,7 @@ Before marking a TEST-ID `covered`, confirm:
 5. the evidence matches the TEST-ID input, expected behavior, and boundary.
 6. the evidence meets the target project's documented coverage and verification gates. Record the metric, measured scope and threshold where coverage is applicable; do not impose one percentage on unit, integration and E2E layers or substitute coverage for behavioral evidence. If a required gate is unmet or unmeasured, leave the TEST-ID `unverified`.
 
-A registry assessment indexes verification evidence. It never grants canonical AAGY Task, Completion or Integration authority, and never overrides the project's delivery policy.
+A registry assessment indexes verification evidence. It never grants canonical AECB Task, Completion or Integration authority, and never overrides the project's delivery policy.
 
 Files, test counts, and green CI alone do not prove required rules are covered.
 
@@ -179,4 +179,4 @@ Inventory tasks modify governance documentation only by default. Do not change p
 
 ## Paridad
 
-Claude Code: el mismo skill `test-collaboration` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `test-collaboration` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

@@ -2,7 +2,7 @@
 name: python-patterns
 description: "Python 3.11+ PEP 8, explicit type hints, frozen dataclasses/Pydantic v2, and structured logging. No print() in prod."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Python Development Patterns
@@ -756,4 +756,4 @@ __Remember__: Python code should be readable, explicit, and follow the principle
 
 ## Paridad
 
-Claude Code: el mismo skill `python-patterns` en el paquete `aagy-ecc-python`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `python-patterns` en el paquete `aecb-claude-python`, espejado desde la raíz por `sync_harness.py`.

@@ -1,7 +1,7 @@
 # Manual: UI de Claude Code y Antigravity (`MANUAL_ui.md`)
 
-> **Motor**: [`aagy_ui.py`](../../../scripts/py/aagy_ui.py), [`aagy_statusline.py`](../../../scripts/py/aagy_statusline.py), [`aagy_notify.py`](../../../scripts/py/aagy_notify.py)
-> **Claude Code**: `/aagy-ui` | **Antigravity**: skill `aagy-ui` | **Issues**: #116, #122, #123, #124
+> **Motor**: [`aecb_ui.py`](../../../scripts/py/aecb_ui.py), [`aecb_statusline.py`](../../../scripts/py/aecb_statusline.py), [`aecb_notify.py`](../../../scripts/py/aecb_notify.py)
+> **Claude Code**: `/aecb-ui` | **Antigravity**: skill `aecb-ui` | **Issues**: #116, #122, #123, #124
 
 ---
 
@@ -9,12 +9,12 @@
 
 | Pieza | Claude Code | Antigravity |
 | :--- | :--- | :--- |
-| Comando | `/aagy-ui` (mismos subcomandos) | Skill `aagy-ui` (mismos subcomandos) |
-| Configuración | `ui.*` / `AAGY_UI_*` | Igual |
-| Status line | Línea fija con modelo, rama, contexto, coste, modo local, épica y tarea, `ccusage` opcional | CLI: la misma línea con `statusline on --harness agy` (sección 2.1). **Asimetría** en el editor: no tiene status line; `/aagy-ui` da el estado en una línea |
+| Comando | `/aecb-ui` (mismos subcomandos) | Skill `aecb-ui` (mismos subcomandos) |
+| Configuración | `ui.*` / `AECB_UI_*` | Igual |
+| Status line | Línea fija con modelo, rama, contexto, coste, modo local, épica y tarea, `ccusage` opcional | CLI: la misma línea con `statusline on --harness agy` (sección 2.1). **Asimetría** en el editor: no tiene status line; `/aecb-ui` da el estado en una línea |
 | Avisos de escritorio | Al pedir permiso o quedar a la espera (`Notification`) y al terminar un turno largo (`Stop`) | Con la status line del CLI: aviso de confirmación pendiente y `Stop` con `ui.notify_min_s`. **Asimetría** en el editor o sin ella: solo `Stop`, siempre (sección 4.1) |
-| `ccusage` / `usage` | Opcional (`ccusage`, con coste en $) | **Asimetría**: `ccusage` solo lee transcripts de Claude Code. `/aagy-ui usage [daily\|monthly\|session]` da tokens estimados con `session_token_monitor.py`, sin coste en $ |
-| Extensiones recomendadas | `aagy_ui.py vscode --apply` | Igual (Open VSX) |
+| `ccusage` / `usage` | Opcional (`ccusage`, con coste en $) | **Asimetría**: `ccusage` solo lee transcripts de Claude Code. `/aecb-ui usage [daily\|monthly\|session]` da tokens estimados con `session_token_monitor.py`, sin coste en $ |
+| Extensiones recomendadas | `aecb_ui.py vscode --apply` | Igual (Open VSX) |
 
 Todo corre fuera del contexto del modelo: no gasta tokens. Sin git, sin backlog o sin
 escritorio, el segmento o el aviso se omite y el hook sale con 0.
@@ -22,15 +22,15 @@ escritorio, el segmento o el aviso se omite y el hook sale con 0.
 ## 2. Status line de Claude Code
 
 ```bash
-python scripts/py/aagy_ui.py statusline on                 # ~/.claude/settings.json
-python scripts/py/aagy_ui.py statusline on --scope project # .claude/settings.json del repo
-python scripts/py/aagy_ui.py statusline off
+python scripts/py/aecb_ui.py statusline on                 # ~/.claude/settings.json
+python scripts/py/aecb_ui.py statusline on --scope project # .claude/settings.json del repo
+python scripts/py/aecb_ui.py statusline off
 ```
 
 Ejemplo:
 
 ```text
-Opus | feat/aagy/ui-statusline-notify | ctx 120k/200k 60% | $0.42 | local:auto | #116 ui-statusline | hoy $3.10
+Opus | feat/aecb/ui-statusline-notify | ctx 120k/200k 60% | $0.42 | local:auto | #116 ui-statusline | hoy $3.10
 ```
 
 - **Contexto**: verde, amarillo desde `ui.context_warn_pct` (60) y rojo con la pista `/compact` desde
@@ -38,8 +38,8 @@ Opus | feat/aagy/ui-statusline-notify | ctx 120k/200k 60% | $0.42 | local:auto |
 - **Coste**: el que calcula Claude Code para la sesión (con suscripción es orientativo).
 - **local**: modo pedido del modelo local (`auto/off/tool/only`, ver [MANUAL_local_model.md](MANUAL_local_model.md)); no sondea Ollama.
 - **Épica y tarea**: la que el agente tiene reclamada con `backlog.py claim` ([MANUAL_shared_backlog.md](MANUAL_shared_backlog.md)).
-- El comando solo toca la `statusLine` de aagy. Si ya tienes otra, pide `--force`.
-- Al actualizar el plugin cambia su carpeta; el hook `SessionStart` (`aagy_ui.py repair`) corrige la ruta.
+- El comando solo toca la `statusLine` de aecb. Si ya tienes otra, pide `--force`.
+- Al actualizar el plugin cambia su carpeta; el hook `SessionStart` (`aecb_ui.py repair`) corrige la ruta.
 
 ### 2.1. Status line del CLI de Antigravity
 
@@ -48,29 +48,29 @@ formato que Claude Code: ejecuta el comando (con `sh -c`, o `cmd /c` en Windows)
 agente, como mucho cada 300 ms, y le pasa la sesión en JSON por `stdin`. Si tarda más de 5 s lo corta.
 
 ```bash
-python scripts/py/aagy_ui.py statusline on --harness agy    # o off
+python scripts/py/aecb_ui.py statusline on --harness agy    # o off
 ```
 
 - El comando usa la ruta absoluta del Python que lo instala, sin sintaxis de shell, para que valga con `sh` y con `cmd`.
 - Coste: `cost.total_usd` del CLI. Contexto: el de `context_window` si lo trae; si no, la estimación de
   `session_token_monitor.py` sobre `transcript_path`.
-- El editor de Antigravity no tiene status line: allí el estado sale con `/aagy-ui` (`--plain --agent agy`).
+- El editor de Antigravity no tiene status line: allí el estado sale con `/aecb-ui` (`--plain --agent agy`).
 - Fuente: [Status line del CLI](https://antigravity.google/docs/cli/statusline/).
 
 ## 3. Configuración (`ui.*`)
 
-Se lee con `aagy_config` (proyecto `.governance/aagy.json`, entorno `<AAGY_ENV_DIR>/aagy/env.json`
-o variables `AAGY_UI_*`). Los avisos son una preferencia personal: lo normal es ponerlos en la capa de entorno.
+Se lee con `aecb_config` (proyecto `.governance/aecb.json`, entorno `<AECB_ENV_DIR>/aecb/env.json`
+o variables `AECB_UI_*`). Los avisos son una preferencia personal: lo normal es ponerlos en la capa de entorno.
 
 | Clave | Variable | Por defecto |
 | :--- | :--- | :--- |
-| `ui.statusline` | `AAGY_UI_STATUSLINE` | `true` (con `false` no se pinta nada) |
-| `ui.segments` | `AAGY_UI_SEGMENTS` | `["model","branch","context","cost","local","task","usage"]` |
-| `ui.context_warn_pct` / `ui.context_crit_pct` | `AAGY_UI_CONTEXT_WARN_PCT` / `..._CRIT_PCT` | `60` / `80` |
-| `ui.color` | `AAGY_UI_COLOR` (o `NO_COLOR`) | `true` |
-| `ui.notify` | `AAGY_UI_NOTIFY` | `auto` |
-| `ui.notify_min_s` | `AAGY_UI_NOTIFY_MIN_S` | `30` |
-| `ui.ccusage` | `AAGY_UI_CCUSAGE` | `false` |
+| `ui.statusline` | `AECB_UI_STATUSLINE` | `true` (con `false` no se pinta nada) |
+| `ui.segments` | `AECB_UI_SEGMENTS` | `["model","branch","context","cost","local","task","usage"]` |
+| `ui.context_warn_pct` / `ui.context_crit_pct` | `AECB_UI_CONTEXT_WARN_PCT` / `..._CRIT_PCT` | `60` / `80` |
+| `ui.color` | `AECB_UI_COLOR` (o `NO_COLOR`) | `true` |
+| `ui.notify` | `AECB_UI_NOTIFY` | `auto` |
+| `ui.notify_min_s` | `AECB_UI_NOTIFY_MIN_S` | `30` |
+| `ui.ccusage` | `AECB_UI_CCUSAGE` | `false` |
 
 ## 4. Avisos de escritorio
 
@@ -89,28 +89,28 @@ Antigravity documenta estos eventos de hook: `SessionStart`, `PreToolUse`, `Post
 eventos ni el transcript traen marcas de tiempo.
 
 La status line del CLI sí da el estado: `agent_state` (`idle`, `working`, `tool_use`...) y
-`tool_confirmation_pending`. `aagy_notify.agy_observe` lo aprovecha:
+`tool_confirmation_pending`. `aecb_notify.agy_observe` lo aprovecha:
 
-- Guarda en `<tmp>/aagy-agy-turn-<conversationId>.json` cuándo el agente sale de `idle`. Esa es la marca de inicio
+- Guarda en `<tmp>/aecb-agy-turn-<conversationId>.json` cuándo el agente sale de `idle`. Esa es la marca de inicio
   del turno, y `Stop` la usa para respetar `ui.notify_min_s`, como en Claude Code.
 - Cuando `tool_confirmation_pending` pasa a `true`, avisa «Antigravity espera tu confirmación». Es el equivalente
   de `Notification`.
 - Sin la status line del CLI (en el editor, por ejemplo), `Stop` avisa siempre y no hay aviso de confirmación.
   `Notification` sigue en `HOOK_ASYMMETRY_EVENTS` de `audit_plugin_parity.py`, porque no es un evento de hook.
-- Probar sin lanzar nada: `echo '{"message":"prueba"}' | python scripts/py/aagy_notify.py --event notification --dry-run`.
+- Probar sin lanzar nada: `echo '{"message":"prueba"}' | python scripts/py/aecb_notify.py --event notification --dry-run`.
 
 ## 5. `ccusage` (opcional)
 
 [`ccusage`](https://github.com/ryoppippi/ccusage) lee los transcripts locales de Claude Code y calcula tokens y
-coste. Es gratuito (MIT) y aagy no lo instala ni lo descarga.
+coste. Es gratuito (MIT) y aecb no lo instala ni lo descarga.
 
 ```bash
 npm install -g ccusage                 # una vez, si lo quieres
-python scripts/py/aagy_ui.py ccusage on   # segmento "hoy $X" en la status line
-python scripts/py/aagy_ui.py usage monthly
+python scripts/py/aecb_ui.py ccusage on   # segmento "hoy $X" en la status line
+python scripts/py/aecb_ui.py usage monthly
 ```
 
-El segmento lee una caché de 5 minutos (`<tmp>/aagy-ccusage-<fecha>.json`) que se refresca en segundo plano con
+El segmento lee una caché de 5 minutos (`<tmp>/aecb-ccusage-<fecha>.json`) que se refresca en segundo plano con
 `ccusage daily --json --offline`, así que nunca frena la status line.
 
 En Antigravity, `ccusage` no sirve. `usage --harness agy` suma los tokens estimados de cada transcript de
@@ -118,7 +118,7 @@ En Antigravity, `ccusage` no sirve. `usage --harness agy` suma los tokens estima
 no da coste en $:
 
 ```bash
-python scripts/py/aagy_ui.py usage daily --harness agy     # también monthly o session
+python scripts/py/aecb_ui.py usage daily --harness agy     # también monthly o session
 ```
 
 ## 6. Extensión de Claude Code en VS Code y Antigravity
@@ -126,7 +126,7 @@ python scripts/py/aagy_ui.py usage daily --harness agy     # también monthly o 
 1. Instala **Claude Code** (`anthropic.claude-code`) desde el panel de extensiones. Antigravity es un fork de
    VS Code que usa Open VSX; si no aparece allí, abre el terminal integrado, ejecuta `claude` y luego `/ide`:
    la CLI ofrece instalar la extensión en el editor en el que corre.
-2. La extensión y la CLI comparten `~/.claude/settings.json`: los hooks, comandos y skills de `aagy-ecc` funcionan
+2. La extensión y la CLI comparten `~/.claude/settings.json`: los hooks, comandos y skills de `aecb-claude` funcionan
    igual en el panel y en el terminal.
 3. La status line es de la CLI: se ve cuando usas `claude` en el terminal integrado. En el panel gráfico de la
    extensión puede no mostrarse; para tenerla siempre, usa el terminal (o la opción de la extensión que abre
@@ -136,8 +136,8 @@ python scripts/py/aagy_ui.py usage daily --harness agy     # también monthly o 
 ## 7. Extensiones recomendadas (VS Code y Antigravity)
 
 ```bash
-python scripts/py/aagy_ui.py vscode          # lista
-python scripts/py/aagy_ui.py vscode --apply  # las añade a .vscode/extensions.json del repo
+python scripts/py/aecb_ui.py vscode          # lista
+python scripts/py/aecb_ui.py vscode --apply  # las añade a .vscode/extensions.json del repo
 ```
 
 | Extensión | Para qué |
@@ -159,7 +159,7 @@ la invocación de Python de los dos `hooks.json`. Marca cada CA en el issue con 
 ### 8.1. Antes de empezar: Python real, no el alias de la Store
 
 En Windows 11, `python` puede ser el alias de `%LOCALAPPDATA%\Microsoft\WindowsApps\python.exe`. Si no hay un
-Python instalado detrás, no ejecuta nada: abre la Store o sale con 9009. Los hooks de `aagy-ecc` resuelven
+Python instalado detrás, no ejecuta nada: abre la Store o sale con 9009. Los hooks de `aecb-claude` resuelven
 `command -v python` antes que `python3`, y los de Antigravity llaman a `python`, así que con ese alias **los hooks
 no corren y no avisan**: el safety gate queda apagado sin que se note.
 
@@ -171,48 +171,48 @@ python -c "import sys; print(sys.executable)"      # debe imprimir una ruta, no 
 Si la primera ruta de `where.exe` está en `WindowsApps` y el segundo comando falla, instala Python (python.org o
 `winget install Python.Python.3.13`) o desactiva los alias en *Configuración > Aplicaciones > Configuración
 avanzada de aplicaciones > Alias de ejecución de aplicaciones* (`python.exe` y `python3.exe`). El Python de la Store
-instalado de verdad sí sirve: responde y el doctor lo da por bueno. `/aagy-ecc-doctor --only DOC-10` y
-`aagy-doctor --only DOC-10` hacen la misma comprobación (`doctor_core.is_windows_store_stub`).
+instalado de verdad sí sirve: responde y el doctor lo da por bueno. `/aecb-claude-doctor --only DOC-10` y
+`aecb-doctor --only DOC-10` hacen la misma comprobación (`doctor_core.is_windows_store_stub`).
 
 ### 8.2. Criterios
 
 | CA | Cómo se valida | Resultado esperado |
 | :--- | :--- | :--- |
-| CA-01 | `python scripts/py/aagy_ui.py statusline on` y una respuesta de Claude Code | La línea de la sección 2 (modelo, rama, contexto, coste, modo local, tarea) |
-| CA-02 | `$env:AAGY_UI_NOTIFY='on'` y el comando de abajo según el shell; luego una acción que pida permiso | Un toast con «prueba» y otro del hook `Notification` |
-| CA-03 | Reinstalar el plugin (sección 8.3) y abrir una sesión nueva | `aagy_ui.py repair` corrige la ruta de `statusLine` en `~/.claude/settings.json` |
+| CA-01 | `python scripts/py/aecb_ui.py statusline on` y una respuesta de Claude Code | La línea de la sección 2 (modelo, rama, contexto, coste, modo local, tarea) |
+| CA-02 | `$env:AECB_UI_NOTIFY='on'` y el comando de abajo según el shell; luego una acción que pida permiso | Un toast con «prueba» y otro del hook `Notification` |
+| CA-03 | Reinstalar el plugin (sección 8.3) y abrir una sesión nueva | `aecb_ui.py repair` corrige la ruta de `statusLine` en `~/.claude/settings.json` |
 | CA-04 | `python scripts/py/ci_local.py run` | Verde y **sin** los SKIP «necesita pwsh» (ver abajo) |
-| CA-05 | En Antigravity, `/aagy-ui` y un turno de más de `ui.notify_min_s` | Estado en una línea y aviso de `Stop` |
-| CA-06 | `python scripts/py/aagy_ui.py statusline on --harness agy` y el CLI de Antigravity | La misma línea, con `cmd /c` |
-| CA-07 | Sección 7 de [MANUAL_aagy_doctor.md](MANUAL_aagy_doctor.md) | Documentado |
+| CA-05 | En Antigravity, `/aecb-ui` y un turno de más de `ui.notify_min_s` | Estado en una línea y aviso de `Stop` |
+| CA-06 | `python scripts/py/aecb_ui.py statusline on --harness agy` y el CLI de Antigravity | La misma línea, con `cmd /c` |
+| CA-07 | Sección 7 de [MANUAL_aecb_doctor.md](MANUAL_aecb_doctor.md) | Documentado |
 | #143 | Sección 8.4 | Los hooks de Antigravity corren con `python` en Windows |
 
 CA-02 depende del shell. En PowerShell, `echo {"message":"prueba"}` es un *scriptblock* y no manda JSON válido:
 
 ```powershell
-'{"message":"prueba"}' | python scripts/py/aagy_notify.py --event notification   # PowerShell
+'{"message":"prueba"}' | python scripts/py/aecb_notify.py --event notification   # PowerShell
 ```
 
 ```bat
-echo {"message":"prueba"} | python scripts/py/aagy_notify.py --event notification
+echo {"message":"prueba"} | python scripts/py/aecb_notify.py --event notification
 ```
 
 El segundo es para `cmd`. En Git Bash, `echo '{"message":"prueba"}' | ...` como en la sección 4.1.
 
 CA-04: `ci_local.py` pasa `-rs` a pytest, que lista cada SKIP con su motivo. Sin `pwsh` (contenedores Linux) salen
-4 SKIP «necesita pwsh»: 3 de `test_git_flow_deploy.py` y la parte de paridad con `aagy-sync.ps1` de
+4 SKIP «necesita pwsh»: 3 de `test_git_flow_deploy.py` y la parte de paridad con `aecb-sync.ps1` de
 `test_hard_sync.py`. En Windows con `pwsh` deben ejecutarse, así que ese recuento tiene que bajar a 0. Un verde con
 esos 4 SKIP no valida la CA-04. Los tests que lanzan scripts `.sh` usan `doctor_core.posix_shell`: en Windows
 buscan el `bash`/`sh` de Git y descartan el `bash.exe` de WSL (`System32`), que puede ir antes en el `PATH` y no
-entiende rutas de Windows. `DOC-10` de `/aagy-ecc-doctor` hace la misma comprobación.
+entiende rutas de Windows. `DOC-10` de `/aecb-claude-doctor` hace la misma comprobación.
 
 ### 8.3. Reinstalar el plugin de Claude Code
 
 Desde una terminal **fuera** de Claude Code (una sesión con hooks rotos no puede ejecutar nada):
 
 ```powershell
-claude plugin uninstall aagy-ecc@aagy-ecc
-pwsh -NoProfile -File install.ps1 -Target aagy-ecc
+claude plugin uninstall aecb-claude@aecb
+pwsh -NoProfile -File install.ps1 -Target aecb-claude
 ```
 
 `claude plugin update` no refresca la caché de un plugin de marketplace local aunque cambien los ficheros: hace
@@ -220,8 +220,8 @@ falta desinstalar e instalar.
 
 ### 8.4. Hooks de Antigravity con `python` (#143)
 
-El `hooks.json` raíz llama a `python "${AAGY_PLUGIN_ROOT}/scripts/py/<hook>.py"`, sin la alternativa `python3` de
-`aagy-ecc` (asimetría P-07 del REQ de parcheo). Hay que comprobar que Antigravity en Windows los ejecuta:
+El `hooks.json` raíz llama a `python "${AECB_PLUGIN_ROOT}/scripts/py/<hook>.py"`, sin la alternativa `python3` de
+`aecb-claude` (asimetría P-07 del REQ de parcheo). Hay que comprobar que Antigravity en Windows los ejecuta:
 
 1. Haz la comprobación de la sección 8.1 en la misma cuenta con la que corre Antigravity.
 2. Pide al agente de Antigravity que ejecute `git checkout -b prueba-sin-formato`. El hook `PreToolUse`
@@ -234,5 +234,5 @@ se revisa en #143.
 
 ## 9. Rollback
 
-`python scripts/py/aagy_ui.py statusline off` y `AAGY_UI_NOTIFY=off`. Para quitarlo del todo, `git revert` del
+`python scripts/py/aecb_ui.py statusline off` y `AECB_UI_NOTIFY=off`. Para quitarlo del todo, `git revert` del
 squash y reinstalar el plugin.

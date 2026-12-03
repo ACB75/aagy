@@ -2,7 +2,7 @@
 name: golang-testing
 description: "Go testing with table-driven tests, subtests, benchmarks, and coverage following TDD. Not for non-Go code."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Go Testing Patterns
@@ -732,4 +732,4 @@ test:
 
 ## Paridad
 
-Claude Code: el mismo skill `golang-testing` en el paquete `aagy-ecc-go`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `golang-testing` en el paquete `aecb-claude-go`, espejado desde la raíz por `sync_harness.py`.

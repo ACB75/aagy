@@ -2,7 +2,7 @@
 name: backend-patterns
 description: "API layering, caching, rate limiting, and idempotent service patterns. Defer to fastapi-patterns for FastAPI specifics."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Backend Development Patterns
@@ -576,4 +576,4 @@ export async function GET(request: Request) {
 
 ## Paridad
 
-Claude Code: el mismo skill `backend-patterns` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `backend-patterns` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

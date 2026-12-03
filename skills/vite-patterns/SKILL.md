@@ -2,7 +2,7 @@
 name: vite-patterns
 description: "Vite build tool for config, plugins, HMR, env variables, proxy setup, SSR, library mode, dependency pre-bundling, and build..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Vite Patterns
@@ -456,4 +456,4 @@ import.meta.hot.data.count = 0                 // CORRECT
 
 ## Paridad
 
-Claude Code: el mismo skill `vite-patterns` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `vite-patterns` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

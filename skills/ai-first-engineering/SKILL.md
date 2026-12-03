@@ -2,7 +2,7 @@
 name: ai-first-engineering
 description: "Engineering operating model for t. Use when setting team process, review gates, or ownership rules for a codebase largely written by agents."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # AI-First Engineering
@@ -70,4 +70,4 @@ Raise testing bar for generated code:
 
 ## Paridad
 
-Claude Code: el mismo skill `ai-first-engineering` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `ai-first-engineering` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

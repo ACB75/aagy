@@ -2,7 +2,7 @@
 name: loop-design-check
 description: "Design a goal-oriented agent loop or review one for failure modes: spinning, Goodhart-gaming the verifier, or running a wrong answer to..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Loop Design + Review
@@ -162,4 +162,4 @@ The naive loop and the reviewed loop differ by four lines of constraint — and 
 
 ## Paridad
 
-Claude Code: el mismo skill `loop-design-check` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `loop-design-check` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

@@ -41,25 +41,25 @@ Normalize curve parameters and ensure public keys match Ed25519 specification.
     assert len(result.errors) == 0
 
 
-def test_validate_aagy_commit():
-    aagy_msg = """feat-[aagy]: incorporar baseline de software reliability engineering sre
+def test_validate_aecb_commit():
+    aecb_msg = """feat-[aecb]: incorporar baseline de software reliability engineering sre
 
 - Formalizar regla transversal de SRE en AGENTS.md, rules/AGENTS.md y .gemini/GEMINI.md.
 - Crear skill sre-reliability/SKILL.md y agente sre-engineer.md con presupuesto de tokens acotado.
-- Sincronizar plugin global en ~/.gemini/config/plugins/aagy/.
+- Sincronizar plugin global en ~/.gemini/config/plugins/aecb-agy/.
 - Verificado con audit-workspace.ps1 (6/6 fases OK).
 """
-    result = validate_commit_message(aagy_msg)
+    result = validate_commit_message(aecb_msg)
     assert result.is_valid is True
     assert result.commit_type == "feat"
-    assert result.projects == ("aagy",)
+    assert result.projects == ("aecb",)
     assert result.title == "incorporar baseline de software reliability engineering sre"
     assert len(result.errors) == 0
 
 
 def test_validate_backwards_compatible_plus_commit():
     # Asegura compatibilidad hacia atrás con commits previos que usaban '+'
-    legacy_msg = """feat+[aagy]: legacy format with plus
+    legacy_msg = """feat+[aecb]: legacy format with plus
 
 This commit uses the legacy plus separator and must still validate cleanly.
 - Preserves backwards compatibility with git history.
@@ -67,7 +67,7 @@ This commit uses the legacy plus separator and must still validate cleanly.
     result = validate_commit_message(legacy_msg)
     assert result.is_valid is True
     assert result.commit_type == "feat"
-    assert result.projects == ("aagy",)
+    assert result.projects == ("aecb",)
     assert len(result.errors) == 0
 
 
@@ -107,11 +107,11 @@ MSG_BODY = "\n\nCuerpo explicativo suficientemente largo para la validación.\n"
 
 
 def test_projects_come_from_consumer_repo(tmp_path, monkeypatch):
-    """La lista de proyectos la declara el repo (`projects` de .governance/aagy.json)."""
+    """La lista de proyectos la declara el repo (`projects` de .governance/aecb.json)."""
     import format_commit as fc
 
     (tmp_path / ".governance").mkdir()
-    (tmp_path / ".governance" / "aagy.json").write_text('{"projects": ["api", "web"]}', encoding="utf-8")
+    (tmp_path / ".governance" / "aecb.json").write_text('{"projects": ["api", "web"]}', encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     assert fc.allowed_projects() == frozenset({"api", "web"})
     assert validate_commit_message("feat-[api,web]: algo" + MSG_BODY).is_valid

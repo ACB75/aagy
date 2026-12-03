@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Backlog compartido entre agentes (Claude Code / aagy-ecc y Antigravity / aagy).
+Backlog compartido entre agentes (Claude Code / aecb-claude y Antigravity / aecb).
 
 - Las tareas y épicas se definen en TODO.md (ruta resuelta con docs-map.json).
 - El estado vivo (dueño, estado, rama, notas de relevo) vive en
-  `$(git rev-parse --git-common-dir)/aagy-backlog/state.json`, común a todos los
+  `$(git rev-parse --git-common-dir)/aecb-backlog/state.json`, común a todos los
   worktrees del repositorio y fuera del control de versiones.
-- Un claim caduca tras AAGY_BACKLOG_TTL_HOURS (4 h por defecto) sin actualizar.
+- Un claim caduca tras AECB_BACKLOG_TTL_HOURS (4 h por defecto) sin actualizar.
 
 Ver doc/04-operations/runbooks/MANUAL_shared_backlog.md.
 """
@@ -49,12 +49,12 @@ LOCK_STALE_SECONDS = 60.0
 LOCK_WAIT_SECONDS = 10.0
 BRIEF_MAX_LINES = 15
 HISTORY_MAX = 20
-STATE_DIR_NAME = "aagy-backlog"
+STATE_DIR_NAME = "aecb-backlog"
 STATE_FILE_NAME = "state.json"
 LOCK_FILE_NAME = "state.lock"
 WORKTREE_SUFFIX = ".wt"
-ENV_AGENT = "AAGY_AGENT"
-ENV_TTL = "AAGY_BACKLOG_TTL_HOURS"
+ENV_AGENT = "AECB_AGENT"
+ENV_TTL = "AECB_BACKLOG_TTL_HOURS"
 ENCODING = "utf-8"
 K_UPDATED = "updated"
 K_WORKTREE = "worktree"
@@ -70,7 +70,7 @@ ID_MAX = 64
 TASK_LINE = re.compile(r"^[-*]\s*\[(?P<mark>[ xX])\]\s*(?P<title>.+?)\s*$")
 EPIC_HEADER = re.compile(r"^##\s+(?:Épica|Epica|Epic)\s*:\s*(?P<title>.+?)\s*$", re.IGNORECASE)
 SECTION_HEADER = re.compile(r"^#{1,2}\s+")
-META_COMMENT = re.compile(r"<!--\s*aagy-task:(?P<body>[^>]*)-->")
+META_COMMENT = re.compile(r"<!--\s*aecb-task:(?P<body>[^>]*)-->")
 META_PAIR = re.compile(r"([a-z_]+)=([^\s]+)")
 TITLE_PREFIX = re.compile(r"^(?:\*\*)?(?:Tarea\s*:\s*)?", re.IGNORECASE)
 GH_ID_RE = re.compile(r"^gh-(\d+)(?:-|$)")
@@ -193,7 +193,7 @@ def clean_title(raw: str) -> str:
 
 
 def _meta_from(lines: Sequence[str], start: int) -> Dict[str, str]:
-    """Lee el comentario aagy-task de la línea de tarea o de su cuerpo indentado."""
+    """Lee el comentario aecb-task de la línea de tarea o de su cuerpo indentado."""
     meta: Dict[str, str] = {}
     idx = start
     while idx < len(lines):
@@ -283,7 +283,7 @@ def locate_repo(start: Path) -> Repo:
     start = start.resolve()
     top = run_git(start, GIT_REV_PARSE, "--show-toplevel")
     if top is None:
-        return Repo(root=start, state_dir=start / ".aagy-backlog", is_git=False)
+        return Repo(root=start, state_dir=start / ".aecb-backlog", is_git=False)
     root = Path(top).resolve()
     common = run_git(root, GIT_REV_PARSE, "--git-common-dir") or ".git"
     common_path = Path(common)
@@ -849,7 +849,7 @@ def task_block(
     issue: Optional[int] = None,
 ) -> str:
     meta = f"id={task_id}" + (f" epic={epic}" if epic else "") + (f" issue={issue}" if issue else "")
-    lines = [f"- [ ] **{title}**", f"  <!-- aagy-task: {meta} -->"]
+    lines = [f"- [ ] **{title}**", f"  <!-- aecb-task: {meta} -->"]
     if detail:
         lines.extend(f"  {line}" if line.strip() else "" for line in detail.splitlines())
     return "\n".join(lines)
@@ -893,12 +893,12 @@ def link_task_issue(todo_path: Path, task: Task, issue_number: int) -> None:
             updated = re.sub(r"\bissue=\d+", f"issue={issue_number}", body)
             if f"issue={issue_number}" not in updated:
                 updated = f"{updated} issue={issue_number}"
-            lines[idx] = f"  <!-- aagy-task: {updated} -->"
+            lines[idx] = f"  <!-- aecb-task: {updated} -->"
             todo_path.write_text("\n".join(lines) + "\n", encoding=ENCODING)
             return
         idx += 1
     meta = f"id={task.task_id}" + (f" epic={task.epic}" if task.epic else "") + f" issue={issue_number}"
-    lines.insert(task.line_no + 1, f"  <!-- aagy-task: {meta} -->")
+    lines.insert(task.line_no + 1, f"  <!-- aecb-task: {meta} -->")
     todo_path.write_text("\n".join(lines) + "\n", encoding=ENCODING)
 
 
@@ -946,7 +946,7 @@ def issue_body_for(task: Task, todo_name: str) -> str:
     return (
         f"## 1. Motivación\n\nTarea `{task.task_id}` de `{todo_name}`.\n\n"
         "## 2. Criterios de aceptación\n\n- [ ] `python scripts/py/ci_local.py run` en verde.\n\n"
-        "## 3. Paridad aagy ↔ aagy-ecc\n\n- [ ] Comportamiento igual en los dos plugins o asimetría declarada.\n\n"
+        "## 3. Paridad aecb-agy ↔ aecb-claude\n\n- [ ] Comportamiento igual en los dos plugins o asimetría declarada.\n\n"
         "## 4. Artefactos\n\n- `<rutas>`\n"
     )
 

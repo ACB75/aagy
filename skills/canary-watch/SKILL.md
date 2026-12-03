@@ -2,7 +2,7 @@
 name: canary-watch
 description: "Use this skill to monitor and verify a deployed URL after releases — checks HTTP endpoints, SSE streams, static assets, console errors..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Canary Watch — Post-Deploy Monitoring
@@ -123,4 +123,4 @@ Pair with:
 
 ## Paridad
 
-Claude Code: el mismo skill `canary-watch` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `canary-watch` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

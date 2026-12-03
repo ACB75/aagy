@@ -4,7 +4,7 @@ Decide si un candidato sale o no. `python security_governance.py release-gate` l
 
 ## Candidato
 
-Las evidencias valen solo para este triplete. Si `git_commit` no es el `HEAD` actual o `policy_sha256` no es el SHA-256 de `.governance/aagy-security.json` (`none` si el repo no tiene política), todos los controles pasan a `Pendiente`.
+Las evidencias valen solo para este triplete. Si `git_commit` no es el `HEAD` actual o `policy_sha256` no es el SHA-256 de `.governance/aecb-security.json` (`none` si el repo no tiene política), todos los controles pasan a `Pendiente`.
 
 | git_commit | artifact | policy_sha256 |
 | :--- | :--- | :--- |

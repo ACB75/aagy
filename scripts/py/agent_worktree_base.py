@@ -2,7 +2,7 @@
 """
 Base común de los worktrees por agente (agent_worktree.py, agent_worktree_guard.py,
 agent_worktree_provision.py): constantes, ejecución de git, disposición del clon
-(principal + `<repo>-aagy` + `<repo>-aagy-ecc`), configuración y bloqueo.
+(principal + `<repo>-aecb-agy` + `<repo>-aecb-claude`), configuración y bloqueo.
 """
 
 from __future__ import annotations
@@ -20,15 +20,15 @@ from typing import Any, Dict, Iterator, List, Optional, Sequence
 
 logger = logging.getLogger("agent-worktree")
 
-AGENT_SUFFIXES: Dict[str, str] = {"agy": "-aagy", "claude": "-aagy-ecc"}
+AGENT_SUFFIXES: Dict[str, str] = {"agy": "-aecb-agy", "claude": "-aecb-claude"}
 AGENT_LABELS: Dict[str, str] = {"agy": "Antigravity", "claude": "Claude Code"}
 ROLE_MAIN = "main"
 ROLE_OTHER = "other"
-MARKER_NAME = "aagy-worktrees.json"
-LOCK_NAME = "aagy-worktrees.lock"
+MARKER_NAME = "aecb-worktrees.json"
+LOCK_NAME = "aecb-worktrees.lock"
 CONFIG_REL = Path(".governance") / "agent-worktrees.json"
 ENCODING = "utf-8"
-ENV_AGENT = "AAGY_AGENT"
+ENV_AGENT = "AECB_AGENT"
 REMOTE = "origin"
 DEFAULT_BASE = "main"
 LOCK_STALE_SECONDS = 3600.0

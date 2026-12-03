@@ -72,4 +72,4 @@ For each finding:
 
 ## Paridad
 
-Claude Code: el mismo subagente `silent-failure-hunter` en el núcleo de `aagy-ecc`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo subagente `silent-failure-hunter` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.

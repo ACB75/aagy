@@ -3,7 +3,7 @@
 Lock entre procesos y escritura atómica comunes (file_lock.py).
 
 Una sola implementación para todo el estado persistente del plugin (backlog,
-telemetría de aagy-local y self_improve), en lugar de una por script:
+telemetría de aecb-local y self_improve), en lugar de una por script:
 
 - ``file_lock(path)``: lock exclusivo por fichero creado con ``O_EXCL``, portable a
   Windows y Linux. Guarda el PID del dueño; un lock viejo solo se rompe si su
@@ -13,7 +13,7 @@ telemetría de aagy-local y self_improve), en lugar de una por script:
   (``NamedTemporaryFile``) y lo publica con ``os.replace``. Nunca deja el destino
   a medio escribir y dos escritores no comparten temporal.
 
-Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations

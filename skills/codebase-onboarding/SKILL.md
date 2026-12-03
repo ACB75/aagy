@@ -2,7 +2,7 @@
 name: codebase-onboarding
 description: "Analyze an unfamiliar codebase and generate a struct. Use when joining a new project or setting up Claude Code for the first time in a repo."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Codebase Onboarding
@@ -244,4 +244,4 @@ Generate or update a project-specific CLAUDE.md based on detected conventions. I
 
 ## Paridad
 
-Claude Code: el mismo skill `codebase-onboarding` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `codebase-onboarding` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

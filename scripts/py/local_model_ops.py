@@ -4,7 +4,7 @@ Bench y check DOC-16 del modelo local (local_model_ops.py).
 
 Separado de local_model.py para mantener los ficheros por debajo de 400 líneas.
 Lo usan ``local_model.py bench`` y los dos doctores (DOC-16). Solo stdlib.
-Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations

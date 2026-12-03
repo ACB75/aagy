@@ -3,7 +3,7 @@ name: delivery-gate
 description: "Stop hook that blocks Claude from finishing until quality checks pass. Detects rationalization patterns (surface text heuristics)..."
 metadata:
   version: 1.1.1
-  origin: AAGY
+  origin: AECB
 ---
 
 # Delivery Gate — Mechanical Quality Gate for Claude Code
@@ -49,7 +49,7 @@ Over many sessions of "ship and forget," the human hasn't grown. This hook enfor
 
 ## Install
 
-From the AAGY repository root:
+From the AECB repository root:
 
 ```bash
 mkdir -p ~/.claude/scripts
@@ -149,4 +149,4 @@ This code went through 4 rounds of automated code review (CodeRabbit + Greptile)
 
 ## Paridad
 
-Claude Code: el mismo skill `delivery-gate` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `delivery-gate` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

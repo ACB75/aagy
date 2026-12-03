@@ -5,8 +5,8 @@ Política de seguridad como código (security_policy.py).
 Carga la política efectiva de un repo a partir de dos fuentes:
 
 1. **Capa de confianza** (la máquina): clave ``security`` de ``env.json``
-   (``AAGY_ENV_DIR``) y variables ``AAGY_SECURITY_*``, que ganan a ``env.json``.
-2. **Capa del repo**: ``.governance/aagy-security.json`` en el repo consumidor.
+   (``AECB_ENV_DIR``) y variables ``AECB_SECURITY_*``, que ganan a ``env.json``.
+2. **Capa del repo**: ``.governance/aecb-security.json`` en el repo consumidor.
 
 Regla "solo endurecer": el repo solo puede hacer la política más estricta
 (subir ``mode``, activar ``fail_closed_on_missing``, añadir herramientas
@@ -20,7 +20,7 @@ Uso::
 
 EXCEPTIONS.md y el check DOC-18 están en security_governance.py.
 
-Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -37,13 +37,13 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-import aagy_config  # noqa: E402
+import aecb_config  # noqa: E402
 
 ENCODING = "utf-8"
 SCHEMA_VERSION = 1
-POLICY_FILE = Path(".governance") / "aagy-security.json"
+POLICY_FILE = Path(".governance") / "aecb-security.json"
 ENV_KEY = "security"
-VAR_PREFIX = "AAGY_SECURITY_"
+VAR_PREFIX = "AECB_SECURITY_"
 
 MODE_OFF = "off"
 MODE_WARN = "warn"
@@ -278,7 +278,7 @@ def _apply_repo(policy: SecurityPolicy, data: Mapping[str, Any], root: Path,
 
 
 def _trusted_data(root: Path, environ: Optional[Mapping[str, str]]) -> Tuple[Dict[str, Any], List[str]]:
-    cfg = aagy_config.load(root, environ)
+    cfg = aecb_config.load(root, environ)
     data: Dict[str, Any] = {}
     errors: List[str] = []
     env_section = cfg.env.data.get(ENV_KEY)
@@ -313,7 +313,7 @@ def _read_repo_file(path: Path, errors: List[str]) -> Optional[Dict[str, Any]]:
 
 
 def load_policy(root: Path, environ: Optional[Mapping[str, str]] = None) -> LoadedPolicy:
-    """Política efectiva: confianza (env.json + AAGY_SECURITY_*) endurecida por el repo."""
+    """Política efectiva: confianza (env.json + AECB_SECURITY_*) endurecida por el repo."""
     trusted, errors = _trusted_data(root, environ)
     loaded = LoadedPolicy(SecurityPolicy(), errors=errors)
     loaded.policy = _apply_trusted(loaded.policy, trusted, loaded.errors)

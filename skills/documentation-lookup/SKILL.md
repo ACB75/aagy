@@ -2,7 +2,7 @@
 name: documentation-lookup
 description: "Use up-to-date library and framework docs via Context7 MCP instead of training data. Activates for setup questions, API references..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Documentation Lookup (Context7)
@@ -92,4 +92,4 @@ Limit: do not call query-docs (or resolve-library-id) more than 3 times per ques
 
 ## Paridad
 
-Claude Code: el mismo skill `documentation-lookup` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `documentation-lookup` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

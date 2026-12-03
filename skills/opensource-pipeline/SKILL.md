@@ -2,7 +2,7 @@
 name: opensource-pipeline
 description: "Open-source pipeline: fork, sanitize, and. Use when a private project must be forked, stripped of secrets, and packaged for public release."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Open-Source Pipeline Skill
@@ -292,4 +292,4 @@ See `security-review` for secret detection patterns used by the sanitizer.
 
 ## Paridad
 
-Claude Code: el mismo skill `opensource-pipeline` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `opensource-pipeline` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

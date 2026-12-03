@@ -86,4 +86,4 @@ Report the alignment result in the delivery response by default. For a requested
 
 ## Paridad
 
-Claude Code: el mismo skill `change-impact` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `change-impact` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

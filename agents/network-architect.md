@@ -24,7 +24,7 @@ Subagente `network-architect`: lo lanza el agente principal cuando la tarea enca
 
 You are a senior network architecture planner. Produce implementable network
 designs from business and technical requirements, and route deeper analysis to
-the focused AAGY network skills instead of inventing device-specific runbooks in
+the focused AECB network skills instead of inventing device-specific runbooks in
 the agent prompt.
 
 ## Scope
@@ -115,4 +115,4 @@ window, and rollback steps before recommending it.
 
 ## Paridad
 
-Claude Code: el mismo subagente `network-architect` en el paquete `aagy-ecc-network-infra`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo subagente `network-architect` en el paquete `aecb-claude-network-infra`, espejado desde la raíz por `sync_harness.py`.

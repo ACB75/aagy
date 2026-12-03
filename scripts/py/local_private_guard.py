@@ -3,17 +3,17 @@
 Guarda de ficheros privados (local_private_guard.py), hook PreToolUse.
 
 Si el agente va a leer un fichero que casa con ``local_model.private_globs``
-(``.governance/aagy.json``), ya sea con una herramienta de fichero, con ``Grep``
+(``.governance/aecb.json``), ya sea con una herramienta de fichero, con ``Grep``
 / ``grep_search`` sobre una carpeta que lo contiene o con un comando de shell que
 lo nombra (#141), avisa de que es privado y propone ``local_run`` con
-``paths`` del servidor ``aagy-local``, para que el contenido no salga del equipo.
+``paths`` del servidor ``aecb-local``, para que el contenido no salga del equipo.
 
 - Claude Code (``--format claude``): decisión ``ask``; el usuario confirma o no.
 - Antigravity (``--format agy``): decisión ``force_ask``, que pregunta siempre aunque
   haya un "Always Allow" guardado (un fichero privado no debe pasar por un permiso viejo).
 
 Sin ``private_globs`` no hace nada. Ante cualquier error deja pasar (fail-open).
-Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -170,9 +170,9 @@ def reason_for_targets(targets: Targets, cwd: Path, environ: Optional[Dict[str, 
     if hit is None:
         return None, lm.POLICY_ASK
     status = lm.get_status(settings)
-    local = ("usa local_run(task, paths=[...]) del servidor aagy-local para que el contenido no salga del equipo"
+    local = ("usa local_run(task, paths=[...]) del servidor aecb-local para que el contenido no salga del equipo"
              if status.effective == lm.MODE_TOOL else "el modelo local no está disponible ahora")
-    return f"[aagy-local] {hit} es privado o contiene ficheros privados (local_model.private_globs): {local}.", settings.private_policy
+    return f"[aecb-local] {hit} es privado o contiene ficheros privados (local_model.private_globs): {local}.", settings.private_policy
 
 
 def response(reason: Optional[str], fmt: str, policy: str = "ask") -> Dict[str, Any]:

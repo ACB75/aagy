@@ -1,8 +1,8 @@
 ---
 name: email-ops
-description: "Evidence-first mailbox triage, drafting, send verification, and sent-mail-safe follow-up workflow for AAGY."
+description: "Evidence-first mailbox triage, drafting, send verification, and sent-mail-safe follow-up workflow for AECB."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Email Ops
@@ -17,7 +17,7 @@ This is not a generic writing skill. It is an operator workflow around the actua
 
 ## Skill Stack
 
-Pull these AAGY-native skills into the workflow when relevant:
+Pull these AECB-native skills into the workflow when relevant:
 
 - `brand-voice` before drafting anything user-facing
 - `investor-outreach` for investor, partner, or sponsor-facing mail
@@ -138,4 +138,4 @@ NEXT STEP
 
 ## Paridad
 
-Claude Code: el mismo skill `email-ops` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `email-ops` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

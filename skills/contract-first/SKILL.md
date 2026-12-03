@@ -2,7 +2,7 @@
 name: contract-first
 description: "Coordinate frontend/backend or service-to-service work thr. Use when parallel consumer and provider work must evolve an API or event schema."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Contract-First Collaboration
@@ -296,4 +296,4 @@ does not coordinate parallel work or prevent drift.
 
 ## Paridad
 
-Claude Code: el mismo skill `contract-first` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `contract-first` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

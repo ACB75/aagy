@@ -31,13 +31,13 @@
 - [ ] `python scripts/py/ci_local.py run` en verde.
 - [ ] Documentación de la fase 3 en la misma rama.
 
-<!-- aagy-extensions -->
+<!-- aecb-extensions -->
 
 ## 4. Criterios de aceptación
 
 - [ ] **CA-01**: la PR cumple la plantilla y la fusiona una persona (sin auto-merge).
 
-## 5. Paridad aagy ↔ aagy-ecc
+## 5. Paridad aecb-agy ↔ aecb-claude
 
 `complete-task-pr` en los dos plugins; asimetrías si las hay.
 

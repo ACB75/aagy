@@ -2,7 +2,7 @@
 name: agent-runtime-gateway-smoke-test
 description: "Verify a local agent API, temporary gateway tunnel, and remote sandbox callback with a tool-free task, then restore the original app..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Agent Runtime Gateway Smoke Test
@@ -97,4 +97,4 @@ Keep account details, credential values, personal paths, public tunnel URLs, and
 
 ## Paridad
 
-Claude Code: el mismo skill `agent-runtime-gateway-smoke-test` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `agent-runtime-gateway-smoke-test` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

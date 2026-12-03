@@ -2,7 +2,7 @@
 name: orch-build-mvp
 description: "Orchestrate bootstrapping a working MVP from. Use when a design or spec document must become a running MVP through planned vertical slices."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # orch-build-mvp
@@ -55,4 +55,4 @@ orch-build-mvp: civicpulse/docs/SDD-v0.6.md
 
 ## Paridad
 
-Claude Code: el mismo skill `orch-build-mvp` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `orch-build-mvp` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

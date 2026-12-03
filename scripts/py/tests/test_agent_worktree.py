@@ -106,7 +106,7 @@ def start_task(path: Path, branch: str, name: str = "x.txt") -> None:
 def test_init_creates_two_detached_worktrees(repo):
     layout = layout_of(repo)
     messages = aw.op_init(layout, install=False)
-    for agent, suffix in (("agy", "-aagy"), ("claude", "-aagy-ecc")):
+    for agent, suffix in (("agy", "-aecb-agy"), ("claude", "-aecb-claude")):
         path = repo.parent / f"app{suffix}"
         assert path.is_dir()
         assert git(path, "rev-parse", "--abbrev-ref", "HEAD") == "HEAD"
@@ -122,13 +122,13 @@ def test_init_creates_two_detached_worktrees(repo):
 def test_where_roles(repo, tmp_path):
     layout = layout_of(repo)
     aw.op_init(layout, install=False)
-    from_wt = aw.find_layout(repo.parent / "app-aagy-ecc")
+    from_wt = aw.find_layout(repo.parent / "app-aecb-claude")
     assert from_wt is not None and from_wt.main == layout.main
-    assert from_wt.role(repo.parent / "app-aagy-ecc" / "src") == "claude"
-    assert from_wt.role(repo.parent / "app-aagy") == "agy"
+    assert from_wt.role(repo.parent / "app-aecb-claude" / "src") == "claude"
+    assert from_wt.role(repo.parent / "app-aecb-agy") == "agy"
     assert from_wt.role(repo / "doc") == "main"
     assert from_wt.role(tmp_path) == "other"
-    assert aw.find_layout(repo.parent / "app-aagy", use_git=False).main == layout.main
+    assert aw.find_layout(repo.parent / "app-aecb-agy", use_git=False).main == layout.main
 
 
 def test_recycle_merged_clean(repo, fake_gh):
@@ -306,7 +306,7 @@ def test_session_notice(active):
 # --------------------------------------------------------------------------- backlog
 
 
-TODO = "# Backlog\n\n## 1. Backlog Activo\n\n- [ ] **Tarea uno**\n  <!-- aagy-task: id=t-uno -->\n"
+TODO = "# Backlog\n\n## 1. Backlog Activo\n\n- [ ] **Tarea uno**\n  <!-- aecb-task: id=t-uno -->\n"
 
 
 def test_backlog_claim_and_handoff_between_worktrees(repo):
@@ -360,7 +360,7 @@ def test_guard_bypasses_closed_141(active):
     denied = [
         f"echo agent_worktree.py; rm -f {main}/README.md",
         f"python scripts/py/agent_worktree.py where && rm -f {main}/README.md",
-        "echo agent_worktree.py && git worktree remove ../app-aagy",
+        "echo agent_worktree.py && git worktree remove ../app-aecb",
         f'git -C "{main}" config user.name x',
         f'git -C "{main}" remote add evil https://example.invalid/x.git',
         f'git -C "{main}" reflog expire --all',

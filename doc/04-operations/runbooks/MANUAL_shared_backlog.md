@@ -1,7 +1,7 @@
 # Manual: Backlog Compartido entre Claude Code y Antigravity (`MANUAL_shared_backlog.md`)
 
-> **Decisión**: [ADR-0005](../../02-adr/ADR_aagy_0005_shared_backlog_multi_harness.md) | **Motor**: [`backlog.py`](../../../scripts/py/backlog.py)
-> **Claude Code**: `/aagy-todo`, `/epic-decompose`, `/epic-claim`, `/epic-sync`, `/epic-close` | **Antigravity**: skill `shared-backlog`
+> **Decisión**: [ADR-0005](../../02-adr/ADR_aecb_0005_shared_backlog_multi_harness.md) | **Motor**: [`backlog.py`](../../../scripts/py/backlog.py)
+> **Claude Code**: `/aecb-todo`, `/epic-decompose`, `/epic-claim`, `/epic-sync`, `/epic-close` | **Antigravity**: skill `shared-backlog`
 
 ---
 
@@ -10,32 +10,32 @@
 | Qué | Dónde |
 | :--- | :--- |
 | Tareas y épicas | `TODO.md` (ruta de `.governance/docs-map.json`) |
-| Dueño, estado, rama, último commit, nota | `.git/aagy-backlog/state.json` (común a todos los worktrees, fuera de git) |
+| Dueño, estado, rama, último commit, nota | `.git/aecb-backlog/state.json` (común a todos los worktrees, fuera de git) |
 | Notas de relevo | `doc/06-backlog/quick/HANDOFF_<id>.md` |
 | Tareas terminadas | `doc/06-backlog/done/` (vía `archive_todo.py`) |
 
 Estados: `todo`, `in_progress`, `review`, `handoff`, `blocked`, `done`. Un claim en
-`in_progress`/`review` sin actualizar durante 4 h queda libre (`AAGY_BACKLOG_TTL_HOURS`).
+`in_progress`/`review` sin actualizar durante 4 h queda libre (`AECB_BACKLOG_TTL_HOURS`).
 
 ---
 
 ## 2. Órdenes
 
-Ejecuta desde la carpeta del repo en el que trabajas. Indica el agente con `--agent claude|agy|human` o `AAGY_AGENT`.
+Ejecuta desde la carpeta del repo en el que trabajas. Indica el agente con `--agent claude|agy|human` o `AECB_AGENT`.
 
 ```powershell
-pwsh -NoProfile -File scripts/ps1/aagy.ps1 backlog init                              # repo nuevo del app
-pwsh -NoProfile -File scripts/ps1/aagy.ps1 backlog list                              # en curso, relevos y pendientes
-pwsh -NoProfile -File scripts/ps1/aagy.ps1 backlog next --agent agy --claim          # siguiente libre (relevos primero)
-pwsh -NoProfile -File scripts/ps1/aagy.ps1 backlog claim mi-tarea --agent claude --worktree
-pwsh -NoProfile -File scripts/ps1/aagy.ps1 backlog checkpoint --agent claude --note "tests en verde, falta doc"
-pwsh -NoProfile -File scripts/ps1/aagy.ps1 backlog handoff --agent claude --note "falta X; siguiente: pytest -k y"
-pwsh -NoProfile -File scripts/ps1/aagy.ps1 backlog done mi-tarea --agent agy --note "verificado con pytest"
-pwsh -NoProfile -File scripts/ps1/aagy.ps1 backlog release mi-tarea --agent human --force   # liberar a mano
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 backlog init                              # repo nuevo del app
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 backlog list                              # en curso, relevos y pendientes
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 backlog next --agent agy --claim          # siguiente libre (relevos primero)
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 backlog claim mi-tarea --agent claude --worktree
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 backlog checkpoint --agent claude --note "tests en verde, falta doc"
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 backlog handoff --agent claude --note "falta X; siguiente: pytest -k y"
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 backlog done mi-tarea --agent agy --note "verificado con pytest"
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 backlog release mi-tarea --agent human --force   # liberar a mano
 ```
 
 ```bash
-bash scripts/sh/aagy.sh backlog list --brief
+bash scripts/sh/aecb.sh backlog list --brief
 python3 scripts/py/backlog.py --json list --all
 ```
 
@@ -61,7 +61,7 @@ python3 scripts/py/backlog.py epic close backup-nocturno --agent claude
 
 ### 3.2. Trabajo simultáneo (tareas distintas)
 
-Si el repo usa worktrees fijos por agente ([`MANUAL_agent_worktrees.md`](MANUAL_agent_worktrees.md)), cada agente reclama en su worktree (`<repo>-aagy` / `<repo>-aagy-ecc`) sin `--worktree`: la rama se crea allí y `handoff` la suelta para el otro agente. Lo que sigue es para tareas extra en paralelo:
+Si el repo usa worktrees fijos por agente ([`MANUAL_agent_worktrees.md`](MANUAL_agent_worktrees.md)), cada agente reclama en su worktree (`<repo>-aecb-agy` / `<repo>-aecb-claude`) sin `--worktree`: la rama se crea allí y `handoff` la suelta para el otro agente. Lo que sigue es para tareas extra en paralelo:
 
 1. Cada agente reclama su tarea con `--worktree`: se crea `<repo>.wt/<id>` en la rama `feat/<proyecto>/<id>` (o `--branch fix/...`).
 2. Abre esa carpeta en el agente correspondiente. El estado es común, así que `claim` impide que los dos cojan la misma tarea.
@@ -76,7 +76,7 @@ Si el repo usa worktrees fijos por agente ([`MANUAL_agent_worktrees.md`](MANUAL_
 | Claude Code | `SessionStart` | Añade el resumen `list --brief` al contexto |
 | Claude Code | `Stop`, `PreCompact` | `checkpoint --auto` (rama, commit, ficheros sin commit) |
 | Claude Code | `SessionEnd` | `handoff --auto` de las tareas en curso |
-| Antigravity | `Stop` | `checkpoint --auto` (dentro del repo aagy) |
+| Antigravity | `Stop` | `checkpoint --auto` (dentro del repo aecb) |
 
 `--auto` nunca falla ni escribe nada si el repo no tiene backlog o el agente no tiene tareas en curso.
 
@@ -86,4 +86,4 @@ Si el repo usa worktrees fijos por agente ([`MANUAL_agent_worktrees.md`](MANUAL_
 
 - **"La tarea la tiene claude/agy"**: no la toques; usa `next`. El mantenedor puede liberarla con `release --agent human --force`.
 - **"El backlog está bloqueado"**: otro proceso está escribiendo. El lock (`file_lock.py`) solo se rompe pasados 60 s si el proceso que lo tiene ya no existe; `done` actualiza el estado, la marca `[x]` de `TODO.md` y el archivado bajo ese mismo lock.
-- **Estado perdido**: borrar `.git/aagy-backlog/` deja todas las tareas en `todo`; `TODO.md` no cambia.
+- **Estado perdido**: borrar `.git/aecb-backlog/` deja todas las tareas en `todo`; `TODO.md` no cambia.

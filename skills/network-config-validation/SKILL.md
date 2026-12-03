@@ -212,4 +212,4 @@ credentials. Warn on best-practice gaps that are outside the change scope.
 
 ## Paridad
 
-Claude Code: el mismo skill `network-config-validation` en el paquete `aagy-ecc-network-infra`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `network-config-validation` en el paquete `aecb-claude-network-infra`, espejado desde la raíz por `sync_harness.py`.

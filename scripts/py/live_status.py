@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Estado vivo, catálogo y telemetría de sesiones de aagy / aagy-ecc (live_status.py).
+Estado vivo, catálogo y telemetría de sesiones de aecb-agy / aecb-claude (live_status.py).
 
 Genera y mantiene al día:
   1. `.agents/LIVE_TELEMETRY.md` (gitignored, refrescada en `SessionStart` y `Stop`
@@ -8,7 +8,7 @@ Genera y mantiene al día:
   2. `doc/STATUS.md` (versionada, actualizada con `live_status.py sync` y
      verificada con `live_status.py check`).
 
-Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ import live_status_collect as col  # noqa: E402
 from live_status_collect import (  # noqa: E402,F401
     AGENT_AGY,
     AGENT_CLAUDE,
-    DIR_AAGY_ECC,
+    DIR_AECB_CLAUDE,
     ENCODING,
     collect_backlog,
     collect_catalog,
@@ -60,6 +60,7 @@ LIVE_DIR_NAME = ".agents"
 LIVE_PAGE_NAME = "LIVE_TELEMETRY.md"
 CACHE_FILE_NAME = "telemetry-cache.json"
 PLUGIN_JSON = "plugin.json"
+DIR_AECB_AGY = "aecb-agy"
 KEY_VERSION = "version"
 EVENT_STOP = "stop"
 EVENT_SESSION_START = "session_start"
@@ -80,8 +81,8 @@ def _write_atomic(path: Path, content: str) -> None:
     os.replace(tmp, path)
 
 
-def _is_aagy_repo(root: Path) -> bool:
-    return (root / DIR_AAGY_ECC).is_dir() and (root / PLUGIN_JSON).is_file()
+def _is_aecb_repo(root: Path) -> bool:
+    return (root / DIR_AECB_CLAUDE).is_dir() and (root / DIR_AECB_AGY / PLUGIN_JSON).is_file()
 
 
 def _load_cache(cache_file: Path) -> Dict[str, Any]:
@@ -102,8 +103,8 @@ def collect_snapshot(repo_root: Path, home: Optional[Path] = None, cache_dir: Op
     cache_file = resolved_cache_dir / CACHE_FILE_NAME
     cache = _load_cache(cache_file)
     forbidden = consumer_refs.declared_terms(repo_root)
-    version = str(read_json(repo_root / PLUGIN_JSON).get(KEY_VERSION) or "0.0.0")
-    ecc_version = str(read_json(repo_root / DIR_AAGY_ECC / ".claude-plugin" / PLUGIN_JSON).get(KEY_VERSION) or "0.0.0")
+    version = str(read_json(repo_root / DIR_AECB_AGY / PLUGIN_JSON).get(KEY_VERSION) or "0.0.0")
+    ecc_version = str(read_json(repo_root / DIR_AECB_CLAUDE / ".claude-plugin" / PLUGIN_JSON).get(KEY_VERSION) or "0.0.0")
     branch, head = git_branch_and_head(repo_root)
     layout = awb.find_layout(repo_root, use_git=False)
     snap = LiveSnapshot(
@@ -161,7 +162,7 @@ def check_status_doc(repo_root: Path) -> List[str]:
         if token not in text:
             problems.append(f"Falta trazabilidad '{token}' en {status_path.name}.")
     cat = collect_catalog(repo_root)
-    version = str(read_json(repo_root / PLUGIN_JSON).get(KEY_VERSION) or "")
+    version = str(read_json(repo_root / DIR_AECB_AGY / PLUGIN_JSON).get(KEY_VERSION) or "")
     if version and f"`{version}`" not in text:
         problems.append(f"Versión desfasada en {status_path.name}: se esperaba `{version}`.")
     if f"{cat.agy_skills} en `skills/`" not in text or f"{cat.agy_agents} en `agents/`" not in text:
@@ -169,10 +170,10 @@ def check_status_doc(repo_root: Path) -> List[str]:
     return problems
 
 
-def _locate_aagy_checkout(start: Path) -> Optional[Path]:
+def _locate_aecb_checkout(start: Path) -> Optional[Path]:
     current = start if start.is_dir() else start.parent
     for candidate in (current, *current.parents):
-        if _is_aagy_repo(candidate):
+        if _is_aecb_repo(candidate):
             return candidate.resolve()
         if (candidate / ".git").exists():
             break
@@ -200,7 +201,7 @@ def run_hook(
     """Ejecución fail-open (<150 ms) para hooks SessionStart / Stop: actualiza .agents/LIVE_TELEMETRY.md."""
     try:
         start = _extract_start_dir(payload or {}, repo)
-        checkout = _locate_aagy_checkout(start)
+        checkout = _locate_aecb_checkout(start)
         if checkout is None:
             return 0
         layout = awb.find_layout(checkout, use_git=False)
@@ -210,7 +211,7 @@ def run_hook(
             if wt is None or not wt.is_dir():
                 return 0
             target = wt
-        source = target if _is_aagy_repo(target) else checkout
+        source = target if _is_aecb_repo(target) else checkout
         sync_live_pages(source, home=home, write_status=False, write_root=target)
     except Exception as exc:  # noqa: BLE001 - los hooks nunca deben romper la sesión
         logger.debug("live_status hook (%s/%s) omitido: %s", agent, event, exc)
@@ -236,9 +237,9 @@ def _read_stdin_nonblocking(timeout_sec: float = 0.05) -> Dict[str, Any]:
 
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Estado vivo, catálogo y telemetría de sesiones de aagy.")
+    parser = argparse.ArgumentParser(description="Estado vivo, catálogo y telemetría de sesiones de aecb.")
     parser.add_argument("action", nargs="?", choices=("status", "sync", "check"), default="status")
-    parser.add_argument("--repo", type=Path, default=None, help="Raíz del repositorio aagy.")
+    parser.add_argument("--repo", type=Path, default=None, help="Raíz del repositorio aecb.")
     parser.add_argument("--home", type=Path, default=None, help="Directorio HOME con sesiones.")
     parser.add_argument("--hook", action="store_true", help="Modo hook pasivo (SessionStart / Stop).")
     parser.add_argument("--event", choices=(EVENT_SESSION_START, EVENT_STOP), default=EVENT_STOP)
@@ -270,7 +271,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.json:
         print(json.dumps(snap.to_dict(), indent=2, ensure_ascii=False))
     else:
-        print(f"[live-status] aagy {snap.version} | {snap.catalog.agy_skills} skills, {snap.catalog.agy_agents} agentes | "
+        print(f"[live-status] aecb {snap.version} | {snap.catalog.agy_skills} skills, {snap.catalog.agy_agents} agentes | "
               f"agy={snap.antigravity.total_sessions} ({snap.antigravity.total_estimated_tokens:,}t) | "
               f"claude={snap.claude.total_sessions}")
     return 0

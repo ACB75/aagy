@@ -2,7 +2,7 @@
 name: e2e-testing
 description: "Playwright E2E testing with Page Object Model, stable locators, and CI artifact capture. Not for unit tests."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # E2E Testing Patterns
@@ -348,4 +348,4 @@ test('trade execution', async ({ page }) => {
 
 ## Paridad
 
-Claude Code: el mismo skill `e2e-testing` en el paquete `aagy-ecc-angular`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `e2e-testing` en el paquete `aecb-claude-angular`, espejado desde la raíz por `sync_harness.py`.

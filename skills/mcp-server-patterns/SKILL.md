@@ -2,7 +2,7 @@
 name: mcp-server-patterns
 description: "Build MCP servers with Node/Type. Use when building or debugging an MCP server — tools, resources, prompts, validation, or transport choice."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # MCP Server Patterns
@@ -71,4 +71,4 @@ Use **Zod** (or the SDK’s preferred schema format) for input validation.
 
 ## Paridad
 
-Claude Code: el mismo skill `mcp-server-patterns` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `mcp-server-patterns` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

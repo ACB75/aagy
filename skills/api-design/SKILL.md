@@ -2,7 +2,7 @@
 name: api-design
 description: "REST API design for resource naming, HTTP status codes, pagination, validation errors, and backward compatibility."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # API Design Patterns
@@ -538,4 +538,4 @@ Before shipping a new endpoint:
 
 ## Paridad
 
-Claude Code: el mismo skill `api-design` en el paquete `aagy-ecc-java-spring`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `api-design` en el paquete `aecb-claude-java-spring`, espejado desde la raíz por `sync_harness.py`.

@@ -2,7 +2,7 @@
 name: knowledge-ops
 description: "Knowledge base management, ingestio. Use when the user wants to save, organize, sync, deduplicate, or search across their knowledge systems."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Knowledge Operations
@@ -187,4 +187,4 @@ Before completing any knowledge operation:
 
 ## Paridad
 
-Claude Code: el mismo skill `knowledge-ops` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `knowledge-ops` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

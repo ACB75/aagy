@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-# Asegurar import de modulos aagy
+# Asegurar import de modulos aecb
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 _PS_SCRIPT = _REPO_ROOT / "scripts" / "ps1" / "git-flow-helper.ps1"
 _SH_SCRIPT = _REPO_ROOT / "scripts" / "sh" / "git-flow-helper.sh"
@@ -24,12 +24,12 @@ requires_sh = pytest.mark.skipif(_SH is None, reason="necesita sh POSIX (en Wind
 # Sin pwsh (contenedores Linux) estos casos salen SKIP, no FAIL: en Windows el recuento de SKIP
 # debe bajar (#122, CA-04).
 requires_pwsh = pytest.mark.skipif(shutil.which("pwsh") is None, reason="necesita pwsh")
-_HOSTS = {"AAGY_HOSTS_SANDBOX": "host-sandbox", "AAGY_HOSTS_LIVE": "host-live"}
+_HOSTS = {"AECB_HOSTS_SANDBOX": "host-sandbox", "AECB_HOSTS_LIVE": "host-live"}
 
 
 def _env(with_hosts: bool = True) -> dict:
-    env = {k: v for k, v in os.environ.items() if not k.startswith("AAGY_HOSTS")}
-    env.pop("AAGY_ENV_DIR", None)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("AECB_HOSTS")}
+    env.pop("AECB_ENV_DIR", None)
     if with_hosts:
         env.update(_HOSTS)
     return env

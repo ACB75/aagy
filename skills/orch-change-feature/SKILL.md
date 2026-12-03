@@ -2,7 +2,7 @@
 name: orch-change-feature
 description: "Orchestrate altering an existing, working feature to new desired behavior — update. Use when behavior is not broken but should be different."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # orch-change-feature
@@ -49,4 +49,4 @@ orch-change-feature: make nws-poller alert at 2 warnings instead of 3
 
 ## Paridad
 
-Claude Code: el mismo skill `orch-change-feature` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `orch-change-feature` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

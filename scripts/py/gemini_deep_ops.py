@@ -106,7 +106,7 @@ def analyze_log(
     report = _heuristic_log_analysis(content)
     if mock:
         return report
-    # Presupuesto 0 $: el resumen lo hace el modelo local (aagy-local) si está disponible; la API de Gemini no se usa.
+    # Presupuesto 0 $: el resumen lo hace el modelo local (aecb-local) si está disponible; la API de Gemini no se usa.
     local = _local_summary(log_path)
     if not local:
         return report

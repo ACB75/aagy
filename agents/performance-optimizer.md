@@ -464,4 +464,4 @@ const fastCode = ...;
 
 ## Paridad
 
-Claude Code: el mismo subagente `performance-optimizer` en el paquete `aagy-ecc-shared`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo subagente `performance-optimizer` en el paquete `aecb-claude-shared`, espejado desde la raíz por `sync_harness.py`.

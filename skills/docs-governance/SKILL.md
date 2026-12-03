@@ -5,7 +5,7 @@ description: "Audit doc spine, .governance/docs-map.json mappings, ADRs, and lin
 
 # Documentation Governance Router
 
-Use this optional router to select the smallest existing AAGY capability for a
+Use this optional router to select the smallest existing AECB capability for a
 documentation-governance request. The router does not create a parallel project
 management system and does not make documentation authoritative over code,
 tests, Issues, or maintainer decisions.
@@ -101,4 +101,4 @@ request, invoke that specialized skill without routing through this one.
 
 ## Paridad
 
-Claude Code: el mismo skill `docs-governance` en el núcleo de `aagy-ecc`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `docs-governance` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generador automatizado de Post-Mortem 5W para ramas fix/* en AAGY (generate_postmortem.py).
+Generador automatizado de Post-Mortem 5W para ramas fix/* en AECB (generate_postmortem.py).
 Extrae metadatos de Git, instancia TEMPLATE_POSTMORTEM.md y guarda en doc/post-mortem/.
 Cumple con SonarQube Quality Gate A (S3776 <= 15, S1192 sin duplicados).
 """
@@ -24,7 +24,7 @@ from docs_map import resolve_doc_path  # noqa: E402
 
 DEFAULT_TEMPLATE = Path("doc/post-mortem/TEMPLATE_POSTMORTEM.md")
 DEFAULT_OUTPUT_DIR = Path("doc/post-mortem")
-ENV_AUTHOR_ROLE = "AAGY_AUTHOR_ROLE"
+ENV_AUTHOR_ROLE = "AECB_AUTHOR_ROLE"
 DEFAULT_AUTHOR_ROLE = "mantenedor"
 
 

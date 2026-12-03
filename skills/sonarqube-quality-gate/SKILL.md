@@ -2,7 +2,7 @@
 name: sonarqube-quality-gate
 description: "Enforce SonarQube Rating A (S3776, S1192, S107, S112) via sonar-audit."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # SonarQube Quality Gate & Clean as You Code
@@ -61,20 +61,20 @@ Sigue las secciones de abajo en orden: When to Use, Quality Gate Thresholds (`A`
 ### 1. Run Multi-Language Static Audit (Windows 11 `pwsh`)
 
 ```powershell
-pwsh -NoProfile -File <PLUGIN>/scripts/ps1/aagy.ps1 sonar-audit
+pwsh -NoProfile -File <PLUGIN>/scripts/ps1/aecb.ps1 sonar-audit
 ```
 
 ### 2. Run Multi-Language Static Audit (Debian 12 / WSL2 `bash`)
 
 ```bash
-<PLUGIN>/scripts/sh/aagy.sh sonar-audit
+<PLUGIN>/scripts/sh/aecb.sh sonar-audit
 ```
 
 ### 3. Fix & Re-Verify
 
 - Refactor every reported `[CRITICAL]`, `[MAJOR]`, and `[MINOR]` finding at the exact `file:line`.
-- Re-run `aagy sonar-audit` and the project's unit test suite to confirm `0` issues and `100%` test pass rate.
+- Re-run `aecb sonar-audit` and the project's unit test suite to confirm `0` issues and `100%` test pass rate.
 
 ## Paridad
 
-Claude Code: el mismo skill `sonarqube-quality-gate` en el núcleo de `aagy-ecc`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `sonarqube-quality-gate` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.

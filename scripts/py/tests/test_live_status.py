@@ -40,29 +40,30 @@ def _write(path: Path, text: str) -> None:
 
 @pytest.fixture()
 def sample_repo(tmp_path: Path) -> Path:
-    root = tmp_path / "aagy"
-    _write(root / "plugin.json", json.dumps({"name": "aagy", "version": "5.2.0"}))
+    root = tmp_path / "aecb"
+    _write(root / "harnesses.json", (Path(__file__).resolve().parents[3] / "harnesses.json").read_text(encoding="utf-8"))
+    _write(root / "aecb-agy" / "plugin.json", json.dumps({"name": "aecb-agy", "version": "5.2.0"}))
     _write(root / "rules" / "AGENTS.md", "# Rules\n\n- Regla base\n")
-    _write(root / "hooks.json", json.dumps({"g": {"SessionStart": [], "Stop": []}}))
-    for name in ("tdd-workflow", "aagy-doctor"):
+    _write(root / "aecb-agy" / "hooks.json", json.dumps({"g": {"SessionStart": [], "Stop": []}}))
+    for name in ("tdd-workflow", "aecb-doctor"):
         _write(root / "skills" / name / "SKILL.md", SKILL_TMPL.format(name=name))
     _write(root / "agents" / "planner.md", AGENT_TMPL.format(name="planner"))
 
-    ecc = root / "aagy-ecc"
-    _write(ecc / ".claude-plugin" / "plugin.json", json.dumps({"name": "aagy-ecc", "version": "5.2.0"}))
+    ecc = root / "aecb-claude"
+    _write(ecc / ".claude-plugin" / "plugin.json", json.dumps({"name": "aecb-claude", "version": "5.2.0"}))
     _write(ecc / "hooks" / "hooks.json", json.dumps({"hooks": {"SessionStart": [], "Stop": []}}))
     _write(ecc / "skills" / "tdd-workflow" / "SKILL.md", SKILL_TMPL.format(name="tdd-workflow"))
     _write(ecc / "agents" / "planner.md", AGENT_TMPL.format(name="planner"))
-    _write(ecc / "commands" / "aagy-ui.md", "---\ndescription: UI\n---\n")
-    _write(ecc / "packs" / "go" / ".claude-plugin" / "plugin.json", json.dumps({"name": "aagy-ecc-go"}))
+    _write(ecc / "commands" / "aecb-ui.md", "---\ndescription: UI\n---\n")
+    _write(ecc / "packs" / "go" / ".claude-plugin" / "plugin.json", json.dumps({"name": "aecb-claude-go"}))
 
     _write(root / ".governance" / "docs-map.json", json.dumps({"schema_version": 2}))
-    _write(root / ".governance" / "aagy.json", json.dumps({"consumer_refs": ["secret-client", "C:\\Workspace"]}))
+    _write(root / ".governance" / "aecb.json", json.dumps({"consumer_refs": ["secret-client", "C:\\Workspace"]}))
     _write(root / "doc" / "STATUS.md", STATUS_INITIAL)
     _write(root / "doc" / "LOG.md", "# Log\n")
     _write(root / "doc" / "06-backlog" / "TODO.md", "# Backlog\n\n## 1. Backlog Activo\n\n- [ ] **Tarea demo**\n")
-    _write(root / "doc" / "02-adr" / "ADR_aagy_0001_two_tier_global_plugin_and_project_scaffolding.md", "# ADR-0001\n")
-    _write(root / "doc" / "02-adr" / "ADR_aagy_0004_stack_profiles_declared_by_consumer_repo.md", "# ADR-0004\n")
+    _write(root / "doc" / "02-adr" / "ADR_aecb_0001_two_tier_global_plugin_and_project_scaffolding.md", "# ADR-0001\n")
+    _write(root / "doc" / "02-adr" / "ADR_aecb_0004_stack_profiles_declared_by_consumer_repo.md", "# ADR-0004\n")
     _write(root / "doc" / "04-operations" / "runbooks" / "MANUAL_session_token_telemetry.md", "# Manual\n")
     _write(root / "doc" / "04-operations" / "runbooks" / "MANUAL_ui.md", "# UI\n")
     return root
@@ -78,7 +79,7 @@ def sample_home(tmp_path: Path) -> Path:
     _write(agy2, json.dumps({"step_index": 0, "content": "y" * 190000}) + "\n")
 
     # Claude Code sessions (incluye carpeta con consumer_ref para validar sanitización)
-    c1 = home / ".claude" / "projects" / "C--Workspace-projects-aagy" / "claude-sess-1.jsonl"
+    c1 = home / ".claude" / "projects" / "C--Workspace-projects-aecb" / "claude-sess-1.jsonl"
     _write(
         c1,
         json.dumps(
@@ -137,7 +138,7 @@ def test_collect_snapshot_catalog_and_telemetry(sample_repo: Path, sample_home: 
     assert snap.claude.total_context_tokens == 2500
     assert snap.claude.total_output_tokens == 300
     workspaces = {s.workspace for s in snap.claude.recent}
-    assert "aagy" in workspaces
+    assert "aecb" in workspaces
     assert "external" in workspaces
     assert all("secret-client" not in s.workspace.lower() for s in snap.claude.recent)
 
@@ -236,7 +237,7 @@ def test_hook_mode_respects_agent_worktree_and_keeps_git_clean(sample_repo: Path
     assert git(wt_agy, "status", "--porcelain") == ""
 
 
-def test_hook_mode_noop_outside_aagy_and_fail_open_on_bad_stdin(tmp_path: Path) -> None:
+def test_hook_mode_noop_outside_aecb_and_fail_open_on_bad_stdin(tmp_path: Path) -> None:
     other = tmp_path / "other"
     other.mkdir()
     assert ls.run_hook(payload={"cwd": str(other)}, agent="agy", event="session_start", home=tmp_path) == 0
@@ -260,11 +261,11 @@ def test_cli_json_and_real_repo_parity(sample_repo: Path, sample_home: Path, cap
     assert data["catalog"]["agy_skills"] == 2
     assert data["antigravity"]["total_sessions"] == 2
 
-    # Paridad real en /aagy
-    import sync_aagy_ecc
+    # Paridad real en /aecb
+    import sync_harness
     import audit_plugin_parity as parity
 
-    assert "live_status.py" in sync_aagy_ecc.MIRRORED_PY_MODULES
+    assert "live_status.py" in sync_harness.MIRRORED_PY_MODULES
     agy_hooks, ecc_hooks = parity.hook_coverage(_REPO_ROOT)
     assert "live_status.py" in agy_hooks.get("SessionStart", set())
     assert "live_status.py" in agy_hooks.get("Stop", set())

@@ -27,10 +27,10 @@ SYNC_SH = (
 
 
 @pytest.fixture()
-def aagy(tmp_path: Path) -> Path:
-    root = tmp_path / "aagy"
+def aecb(tmp_path: Path) -> Path:
+    root = tmp_path / "aecb"
     (root / "scripts" / "sh").mkdir(parents=True)
-    (root / "scripts" / "sh" / "aagy-sync.sh").write_text(SYNC_SH, encoding="utf-8")
+    (root / "scripts" / "sh" / "aecb-sync.sh").write_text(SYNC_SH, encoding="utf-8")
     for skill in ("base", "golang", "py-patterns"):
         (root / "skills" / skill).mkdir(parents=True)
         (root / "skills" / skill / "SKILL.md").write_text(f"# {skill}\n", encoding="utf-8")
@@ -43,13 +43,13 @@ def aagy(tmp_path: Path) -> Path:
 def _repo(tmp_path: Path, profiles: object) -> Path:
     repo = tmp_path / "consumer"
     (repo / ".governance").mkdir(parents=True)
-    (repo / ".governance" / "aagy-profiles.json").write_text(json.dumps({"profiles": profiles}), encoding="utf-8")
+    (repo / ".governance" / "aecb-profiles.json").write_text(json.dumps({"profiles": profiles}), encoding="utf-8")
     return repo
 
 
-def test_install_excludes_global_profile_and_writes_lock_and_gitignore(tmp_path: Path, aagy: Path) -> None:
+def test_install_excludes_global_profile_and_writes_lock_and_gitignore(tmp_path: Path, aecb: Path) -> None:
     repo = _repo(tmp_path, ["go", "python"])
-    selection, warnings = rp.install(repo, aagy)
+    selection, warnings = rp.install(repo, aecb)
     assert warnings == []
     assert selection.skills == ("golang", "py-patterns")
     assert selection.agents == ("go-reviewer.md", "py-reviewer.md")
@@ -61,14 +61,14 @@ def test_install_excludes_global_profile_and_writes_lock_and_gitignore(tmp_path:
     assert "/skills/golang/" in ignore and "/agents/py-reviewer.md" in ignore
 
 
-def test_reinstall_prunes_removed_profile_and_keeps_own_items(tmp_path: Path, aagy: Path) -> None:
+def test_reinstall_prunes_removed_profile_and_keeps_own_items(tmp_path: Path, aecb: Path) -> None:
     repo = _repo(tmp_path, ["go", "python"])
     own = repo / ".agents" / "skills" / "golang-own"
     own.mkdir(parents=True)
     (repo / ".agents" / ".gitignore").write_text("own-entry\n", encoding="utf-8")
-    rp.install(repo, aagy)
-    (repo / ".governance" / "aagy-profiles.json").write_text(json.dumps({"profiles": ["go"]}), encoding="utf-8")
-    selection, _ = rp.install(repo, aagy)
+    rp.install(repo, aecb)
+    (repo / ".governance" / "aecb-profiles.json").write_text(json.dumps({"profiles": ["go"]}), encoding="utf-8")
+    selection, _ = rp.install(repo, aecb)
     assert selection.skills == ("golang",)
     assert not (repo / ".agents" / "skills" / "py-patterns").exists()
     assert own.is_dir()
@@ -77,32 +77,32 @@ def test_reinstall_prunes_removed_profile_and_keeps_own_items(tmp_path: Path, aa
     assert ignore.count(rp.BLOCK_BEGIN) == 1 and "py-patterns" not in ignore
 
 
-def test_unmanaged_item_with_same_name_is_not_overwritten(tmp_path: Path, aagy: Path) -> None:
+def test_unmanaged_item_with_same_name_is_not_overwritten(tmp_path: Path, aecb: Path) -> None:
     repo = _repo(tmp_path, ["go"])
     own = repo / ".agents" / "skills" / "golang"
     own.mkdir(parents=True)
     (own / "SKILL.md").write_text("propia\n", encoding="utf-8")
-    selection, warnings = rp.install(repo, aagy)
+    selection, warnings = rp.install(repo, aecb)
     assert "golang" not in selection.skills
     assert warnings and (own / "SKILL.md").read_text(encoding="utf-8") == "propia\n"
 
 
 @pytest.mark.parametrize("profiles", [["generic"], ["all"], ["unknown"], "go", [1]])
-def test_invalid_declarations_are_rejected(tmp_path: Path, aagy: Path, profiles: object) -> None:
+def test_invalid_declarations_are_rejected(tmp_path: Path, aecb: Path, profiles: object) -> None:
     repo = _repo(tmp_path, profiles)
     with pytest.raises(ValueError):
-        rp.install(repo, aagy)
+        rp.install(repo, aecb)
 
 
-def test_missing_manifest_fails_with_exit_code(tmp_path: Path, aagy: Path) -> None:
-    assert rp.main(["install", "--repo", str(tmp_path), "--aagy-root", str(aagy)]) == 1
+def test_missing_manifest_fails_with_exit_code(tmp_path: Path, aecb: Path) -> None:
+    assert rp.main(["install", "--repo", str(tmp_path), "--aecb-root", str(aecb)]) == 1
 
 
 STACK_CASES = {"status", "generic", "network-infra", "java-spring", "angular", "go", "python", "all", "infra", "*"}
 
 
 def test_real_profiles_are_stack_named_and_agnostic() -> None:
-    text = (_REPO_ROOT / "scripts" / "sh" / "aagy-sync.sh").read_text(encoding="utf-8")
+    text = (_REPO_ROOT / "scripts" / "sh" / "aecb-sync.sh").read_text(encoding="utf-8")
     for profile in ("network-infra", "java-spring", "angular", "go", "python"):
         assert rp.expected_catalog(_REPO_ROOT, profile) is not None, profile
     cases = re.findall(r"^  ([a-z|-]+)\)$", text, re.MULTILINE)

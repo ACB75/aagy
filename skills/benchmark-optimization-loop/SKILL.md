@@ -3,7 +3,7 @@ name: benchmark-optimization-loop
 description: "Hypothesis-driven benchmark loop to measure baseline, test one variant, verify correctness, and keep fastest."
 license: MIT
 metadata:
-  origin: AAGY
+  origin: AECB
 tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 
@@ -89,4 +89,4 @@ A variant cannot become the new default until:
 
 ## Paridad
 
-Claude Code: el mismo skill `benchmark-optimization-loop` en el paquete `aagy-ecc-shared`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `benchmark-optimization-loop` en el paquete `aecb-claude-shared`, espejado desde la raíz por `sync_harness.py`.

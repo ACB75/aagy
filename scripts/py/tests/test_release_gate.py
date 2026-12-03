@@ -75,7 +75,7 @@ def test_release_gate_reads_policy_hash_and_matrix(tmp_path: Path) -> None:
     assert sg.release_gate(root, {}, head_of=lambda _r: HEAD).decision == sg.DECISION_BLOCK  # sin matriz
     (root / ".governance").mkdir()
     policy = b'{"schema_version": 1}'
-    (root / ".governance" / "aagy-security.json").write_bytes(policy)
+    (root / ".governance" / "aecb-security.json").write_bytes(policy)
     matrix = root / "doc" / "00-governance" / "security" / "VERIFICATION_MATRIX.md"
     matrix.parent.mkdir(parents=True)
     matrix.write_text(_matrix(policy=hashlib.sha256(policy).hexdigest(), rows=OK_ROW), encoding="utf-8")

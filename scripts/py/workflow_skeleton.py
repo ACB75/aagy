@@ -6,7 +6,7 @@ Secciones comunes, en este orden y antes de cualquier otra (RF-05):
 ``Cuándo usarlo``, ``Uso``, ``Qué hacer``, ``Reglas`` y ``Paridad``. La sección
 ``Paridad`` nombra el equivalente en el otro plugin o declara la asimetría (RF-06).
 
-- Workflows propios de aagy (``OWN_WORKFLOWS``): esqueleto exacto, en español y en orden.
+- Workflows propios de aecb (``OWN_WORKFLOWS``): esqueleto exacto, en español y en orden.
 - Heredados de ECC: las cinco secciones también son obligatorias (FAIL desde #97), pero
   se aceptan sus nombres en inglés y sus equivalentes (P-01) en cualquier orden.
 
@@ -14,7 +14,7 @@ Uso::
 
     python workflow_skeleton.py [--repo <raíz>] [--json]
 
-Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -47,11 +47,11 @@ ALIASES: Dict[str, Tuple[str, ...]] = {
 
 OWN_ALIASES: Dict[str, Tuple[str, ...]] = {SECTION_WHEN: ("Cuándo usarla",)}
 
-# Workflows propios de aagy: deben cumplir el esqueleto exacto (en español y en orden).
+# Workflows propios de aecb: deben cumplir el esqueleto exacto (en español y en orden).
 OWN_WORKFLOWS = frozenset({
-    "skills/aagy-doctor", "skills/aagy-local", "skills/agent-worktrees", "skills/shared-backlog",
+    "aecb-agy/skills/aecb-doctor", "aecb-agy/skills/aecb-local", "skills/agent-worktrees", "skills/shared-backlog",
     "skills/engineering-lifecycle", "skills/todo-lifecycle", "skills/gemini-deep-ops",
-    "commands/aagy-ecc-doctor", "commands/aagy-local", "commands/aagy-todo", "commands/aagy-worktree",
+    "commands/aecb-claude-doctor", "commands/aecb-local", "commands/aecb-todo", "commands/aecb-worktree",
     "commands/epic-claim", "commands/epic-close", "commands/epic-decompose", "commands/epic-sync",
     "agents/lifecycle-coordinator", "agents/todo-archiver",
 })
@@ -105,12 +105,14 @@ def check_text(text: str, own: bool) -> List[str]:
 
 
 def workflow_files(repo_root: Path) -> Iterator[Tuple[str, Path]]:
-    """(clave, ruta) de las skills, agentes y comandos fuente (no los espejos de aagy-ecc)."""
+    """(clave, ruta) de las skills, agentes y comandos fuente (no los espejos de aecb-claude)."""
     for path in sorted((repo_root / "skills").glob("*/SKILL.md")):
         yield f"skills/{path.parent.name}", path
+    for path in sorted((repo_root / "aecb-agy" / "skills").glob("*/SKILL.md")):
+        yield f"aecb-agy/skills/{path.parent.name}", path
     for path in sorted((repo_root / "agents").glob("*.md")):
         yield f"agents/{path.stem}", path
-    for path in sorted((repo_root / "aagy-ecc" / "commands").glob("*.md")):
+    for path in sorted((repo_root / "aecb-claude" / "commands").glob("*.md")):
         yield f"commands/{path.stem}", path
 
 

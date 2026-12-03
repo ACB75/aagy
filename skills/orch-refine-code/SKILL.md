@@ -2,7 +2,7 @@
 name: orch-refine-code
 description: "Orchestrate a behavior-preserving refactor — confirm tests are green, r. Use when the structure should improve but behavior must not change."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # orch-refine-code
@@ -50,4 +50,4 @@ orch-refine-code: extract the NWS HTTP client out of poller.py
 
 ## Paridad
 
-Claude Code: el mismo skill `orch-refine-code` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `orch-refine-code` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

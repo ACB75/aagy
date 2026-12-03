@@ -2,7 +2,7 @@
 name: springboot-tdd
 description: "Spring Boot TDD with JUnit 5, AssertJ, Mockito, MockMvc, and Testcontainers (80%+ JaCoCo coverage)."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Spring Boot TDD Workflow
@@ -171,4 +171,4 @@ class MarketBuilder {
 
 ## Paridad
 
-Claude Code: el mismo skill `springboot-tdd` en el paquete `aagy-ecc-java-spring`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `springboot-tdd` en el paquete `aecb-claude-java-spring`, espejado desde la raíz por `sync_harness.py`.

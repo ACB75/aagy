@@ -1,9 +1,9 @@
-# aagy-template: ci-quality-gate (opcional; se activa con "python scripts/py/ci_local.py actions on")
+# aecb-template: ci-quality-gate (opcional; se activa con "python scripts/py/ci_local.py actions on")
 # Solo llama a scripts/py/ci_local.py, la misma CI que el hook pre-push. No añadas pasos aquí:
 # añádelos a ci_local.py (audit_plugin_parity.py falla si este fichero ejecuta otra cosa).
 # En un repo privado, GitHub Actions gasta minutos de pago.
 # Actions fijadas por SHA completo y herramientas con versión (supply_chain_audit.py).
-name: CI Quality Gate (aagy ci_local)
+name: CI Quality Gate (aecb ci_local)
 
 on:
   pull_request:

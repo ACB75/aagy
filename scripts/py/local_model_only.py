@@ -6,8 +6,8 @@ Modo solo local (local_model_only.py): sesiones sin modelo en la nube.
   (``ANTHROPIC_BASE_URL=<url de Ollama>``, ``ANTHROPIC_AUTH_TOKEN=ollama``,
   ``ANTHROPIC_API_KEY=""``) con ``claude --model <local_model.only>``. Las
   variables solo valen para ese proceso: una sesión normal de ``claude`` nunca
-  hereda el modo (REQ P-03). ``AAGY_LOCAL_MODEL=only`` hace que el SessionStart
-  de aagy-ecc lo anuncie e inyecte las reglas reducidas.
+  hereda el modo (REQ P-03). ``AECB_LOCAL_MODEL=only`` hace que el SessionStart
+  de aecb-claude lo anuncie e inyecte las reglas reducidas.
 - ``agy``: agente del SDK de Antigravity (``pip install google-antigravity``) con
   ``LocalOpenAIAgentConfig`` contra ``<url de Ollama>/v1``. El SDK es una
   dependencia blanda: si no está, se dice cómo instalarlo y no pasa nada más.
@@ -17,7 +17,7 @@ Uso::
     python local_model.py only --harness claude [-- <argumentos de claude>]
     python local_model.py only --harness agy
 
-Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ HARNESS_AGY = "agy"
 MIN_ONLY_CTX = 32768
 RECOMMENDED_ONLY_CTX = 65536
 SDK_PACKAGE = "google-antigravity"
-ONLY_BANNER = "[aagy-local] MODO SOLO LOCAL: no hay modelo en la nube en esta sesión."
+ONLY_BANNER = "[aecb-local] MODO SOLO LOCAL: no hay modelo en la nube en esta sesión."
 REDUCED_RULES = (
     "Reglas mínimas (modo solo local): ramas <tipo>/<proyecto>/<nombre>; nunca escribas secretos; "
     "tests antes de dar algo por hecho; no hagas merge ni push sin que el usuario lo pida; "
@@ -92,11 +92,11 @@ def run_claude(settings: lm.Settings, extra: Sequence[str], environ: Optional[Ma
     env_in = dict(os.environ if environ is None else environ)
     problem = _preflight(settings)
     if problem:
-        print(f"[aagy-local] {problem}", file=sys.stderr)
+        print(f"[aecb-local] {problem}", file=sys.stderr)
         return 1
     claude = shutil.which("claude")
     if not claude:
-        print("[aagy-local] No encuentro el ejecutable claude en el PATH.", file=sys.stderr)
+        print("[aecb-local] No encuentro el ejecutable claude en el PATH.", file=sys.stderr)
         return 1
     print(ONLY_BANNER)
     warning = context_warning(env_in)
@@ -134,11 +134,11 @@ def run_agy(settings: lm.Settings) -> int:
     try:
         import google.antigravity as sdk  # noqa: PLC0415 - dependencia blanda
     except ImportError:
-        print(f"[aagy-local] El modo solo local de Antigravity necesita el SDK: pip install {SDK_PACKAGE}", file=sys.stderr)
+        print(f"[aecb-local] El modo solo local de Antigravity necesita el SDK: pip install {SDK_PACKAGE}", file=sys.stderr)
         return 1
     problem = _preflight(settings)
     if problem:
-        print(f"[aagy-local] {problem}", file=sys.stderr)
+        print(f"[aecb-local] {problem}", file=sys.stderr)
         return 1
     import asyncio  # noqa: PLC0415
 

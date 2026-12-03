@@ -46,7 +46,7 @@ main (trunk / LOCAL - always deployable)
   - `LOCAL` (development): continuous from trunk `main`.
   - `SANDBOX` (QA): annotated tag `vX.Y.Z-sandbox` or `vX.Y.Z-rc.N`.
   - `LIVE` (production): immutable semantic tag `vX.Y.Z` validated in Sandbox.
-  - The Sandbox and Live hosts come from the environment layer of `aagy_config` (`hosts.sandbox`, `hosts.live`); the plugin has no defaults.
+  - The Sandbox and Live hosts come from the environment layer of `aecb_config` (`hosts.sandbox`, `hosts.live`); the plugin has no defaults.
 - **Automation**: `<PLUGIN>/scripts/ps1/git-flow-helper.ps1` and `git-flow-helper.sh`.
 
 ### GitHub Flow (Simple)
@@ -396,7 +396,7 @@ fix/api/456-null-pointer-exception
 # Other tasks
 refactor/api/extract-auth-service
 infra/cluster/traefik-v3
-docs/aagy/adr-0012
+docs/aecb/adr-0012
 
 # Releases and environments use tags, not branches: vX.Y.Z-sandbox, vX.Y.Z
 ```
@@ -749,4 +749,4 @@ git add node_modules/
 
 ## Paridad
 
-Claude Code: el mismo skill `git-workflow` en el núcleo de `aagy-ecc`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `git-workflow` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.

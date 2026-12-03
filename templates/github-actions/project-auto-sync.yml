@@ -1,4 +1,4 @@
-# aagy-template: project-auto-sync (opcional; en repos privados gasta minutos).
+# aecb-template: project-auto-sync (opcional; en repos privados gasta minutos).
 # En local ($0): python scripts/py/gh_projects_sync.py --all (y automático en complete_task_pr.py).
 name: GitHub Projects v2 & PR Auto-Sync
 
@@ -48,7 +48,7 @@ jobs:
           if [[ "$LOWER_TITLE" =~ -\[[^\]]*(docs|doc)[^\]]*\]: ]]; then
             LABELS+=("area:docs")
           fi
-          if [[ "$LOWER_TITLE" =~ -\[[^\]]*(aagy|aagy-ecc|scripts|github)[^\]]*\]: ]]; then
+          if [[ "$LOWER_TITLE" =~ -\[[^\]]*(aecb|aecb-claude|scripts|github)[^\]]*\]: ]]; then
             LABELS+=("harness:both")
           fi
 

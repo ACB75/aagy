@@ -2,7 +2,7 @@
 name: postgres-patterns
 description: "PostgreSQL 16/18 schema design, JSONB indexing, query optimization, and connection pooling. Parameterize all SQL."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # PostgreSQL Patterns
@@ -165,4 +165,4 @@ SELECT pg_reload_conf();
 
 ## Paridad
 
-Claude Code: el mismo skill `postgres-patterns` en el paquete `aagy-ecc-shared`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `postgres-patterns` en el paquete `aecb-claude-shared`, espejado desde la raíz por `sync_harness.py`.

@@ -100,7 +100,7 @@ ALWAYS write tests first, then implement code to make tests pass.
 
 Do not assume `npm test`. The commands in the steps and examples below use `<test>`, `<test-watch>`, and `<coverage>` as placeholders for the project's actual runner. Resolve them once before starting:
 
-1. **Run the package-manager detector** (ships with AAGY):
+1. **Run the package-manager detector** (ships with AECB):
 
    ```bash
    node scripts/setup-package-manager.js --detect
@@ -623,4 +623,4 @@ test('updates user', () => {
 
 ## Paridad
 
-Claude Code: el mismo skill `tdd-workflow` en el núcleo de `aagy-ecc`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `tdd-workflow` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.

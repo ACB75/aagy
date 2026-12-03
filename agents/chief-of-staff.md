@@ -173,4 +173,4 @@ claude /schedule-reply "Reply to Sarah about the board meeting"
 
 ## Paridad
 
-Claude Code: el mismo subagente `chief-of-staff` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo subagente `chief-of-staff` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

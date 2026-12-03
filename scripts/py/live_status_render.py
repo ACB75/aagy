@@ -3,10 +3,10 @@
 Modelos inmutables, sanitización y renderizado Markdown para live_status.py.
 
 Mantiene las estructuras de telemetría de sesiones (Antigravity / Claude Code),
-catálogo vivo (aagy <-> aagy-ecc) y trazabilidad arquitectónica Two-Tier
+catálogo vivo (aecb-agy <-> aecb-claude) y trazabilidad arquitectónica Two-Tier
 (ADR-0001 -> ADR-0004) separadas del I/O y dentro del umbral SonarQube A.
 
-Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -17,16 +17,16 @@ import re
 from typing import Any, Dict, Iterable, Sequence, Tuple
 
 ORIGIN_DATE = "2026-10-24"
-ORIGIN_LINEAGE = "`affaan-m/ecc` → `ecc-agy` → `aagy`"
+ORIGIN_LINEAGE = "`affaan-m/ecc` → `ecc-agy` → `aecb`"
 
-MARKER_CATALOG_START = "<!-- aagy-live-catalog:start -->"
-MARKER_CATALOG_END = "<!-- aagy-live-catalog:end -->"
-MARKER_TELEMETRY_START = "<!-- aagy-live-telemetry:start -->"
-MARKER_TELEMETRY_END = "<!-- aagy-live-telemetry:end -->"
-MARKER_TRACE_START = "<!-- aagy-live-traceability:start -->"
-MARKER_TRACE_END = "<!-- aagy-live-traceability:end -->"
+MARKER_CATALOG_START = "<!-- aecb-live-catalog:start -->"
+MARKER_CATALOG_END = "<!-- aecb-live-catalog:end -->"
+MARKER_TELEMETRY_START = "<!-- aecb-live-telemetry:start -->"
+MARKER_TELEMETRY_END = "<!-- aecb-live-telemetry:end -->"
+MARKER_TRACE_START = "<!-- aecb-live-traceability:start -->"
+MARKER_TRACE_END = "<!-- aecb-live-traceability:end -->"
 
-WORKSPACE_AAGY = "aagy"
+WORKSPACE_AECB = "aecb"
 WORKSPACE_EXTERNAL = "external"
 REDACTED_TOKEN = "[redacted]"
 STATUS_COMPACT = "COMPACT"
@@ -123,8 +123,8 @@ def sanitize_workspace_label(folder_name: str, forbidden_terms: Sequence[str]) -
         clean = _norm(term).strip()
         if clean and clean in lowered:
             return WORKSPACE_EXTERNAL
-    if lowered.endswith(("-projects-aagy", "-aagy", "-aagy-ecc")) or lowered == WORKSPACE_AAGY:
-        return WORKSPACE_AAGY
+    if lowered.endswith(("-projects-aecb", "-aecb-agy", "-aecb-claude")) or lowered == WORKSPACE_AECB:
+        return WORKSPACE_AECB
     return WORKSPACE_EXTERNAL
 
 
@@ -142,20 +142,20 @@ def sanitize_text(text: str, forbidden_terms: Iterable[str]) -> str:
 
 
 def render_catalog_block(snap: LiveSnapshot) -> str:
-    """Bloque vivo del catálogo aagy <-> aagy-ecc calculado desde disco."""
+    """Bloque vivo del catálogo aecb-agy <-> aecb-claude calculado desde disco."""
     cat = snap.catalog
     packs_label = ", ".join(f"`{p}`" for p in cat.ecc_packs) if cat.ecc_packs else NONE_LABEL
     agy_hooks = ", ".join(f"`{e}`" for e in cat.agy_hook_events) or NONE_LABEL
     ecc_hooks = ", ".join(f"`{e}`" for e in cat.ecc_hook_events) or NONE_LABEL
     lines = [
         MARKER_CATALOG_START,
-        f"> Última sincronización de catálogo: `{snap.generated_at}` | `aagy` `{snap.version}` ↔ `aagy-ecc` `{snap.ecc_version}`",
+        f"> Última sincronización de catálogo: `{snap.generated_at}` | `aecb` `{snap.version}` ↔ `aecb-claude` `{snap.ecc_version}`",
         "",
-        "| Pieza | `aagy` (Antigravity) | `aagy-ecc` (Claude Code) |",
+        "| Pieza | `aecb` (Antigravity) | `aecb-claude` (Claude Code) |",
         "| :--- | :--- | :--- |",
         f"| Skills | {cat.agy_skills} en `skills/` | {cat.ecc_skills} en núcleo (`generic`); packs opcionales: {packs_label} |",
         f"| Subagentes | {cat.agy_agents} en `agents/` | {cat.ecc_agents} en núcleo (`generic`); resto distribuido en `packs/` |",
-        "| Comandos slash | Equivalentes por skill (sin `commands/`) | " + f"{cat.ecc_commands} en `aagy-ecc/commands/` |",
+        "| Comandos slash | Equivalentes por skill (sin `commands/`) | " + f"{cat.ecc_commands} en `aecb-claude/commands/` |",
         f"| Reglas Tier 1 | `rules/AGENTS.md` ({cat.rules_bytes:,} bytes, ~{cat.rules_tokens:,} tokens) | Inyección condensada en `SessionStart` (≤ 2 KB) |",
         f"| Hooks activos | {agy_hooks} | {ecc_hooks} |",
         MARKER_CATALOG_END,
@@ -171,13 +171,13 @@ def render_traceability_block() -> str:
         "",
         "| Hito / ADR | Fecha | Evolución arquitectónica desde Two-Tier |",
         "| :--- | :---: | :--- |",
-        "| [**ADR-0001**](02-adr/ADR_aagy_0001_two_tier_global_plugin_and_project_scaffolding.md) | 2026-10-24 | **Two-Tier original**: Nivel 1 plugin global (`rules/AGENTS.md` + core) y Nivel 2 scaffolding `.agents/` por proyecto. |",
-        "| [**ADR-0002**](02-adr/ADR_aagy_0002_multi_harness_architecture_and_agent_runtime_design.md) | 2026-11-01 | **Multi-Harness**: distribución simétrica `aagy` (Antigravity) ↔ `aagy-ecc` (Claude Code) con espejo único. |",
-        "| [**ADR-0003**](02-adr/ADR_aagy_0003_doc_structure_v2_and_manual_parity.md) | 2026-11-20 | **Gobernanza `/doc` v2**: `.governance/docs-map.json`, esqueleto común y paridad manual CLI 1-a-1. |",
-        "| [**ADR-0004**](02-adr/ADR_aagy_0004_stack_profiles_declared_by_consumer_repo.md) | 2026-11-21 | **Supera Nivel 2 de ADR-0001**: perfiles de stack declarados por el repo consumidor; plugin 100 % agnóstico. |",
-        "| [**ADR-0005**](02-adr/ADR_aagy_0005_shared_backlog_multi_harness.md) | 2026-11-21 | **Backlog compartido**: `TODO.md` + estado en `.git/aagy-backlog/` y relevo entre agentes. |",
-        "| [**ADR-0006**](02-adr/ADR_aagy_0006_agent_worktrees.md) | 2026-11-22 | **Worktrees fijos**: `<repo>-aagy` y `<repo>-aagy-ecc` con guarda PreToolUse y reciclado post-merge. |",
-        "| `v5.0.0`–`v5.2.0` | 2026-11-25 | Motor único de hooks, LLM local (`local_model.py`), telemetría [`session_token_monitor`](04-operations/runbooks/MANUAL_session_token_telemetry.md) y [`aagy_ui`](04-operations/runbooks/MANUAL_ui.md). |",
+        "| [**ADR-0001**](02-adr/ADR_aecb_0001_two_tier_global_plugin_and_project_scaffolding.md) | 2026-10-24 | **Two-Tier original**: Nivel 1 plugin global (`rules/AGENTS.md` + core) y Nivel 2 scaffolding `.agents/` por proyecto. |",
+        "| [**ADR-0002**](02-adr/ADR_aecb_0002_multi_harness_architecture_and_agent_runtime_design.md) | 2026-11-01 | **Multi-Harness**: distribución simétrica `aecb` (Antigravity) ↔ `aecb-claude` (Claude Code) con espejo único. |",
+        "| [**ADR-0003**](02-adr/ADR_aecb_0003_doc_structure_v2_and_manual_parity.md) | 2026-11-20 | **Gobernanza `/doc` v2**: `.governance/docs-map.json`, esqueleto común y paridad manual CLI 1-a-1. |",
+        "| [**ADR-0004**](02-adr/ADR_aecb_0004_stack_profiles_declared_by_consumer_repo.md) | 2026-11-21 | **Supera Nivel 2 de ADR-0001**: perfiles de stack declarados por el repo consumidor; plugin 100 % agnóstico. |",
+        "| [**ADR-0005**](02-adr/ADR_aecb_0005_shared_backlog_multi_harness.md) | 2026-11-21 | **Backlog compartido**: `TODO.md` + estado en `.git/aecb-backlog/` y relevo entre agentes. |",
+        "| [**ADR-0006**](02-adr/ADR_aecb_0006_agent_worktrees.md) | 2026-11-22 | **Worktrees fijos**: `<repo>-aecb-agy` y `<repo>-aecb-claude` con guarda PreToolUse y reciclado post-merge. |",
+        "| `v5.0.0`–`v5.2.0` | 2026-11-25 | Motor único de hooks, LLM local (`local_model.py`), telemetría [`session_token_monitor`](04-operations/runbooks/MANUAL_session_token_telemetry.md) y [`aecb_ui`](04-operations/runbooks/MANUAL_ui.md). |",
         MARKER_TRACE_END,
     ]
     return "\n".join(lines)
@@ -222,7 +222,7 @@ def render_telemetry_block(snap: LiveSnapshot, redact_ids: bool = False) -> str:
         MARKER_TELEMETRY_START,
         f"> Actualizado: `{snap.generated_at}` | Rama: `{snap.branch}` (`{snap.head}`) | Worktrees activos: `{'sí' if snap.worktree_active else 'no'}`",
         "",
-        "### Antigravity (`session_token_monitor` / `aagy_ui usage --harness agy`)",
+        "### Antigravity (`session_token_monitor` / `aecb_ui usage --harness agy`)",
         "",
         f"- **Sesiones en `~/.gemini/antigravity/brain/`**: `{agy.total_sessions}` ({agy.total_steps:,} pasos, ~{agy.total_estimated_tokens:,} tokens estimados).",
         f"- **Sobre umbral `/compact` (`{agy.threshold:,}` tokens)**: `{agy.over_threshold}` sesión(es).",
@@ -231,7 +231,7 @@ def render_telemetry_block(snap: LiveSnapshot, redact_ids: bool = False) -> str:
         "| :--- | :---: | :---: | :---: | :---: |",
         *_format_agy_rows(agy.recent, redact_ids),
         "",
-        "### Claude Code (`~/.claude/projects/` / `aagy_statusline`)",
+        "### Claude Code (`~/.claude/projects/` / `aecb_statusline`)",
         "",
         f"- **Sesiones detectadas**: `{claude.total_sessions}` (contexto último turno acumulado: {claude.total_context_tokens:,} tokens; salida: {claude.total_output_tokens:,}).",
         "",
@@ -248,11 +248,11 @@ def render_telemetry_block(snap: LiveSnapshot, redact_ids: bool = False) -> str:
 def render_live_telemetry_page(snap: LiveSnapshot, forbidden_terms: Sequence[str] = ()) -> str:
     """Página autónoma .agents/LIVE_TELEMETRY.md generada por los hooks SessionStart / Stop."""
     lines = [
-        "# Telemetría Viva y Memoria de Sesiones | `aagy`",
+        "# Telemetría Viva y Memoria de Sesiones | `aecb`",
         "",
-        f"> **Versión**: `{snap.version}` (`aagy-ecc` `{snap.ecc_version}`) | **Backlog activo**: {snap.backlog.open_tasks} abiertas, {snap.backlog.active_claims} reclamadas",
+        f"> **Versión**: `{snap.version}` (`aecb-claude` `{snap.ecc_version}`) | **Backlog activo**: {snap.backlog.open_tasks} abiertas, {snap.backlog.active_claims} reclamadas",
         "",
-        "## 1. Catálogo en vivo (`aagy` ↔ `aagy-ecc`)",
+        "## 1. Catálogo en vivo (`aecb` ↔ `aecb-claude`)",
         "",
         render_catalog_block(snap),
         "",
@@ -296,7 +296,7 @@ def _replace_or_insert_block(text: str, start_marker: str, end_marker: str, bloc
 
 def update_status_markdown(existing: str, snap: LiveSnapshot, forbidden_terms: Sequence[str] = ()) -> str:
     """Actualiza de forma idempotente doc/STATUS.md manteniendo sus secciones y enlaces válidos."""
-    text = existing.strip() or "# Estado de Salud y Métricas Operacionales | AAGY / `aagy` Ecosystem\n"
+    text = existing.strip() or "# Estado de Salud y Métricas Operacionales | AECB / `aecb` Ecosystem\n"
     audit_date = snap.generated_at.split("T", 1)[0]
     header_line = f"> **Versión**: `{snap.version}` (`/doc` v2) | **Fecha de Auditoría**: {audit_date}"
     if _VERSION_LINE_RE.search(text):

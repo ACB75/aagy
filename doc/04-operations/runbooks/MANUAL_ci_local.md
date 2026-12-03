@@ -31,7 +31,7 @@ python scripts/py/ci_local.py list           # pasos configurados
 ```
 
 Un paso se salta (`SKIP`) si su herramienta o su script no existen. Un repo consumidor
-puede declarar sus propios pasos en `.governance/aagy.json`:
+puede declarar sus propios pasos en `.governance/aecb.json`:
 
 ```json
 { "ci": { "steps": ["npm test", "python -m pytest -q"], "private": true } }
@@ -46,10 +46,10 @@ El paso `supply_chain` ejecuta [`supply_chain_audit.py`](../../../scripts/py/sup
 Los scripts de seguridad se buscan en el repo y, si no están, en el plugin, así que el
 gate también corre en un repo consumidor.
 
-- La política es `.governance/aagy-security.json` (plantilla en
+- La política es `.governance/aecb-security.json` (plantilla en
   `doc/00-governance/templates/security/`). Regla **solo endurecer**: el repo puede subir
   `mode` o añadir controles, nunca relajarlos. Relajar solo desde la clave `security` de
-  `env.json` o `AAGY_SECURITY_MODE`.
+  `env.json` o `AECB_SECURITY_MODE`.
 - Con `mode: enforce` y `fail_closed_on_missing: true`, una herramienta de
   `required_tools` que no esté instalada da `FAIL`, no `SKIP`.
 - Sin red o con timeout de una herramienta SCA, el paso queda `DEGRADED` (salida 75): no
@@ -69,7 +69,7 @@ gate también corre en un repo consumidor.
 ```text
 python scripts/py/ci_local.py actions status
 python scripts/py/ci_local.py actions on    # copia las plantillas a .github/workflows/
-python scripts/py/ci_local.py actions off   # quita solo las copiadas por aagy
+python scripts/py/ci_local.py actions off   # quita solo las copiadas por aecb
 ```
 
 - `audit_plugin_parity.py` falla si la plantilla de calidad ejecuta algo que no sea `ci_local.py`.
@@ -79,7 +79,7 @@ python scripts/py/ci_local.py actions off   # quita solo las copiadas por aagy
 
 - Las skills que usen una API de pago deben declarar `cost: paid` en su frontmatter
   (actualmente el catálogo no incluye skills de pago). `audit_plugin_parity.py` lo comprueba.
-- Con `AAGY_BUDGET` sin definir o `0` (`budget` en las capas de `aagy_config`), `aagy-sync`
+- Con `AECB_BUDGET` sin definir o `0` (`budget` en las capas de `aecb_config`), `aecb-sync`
   no las instala y `toggle_gemini_mcp.py --enable` se niega.
 - `gemini_deep_ops.py` no usa la API de Gemini: análisis heurístico más el resumen del
   modelo local (`local_run`) si está disponible.
@@ -96,8 +96,8 @@ El plugin no nombra a ningún proyecto, máquina ni usuario que lo use (RF-14, D
    `you`…) y los ficheros bajo `tests/` o `fixtures/`.
 2. **Términos concretos** (nombres de proyectos, hosts, rutas de tu máquina): no se
    versionan. Se declaran en `consumer_refs` de la capa de entorno
-   (`<AAGY_ENV_DIR>/aagy/env.json`); un repo consumidor puede añadir los suyos en
-   `.governance/aagy.json`, que es el único fichero excluido de la búsqueda.
+   (`<AECB_ENV_DIR>/aecb/env.json`); un repo consumidor puede añadir los suyos en
+   `.governance/aecb.json`, que es el único fichero excluido de la búsqueda.
 
 ```json
 { "consumer_refs": ["nombre-de-mi-proyecto", "mi-host"] }

@@ -2,7 +2,7 @@
 name: orch-add-feature
 description: "Orchestrate building a brand-new feature end to end — research, plan, TDD implementat. Use when adding a capability that does not exist yet."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # orch-add-feature
@@ -51,4 +51,4 @@ orch-add-feature: add OAuth2 login to nws-poller
 
 ## Paridad
 
-Claude Code: el mismo skill `orch-add-feature` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `orch-add-feature` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

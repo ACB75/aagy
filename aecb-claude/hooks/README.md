@@ -1,0 +1,43 @@
+# Hooks de aecb-claude
+
+`hooks/hooks.json` cubre en Claude Code los mismos momentos que el `hooks.json` raíz de
+`aecb`, con **un solo motor Python** para los dos plugins (`scripts/py/`, copiado por
+`sync_harness.py`). Todos son Python 3 stdlib, se ejecutan desde `${CLAUDE_PLUGIN_ROOT}`
+y nunca bloquean por error propio (fail-open). En `aecb`, el instalador sustituye
+`${AECB_PLUGIN_ROOT}` por la carpeta del plugin, así que los hooks funcionan en cualquier repo.
+
+| Momento | Evento Claude Code | Motor (`scripts/py/`) | En `aecb` (Antigravity) |
+| :--- | :--- | :--- | :--- |
+| Antes de usar una herramienta | `PreToolUse` `Bash\|PowerShell\|Read\|Write\|Edit\|MultiEdit\|Notebook*\|Grep\|EnterWorktree` | `hook_pretool.py --format claude` (un solo proceso: `hook_safety`, guarda de worktree y `local_private_guard`) | `run_command` (todas), `write_file`/`edit_file` (`--guards worktree,private`), `read_file`/`view_file`/`grep_search` (`--guards private`) |
+| Después de escribir | `PostToolUse` | `hook_post_write.py --format claude` | `write_file`, `edit_file`, `--format agy` |
+| Fin de turno | `Stop` | `self_improve.py --capture-stop`, `backlog.py checkpoint --auto` | `Stop` |
+| Inicio | `SessionStart` | `scripts/hooks/session_start_rules.py`, `agent_worktree.py recycle` | `SessionStart` con `agent_worktree.py recycle --agent agy`; las reglas las lee de forma nativa |
+| Telemetría y estado vivo | `SessionStart`, `Stop` | `live_status.py --hook --agent claude` | Mismos eventos con `live_status.py --hook --agent agy` |
+| Telemetría del modelo local | `Stop` | `local_model_telemetry.py --flush --quiet` | `Stop` |
+| Compactación | `PreCompact` | `backlog.py checkpoint --auto` | Asimetría: sin evento |
+| Fin de sesión | `SessionEnd` | `backlog.py handoff --auto` | Asimetría: sin evento |
+| Inicio (UI) | `SessionStart` `startup` | `aecb_ui.py --quiet repair` | `SessionStart` (repara la status line del CLI) |
+| Fin de turno (UI) | `Stop` | `aecb_notify.py --event stop` | `Stop`, `--format agy` |
+| Permiso o espera | `Notification` | `aecb_notify.py --event notification` | Asimetría: sin evento; la status line del CLI lo suple con `tool_confirmation_pending` |
+
+`audit_plugin_parity.py` comprueba que los eventos y los motores coinciden, salvo las tres
+asimetrías (`PreCompact`, `SessionEnd`, `Notification`), y que el `hooks.json` raíz no usa rutas relativas. Las asimetrías y cómo se cubren
+están en `doc/01-architecture/MANUAL_aecb_claude_parity_and_migration.md`.
+
+- **UI**: `repair` actualiza la ruta de la status line de aecb si el plugin cambió de versión. `aecb_notify.py`
+  avisa en el escritorio al pedir permiso y al acabar un turno de más de `ui.notify_min_s` (30 s); se apaga con
+  `ui.notify=off` y no hace nada sin escritorio. Ver `doc/04-operations/runbooks/MANUAL_ui.md`.
+
+## Intérprete y timeouts
+
+- **Intérprete (asimetría declarada)**: `aecb-claude` lanza `P=$(command -v python || command -v python3)`,
+  porque Claude Code ejecuta los hooks en un shell POSIX (Git Bash en Windows). El `hooks.json` de
+  `aecb` mantiene `python` a secas: no está garantizado que Antigravity use un shell POSIX en Windows y
+  la sintaxis `$(...)` rompería todos sus hooks. La asimetría se mantiene hasta validarla en Windows
+  (#122); `audit_plugin_parity.py` compara los motores, no el prefijo del intérprete.
+- **Timeouts**: los `PreToolUse` siguen en 5 s en los dos plugins. Se igualan hacia arriba solo donde
+  hace falta: el linter de `PostToolUse` tiene 30 s en ambos. El reciclado de worktrees de `SessionStart`
+  tiene 300 s en `aecb-claude` y 30 s en `aecb`, porque `security_audit.py`
+  (`SEC-AGENTSHIELD-HOOK-TIMEOUT`) no admite más de 30 s en el `hooks.json` raíz.
+
+`scripts/py/` es una copia generada desde la raíz del repositorio; no se edita a mano.

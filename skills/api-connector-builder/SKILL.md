@@ -3,7 +3,7 @@ name: api-connector-builder
 description: "Build a new API connector or provider by matching the target repo's existing integration pattern exac. Use when adding one more integration."
 metadata:
   version: "1.0.0"
-  origin: AAGY direct-port adaptation
+  origin: AECB direct-port adaptation
 ---
 
 # API Connector Builder
@@ -126,4 +126,4 @@ src/integrations/
 
 ## Paridad
 
-Claude Code: el mismo skill `api-connector-builder` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `api-connector-builder` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

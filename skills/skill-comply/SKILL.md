@@ -2,7 +2,7 @@
 name: skill-comply
 description: "Visualize whether skills, rules, and a. Use when checking whether agents actually follow the skills, rules, and definitions they were given."
 metadata:
-  origin: AAGY
+  origin: AECB
 tools: Read, Bash
 ---
 
@@ -71,4 +71,4 @@ For users familiar with hooks, reports also include hook promotion recommendatio
 
 ## Paridad
 
-Claude Code: el mismo skill `skill-comply` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `skill-comply` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

@@ -1,7 +1,7 @@
 ---
 name: ml-adoption-playbook
 description: "End-to-end methodology for AI agents and software engineers to add machine learning algorithms to existing non-ML codebases. Covers..."
-origin: AAGY
+origin: AECB
 ---
 
 # ML Adoption Playbook
@@ -77,4 +77,4 @@ When assisting a user via this playbook, agents should:
 
 ## Paridad
 
-Claude Code: el mismo skill `ml-adoption-playbook` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `ml-adoption-playbook` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

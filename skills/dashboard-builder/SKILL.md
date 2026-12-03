@@ -3,7 +3,7 @@ name: dashboard-builder
 description: "Build monitoring dashboards that answer real operator question. Use when turning metrics into a working dashboard instead of a vanity board."
 metadata:
   version: "1.0.0"
-  origin: AAGY direct-port adaptation
+  origin: AECB direct-port adaptation
 ---
 
 # Dashboard Builder
@@ -110,4 +110,4 @@ Every panel should answer a real question. If it does not, remove it.
 
 ## Paridad
 
-Claude Code: el mismo skill `dashboard-builder` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `dashboard-builder` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

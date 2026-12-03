@@ -2,7 +2,7 @@
 name: code-tour
 description: "Create CodeTour `.tour` files — persona-targeted, step-by-step walkthroughs with real file and line anchors. Use for onboarding tours..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Code Tour
@@ -263,4 +263,4 @@ The tour should feel like a path, not an inventory.
 
 ## Paridad
 
-Claude Code: el mismo skill `code-tour` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `code-tour` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

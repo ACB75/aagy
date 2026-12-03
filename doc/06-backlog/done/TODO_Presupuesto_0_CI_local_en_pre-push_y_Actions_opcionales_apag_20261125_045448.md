@@ -13,7 +13,7 @@ completed_at: "2026-11-25 04:54:48"
 
 ### Detalle Original
 
-  <!-- aagy-task: id=budget-zero epic=plugin-agnostico-presupuesto-0-y-sin-duplicar-103 issue=105 deps=81 -->
+  <!-- aecb-task: id=budget-zero epic=plugin-agnostico-presupuesto-0-y-sin-duplicar-103 issue=105 deps=81 -->
 
 ## 2. Verificación y Criterios de Aceptación
 
@@ -25,7 +25,7 @@ CI local (ci_local.py) en pre-push, Actions como plantillas apagadas, skills de 
 
 ## 4. Metadatos de Integración y Commit
 
-- **Rama / PR**: `feat/aagy/budget-zero`
+- **Rama / PR**: `feat/aecb/budget-zero`
 - **Commit SHA**: `b0e03b5`
 - **Fecha**: `2026-11-25 04:54:48`
 - **Gobernanza**: Quality Gate A / markdownlint OK

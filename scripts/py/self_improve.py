@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Motor Unificado de Autodescubrimiento, Autoevaluación y Automejora para aagy / aagy (stdlib pura).
+Motor Unificado de Autodescubrimiento, Autoevaluación y Automejora para aecb / aecb (stdlib pura).
 
 Unifica auto-evolve, instinct_manager y agent-self-evaluation con:
   1. Captura Híbrida Zero-Overhead (RF-01): Hook Stop (< 500 ms, 0 tokens, {}) + CLI manual.
@@ -565,7 +565,7 @@ def _render_draft_artifact(
     if target_tier == TIER_HOOK:
         return json.dumps(
             {
-                f"aagy-{candidate.candidate_id}": {
+                f"aecb-{candidate.candidate_id}": {
                     "Stop": [
                         {
                             "matcher": "*",
@@ -792,7 +792,7 @@ def evaluate_agent_output(task: Optional[str], output: str) -> EvaluationReport:
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Motor Unificado de Autodescubrimiento y Automejora (aagy / aagy)."
+        description="Motor Unificado de Autodescubrimiento y Automejora (aecb / aecb)."
     )
     parser.add_argument("--repo-root", type=Path, default=Path("."), help="Raíz del repositorio objetivo.")
     parser.add_argument("--plugin-data", type=Path, default=None, help="Ruta a PLUGIN_DATA global.")
