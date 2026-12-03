@@ -1,7 +1,7 @@
 # Fase 3: Documentación y notas de versión
 
 > **ID de Tarea**: `feat/aagy/local-llm-governance-telemetry`
-> **Fecha**: `2026-11-29` | **Autor/Rol**: `Antigravity / Master`
+> **Fecha**: `2026-11-29` | **Autor/Rol**: `Antigravity / mantenedor`
 > **Estado**: `COMPLETO`
 > **Ubicación en el repo**: `doc/06-backlog/plans/DOCS_aagy_local_llm_governance_telemetry.md` (siguiente versión sugerida: `v5.3.0`)
 

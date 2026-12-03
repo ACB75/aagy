@@ -5,6 +5,40 @@
 
 ---
 
+## 2026-12-02: Manifiestos, auditoría documental y hooks alineados (#143)
+
+1. **Manifiestos**: `package.json` raíz en `5.2.0` y `aagy-ecc/package.json` sin el `main` que apuntaba a un `CLAUDE.md` inexistente.
+2. **Hooks**: `hooks.json` (Antigravity) mantiene `python` a secas (asimetría declarada y comprobada en [`audit_plugin_parity.py`](../scripts/py/audit_plugin_parity.py) hasta validarla en #122) e sube a 30 s el timeout del linter; los `PreToolUse` siguen en 5 s y el reciclado de worktrees se queda en 30 s, el máximo que admite `security_audit.py`.
+3. **`audit-docs.py --scope full` en verde**: ignora `.claude/worktrees/`, no toma los nombres de rama por rutas, `ADR-0006` indexado y 7 enlaces rotos reparados.
+4. **Post-mortems**: los 4 que seguían siendo la plantilla pasan a [`05-post-mortems/archive/`](05-post-mortems/archive/README.md) y `workspace_audit.py` avisa de los nuevos sin rellenar. Las operaciones de la máquina de desarrollo van a [`MANUAL_local_maintenance.md`](04-operations/runbooks/MANUAL_local_maintenance.md).
+
+---
+
+## 2026-12-02: Fugas DOC-17 y estado persistente con lock común (#142)
+
+1. **Lock común [`file_lock.py`](../scripts/py/file_lock.py)** (extraído de `backlog.state_lock`, espejado en `aagy-ecc`): lock entre procesos con `O_EXCL` que solo rompe un lock viejo si su dueño ya no vive, y escritura atómica con `NamedTemporaryFile` + `os.replace`. Lo usan `backlog.py`, `local_model_telemetry.py` y `self_improve.py`.
+2. **Estado persistente**: `backlog.py done` actualiza estado, `[x]` (relocalizado por ID de tarea) y archivado bajo el mismo lock; la telemetría de `aagy-local` escribe bajo lock y acota los prompts por sesión (`session_log_max_prompts`, 200); `observations.jsonl` se recorta bajo lock y `discovered_candidates.json` se escribe de forma atómica.
+3. **DOC-17**: `consumer_refs.py` lleva patrones genéricos versionados (rutas de usuario, UUIDs en `doc/`, dominios privados) y la lista concreta sale de `.governance/aagy.json` hacia `env.json`; `doc/STATUS.md` ya no publica IDs de sesión (`live_status` los sustituye por ordinales); el nombre del usuario pasa a "mantenedor" en ADR, planes y post-mortems, y `generate_postmortem.py` firma con el rol (`AAGY_AUTHOR_ROLE`) en lugar de `git user.name`.
+
+---
+
+## 2026-12-02: Guardas de hooks y despachador único PreToolUse (`#141`, PR 2 del parcheo de seguridad)
+
+1. **`hook_pretool.py`**: un solo proceso Python por llamada ejecuta `hook_safety`, la guarda de worktree y `local_private_guard` (antes tres procesos); fail-open por guarda y `--guards` por matcher en Antigravity.
+2. **`hook_safety.py`**: borrado recursivo de raíces con cualquier orden de flags (`rm`, `Remove-Item`), `DROP TABLE`/`TRUNCATE` desde clientes SQL, flush de firewall y `Format-Volume`; con JSON roto aplica los patrones al comando en bruto.
+3. **Guarda de worktree**: el gestor solo se exime como única llamada directa; `git -c`, `config`, `remote` y `reflog` que escriben, y `find -delete/-exec` y `sort -o`, ya no cuentan como lectura.
+4. **`local_private_guard.py`**: cubre `Grep`/`grep_search` sobre carpetas con privados y comandos de shell que los nombran. `audit_plugin_parity.py` comprueba que los scripts de los hooks existen.
+
+---
+
+## 2026-12-02: Capas de configuración de confianza (`#141`, PR 1 del parcheo de seguridad)
+
+1. **`aagy_config.ENV_ONLY_KEYS`**: `local_model.url`, `local_model.session_sink`, `local_model.log_redact_private` y `paths.workspace` solo se aceptan del entorno (`env.json` o `AAGY_*`); la capa de proyecto las ignora y DOC-17 avisa. Cierra la exfiltración por *session sink* con token de cualquier variable de entorno.
+2. **Solo endurecer**: `private_globs` se une entre capas y `private_policy` toma la más estricta. URL de Ollama y del sink solo `http`/`https` sin credenciales; `token_env` exige el prefijo `AAGY_`.
+3. **MCP `aagy-local`**: `root` confinado a las raíces del cliente o, sin ellas, a la carpeta del servidor y `paths.workspace`. Requisitos en [`REQ_aagy_security_stability_patch.md`](06-backlog/plans/REQ_aagy_security_stability_patch.md).
+
+---
+
 ## 2026-11-29: Sistema DAFO, `gh_projects_sync.py`, `launch_task_session.py` y limpieza documental
 
 1. **Sistema DAFO transversal**: incorporadas [`TEMPLATE_DAFO_PROYECTO.md`](00-governance/templates/TEMPLATE_DAFO_PROYECTO.md), [`TEMPLATE_DAFO_PLAN.md`](00-governance/templates/TEMPLATE_DAFO_PLAN.md), sección `Análisis DAFO` en [`02_PLAN_ACCION_ARQUITECTURA.md`](00-governance/templates/02_PLAN_ACCION_ARQUITECTURA.md), fases `--phase DAFO|DAFO_PLAN` en [`new_lifecycle_task.py`](../scripts/py/new_lifecycle_task.py) y matriz inicial [`DAFO.md`](00-governance/DAFO.md).
@@ -25,7 +59,7 @@
 
 1. **`live_status.py` y `live_status_render.py`**: nuevo motor Python stdlib (espejado en `aagy-ecc/scripts/py/`) conectado a los hooks `SessionStart` y `Stop` de ambos plugins (`hooks.json` y `aagy-ecc/hooks/hooks.json`).
 2. **Estado vivo sin ruido en Git**: los hooks refrescan `.agents/LIVE_TELEMETRY.md` (gitignored, caché incremental por hash SHA-256 + `mtime/size`) dentro del worktree del agente (`<repo>-aagy` / `<repo>-aagy-ecc`) con telemetría de Antigravity (`session_token_monitor` / `aagy_ui`) y Claude Code (`aagy_statusline`), sanitizando `consumer_refs`.
-3. **`doc/STATUS.md`**: `live_status.py sync` mantiene actualizados el catálogo dinámico, las métricas de tokens, la instantánea de sesiones y la trazabilidad arquitectónica desde Two-Tier (`ADR-0001` → `ADR-0004` → `v5.2.0`, sesión origen `cc240ae0-bb1b-4e71-8287-891d6f5ee2a0`).
+3. **`doc/STATUS.md`**: `live_status.py sync` mantiene actualizados el catálogo dinámico, las métricas de tokens, la instantánea de sesiones y la trazabilidad arquitectónica desde Two-Tier (`ADR-0001` → `ADR-0004` → `v5.2.0`).
 4. **Aislamiento de sesión por tarea (`1 tarea TODO / issue = 1 sesión nueva en su <repo>`)**: formalizada de forma agnóstica (`DOC-17`) en `rules/AGENTS.md`, `skills/shared-backlog/SKILL.md`, `skills/todo-lifecycle/SKILL.md`, `aagy-ecc/commands/aagy-todo.md` y sus espejos en `aagy-ecc`.
 
 ---
@@ -79,7 +113,7 @@ Versión mayor: se retiran los envoltorios `.ps1`/`.sh` y los comandos cambian d
 
 ### Hitos y Decisiones Materiales
 
-1. **Worktrees por agente**: [`agent_worktree.py`](../scripts/py/agent_worktree.py) (+ `agent-worktree.ps1`/`.sh`) crea `<repo>-aagy` (Antigravity) y `<repo>-aagy-ecc` (Claude Code) junto al checkout principal, que queda para Master. `recycle` limpia el worktree tras el merge, copia los `.env`, regenera `node_modules`/`.venv` y actualiza el principal con `--ff-only` si está limpio; nunca borra trabajo sin guardar.
+1. **Worktrees por agente**: [`agent_worktree.py`](../scripts/py/agent_worktree.py) (+ `agent-worktree.ps1`/`.sh`) crea `<repo>-aagy` (Antigravity) y `<repo>-aagy-ecc` (Claude Code) junto al checkout principal, que queda para el mantenedor. `recycle` limpia el worktree tras el merge, copia los `.env`, regenera `node_modules`/`.venv` y actualiza el principal con `--ff-only` si está limpio; nunca borra trabajo sin guardar.
 2. **Guarda**: hooks PreToolUse en ambos harnesses (`worktree_guard.py`, `agent-worktree.ps1 guard`) impiden escribir fuera del worktree propio y el worktree nativo de Claude Code.
 3. **Integración**: `complete-task-pr.ps1` recicla en lugar de `git checkout -f main` cuando corre en un worktree de agente; `backlog.py` crea la rama en el worktree del agente, suelta la rama en `handoff` y recicla en `claim`/`done`; la rama por defecto usa el nombre del checkout principal. `SessionStart` de `aagy-ecc` recicla y avisa si la sesión está fuera de su worktree.
 4. **Superficie y gobernanza**: `/aagy-worktree`, skill `agent-worktrees` (perfil `generic`), check `DOC-15` en los dos doctors, regla Tier 1 en `rules/AGENTS.md` §2, [ADR-0006](02-adr/ADR_aagy_0006_agent_worktrees.md) y [`MANUAL_agent_worktrees.md`](04-operations/runbooks/MANUAL_agent_worktrees.md).

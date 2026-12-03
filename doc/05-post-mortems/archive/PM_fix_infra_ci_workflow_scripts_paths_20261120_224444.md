@@ -1,4 +1,4 @@
-# Autopsia Post-Incidente (Post-Mortem 5W): fix/aagy/doctor-windows-store-python
+# Autopsia Post-Incidente (Post-Mortem 5W): fix/infra/ci-workflow-scripts-paths
 
 > **Guía de Gobernanza SRE (ADR-0008):**
 >
@@ -9,47 +9,19 @@
 
 ## 1. Metadatos del Incidente
 
-- **Identificador de Rama / Incidente**: `fix/aagy/doctor-windows-store-python`
-- **Fecha y Hora de Cierre (UTC)**: `2026-11-21T00:08:35Z`
-- **Ingeniero Responsable / Autor**: `ACB75`
+- **Identificador de Rama / Incidente**: `fix/infra/ci-workflow-scripts-paths`
+- **Fecha y Hora de Cierre (UTC)**: `2026-11-20T22:44:44Z`
+- **Ingeniero Responsable / Autor**: `mantenedor`
 - **Entorno Afectado**: `LOCAL / DEV`
 - **Severidad Preliminar**: `SEV-2 (Degradación Parcial)`
 - **Impacto en Error Budget (SLO)**: `Agotamiento < 0.1% del presupuesto mensual`
 - **Resumen de Cambios (Git Diff)**:
-  `.gitignore                                         |   3 +
- README.md                                          |   4 +
- aagy-ecc/README.md                                 |   4 +-
- aagy-ecc/commands/aagy-ecc-doctor.md               |  44 ++
- aagy-ecc/scripts/py/aagy_ecc_doctor.py             | 564 ++++++++++++++++++++
- aagy-ecc/scripts/py/doctor_core.py                 | 572 +++++++++++++++++++++
- aagy-ecc/scripts/py/install_manifest.py            | 149 ++++++
- .../GUIA_ARQUITECTURA_HARNESS_Y_ENTORNO_AGY.md     |   2 +-
- doc/04-operations/runbooks/MANUAL_aagy_doctor.md   | 102 ++++
- doc/06-backlog/plans/PLAN_aagy_doctor_commands.md  | 154 ++++++
- doc/06-backlog/plans/REQ_aagy_doctor_commands.md   | 149 ++++++
- doc/INDEX.md                                       |   1 +
- doc/LOG.md                                         |  11 +
- install.ps1                                        |   3 +
- install.sh                                         |   1 +
- scripts/ps1/aagy-doctor.ps1                        |  43 ++
- scripts/ps1/aagy-ecc-doctor.ps1                    |  43 ++
- scripts/ps1/aagy-sync.ps1                          |  20 +-
- scripts/ps1/tests/test_scripts_ps1.py              |   2 +
- scripts/py/aagy_doctor.py                          | 501 ++++++++++++++++++
- scripts/py/audit_plugin_parity.py                  |  31 ++
- scripts/py/doctor_core.py                          | 572 +++++++++++++++++++++
- scripts/py/install_manifest.py                     | 149 ++++++
- scripts/py/sync_aagy_ecc.py                        |  11 +
- scripts/py/tests/test_aagy_doctor.py               | 292 +++++++++++
- scripts/py/tests/test_aagy_ecc_doctor.py           | 292 +++++++++++
- scripts/py/tests/test_doctor_core.py               | 302 +++++++++++
- scripts/py/tests/test_doctor_parity.py             |  75 +++
- scripts/sh/aagy-doctor.sh                          |  19 +
- scripts/sh/aagy-ecc-doctor.sh                      |  19 +
- scripts/sh/aagy-sync.sh                            |  14 +-
- scripts/sh/tests/test_scripts_sh.py                |   2 +
- skills/aagy-doctor/SKILL.md                        |  58 +++
- 33 files changed, 4204 insertions(+), 4 deletions(-)`
+  `README.md                   |  2 +-
+ aagy-ecc/CLAUDE.md          |  2 +-
+ doc/06-backlog/TODO.md      | 29 +++++++++++------------------
+ doc/STATUS.md               |  2 +-
+ scripts/ps1/auto-evolve.ps1 |  2 +-
+ 5 files changed, 15 insertions(+), 22 deletions(-)`
 
 ---
 
@@ -104,6 +76,6 @@ Breve resumen descriptivo del fallo observado, cómo fue detectado por las sonda
 
 | Tipo | Acción Concreta | Responsable | Prioridad | Estado |
 | :--- | :--- | :--- | :--- | :--- |
-| **Mitigación** | Corrección aplicada en rama `fix/aagy/doctor-windows-store-python` | `ACB75` | P0 | Resuelto |
+| **Mitigación** | Corrección aplicada en rama `fix/infra/ci-workflow-scripts-paths` | `mantenedor` | P0 | Resuelto |
 | **Prevención** | Test de regresión automatizado añadido | Equipo Dev | P1 | Planificado |
 | **Monitoreo** | Ajuste de métricas SLI y alertas tempranas | Equipo SRE | P1 | Planificado |

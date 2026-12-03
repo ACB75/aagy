@@ -2,7 +2,7 @@
 
 **Date**: 2026-11-21
 **Status**: accepted
-**Deciders**: Master
+**Deciders**: mantenedor
 **Supersedes**: Nivel 2 de [ADR-0001](ADR_aagy_0001_two_tier_global_plugin_and_project_scaffolding.md)
 
 ## Context

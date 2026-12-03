@@ -267,6 +267,11 @@ def _check_paid_skills(repo_root: Path, discrepancies: List[str]) -> None:
 # MANUAL_aagy_ecc_parity_and_migration.md): se cubren con Stop + TTL y con `claim`. Notification
 # (avisos de permiso) lo suple la status line del CLI de Antigravity (MANUAL_ui.md §4.1).
 HOOK_ASYMMETRY_EVENTS = frozenset({"PreCompact", "SessionEnd", "Notification"})
+# Asimetría de intérprete (#143, P-07): aagy-ecc usa `P=$(command -v python || command -v python3)`
+# porque Claude Code lanza los hooks en un shell POSIX (Git Bash en Windows). Antigravity no garantiza
+# ese shell en Windows, así que el hooks.json raíz mantiene `python` a secas hasta validarlo en #122.
+AGY_HOOK_INTERPRETER = "python "
+_POSIX_SUBSHELL = "$("
 AGY_PLUGIN_ROOT_REF = "${AAGY_PLUGIN_ROOT}/"
 FILE_HOOKS = "hooks.json"
 DIR_SCRIPTS_PREFIX = "scripts/"
@@ -284,6 +289,35 @@ def hook_coverage(repo_root: Path) -> Tuple[Dict[str, Set[str]], Dict[str, Set[s
     return agy, ecc
 
 
+_HOOK_COMMAND = re.compile(r'"command":\s*("(?:[^"\\]|\\.)*")')
+
+
+def _agy_hook_commands(repo_root: Path) -> List[str]:
+    """Todos los `command` del hooks.json raíz (misma técnica que hook_coverage: JSON serializado)."""
+    raw = json.dumps(_load_json_file(repo_root / FILE_HOOKS) or {})
+    return [json.loads(match) for match in _HOOK_COMMAND.findall(raw)]
+
+
+_HOOK_TARGET = re.compile(r"\$\{(?:AAGY|CLAUDE)_PLUGIN_ROOT\}/((?:scripts)/[A-Za-z0-9_./-]+\.py)")
+
+
+def missing_hook_scripts(repo_root: Path) -> List[str]:
+    """RF-14 (#141): cada script que nombran los hooks existe en el plugin que lo llama.
+
+    Un hook que apunta a un script inexistente bloquea todas las sesiones (caché 4.4.0, #122).
+    """
+    problems: List[str] = []
+    for hooks_file, plugin_root in ((repo_root / FILE_HOOKS, repo_root),
+                                    (repo_root / DIR_AAGY_ECC / "hooks" / FILE_HOOKS, repo_root / DIR_AAGY_ECC)):
+        if not hooks_file.is_file():
+            continue
+        text = hooks_file.read_text(encoding="utf-8")
+        for rel in sorted(set(_HOOK_TARGET.findall(text))):
+            if not (plugin_root / rel).is_file():
+                problems.append(f"{hooks_file.relative_to(repo_root).as_posix()} apunta a un script inexistente: {rel}.")
+    return problems
+
+
 def _check_hook_parity(repo_root: Path, discrepancies: List[str]) -> None:
     """RF-11: mismos momentos y mismos motores Python en los dos plugins, salvo la asimetría declarada."""
     agy, ecc = hook_coverage(repo_root)
@@ -295,6 +329,10 @@ def _check_hook_parity(repo_root: Path, discrepancies: List[str]) -> None:
     for event in sorted(shared & set(agy)):
         if agy[event] != ecc[event]:
             discrepancies.append(f"Hooks '{event}' con motores distintos: aagy={sorted(agy[event])}, aagy-ecc={sorted(ecc[event])}.")
+    for command in _agy_hook_commands(repo_root):
+        if not command.startswith(AGY_HOOK_INTERPRETER) or _POSIX_SUBSHELL in command:
+            discrepancies.append(f"hooks.json debe lanzar '{AGY_HOOK_INTERPRETER.strip()}' sin sintaxis POSIX: {command[:80]}")
+    discrepancies.extend(missing_hook_scripts(repo_root))
     agy_file = repo_root / FILE_HOOKS
     raw = agy_file.read_text(encoding="utf-8") if agy_file.is_file() else ""
     if DIR_SCRIPTS_PREFIX in raw.replace(AGY_PLUGIN_ROOT_REF + DIR_SCRIPTS_PREFIX, ""):

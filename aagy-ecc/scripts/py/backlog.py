@@ -20,7 +20,6 @@ import os
 import re
 import subprocess
 import sys
-import time
 import unicodedata
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -33,6 +32,7 @@ if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
 from docs_map import DOCS_MAP_REL, resolve_doc_path  # noqa: E402
+from file_lock import LockTimeout, file_lock, write_atomic  # noqa: E402
 
 logger = logging.getLogger("backlog")
 
@@ -304,51 +304,21 @@ def load_state(repo: Repo) -> Dict[str, Any]:
 
 
 def save_state(repo: Repo, state: Dict[str, Any]) -> None:
-    repo.state_dir.mkdir(parents=True, exist_ok=True)
-    path = repo.state_dir / STATE_FILE_NAME
-    tmp = path.with_suffix(f".tmp{os.getpid()}")
-    tmp.write_text(json.dumps(state, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding=ENCODING)
-    os.replace(tmp, path)
+    write_atomic(
+        repo.state_dir / STATE_FILE_NAME,
+        json.dumps(state, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
+    )
 
 
 @contextmanager
 def state_lock(repo: Repo) -> Iterator[None]:
-    """Lock exclusivo por fichero (O_EXCL), portable a Windows y Linux."""
-    repo.state_dir.mkdir(parents=True, exist_ok=True)
+    """Lock exclusivo del estado del backlog (ver file_lock.py)."""
     lock = repo.state_dir / LOCK_FILE_NAME
-    deadline = time.monotonic() + LOCK_WAIT_SECONDS
-    while True:
-        try:
-            fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(fd, f"{os.getpid()} {iso(utc_now())}".encode(ENCODING))
-            os.close(fd)
-            break
-        except FileExistsError:
-            _break_stale_lock(lock)
-            if time.monotonic() > deadline:
-                raise BacklogError(f"El backlog está bloqueado por otro proceso ({lock}).")
-            time.sleep(0.05)
     try:
-        yield
-    finally:
-        _remove_quietly(lock)
-
-
-def _break_stale_lock(lock: Path) -> None:
-    try:
-        age = time.time() - lock.stat().st_mtime
-    except OSError:
-        return
-    if age > LOCK_STALE_SECONDS:
-        _remove_quietly(lock)
-
-
-def _remove_quietly(path: Path) -> None:
-    """Borra un fichero; si ya no existe o no se puede, lo registra y sigue (otro proceso pudo borrarlo)."""
-    try:
-        path.unlink()
-    except OSError as exc:
-        logger.debug("No se pudo borrar %s: %s", path, exc)
+        with file_lock(lock, wait_seconds=LOCK_WAIT_SECONDS, stale_seconds=LOCK_STALE_SECONDS):
+            yield
+    except LockTimeout as exc:
+        raise BacklogError(f"El backlog está bloqueado por otro proceso ({lock}).") from exc
 
 
 # --------------------------------------------------------------------------- reglas de estado
@@ -787,43 +757,60 @@ def op_handoff(
 def op_transition(ctx: Context, task_id: str, agent: str, status: str, note: Optional[str], force: bool) -> None:
     task = ctx.backlog().find(validate_id(task_id))
     with state_lock(ctx.repo):
-        state = load_state(ctx.repo)
-        entry = entry_for(state, task.task_id)
-        owner = entry.get("owner")
-        if owner and owner != agent and not force and not is_stale(entry):
-            raise BacklogError(f"La tarea '{task.task_id}' es de {owner}; usa --force si la tomas desde el checkout principal.")
-        entry["status"] = status
-        if status == ST_TODO:
-            entry.pop("owner", None)
-        else:
-            entry["owner"] = agent
-        if note:
-            entry["note"] = note
-        record(entry, agent, status, note)
-        save_state(ctx.repo, state)
+        _transition_locked(ctx, task, agent, status, note, force)
 
 
-def mark_done_in_todo(path: Path, task: Task) -> None:
-    lines = path.read_text(encoding=ENCODING).splitlines()
-    line = lines[task.line_no]
-    lines[task.line_no] = re.sub(r"\[\s\]", "[x]", line, count=1)
-    path.write_text("\n".join(lines) + "\n", encoding=ENCODING)
+def _transition_locked(ctx: Context, task: Task, agent: str, status: str, note: Optional[str], force: bool) -> None:
+    """Cambia el estado de ``task``; el llamador ya tiene ``state_lock``."""
+    state = load_state(ctx.repo)
+    entry = entry_for(state, task.task_id)
+    owner = entry.get("owner")
+    if owner and owner != agent and not force and not is_stale(entry):
+        raise BacklogError(f"La tarea '{task.task_id}' es de {owner}; usa --force si la tomas desde el checkout principal.")
+    entry["status"] = status
+    if status == ST_TODO:
+        entry.pop("owner", None)
+    else:
+        entry["owner"] = agent
+    if note:
+        entry["note"] = note
+    record(entry, agent, status, note)
+    save_state(ctx.repo, state)
+
+
+def mark_done_in_todo(path: Path, task: Task) -> bool:
+    """Marca ``[x]`` la tarea en ``TODO.md`` releyendo el fichero y buscándola por ID.
+
+    No se fía del ``line_no`` de una instantánea anterior: otro agente pudo editar
+    ``TODO.md`` entretanto. Escribe de forma atómica. Devuelve si cambió algo.
+    El llamador debe tener ``state_lock``.
+    """
+    text = path.read_text(encoding=ENCODING)
+    current = next((t for t in parse_backlog(text).tasks if t.task_id == task.task_id), None)
+    if current is None or current.done_mark:
+        return False
+    lines = text.splitlines()
+    lines[current.line_no] = re.sub(r"\[\s\]", "[x]", lines[current.line_no], count=1)
+    write_atomic(path, "\n".join(lines) + "\n")
+    return True
 
 
 def op_done(ctx: Context, task_id: str, agent: str, note: Optional[str], archive: bool, force: bool) -> List[str]:
     task = ctx.backlog().find(validate_id(task_id))
-    op_transition(ctx, task.task_id, agent, ST_DONE, note, force)
     messages: List[str] = []
-    if not task.done_mark:
-        mark_done_in_todo(ctx.repo.todo_path, task)
-        messages.append(f"Marcada como [x] en {ctx.repo.todo_path.name}.")
-    if archive:
-        import archive_todo  # noqa: PLC0415 - import diferido: solo se necesita al archivar
+    # Estado, [x] en TODO.md y archivado bajo el mismo lock y en una sección corta;
+    # el borrado del worktree (git, potencialmente lento) queda fuera.
+    with state_lock(ctx.repo):
+        _transition_locked(ctx, task, agent, ST_DONE, note, force)
+        if mark_done_in_todo(ctx.repo.todo_path, task):
+            messages.append(f"Marcada como [x] en {ctx.repo.todo_path.name}.")
+        if archive:
+            import archive_todo  # noqa: PLC0415 - import diferido: solo se necesita al archivar
 
-        archive_todo.process_archive(
-            ctx.repo.todo_path, done_dir=ctx.repo.done_dir, target_title=task.title, notes=note
-        )
-        messages.append(f"Archivada en {ctx.repo.done_dir}.")
+            archive_todo.process_archive(
+                ctx.repo.todo_path, done_dir=ctx.repo.done_dir, target_title=task.title, notes=note
+            )
+            messages.append(f"Archivada en {ctx.repo.done_dir}.")
     handoff = ctx.repo.quick_dir / f"HANDOFF_{task.task_id}.md"
     if handoff.exists():
         handoff.unlink()
