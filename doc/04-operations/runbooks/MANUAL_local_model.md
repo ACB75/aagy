@@ -66,6 +66,7 @@ Registro y *session sink* (`.git/aagy-local/sessions/<session_id>.json`):
     "private_policy": "ask",
     "log_redact_private": true,
     "session_log_max_files": 50,
+    "session_log_max_prompts": 200,
     "session_sink": {
       "enabled": false,
       "url": "http://127.0.0.1:8080/api/v1/sessions/import",
@@ -78,6 +79,7 @@ Registro y *session sink* (`.git/aagy-local/sessions/<session_id>.json`):
 ```
 
 - Con `log_redact_private: true` (por defecto), los prompts/respuestas procedentes de `private_globs` se redactan como `[REDACTED: private_glob]` conservando las métricas `analytics`.
+- Tanto `sessions/<session_id>.json` como `usage.jsonl` usan bloqueo multiplataforma (`file_lock.py`) y escritura atómica (`NamedTemporaryFile` + `os.replace`) para soportar ejecuciones concurrentes de Antigravity y Claude Code sin pérdida de entradas.
 - El *session sink* envía `POST` fail-open (`{"sessionId", "title", "source", "rawJson"}`) tras cada `local_run` y como respaldo en el hook `Stop` (`local_model_telemetry.py --flush --quiet`).
 
 ## 3. Uso diario

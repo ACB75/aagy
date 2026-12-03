@@ -29,17 +29,22 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 import aagy_config  # noqa: E402
+import file_lock as flock  # noqa: E402
 
 logger = logging.getLogger("local-model-telemetry")
 
 ENCODING = "utf-8"
 SERVER_NAME = "aagy-local"
 SESSIONS_SUBDIR = "sessions"
+USAGE_FILENAME = "usage.jsonl"
+ROTATE_LOCK_NAME = ".rotate.lock"
 DEFAULT_SOURCE = "aagy-local"
 REDACTED_MARKER = "[REDACTED: private_glob]"
 SESSION_ENV_VAR = "AAGY_LOCAL_SESSION_ID"
 
 DEFAULT_MAX_SESSIONS = 50
+DEFAULT_MAX_PROMPTS = 200
+DEFAULT_MAX_USAGE_LINES = 5000
 MIN_SINK_TIMEOUT_S = 2.0
 MAX_SINK_TIMEOUT_S = 5.0
 DEFAULT_SINK_TIMEOUT_S = 3.0
@@ -72,6 +77,7 @@ class SessionSinkConfig:
 class TelemetryConfig:
     redact_private: bool = True
     max_sessions: int = DEFAULT_MAX_SESSIONS
+    max_prompts: int = DEFAULT_MAX_PROMPTS
     sink: SessionSinkConfig = SessionSinkConfig()
 
 
@@ -133,6 +139,7 @@ def valid_sink_url(url: str) -> bool:
 def load_telemetry_config(cfg: aagy_config.Config) -> TelemetryConfig:
     redact = _as_bool(cfg.get("local_model.log_redact_private"), True)
     max_sessions = _as_int(cfg.get("local_model.session_log_max_files"), DEFAULT_MAX_SESSIONS)
+    max_prompts = _as_int(cfg.get("local_model.session_log_max_prompts"), DEFAULT_MAX_PROMPTS)
     raw_sink = cfg.get(f"local_model.{K_SESSION_SINK}")
     sink_map = raw_sink if isinstance(raw_sink, Mapping) else {}
     sink = SessionSinkConfig(
@@ -142,7 +149,7 @@ def load_telemetry_config(cfg: aagy_config.Config) -> TelemetryConfig:
         timeout_s=_clamp_timeout(sink_map.get("timeout_s")),
         source=str(sink_map.get("source") or DEFAULT_SOURCE).strip() or DEFAULT_SOURCE,
     )
-    return TelemetryConfig(redact_private=redact, max_sessions=max_sessions, sink=sink)
+    return TelemetryConfig(redact_private=redact, max_sessions=max_sessions, max_prompts=max_prompts, sink=sink)
 
 
 def _git_common_dir(root: Path) -> Optional[Path]:
@@ -172,13 +179,6 @@ def resolve_session_id(root: Path, environ: Optional[Mapping[str, str]] = None) 
     repo_slug = _SAFE_ID_RE.sub("_", root.name.lower()).strip("_") or "repo"
     day = time.strftime("%Y%m%d")
     return f"{repo_slug}-{day}"
-
-
-def _write_atomic(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(f"{path.suffix}.tmp{os.getpid()}")
-    tmp.write_text(text, encoding=ENCODING)
-    os.replace(tmp, path)
 
 
 def _utc_now() -> str:
@@ -242,17 +242,21 @@ def _aggregate_analytics(prompts: Sequence[Mapping[str, Any]]) -> Dict[str, Any]
 def rotate_sessions(directory: Optional[Path], max_files: int) -> None:
     if directory is None or not directory.is_dir() or max_files <= 0:
         return
-    files = sorted(directory.glob("*.json"), key=lambda p: p.stat().st_mtime)
-    excess = len(files) - max_files
-    for old in files[: max(0, excess)]:
-        try:
-            old.unlink()
-        except OSError as exc:
-            logger.debug("No se pudo rotar %s: %s", old, exc)
+    try:
+        with flock.file_lock(directory / ROTATE_LOCK_NAME):
+            files = sorted(directory.glob("*.json"), key=lambda p: p.stat().st_mtime)
+            excess = len(files) - max_files
+            for old in files[: max(0, excess)]:
+                try:
+                    old.unlink()
+                except OSError as exc:
+                    logger.debug("No se pudo rotar %s: %s", old, exc)
+    except (OSError, TimeoutError) as exc:
+        logger.debug("Rotación de sesiones omitida en %s: %s", directory, exc)
 
 
 def build_import_payload(record_path: Path, source_override: str = "") -> Dict[str, Any]:
-    raw_text = record_path.read_text(encoding=ENCODING)
+    raw_text = flock.read_text_retry(record_path, encoding=ENCODING)
     data = json.loads(raw_text)
     session_id = str(data.get(K_SESSION_ID) or record_path.stem)
     title = str(data.get("title") or session_id)
@@ -282,6 +286,17 @@ def push_session_sink(record_path: Path, sink: SessionSinkConfig, environ: Mappi
         return False
 
 
+def _next_prompt_id(prompts: Sequence[Mapping[str, Any]]) -> int:
+    highest = 0
+    for row in prompts:
+        if isinstance(row, Mapping):
+            try:
+                highest = max(highest, int(row.get("id") or 0))
+            except (TypeError, ValueError):
+                continue
+    return highest + 1
+
+
 def record_call(root: Optional[Path], config: TelemetryConfig, record: CallRecord,
                 environ: Optional[Mapping[str, str]] = None) -> Optional[Path]:
     base = (root or Path.cwd()).resolve()
@@ -291,19 +306,76 @@ def record_call(root: Optional[Path], config: TelemetryConfig, record: CallRecor
     env = os.environ if environ is None else environ
     session_id = resolve_session_id(base, env)
     target = directory / f"{session_id}.json"
-    session = _load_or_init_session(target, session_id, f"aagy-local: {base.name}", config.sink.source)
-    prompts = list(session.get(K_PROMPTS, []))
-    prompts.append(_build_entry(len(prompts) + 1, record, config.redact_private))
-    session[K_PROMPTS], session[K_UPDATED_AT], session[K_ANALYTICS] = prompts, _utc_now(), _aggregate_analytics(prompts)
     try:
-        _write_atomic(target, json.dumps(session, ensure_ascii=False, indent=2) + "\n")
-    except OSError as exc:
+        with flock.file_lock(flock.default_lock_path(target)):
+            session = _load_or_init_session(target, session_id, f"aagy-local: {base.name}", config.sink.source)
+            prompts = list(session.get(K_PROMPTS, []))
+            prompts.append(_build_entry(_next_prompt_id(prompts), record, config.redact_private))
+            if config.max_prompts > 0 and len(prompts) > config.max_prompts:
+                prompts = prompts[-config.max_prompts:]
+            session[K_PROMPTS] = prompts
+            session[K_UPDATED_AT] = _utc_now()
+            session[K_ANALYTICS] = _aggregate_analytics(prompts)
+            flock.write_text_atomic(target, json.dumps(session, ensure_ascii=False, indent=2) + "\n", encoding=ENCODING)
+            rotate_sessions(directory, config.max_sessions)
+    except (OSError, TimeoutError) as exc:
         logger.debug("Error escribiendo sesión %s: %s", target, exc)
         return None
-    rotate_sessions(directory, config.max_sessions)
     if config.sink.enabled:
         push_session_sink(target, config.sink, env)
     return target
+
+
+def usage_log_path(root: Optional[Path] = None) -> Optional[Path]:
+    common = _git_common_dir((root or Path.cwd()).resolve())
+    return (common / SERVER_NAME / USAGE_FILENAME) if common else None
+
+
+def record_usage(
+    result: Mapping[str, Any],
+    task: str,
+    root: Optional[Path] = None,
+    max_lines: int = DEFAULT_MAX_USAGE_LINES,
+) -> Optional[Path]:
+    """Registra una línea sin contenido en usage.jsonl bajo lock exclusivo y rotación acotada."""
+    path = usage_log_path(root)
+    if path is None:
+        return None
+    line = {
+        "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "task": task,
+        "model": result.get("model", ""),
+        K_DURATION_MS: result.get(K_DURATION_MS, 0),
+        "bytes_out": len(str(result.get("result", ""))),
+        "ok": "error" not in result,
+    }
+    keep = max(1, (max_lines * 3) // 4) if max_lines >= 4 else max_lines
+    try:
+        flock.append_jsonl_locked(path, line, max_lines=max_lines, keep_lines=keep)
+        return path
+    except (OSError, TimeoutError) as exc:
+        logger.debug("Error escribiendo %s: %s", path, exc)
+        return None
+
+
+def usage_summary(root: Optional[Path] = None) -> Dict[str, Any]:
+    path = usage_log_path(root)
+    calls = ok = ms = 0
+    if path and path.is_file():
+        try:
+            with flock.file_lock(flock.default_lock_path(path)):
+                raw_lines = path.read_text(encoding=ENCODING, errors="replace").splitlines()
+        except (OSError, TimeoutError):
+            raw_lines = []
+        for raw in raw_lines:
+            try:
+                row = json.loads(raw)
+            except ValueError:
+                continue
+            calls += 1
+            ok += 1 if row.get("ok") else 0
+            ms += int(row.get(K_DURATION_MS, 0))
+    return {"calls": calls, "ok": ok, "total_ms": ms, "path": str(path or "")}
 
 
 def _ns_to_ms(value: Any) -> int:
@@ -358,7 +430,7 @@ def sessions_summary(root: Optional[Path] = None) -> Dict[str, Any]:
     total_prompts = 0
     for path in files:
         try:
-            data = json.loads(path.read_text(encoding=ENCODING, errors="replace"))
+            data = json.loads(flock.read_text_retry(path, encoding=ENCODING, errors="replace"))
             total_prompts += len(data.get(K_PROMPTS) or [])
         except (OSError, ValueError):
             continue

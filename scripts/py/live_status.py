@@ -32,6 +32,7 @@ if str(_HERE) not in sys.path:
 import agent_worktree_base as awb  # noqa: E402
 import consumer_refs  # noqa: E402
 from docs_map import resolve_doc_path  # noqa: E402
+import file_lock as flock  # noqa: E402
 import live_status_collect as col  # noqa: E402
 from live_status_collect import (  # noqa: E402,F401
     AGENT_AGY,
@@ -75,10 +76,7 @@ class SyncOutcome:
 
 
 def _write_atomic(path: Path, content: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(f"{path.suffix}.tmp{os.getpid()}")
-    tmp.write_text(content, encoding=ENCODING)
-    os.replace(tmp, path)
+    flock.write_text_atomic(path, content, encoding=ENCODING)
 
 
 def _is_aagy_repo(root: Path) -> bool:

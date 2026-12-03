@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-02: Concurrencia, file-locking multiplataforma y rotación en telemetría y estado persistente (Refs #142)
+
+1. **Módulo común [`file_lock.py`](../scripts/py/file_lock.py)** (espejado en `aagy-ecc/scripts/py/`): lock exclusivo multiplataforma (`threading.Lock` + `os.O_EXCL`), escritura atómica con temporales únicos (`NamedTemporaryFile` + `os.replace` con reintento ante `PermissionError` en Windows) y append JSONL acotado con rotación (`append_jsonl_locked`).
+2. **Telemetría [`local_model_telemetry.py`](../scripts/py/local_model_telemetry.py) y [`local_model.py`](../scripts/py/local_model.py)**: bloqueo por sesión en `sessions/*.json`, cota `session_log_max_prompts` (`200` por defecto), lock en `rotate_sessions()` y gestión bloqueada/rotada de `usage.jsonl` (`5000` líneas).
+3. **Automejora y backlog**: [`self_improve.py`](../scripts/py/self_improve.py) (`observations.jsonl` bajo lock y rotación a `2000` líneas, `discovered_candidates.json` atómico bajo lock), [`instinct_manager.py`](../scripts/py/instinct_manager.py), [`backlog.py`](../scripts/py/backlog.py) (`op_done` bajo `state_lock` con re-localización atómica y archivado previo al cleanup git), [`archive_todo.py`](../scripts/py/archive_todo.py) y [`live_status.py`](../scripts/py/live_status.py).
+4. **Tests de concurrencia (`pytest`)**: nuevas pruebas multi-hilo y multi-subproceso en [`test_file_lock.py`](../scripts/py/tests/test_file_lock.py), [`test_local_model_telemetry.py`](../scripts/py/tests/test_local_model_telemetry.py), [`test_self_improve.py`](../scripts/py/tests/test_self_improve.py) y [`test_backlog.py`](../scripts/py/tests/test_backlog.py).
+
+---
+
 ## 2026-11-29: Sistema DAFO, `gh_projects_sync.py`, `launch_task_session.py` y limpieza documental
 
 1. **Sistema DAFO transversal**: incorporadas [`TEMPLATE_DAFO_PROYECTO.md`](00-governance/templates/TEMPLATE_DAFO_PROYECTO.md), [`TEMPLATE_DAFO_PLAN.md`](00-governance/templates/TEMPLATE_DAFO_PLAN.md), sección `Análisis DAFO` en [`02_PLAN_ACCION_ARQUITECTURA.md`](00-governance/templates/02_PLAN_ACCION_ARQUITECTURA.md), fases `--phase DAFO|DAFO_PLAN` en [`new_lifecycle_task.py`](../scripts/py/new_lifecycle_task.py) y matriz inicial [`DAFO.md`](00-governance/DAFO.md).

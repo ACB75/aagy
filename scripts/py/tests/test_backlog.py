@@ -489,3 +489,44 @@ def test_cli_session_context_returns_task_and_handoff(repo: Path, capsys):
     assert payload["repo_root"] == str(ctx.repo.root)
     assert payload["handoff_note"] == "Falta conectar el launcher."
 
+
+def test_mark_done_in_todo_relocates_when_line_shifts(repo: Path):
+    ctx = ctx_for(repo)
+    parsed = ctx.backlog()
+    stale_task = parsed.find("logs")
+    op_add(ctx, "Nueva tarea arriba", None, "nueva-arriba", None)
+    backlog.mark_done_in_todo(ctx.repo.todo_path, stale_task)
+    updated = parse_backlog(ctx.repo.todo_path.read_text(encoding="utf-8"))
+    assert updated.find("logs").done_mark is True
+    assert updated.find("nueva-arriba").done_mark is False
+
+
+def test_done_concurrent_with_other_claim_keeps_todo_consistent(repo: Path):
+    ctx = ctx_for(repo)
+    errors = []
+
+    def do_done() -> None:
+        try:
+            op_done(ctx_for(repo), "logs", "claude", "listo", False, False)
+        except BaseException as exc:  # noqa: BLE001
+            errors.append(exc)
+
+    def do_claim() -> None:
+        try:
+            op_claim(ctx_for(repo), "configurar-tls-en-el-proxy", "agy", None, False, False)
+        except BaseException as exc:  # noqa: BLE001
+            errors.append(exc)
+
+    threads = [threading.Thread(target=do_done), threading.Thread(target=do_claim)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    assert errors == []
+    parsed = parse_backlog(ctx.repo.todo_path.read_text(encoding="utf-8"))
+    assert parsed.find("logs").done_mark is True
+    state = load_state(ctx.repo)
+    assert state["tasks"]["logs"]["status"] == "done"
+    assert state["tasks"]["configurar-tls-en-el-proxy"]["owner"] == "agy"
+

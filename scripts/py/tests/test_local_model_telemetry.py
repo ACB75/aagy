@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import threading
 import time
@@ -201,3 +202,99 @@ def test_load_telemetry_config_clamps_timeout(repo: Path) -> None:
     assert tel.max_sessions == 12
     assert tel.sink.enabled is True
     assert tel.sink.timeout_s == lmt.MAX_SINK_TIMEOUT_S
+
+
+def test_record_call_concurrent_threads_no_lost_prompts(repo: Path) -> None:
+    cfg = lmt.TelemetryConfig(redact_private=True, max_sessions=10)
+    env = {"AAGY_LOCAL_SESSION_ID": "sess-threads"}
+    errors: List[BaseException] = []
+
+    def worker(tid: int) -> None:
+        try:
+            for step in range(4):
+                lmt.record_call(repo, cfg, _record(f"p-{tid}-{step}", f"r-{tid}-{step}"), env)
+        except BaseException as exc:  # noqa: BLE001
+            errors.append(exc)
+
+    threads = [threading.Thread(target=worker, args=(i,)) for i in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    assert errors == []
+    sess_file = lmt.sessions_dir(repo) / "sess-threads.json"
+    data = json.loads(sess_file.read_text(encoding="utf-8"))
+    assert len(data["prompts"]) == 32
+    assert data["analytics"]["calls"] == 32
+    assert [p["id"] for p in data["prompts"]] == list(range(1, 33))
+    assert [p.name for p in sess_file.parent.iterdir()] == ["sess-threads.json"]
+
+
+def test_record_call_concurrent_processes_and_usage_jsonl(repo: Path) -> None:
+    worker_code = (
+        "import os, sys; from pathlib import Path; "
+        f"sys.path.insert(0, {str(_SCRIPTS_DIR)!r}); "
+        "import local_model_telemetry as lmt; "
+        f"repo = Path({str(repo)!r}); "
+        "cfg = lmt.TelemetryConfig(redact_private=True, max_sessions=10); "
+        "env = {'AAGY_LOCAL_SESSION_ID': 'sess-procs'}; "
+        "a = lmt.PromptAnalytics(100, 10, 20, 5, 50.0, False, True); "
+        "pid = os.getpid(); "
+        "\nfor idx in range(5):\n"
+        "    rec = lmt.CallRecord('summarize', 'demo:9b', f'p-{pid}-{idx}', f'r-{pid}-{idx}', False, '', a)\n"
+        "    assert lmt.record_call(repo, cfg, rec, env) is not None\n"
+        "    lmt.record_usage({'model': 'demo:9b', 'duration_ms': 100, 'result': 'ok'}, 'summarize', repo)\n"
+    )
+    procs = [subprocess.Popen([sys.executable, "-c", worker_code]) for _ in range(4)]
+    assert [p.wait(timeout=30) for p in procs] == [0, 0, 0, 0]
+
+    sess_file = lmt.sessions_dir(repo) / "sess-procs.json"
+    data = json.loads(sess_file.read_text(encoding="utf-8"))
+    assert len(data["prompts"]) == 20
+    assert data["analytics"]["calls"] == 20
+    assert lmt.usage_summary(repo)["calls"] == 20
+    assert [p.name for p in sess_file.parent.iterdir()] == ["sess-procs.json"]
+
+
+def test_record_call_caps_prompts_per_session(repo: Path) -> None:
+    cfg = lmt.TelemetryConfig(redact_private=True, max_sessions=10, max_prompts=5)
+    env = {"AAGY_LOCAL_SESSION_ID": "sess-cap"}
+    for idx in range(8):
+        path = lmt.record_call(repo, cfg, _record(f"prompt-{idx}", f"resp-{idx}"), env)
+        assert path is not None
+
+    data = json.loads((lmt.sessions_dir(repo) / "sess-cap.json").read_text(encoding="utf-8"))
+    assert len(data["prompts"]) == 5
+    assert [p["id"] for p in data["prompts"]] == [4, 5, 6, 7, 8]
+    assert [p["prompt"] for p in data["prompts"]] == [f"prompt-{i}" for i in range(3, 8)]
+    assert data["analytics"]["calls"] == 5
+
+
+def test_usage_jsonl_concurrent_and_rotation(repo: Path) -> None:
+    errors: List[BaseException] = []
+
+    def worker(tid: int) -> None:
+        try:
+            for idx in range(6):
+                lmt.record_usage(
+                    {"model": f"m-{tid}", "duration_ms": 50 + idx, "result": "ok"},
+                    "summarize",
+                    repo,
+                    max_lines=12,
+                )
+        except BaseException as exc:  # noqa: BLE001
+            errors.append(exc)
+
+    threads = [threading.Thread(target=worker, args=(i,)) for i in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    assert errors == []
+    log = lmt.usage_log_path(repo)
+    assert log is not None and log.is_file()
+    lines = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert 1 <= len(lines) <= 12
+    assert lmt.usage_summary(repo)["calls"] == len(lines)

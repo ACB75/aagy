@@ -361,3 +361,68 @@ def test_stop_hook_missing_transcript_is_noop(tmp_path: Path):
     payload = {"transcript_path": str(tmp_path / "missing.jsonl")}
     assert self_improve.capture_stop_event(payload, repo_root, tmp_path / "pd") == {}
     assert not (repo_root / ".agents" / "instincts" / "observations.jsonl").exists()
+
+
+def test_observations_concurrent_threads_and_rotation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    import threading
+
+    repo_root = tmp_path / "repo"
+    repo_root.mkdir()
+    plugin_data = tmp_path / "plugin_data"
+    monkeypatch.setattr(self_improve, "DEFAULT_MAX_OBSERVATIONS", 12)
+    errors = []
+
+    def worker(tid: int) -> None:
+        try:
+            for seq in range(6):
+                res = self_improve.record_observation(
+                    repo_root=repo_root,
+                    pattern_id=f"pat-{tid}",
+                    trigger=f"Trigger {tid}-{seq}",
+                    learning=f"Learning {tid}-{seq}",
+                    domain="workflow",
+                    scope="project",
+                    plugin_data_dir=plugin_data,
+                )
+                assert res is not None
+        except BaseException as exc:  # noqa: BLE001
+            errors.append(exc)
+
+    threads = [threading.Thread(target=worker, args=(i,)) for i in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    assert errors == []
+    obs_file = repo_root / ".agents" / "instincts" / "observations.jsonl"
+    assert obs_file.is_file()
+    lines = [json.loads(line) for line in obs_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert 1 <= len(lines) <= 12
+
+
+def test_observations_and_candidates_concurrent_processes(tmp_path: Path):
+    import subprocess
+
+    repo_root = tmp_path / "repo"
+    repo_root.mkdir()
+    plugin_data = tmp_path / "plugin_data"
+    scripts_dir = Path(__file__).resolve().parent.parent
+    code = (
+        "import sys; from pathlib import Path; "
+        f"sys.path.insert(0, {str(scripts_dir)!r}); "
+        "import self_improve; "
+        f"repo = Path({str(repo_root)!r}); pd = Path({str(plugin_data)!r}); "
+        "\nfor i in range(4):\n"
+        "    self_improve.capture_stop_event({'cwd': str(repo), 'commands': ['pytest', 'pytest']}, repo, pd)\n"
+    )
+    procs = [subprocess.Popen([sys.executable, "-c", code]) for _ in range(3)]
+    assert [p.wait(timeout=30) for p in procs] == [0, 0, 0]
+
+    cand_file = plugin_data / "instincts" / "discovered_candidates.json"
+    assert cand_file.is_file()
+    data = json.loads(cand_file.read_text(encoding="utf-8"))
+    assert isinstance(data.get("candidates"), list) and len(data["candidates"]) >= 1
+    obs_file = repo_root / ".agents" / "instincts" / "observations.jsonl"
+    rows = [json.loads(line) for line in obs_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert len(rows) == 24

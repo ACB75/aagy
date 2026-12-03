@@ -65,6 +65,7 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 import aagy_config  # noqa: E402
+import file_lock as flock  # noqa: E402
 import local_model_telemetry as lmt  # noqa: E402
 
 ENCODING = "utf-8"
@@ -426,59 +427,20 @@ def run_task(settings: Settings, args: Mapping[str, Any], root: Optional[Path] =
 # --------------------------------------------------------------------------- registro de uso (RF-14)
 
 def _git_common_dir(root: Path) -> Optional[Path]:
-    for folder in (root, *root.parents):
-        git = folder / ".git"
-        if git.is_dir():
-            return git
-        if git.is_file():
-            text = git.read_text(encoding=ENCODING, errors="replace").strip()
-            if text.startswith("gitdir:"):
-                gitdir = (folder / text.split(":", 1)[1].strip()).resolve()
-                common = gitdir / "commondir"
-                return (gitdir / common.read_text(encoding=ENCODING).strip()).resolve() if common.is_file() else gitdir
-    return None
+    return lmt._git_common_dir(root)
 
 
 def usage_log_path(root: Optional[Path] = None) -> Optional[Path]:
-    common = _git_common_dir((root or Path.cwd()).resolve())
-    return common / SERVER_NAME / "usage.jsonl" if common else None
+    return lmt.usage_log_path(root)
 
 
 def log_usage(result: Mapping[str, Any], task: str, root: Optional[Path] = None) -> None:
-    """Una línea por llamada, sin contenido: tarea, modelo, duración, bytes y si hubo error."""
-    path = usage_log_path(root)
-    if path is None:
-        return
-    line = {
-        "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
-        "task": task,
-        "model": result.get("model", ""),
-        K_DURATION: result.get(K_DURATION, 0),
-        "bytes_out": len(str(result.get("result", ""))),
-        "ok": "error" not in result,
-    }
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a", encoding=ENCODING) as handle:
-            handle.write(json.dumps(line, ensure_ascii=False) + "\n")
-    except OSError:
-        return
+    """Una línea por llamada, sin contenido: delegada con lock y rotación en local_model_telemetry."""
+    lmt.record_usage(result, task, root)
 
 
 def usage_summary(root: Optional[Path] = None) -> Dict[str, Any]:
-    path = usage_log_path(root)
-    calls = ok = 0
-    ms = 0
-    if path and path.is_file():
-        for raw in path.read_text(encoding=ENCODING, errors="replace").splitlines():
-            try:
-                row = json.loads(raw)
-            except ValueError:
-                continue
-            calls += 1
-            ok += 1 if row.get("ok") else 0
-            ms += int(row.get(K_DURATION, 0))
-    return {"calls": calls, "ok": ok, "total_ms": ms, "path": str(path or "")}
+    return lmt.usage_summary(root)
 
 
 def _glob_to_regex(pattern: str) -> re.Pattern[str]:
@@ -529,8 +491,7 @@ def set_mode(mode: str, settings: Settings, start: Optional[Path] = None) -> Pat
     section = data.setdefault(KEY_ROOT, {})
     if section.get("mode") != mode:
         section["mode"] = mode
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding=ENCODING)
+        flock.write_text_atomic(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding=ENCODING)
     return path
 
 
@@ -556,8 +517,7 @@ def register_agy(config_path: Path, python: str = "python") -> bool:
     if servers.get(SERVER_NAME) == entry:
         return False
     servers[SERVER_NAME] = entry
-    config_path.parent.mkdir(parents=True, exist_ok=True)
-    config_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding=ENCODING)
+    flock.write_text_atomic(config_path, json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding=ENCODING)
     return True
 
 
@@ -581,8 +541,7 @@ def write_env_settings(env_path: Path, values: Mapping[str, Any]) -> bool:
     if all(section.get(k) == v for k, v in wanted.items()):
         return False
     section.update(wanted)
-    env_path.parent.mkdir(parents=True, exist_ok=True)
-    env_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding=ENCODING)
+    flock.write_text_atomic(env_path, json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding=ENCODING)
     return True
 
 

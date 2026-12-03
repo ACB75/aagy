@@ -47,6 +47,7 @@ from instinct_manager import (
     sanitize_slug,
     save_instinct,
 )
+import file_lock as flock  # noqa: E402
 from security_audit import scan_agentshield_hooks, scan_agentshield_skills
 from workspace_audit import (
     MAX_RULE_FILE_BYTES,
@@ -72,10 +73,12 @@ STATUS_NOT_FOUND: str = "NOT_FOUND"
 DIR_AGENTS: str = ".agents"
 DIR_INSTINCTS: str = "instincts"
 OBSERVATIONS_FILENAME: str = "observations.jsonl"
+DISCOVERED_CANDIDATES_FILENAME: str = "discovered_candidates.json"
 PROPOSALS_SUBDIR: str = "proposals"
 SKILL_MD_FILENAME: str = "SKILL.md"
 DEFAULT_MIN_OCCURRENCES: int = 2
 DEFAULT_LIMIT: int = 5
+DEFAULT_MAX_OBSERVATIONS: int = 2000
 
 KEY_CANDIDATE_ID: str = "candidate_id"
 KEY_TRIGGER: str = "trigger"
@@ -199,10 +202,11 @@ def record_observation(
         "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }
 
+    max_obs = max(1, DEFAULT_MAX_OBSERVATIONS)
+    keep_obs = max(1, (max_obs * 3) // 4) if max_obs >= 4 else max_obs
     try:
-        with obs_path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
-    except OSError as exc:
+        flock.append_jsonl_locked(obs_path, entry, max_lines=max_obs, keep_lines=keep_obs)
+    except (OSError, TimeoutError) as exc:
         logger.debug("No se pudo escribir observación en %s: %s", obs_path, exc)
         return None
 
@@ -358,11 +362,10 @@ def capture_stop_event(
         candidates = discover_candidates(target_root, scope=SCOPE_ALL, plugin_data_dir=plugin_data_dir)
         if candidates:
             snap_dir = resolve_plugin_data_dir(plugin_data_dir) / DIR_INSTINCTS
-            snap_dir.mkdir(parents=True, exist_ok=True)
-            (snap_dir / "discovered_candidates.json").write_text(
-                json.dumps({"candidates": [c.to_dict() for c in candidates]}, indent=2),
-                encoding="utf-8",
-            )
+            snap_path = snap_dir / DISCOVERED_CANDIDATES_FILENAME
+            payload_text = json.dumps({"candidates": [c.to_dict() for c in candidates]}, indent=2) + "\n"
+            with flock.file_lock(flock.default_lock_path(snap_path)):
+                flock.write_text_atomic(snap_path, payload_text)
     except Exception as exc:
         logger.debug("Aislamiento de fallo en hook Stop: %s", exc)
 
@@ -373,8 +376,9 @@ def _parse_observation_file(obs_file: Path) -> List[Dict[str, Any]]:
     if not obs_file.is_file():
         return []
     try:
-        lines = obs_file.read_text(encoding="utf-8", errors="replace").splitlines()
-    except OSError:
+        with flock.file_lock(flock.default_lock_path(obs_file)):
+            lines = obs_file.read_text(encoding="utf-8", errors="replace").splitlines()
+    except (OSError, TimeoutError):
         return []
 
     records: List[Dict[str, Any]] = []

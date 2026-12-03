@@ -22,6 +22,7 @@ _SCRIPT_DIR: str = str(Path(__file__).resolve().parent)
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
+import file_lock as flock  # noqa: E402
 from security_audit import PROMPT_INJECTION_PATTERN
 
 logger: logging.Logger = logging.getLogger("instinct-manager")
@@ -185,11 +186,12 @@ def save_instinct(
     instincts_dir.mkdir(parents=True, exist_ok=True)
 
     target_file = instincts_dir / f"{clean_id}.md"
-    occurrences = _read_existing_occurrences(target_file) + 1
     today = datetime.date.today().isoformat()
     bounded_conf = round(min(1.0, max(0.1, float(confidence))), 2)
 
-    content = f"""---
+    with flock.file_lock(flock.default_lock_path(target_file)):
+        occurrences = _read_existing_occurrences(target_file) + 1
+        content = f"""---
 id: "{clean_id}"
 trigger: "{clean_trigger}"
 domain: "{domain}"
@@ -205,7 +207,7 @@ created_at: "{today}"
 
 {clean_learning}
 """
-    target_file.write_text(content, encoding="utf-8")
+        flock.write_text_atomic(target_file, content)
     logger.info("[OK] Instinto guardado (%s) en: %s", normalized_scope, target_file)
 
     return Instinct(

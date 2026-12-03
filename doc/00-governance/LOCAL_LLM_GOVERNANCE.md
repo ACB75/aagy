@@ -57,7 +57,7 @@
 ## 5. Telemetría `.json` de sesiones y *session sink* HTTP
 
 1. **Almacenamiento local (gitignored)**:
-   - Cada llamada a `run_task` actualiza atómicamente `.git/aagy-local/sessions/<session_id>.json` (rotación por defecto: `session_log_max_files = 50`) manteniendo también `.git/aagy-local/usage.jsonl` sin contenido por retrocompatibilidad.
+   - Cada llamada a `run_task` actualiza atómicamente `.git/aagy-local/sessions/<session_id>.json` bajo bloqueo exclusivo multiplataforma (`file_lock.py`: `threading.Lock` + `O_EXCL` entre procesos y temporales únicos `NamedTemporaryFile` + `os.replace`), acotado por defecto a `session_log_max_files = 50` sesiones y `session_log_max_prompts = 200` entradas por sesión, manteniendo también `.git/aagy-local/usage.jsonl` sin contenido (bajo lock y rotación a `5000` líneas) por retrocompatibilidad.
    - Cada entrada en `prompts[]` registra `id`, `timestamp`, `role`, `task`, `model`, `prompt`, `response`, `private_redacted` y `analytics` (`duration_ms`, `load_ms`, `prompt_tokens`, `completion_tokens`, `tokens_per_s`, `chars_in`, `chars_out`, `truncated`, `ok`, `error`), más agregados totales en la raíz de la sesión.
 2. **Auto-actualización (*session sink* agnóstico)**:
    - Configurado opcionalmente bajo `local_model.session_sink`: `enabled` (`false` por defecto), `url`, `token_env`, `timeout_s` (acotado a `2.0..5.0`, defecto `3.0`) y `source` (`"aagy-local"` por defecto).
