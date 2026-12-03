@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-02: Manifiestos, auditoría documental y hooks alineados (#143)
+
+1. **Manifiestos**: `package.json` raíz en `5.2.0` y `aagy-ecc/package.json` sin el `main` que apuntaba a un `CLAUDE.md` inexistente.
+2. **Hooks**: `hooks.json` (Antigravity) mantiene `python` a secas (asimetría declarada y comprobada en [`audit_plugin_parity.py`](../scripts/py/audit_plugin_parity.py) hasta validarla en #122) e sube a 30 s el timeout del linter; los `PreToolUse` siguen en 5 s y el reciclado de worktrees se queda en 30 s, el máximo que admite `security_audit.py`.
+3. **`audit-docs.py --scope full` en verde**: ignora `.claude/worktrees/`, no toma los nombres de rama por rutas, `ADR-0006` indexado y 7 enlaces rotos reparados.
+4. **Post-mortems**: los 4 que seguían siendo la plantilla pasan a [`05-post-mortems/archive/`](05-post-mortems/archive/README.md) y `workspace_audit.py` avisa de los nuevos sin rellenar. Las operaciones de la máquina de desarrollo van a [`MANUAL_local_maintenance.md`](04-operations/runbooks/MANUAL_local_maintenance.md).
+
+---
+
 ## 2026-12-02: Fugas DOC-17 y estado persistente con lock común (#142)
 
 1. **Lock común [`file_lock.py`](../scripts/py/file_lock.py)** (extraído de `backlog.state_lock`, espejado en `aagy-ecc`): lock entre procesos con `O_EXCL` que solo rompe un lock viejo si su dueño ya no vive, y escritura atómica con `NamedTemporaryFile` + `os.replace`. Lo usan `backlog.py`, `local_model_telemetry.py` y `self_improve.py`.

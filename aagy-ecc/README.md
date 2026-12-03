@@ -16,12 +16,13 @@ subagentes, reglas y motores Python, generada desde la raíz por
 
 | Capacidad | `aagy` (Antigravity) | `aagy-ecc` (Claude Code) |
 | :--- | :--- | :--- |
-| Skills | `skills/` (168) | `skills/` (perfil `generic`) + paquetes opcionales en `packs/` |
+| Skills | `skills/` (166) | `skills/` (perfil `generic`) + paquetes opcionales en `packs/` |
 | Subagentes | `agents/` | `agents/` (perfil `generic`) + paquetes opcionales en `packs/` |
 | Reglas Tier 1 | `rules/AGENTS.md` siempre cargado | índice de `rules/AGENTS.md` (espejo) inyectado por el hook `SessionStart`, con la ruta del texto completo |
-| Safety gate | `PreToolUse` `run_command` → `aagy hook-safety` | `PreToolUse` `Bash\|PowerShell` → `scripts/hooks/safety_check.py` |
-| Linter Markdown | `PostToolUse` `write_file`/`edit_file` → `aagy hook-post-write` | `PostToolUse` `Write\|Edit\|MultiEdit` → `scripts/hooks/post_write_lint.py` |
+| Safety gate y guardas | `PreToolUse` `run_command` (y escrituras y lecturas) → `scripts/py/hook_pretool.py --format agy` | `PreToolUse` → `scripts/py/hook_pretool.py --format claude` (espejo; un solo proceso: `hook_safety`, guarda de worktree y `local_private_guard`) |
+| Linter Markdown | `PostToolUse` `write_file`/`edit_file` → `scripts/py/hook_post_write.py --format agy` | `PostToolUse` `Write\|Edit\|MultiEdit` → `scripts/py/hook_post_write.py --format claude` (espejo) |
 | Self-improve | `Stop` → `self_improve.py --capture-stop` | `Stop` → `scripts/py/self_improve.py --capture-stop` (espejo) |
+| Resto de hooks | Backlog, reciclado de worktrees, UI, estado vivo y telemetría local | Los mismos motores; tabla completa en [`hooks/README.md`](hooks/README.md) |
 | Comandos slash | — | `commands/` (propios de Claude Code) |
 
 ---

@@ -16,7 +16,7 @@ completed_at: "2026-11-20 22:20:04"
 - **01 - ROLE:** Documentation Governance & Developer Experience Architect.
 - **02 - CONTEXT:** `[Sector: Documentation Architecture & CLI Workflow Parity]` `[Data Type: /doc v2, .governance/docs-map.json, scripts/{py,sh,pwsh}, diagramas .puml/.bpmn/.mmd]` `[Objective: Purgar doc/plan/ y documentación obsoleta que no siga convención; regenerar /doc v2 (raíz solo INDEX.md, CONTEXT.md, STATUS.md, LOG.md; 00-governance a 06-backlog; dgrms/ en todas las carpetas con diagramas; the-security-guide.md conservado y STACK_MODERNO_GOOGLE.md renombrado a google-modern-stack.md); parametrizar rutas vía .governance/docs-map.json con fallback retrocompatible para app; habilitar flujo flexible [IDEAS -> REQUISITOS -> PLAN -> TODO] y paridad 1-a-1 manual]` `[Restrictions: Zero-Breaking con app mediante fallback; validar rutas contra path traversal; ver REQ_doc_structure_v2_and_manual_parity.md]`.
 - **03 - PHASE 1 (ANALYSIS):**
-  - Ver requisitos aprobados en [`REQ_doc_structure_v2_and_manual_parity.md`](../plans/REQ_doc_structure_v2_and_manual_parity.md).
+  - Ver requisitos aprobados en `REQ_doc_structure_v2_and_manual_parity.md` (retirado en #130; consultar el historial de git).
 - **04 - PHASE 2 (STRATEGY):**
   - Implementar resolvedor `.governance/docs-map.json` con fallback $\rightarrow$ migrar/regenerar `/doc` v2 $\rightarrow$ documentar `DOC_STANDARDS.md` y `MANUAL_WORKFLOW.md`.
 - **05 - PHASE 3 (EXECUTION):**

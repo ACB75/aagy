@@ -261,3 +261,18 @@ def test_static_prompt_caching_prefix_invariance():
     assert content_rules.index(static_hdr) < content_rules.index(dynamic_hdr)
 
 
+
+
+def test_find_unfilled_postmortems_ignores_archive_and_filled(tmp_path):
+    from workspace_audit import find_unfilled_postmortems
+
+    pm_dir = tmp_path / "doc" / "05-post-mortems"
+    (pm_dir / "archive").mkdir(parents=True)
+    (tmp_path / ".governance").mkdir()
+    (tmp_path / ".governance" / "docs-map.json").write_text(
+        '{"schema_version": 2, "paths": {"postmortems": "doc/05-post-mortems"}}', encoding="utf-8"
+    )
+    (pm_dir / "PM_fix_a.md").write_text("- `HH:MM:SS UTC` - **Detección**\n", encoding="utf-8")
+    (pm_dir / "PM_fix_b.md").write_text("- `10:00:00 UTC` - **Detección**: test rojo\n", encoding="utf-8")
+    (pm_dir / "archive" / "PM_fix_c.md").write_text("- `HH:MM:SS UTC`\n", encoding="utf-8")
+    assert [p.name for p in find_unfilled_postmortems(tmp_path)] == ["PM_fix_a.md"]
