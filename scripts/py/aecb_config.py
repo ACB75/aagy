@@ -77,6 +77,8 @@ ENV_KEYS = frozenset({"hosts", "domains", "paths", "local_model", "secrets_env",
 # de proyecto y el doctor avisa (REQ_aecb_security_stability_patch RF-01).
 ENV_ONLY_KEYS: Tuple[str, ...] = (
     "local_model.url",
+    "local_model.api_key_env",
+    "local_model.ca_bundle",
     "local_model.session_sink",
     "local_model.log_redact_private",
     "paths.workspace",
@@ -288,11 +290,11 @@ def _unknown_keys(layer: Layer, known: frozenset) -> List[str]:
 
 
 def secret_like_values(data: Mapping[str, Any], prefix: str = "") -> List[str]:
-    """Claves con nombre de secreto y un valor no vacío (``secrets_env`` guarda nombres de variable, se permite)."""
+    """Claves con nombre de secreto y un valor no vacío (``secrets_env`` y ``*_env`` guardan nombres de variable)."""
     found: List[str] = []
     for key, value in data.items():
         path = f"{prefix}{key}"
-        if path == "secrets_env":
+        if path == "secrets_env" or key.endswith("_env"):
             continue
         if isinstance(value, Mapping):
             found.extend(secret_like_values(value, f"{path}."))

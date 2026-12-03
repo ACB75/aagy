@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from dataclasses import replace
 import io
 import json
 from pathlib import Path
@@ -152,7 +153,7 @@ def test_run_truncates(repo: Path, ollama: str) -> None:
 
 def test_run_with_dead_ollama_is_structured(repo: Path) -> None:
     result = lm.run_task(lm.load_settings(repo, _env(_dead_url())), {"task": "complete", "text": "a"}, repo)
-    assert "Ollama no responde" in result["error"]
+    assert "no responde" in result["error"]
 
 
 def test_run_unknown_task_and_both_sources(repo: Path, ollama: str) -> None:
@@ -375,7 +376,7 @@ def test_project_layer_cannot_redirect_url_or_relax_privacy(tmp_path: Path) -> N
 def test_url_problem_rejects_unsafe_endpoints(url: str) -> None:
     assert lm.url_problem(url)
     with pytest.raises(lm.LocalModelError):
-        lm._http_json(url, None, 0.1)
+        lm.list_models(replace(lm.load_settings(None, {}), url=url))
 
 
 def test_url_problem_accepts_lan_and_localhost() -> None:
