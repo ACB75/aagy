@@ -68,6 +68,7 @@ MIRRORED_PY_MODULES: Tuple[str, ...] = (
     "doctor_core.py",
     "install_manifest.py",
     "backlog.py",
+    "file_lock.py",
     "gh_projects_sync.py",
     "archive_todo.py",
     "sync_ideas_todo.py",

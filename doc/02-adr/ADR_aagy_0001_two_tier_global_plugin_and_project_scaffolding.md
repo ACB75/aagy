@@ -2,7 +2,7 @@
 
 **Date**: 2026-10-24
 **Status**: superseded (Nivel 2) por [ADR-0004](ADR_aagy_0004_stack_profiles_declared_by_consumer_repo.md)
-**Deciders**: Master, Antigravity (AAGY)
+**Deciders**: mantenedor, Antigravity (AAGY)
 
 ## Context
 
@@ -12,7 +12,7 @@ El workspace `<padre>\app` alberga proyectos heterogéneos (`app` en Java 25/Spr
 
 Adoptar una arquitectura de personalización en **dos niveles (Two-Tier Customization Architecture)**:
 
-1. **Nivel 1 — Plugin Global (`C:\Users\Master\.gemini\config\plugins\aagy`)**: Contiene las reglas universales (`rules/AGENTS.md`) y las skills/agentes transversales a todo el workspace (`search-first`, `tdd-workflow`, `verification-loop`, `security-review`, `coding-standards`, `docs-governance`, `architecture-decision-records`).
+1. **Nivel 1 — Plugin Global (`~/.gemini/config/plugins/aagy`)**: Contiene las reglas universales (`rules/AGENTS.md`) y las skills/agentes transversales a todo el workspace (`search-first`, `tdd-workflow`, `verification-loop`, `security-review`, `coding-standards`, `docs-governance`, `architecture-decision-records`).
 2. **Nivel 2 — Scaffolding por Proyecto (`<project>/.agents/skills/` y `<project>/.agents/agents/`)**: Sincronizado mediante `aagy-sync.ps1` / `aagy-sync.sh`, inyecta únicamente las skills y agentes específicos del stack de cada proyecto (`springboot-*`, `angular-developer`, `docker-patterns`, `app-*`).
 
 ## Alternatives Considered
