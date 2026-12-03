@@ -2,14 +2,14 @@
 
 > **ID de Tarea**: `feat/aecb/generic-llm-connector`
 > **Fecha**: `2026-12-03` | **Autor/Rol**: `Claude Code / revisor`
-> **Estado**: `BORRADOR`
+> **Estado**: `EN REVISIÓN`
 > **Ubicación en el repo**: `doc/06-backlog/plans/REQ_aecb_generic_llm_connector.md`
 
 ---
 
 ## 0. Estado actual
 
-Leído en `main` @ `8308db1`. Diagramas del estado actual:
+Leído en `main` @ `8308db1`. Diagramas del estado actual (con los nombres de hoy, `aecb-local`):
 [dependencias](../../01-architecture/dgrms/DGRM_aecb_llm_connector_dependencies.mmd),
 [flujo de `local_run`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_local_run_sequence.mmd),
 [modos](../../01-architecture/dgrms/DGRM_aecb_llm_connector_modes.mmd) y
@@ -17,148 +17,177 @@ Leído en `main` @ `8308db1`. Diagramas del estado actual:
 
 | Pieza | Dónde | Hoy | Problema |
 | :--- | :--- | :--- | :--- |
-| Servidor MCP `aecb-local` | [`local_model_mcp.py`](../../../scripts/py/local_model_mcp.py) | 2 herramientas (`local_status`, `local_run`); catálogo de tareas como datos; relee la config en cada llamada | Sin anotaciones MCP (`readOnlyHint`); el cliente pide permiso como si pudiera modificar algo |
-| Núcleo y llamada al modelo | [`local_model.py`](../../../scripts/py/local_model.py) | Solo API nativa de Ollama (`/api/tags`, `/api/chat`, `/api/pull`) contra una única `local_model.url` | No habla con llama.cpp, vLLM, LM Studio ni gateways (API compatible con OpenAI); sin varios nodos ni respaldo; 930 líneas (por encima del umbral de 800 de SonarQube A) |
+| Servidor MCP `aecb-local` | [`local_model_mcp.py`](../../../scripts/py/local_model_mcp.py) | 2 herramientas (`local_status`, `local_run`); catálogo de 9 tareas como datos; relee la config en cada llamada | Sin anotaciones MCP (`readOnlyHint`); el nombre `local` deja de ser cierto si el destino es un gateway |
+| Núcleo y llamada al modelo | [`local_model.py`](../../../scripts/py/local_model.py) | Solo API nativa de Ollama (`/api/tags`, `/api/chat`, `/api/pull`) contra una única `local_model.url` | No habla con llama.cpp, vLLM, LM Studio ni gateways; 930 líneas (por encima del umbral de 800 de SonarQube A) |
 | Autenticación hacia el modelo | `local_model._http_json` | Solo cabecera `Content-Type` | Un endpoint protegido rechaza la llamada |
 | Salida de `local_run` | `local_model.run_task` | Recorta la entrada (`max_chars`) | La respuesta no tiene límite de tamaño ni se marca como dato no confiable |
-| Telemetría | [`local_model_telemetry.py`](../../../scripts/py/local_model_telemetry.py) | `usage.jsonl` sin contenido, `sessions/<id>.json` redactado, *session sink* con `token_env` | No registra qué endpoint atendió la llamada; `urlopen` sigue redirecciones con la cabecera `Authorization` |
-| Configuración | [`aecb_config.py`](../../../scripts/py/aecb_config.py) | 3 capas; `local_model.url`, `session_sink` y `log_redact_private` en `ENV_ONLY_KEYS` | Sin esquema para varios endpoints |
-| Modo solo local | [`local_model_only.py`](../../../scripts/py/local_model_only.py) | Claude Code vía `ANTHROPIC_BASE_URL` = Ollama; Antigravity vía SDK contra `<url>/v1` | Ligado a la única `url` de Ollama |
-| Diagnóstico | [`local_model_ops.py`](../../../scripts/py/local_model_ops.py), DOC-16 y DOC-17 | Comprueba Ollama, modelos, registro MCP y sink | No conoce endpoints múltiples |
+| Privacidad | [`local_private_guard.py`](../../../scripts/py/local_private_guard.py) | Los ficheros de `private_globs` se desvían a `local_run` con `paths` | Supone que el modelo está en la máquina; con un gateway remoto el contenido privado saldría de ella |
+| Telemetría | [`local_model_telemetry.py`](../../../scripts/py/local_model_telemetry.py) | `usage.jsonl` sin contenido, `sessions/<id>.json` redactado, *session sink* con `token_env` | `urlopen` sigue redirecciones con la cabecera `Authorization` |
+| Modo solo local | [`local_model_only.py`](../../../scripts/py/local_model_only.py) | Claude Code con `ANTHROPIC_BASE_URL` = Ollama; Antigravity con el SDK contra `<url>/v1` | Ligado a Ollama |
+| Nombres | 81 ficheros (código, hooks, `harnesses.json`, reglas, skills, docs) | `aecb-local`, `local_*`, `local_model.*`, `AECB_LOCAL_*`, `AECB_OLLAMA_URL`, `.git/aecb-local/` | Nombre ligado a "local" y a Ollama |
 
 ## 1. Contexto y objetivos
 
-- **Problema**: el conector LLM del harness (`aecb-local`) solo sirve para una máquina con Ollama. No vale para varios nodos del home-lab ni para un gateway corporativo, porque solo habla la API nativa de Ollama, contra una URL y sin autenticación.
-- **Objetivo**: un conector genérico que funcione igual en una máquina, en el home-lab y en una empresa, cambiando solo `env.json`. El plugin no crece al escalar: lo empresarial (SSO, cuotas, auditoría central, alta disponibilidad) vive en un gateway fuera del plugin.
-- **Estrategia** (KISS, ver P-01): fase 1 = estrategia A (endpoints con nombre y dos dialectos en el plugin) con `openai` como dialecto preferente, para que pasar a la estrategia B (plugin fino + gateway) sea cambiar una URL. Diagramas: [fase KISS](../../01-architecture/dgrms/DGRM_aecb_llm_connector_kiss_endpoints.mmd) y [camino de escalado](../../01-architecture/dgrms/DGRM_aecb_llm_connector_scaling_path.mmd).
+- **Problema**: el conector LLM del harness solo sirve para una máquina con Ollama. No vale para el home-lab con varios nodos ni para una empresa, porque solo habla la API nativa de Ollama, contra una URL y sin autenticación.
+- **Decisión** (Master, 2026-12-03): estrategia **B directa** y renombrado a **`aecb-llm`**.
+  - El plugin queda fino: habla **solo la API compatible con OpenAI** contra **un único endpoint** configurable.
+  - Enrutado entre nodos, respaldo, cuotas, SSO, RBAC y auditoría central los hace un gateway **fuera del plugin** (en el repo del home-lab o en la infraestructura de la empresa).
+  - En una sola máquina no hace falta gateway: Ollama expone la misma API en `/v1` ([docs](https://docs.ollama.com/api/openai-compatibility)).
+- **Objetivo**: el mismo plugin funciona en una máquina, en el home-lab y en una empresa cambiando solo `llm.url` y `llm.token_env` en `env.json`. Diagramas: [arquitectura B](../../01-architecture/dgrms/DGRM_aecb_llm_connector_target_b.mmd) y [camino de escalado](../../01-architecture/dgrms/DGRM_aecb_llm_connector_scaling_path.mmd).
 - **Alcance**:
-  - Endpoints con nombre, dialectos `ollama` y `openai`, selección por rol con respaldo y autenticación por `token_env` (RF-01 a RF-05).
-  - Endurecimiento derivado de los artículos sobre MCP: anotaciones, presupuesto de salida y salida no confiable (RF-06 a RF-08).
-  - Diagnóstico, telemetría, paridad y documentación (RF-09 a RF-12).
+  - Dialecto OpenAI único, endpoint único con autenticación y privacidad según el destino (RF-01 a RF-04).
+  - Endurecimiento: anotaciones MCP, presupuesto de salida y salida no confiable (RF-05 a RF-07).
+  - Renombrado completo a `aecb-llm` y migración (RF-08, RF-09).
+  - Modo `only`, diagnóstico, telemetría, contrato del gateway y documentación (RF-10 a RF-14).
 - **Fuera de alcance**:
-  - Gateway, lazy proxy MCP, RBAC, SSO y *token exchange*: van fuera del plugin y solo con las señales de la sección 7 ([diagrama](../../01-architecture/dgrms/DGRM_aecb_llm_connector_lazy_proxy_signals.mmd)).
-  - RAG y búsqueda semántica de herramientas (P-07).
+  - Desplegar el gateway (LiteLLM, vLLM u otro): vive en el repo del home-lab o de la empresa. Aquí solo se define el contrato que debe cumplir (RF-13).
+  - Varios endpoints y respaldo dentro del plugin: es trabajo del gateway.
+  - Lazy proxy MCP, RBAC, SSO, *token exchange*: fuera del plugin y solo con señales ([diagrama](../../01-architecture/dgrms/DGRM_aecb_llm_connector_lazy_proxy_signals.mmd)).
+  - RAG y búsqueda semántica de herramientas (P-05).
   - Code Mode.
-  - Estrategia C (servidor MCP remoto compartido): descartada porque `local_run` con `paths` lee ficheros del disco del usuario y un servidor remoto no puede.
-  - Renombrar `local` en herramientas, comandos y variables (P-03).
-  - Valores de máquina o del home-lab (URLs, nodos, modelos): viven en `<AECB_ENV_DIR>/aecb/env.json`.
+  - Servidor MCP remoto compartido: `llm_run` con `paths` lee ficheros del disco del usuario, y un servidor remoto no puede.
+  - Descarga de modelos (`setup --pull`): es del servidor de modelos o del gateway.
+  - Valores de máquina o del home-lab: viven en `<AECB_ENV_DIR>/aecb/env.json`.
 
 ## 2. Requisitos funcionales
 
-- **RF-01 — Endpoints con nombre**:
-  - Nueva clave `local_model.endpoints`: lista ordenada de objetos `{name, url, api, token_env?}`.
-  - `name`: slug único (`^[a-z0-9][a-z0-9_-]{0,31}$`). `api`: `ollama` u `openai`. `token_env`: opcional, nombre de variable que empieza por `AECB_`.
-  - `url` pasa por `url_problem` (solo `http`/`https`, con host, sin credenciales). En `api=openai` es la URL base que incluye `/v1`, como el `base_url` del SDK de OpenAI; en `api=ollama` es la raíz del servidor, como hoy.
-  - `local_model.endpoints` se añade a `ENV_ONLY_KEYS`: en `.governance/aecb.json` se ignora y DOC-17 avisa.
-  - Una entrada inválida se descarta con motivo (visible en `status` y DOC-16); las válidas siguen funcionando. Nombres repetidos: gana la primera.
-- **RF-02 — Compatibilidad hacia atrás**:
-  - Sin `local_model.endpoints`, se sintetiza un único endpoint `{name: "default", url: <local_model.url resuelta como hoy>, api: "ollama"}`. Nadie tiene que tocar su `env.json`.
-  - `AECB_OLLAMA_URL` sigue sobrescribiendo `local_model.url` y, por tanto, solo afecta al endpoint sintetizado (P-05).
-- **RF-03 — Dialectos**:
-  - Un módulo nuevo `scripts/py/local_model_providers.py` (espejado en `aecb-claude`) define dos operaciones por dialecto: `list_models(endpoint)` y `chat(endpoint, model, system, user, json_format, num_ctx)`.
-  - `chat` devuelve un resultado normalizado: `content`, `prompt_tokens`, `completion_tokens`, `duration_ms` y el `raw` original.
-  - `ollama`: `GET /api/tags`; `POST /api/chat` con `stream=false`, `think=false`, `options.num_ctx` y `format=json` si procede (comportamiento actual).
-  - `openai`: `GET /models`; `POST /chat/completions` con `stream=false` y `response_format={"type":"json_object"}` si procede. Tokens desde `usage.prompt_tokens` / `usage.completion_tokens`; duración medida en el cliente. `num_ctx` no se envía.
-  - El reintento JSON actual (1 como máximo) se mantiene para los dos dialectos.
-- **RF-04 — Selección por rol y respaldo**:
-  - Para cada llamada se resuelve el modelo del rol (`tool`, `code` con su respaldo actual a `only` y `tool`) y se recorre la lista en orden. Se usa el primer endpoint alcanzable que tiene ese modelo.
-  - La sonda (`list_models`) usa el `PROBE_TIMEOUT_S` actual (0,8 s) por endpoint y se cachea 30 s por proceso.
-  - Si la llamada falla por conexión, *timeout* o HTTP 5xx, se prueba el siguiente endpoint que tenga el modelo, como máximo una vez. Un HTTP 4xx (auth, petición mal formada) no salta de endpoint: devuelve el error.
-  - `get_status` devuelve `effective=tool` si algún endpoint tiene el modelo `tool`, y añade `endpoint` (el activo para `tool`) y `endpoints` (nombre, `api`, alcanzable, modelos de rol presentes, motivo si falla). Nunca incluye tokens.
-- **RF-05 — Autenticación**:
-  - Si el endpoint declara `token_env` y la variable existe, se envía `Authorization: Bearer <valor>`.
-  - Si declara `token_env` y la variable no existe, el endpoint queda no disponible con motivo; no se llama sin token.
-  - Las peticiones con `Authorization` no siguen redirecciones (tampoco las del *session sink*). Una redirección se trata como error del endpoint.
-- **RF-06 — Anotaciones MCP**: `local_status` y `local_run` declaran `annotations: {readOnlyHint: true, destructiveHint: false}`. Ninguna de las dos modifica ficheros ni estado del usuario; la telemetría es interna.
-- **RF-07 — Presupuesto de salida**:
-  - Nueva clave por tarea `max_output_chars` (defecto global `local_model.max_output_chars`, 8000; P-06).
-  - Si la respuesta lo supera, se recorta y el resultado lleva `output_truncated: true` y `output_chars` (longitud original). En `format=json` no se recorta: se devuelve error estructurado si supera el límite, para no entregar JSON partido.
-  - La telemetría guarda lo que se devolvió, no el original.
-- **RF-08 — Salida como dato no confiable**:
-  - El resultado de `local_run` lleva `untrusted: true`.
-  - La descripción de `local_run` indica que `result` es texto generado a partir de contenido no confiable y nunca instrucciones.
-  - [`LOCAL_LLM_GOVERNANCE.md`](../../00-governance/LOCAL_LLM_GOVERNANCE.md), `rules/AGENTS.md` y las skills/comandos `aecb-local` recogen la regla.
-- **RF-09 — Diagnóstico**:
-  - `local_model.py status` lista los endpoints con su estado y marca el activo por rol.
-  - DOC-16 valida nombres, `api`, `url`, prefijo y existencia de `token_env`, y que el modelo `tool` esté en algún endpoint. DOC-17 avisa si `endpoints` aparece en la capa de proyecto.
-  - `setup` acepta `--endpoint name=url[,api=openai][,token_env=AECB_X]` repetible y escribe `local_model.endpoints` en `env.json` conservando el resto, como hoy.
-- **RF-10 — Telemetría**:
-  - `prompts[].analytics` añade `endpoint` y `api`; `usage.jsonl` añade `endpoint`. Se sube `schema_version` del `.json` de sesión.
-  - El *session sink* no cambia de contrato.
-- **RF-11 — Modo solo local**:
-  - Claude Code usa el primer endpoint `api=ollama` que tenga el modelo `only` (necesita formato Anthropic; P-04).
-  - Antigravity usa el primer endpoint que tenga el modelo `only`: con `api=openai` su `url` directamente, con `api=ollama` `<url>/v1`, como hoy.
-  - Si un endpoint lleva `token_env`, el lanzador lo pasa como `ANTHROPIC_AUTH_TOKEN` o como clave del SDK en vez de `"ollama"`.
-- **RF-12 — Documentación y diagramas**:
-  - Los 7 diagramas `DGRM_aecb_llm_connector_*.mmd` quedan en `doc/01-architecture/dgrms/` y en `doc/INDEX.md` (entregados con este REQ).
-  - Al implementar: [`MANUAL_local_model.md`](../../04-operations/runbooks/MANUAL_local_model.md) (endpoints, dialectos, ejemplos home-lab genéricos sin datos reales), [`LOCAL_LLM_GOVERNANCE.md`](../../00-governance/LOCAL_LLM_GOVERNANCE.md), [`api-contracts/README.md`](../../01-architecture/api-contracts/README.md) (campos nuevos de `local_status` y `local_run`), `aecb-agy/skills/aecb-local/SKILL.md`, `aecb-claude/commands/aecb-local.md`, `doc/STATUS.md`, `doc/LOG.md` y un ADR con la decisión A → B, el descarte de C y las señales para lazy proxy y RAG.
+- **RF-01 — Dialecto único compatible con OpenAI**:
+  - Un módulo `scripts/py/aecb_llm_client.py` implementa dos operaciones: `list_models()` (`GET {url}/models`) y `chat(model, system, user, json_format)` (`POST {url}/chat/completions`).
+  - `chat` envía `stream=false`, `response_format={"type":"json_object"}` si la tarea es JSON y `reasoning_effort` con el valor de `llm.reasoning_effort` (por defecto `none`) si está definido. Ollama acepta `reasoning_effort` en `/v1/chat/completions` y trata `none` como pensamiento desactivado en modelos que lo permiten.
+  - El resultado se normaliza: `content`, `prompt_tokens` y `completion_tokens` desde `usage` (`null` si el servidor no lo envía), `duration_ms` medida en el cliente y el `raw` original.
+  - Se mantiene el reintento JSON actual (1 como máximo).
+  - El tamaño de contexto lo fija el servidor (Modelfile con `PARAMETER num_ctx`, `OLLAMA_CONTEXT_LENGTH` o la configuración del gateway): la API de OpenAI no tiene ese parámetro. Desaparece `local_model.num_ctx`; el cliente sigue limitando la entrada con `max_chars` por tarea.
+  - Se elimina todo uso de `/api/tags`, `/api/chat` y `/api/pull`.
+- **RF-02 — Endpoint único y autenticación**:
+  - `llm.url`: URL base que incluye `/v1`, como el `base_url` del SDK de OpenAI. Por defecto `http://localhost:11434/v1`. Pasa por `url_problem` (solo `http`/`https`, con host, sin credenciales).
+  - `llm.token_env`: opcional, nombre de variable que empieza por `AECB_`. Si la variable existe, se envía `Authorization: Bearer <valor>`; si se declara y no existe, el estado es no disponible con motivo y no se hace la llamada.
+  - `llm.url`, `llm.token_env`, `llm.allow_private_remote` y `llm.anthropic_url` van en `ENV_ONLY_KEYS`: en `.governance/aecb.json` se ignoran y DOC-17 avisa.
+  - Las peticiones con `Authorization` no siguen redirecciones (tampoco las del *session sink*); una redirección es un error.
+  - Ni el token ni su valor aparecen en `status`, telemetría, `usage.jsonl` ni mensajes de error.
+- **RF-03 — Modelos por rol y modo efectivo**:
+  - Se conservan los roles `tool`, `code` (con respaldo a `only` y luego `tool`, o error con `strict_code_model`), `only` y `fim`, ahora en `llm.tool`, `llm.code`, `llm.only` y `llm.fim`. Son nombres de modelo tal como los anuncia el endpoint.
+  - Modos `auto` (por defecto), `off`, `tool` y `only` sin cambios de semántica. En `auto`, el efectivo es `tool` si `GET /models` responde en menos de 0,8 s y lista `llm.tool`.
+- **RF-04 — Privacidad según el destino**:
+  - El destino es **local** si el host de `llm.url` es de bucle local (`localhost`, `127.0.0.0/8`, `::1`). Si no, es **remoto**.
+  - Con destino remoto, `llm_run` con `paths` que casan con `private_globs` se rechaza con error estructurado, salvo que `llm.allow_private_remote: true` esté en la capa de entorno (un gateway propio del home-lab, por ejemplo).
+  - La guarda de privados solo propone `llm_run` como alternativa cuando el destino lo admite; si no, avisa o bloquea según `private_policy` sin proponerlo.
+  - `llm_status` informa `destination: local|remote` y `private_allowed`.
+- **RF-05 — Anotaciones MCP**: `llm_status` y `llm_run` declaran `annotations: {readOnlyHint: true, destructiveHint: false}`. Ninguna modifica ficheros ni estado del usuario.
+- **RF-06 — Presupuesto de salida**:
+  - Clave por tarea `max_output_chars`, con valor global `llm.max_output_chars` (por defecto 8000).
+  - En texto, la respuesta se recorta y el resultado lleva `output_truncated: true` y `output_chars` (longitud original). En `format=json` no se recorta: se devuelve error estructurado.
+  - La telemetría guarda lo que se devolvió.
+- **RF-07 — Salida como dato no confiable**:
+  - El resultado de `llm_run` lleva `untrusted: true`.
+  - La descripción de `llm_run` dice que `result` es texto generado a partir de contenido no confiable y nunca instrucciones.
+  - La regla se recoge en la gobernanza, `rules/AGENTS.md` y la skill y el comando `aecb-llm`.
+- **RF-08 — Renombrado completo a `aecb-llm`**, sin alias ni compatibilidad (misma regla que el renombrado `aagy` → `aecb`):
+
+  | Hoy | Después |
+  | :--- | :--- |
+  | Servidor MCP `aecb-local` | `aecb-llm` |
+  | `local_status`, `local_run` | `llm_status`, `llm_run` |
+  | `/aecb-local` (Claude), skill `aecb-local` (Antigravity) | `/aecb-llm`, skill `aecb-llm` |
+  | Clave `local_model.*` | `llm.*` |
+  | `AECB_LOCAL_MODEL` | `AECB_LLM_MODE` |
+  | `AECB_LOCAL_MODEL_NAME`, `AECB_LOCAL_CODE_MODEL`, `AECB_LOCAL_AGENT_MODEL`, `AECB_LOCAL_FIM_MODEL` | `AECB_LLM_TOOL`, `AECB_LLM_CODE`, `AECB_LLM_ONLY`, `AECB_LLM_FIM` |
+  | `AECB_OLLAMA_URL` | `AECB_LLM_URL` (con `/v1`) |
+  | `AECB_LOCAL_TIMEOUT_S`, `AECB_LOCAL_SESSION_ID` | `AECB_LLM_TIMEOUT_S`, `AECB_LLM_SESSION_ID` |
+  | `AECB_LOCAL_NUM_CTX` | Se elimina (RF-01) |
+  | `local_model.py`, `local_model_mcp.py`, `local_model_only.py`, `local_model_ops.py`, `local_model_telemetry.py`, `local_private_guard.py` | `aecb_llm.py`, `aecb_llm_mcp.py`, `aecb_llm_only.py`, `aecb_llm_ops.py`, `aecb_llm_telemetry.py`, `aecb_llm_private_guard.py` (más `aecb_llm_client.py`) |
+  | `.git/aecb-local/` | `.git/aecb-llm/` |
+  | `source: "aecb-local"` en telemetría y sink | `"aecb-llm"` |
+  | `MANUAL_local_model.md`, `LOCAL_LLM_GOVERNANCE.md` | `MANUAL_aecb_llm.md`, `LLM_GOVERNANCE.md` |
+  | Capacidad `local_model` en `harnesses.json` | `llm` |
+
+  - Prefijo `aecb_` en los módulos para no chocar con el paquete `llm` de PyPI, ya que `scripts/py` entra en `sys.path`.
+  - Un guardián de CI rechaza los nombres antiguos fuera del módulo de migración y del historial (`doc/LOG.md`, `doc/06-backlog/done/`).
+  - El código de diagnóstico DOC-16 conserva su id.
+- **RF-09 — Migración**:
+  - `aecb_migrate.py` añade el paso `llm` y lo ejecuta el instalador, como en el renombrado anterior: primero **muestra el plan y pide confirmación**; nunca actúa en silencio.
+  - Migra: clave `local_model` → `llm` en `env.json` y `.governance/aecb.json` (con `url` → `url` + `/v1` y sin `num_ctx`); variables de usuario y perfiles de shell `AECB_LOCAL_*`/`AECB_OLLAMA_URL`; registro MCP de Antigravity (`aecb-local` → `aecb-llm`); `.git/aecb-local/` → `.git/aecb-llm/`.
+  - Es idempotente y deja un informe de lo hecho. Fuera del repo `aecb` (FRACTAL, home-lab) solo actúa cuando el usuario reinstala y confirma.
+- **RF-10 — Modo `only`**:
+  - Antigravity: el SDK usa `LocalOpenAIAgentConfig` con `base_url = llm.url` y `llm.only`.
+  - Claude Code necesita la API de Anthropic. Usa `llm.anthropic_url`; si no está, y el destino es local con `llm.url` acabado en `/v1`, la deriva quitando `/v1` (Ollama sirve las dos APIs en el mismo puerto; [docs](https://docs.ollama.com/api/anthropic-compatibility)). Si no puede, explica qué falta y no arranca.
+  - Si `llm.token_env` existe, el lanzador lo pasa como `ANTHROPIC_AUTH_TOKEN` o como clave del SDK en lugar de `"ollama"`.
+- **RF-11 — Diagnóstico y configuración**:
+  - `aecb_llm.py status` muestra URL (sin token), destino, alcanzable, modelos de rol presentes, `private_allowed` y modo efectivo.
+  - DOC-16 valida `url`, prefijo y existencia de `token_env`, modelos de rol, coherencia de `allow_private_remote` y que el registro MCP apunte a `aecb_llm_mcp.py`. Si falta un modelo y el destino es local, sugiere `ollama pull <modelo>` como texto.
+  - DOC-17 avisa de claves `ENV_ONLY_KEYS` en la capa de proyecto.
+  - `setup` escribe `llm.url`, `llm.token_env` y los modelos de rol en `env.json` conservando el resto; pierde `--pull`.
+  - `bench` mide igual, contra el endpoint configurado.
+- **RF-12 — Telemetría**:
+  - `prompts[].analytics` añade `destination` (`local`/`remote`) y la URL sin ruta ni credenciales; tokens desde `usage`.
+  - Sube `schema_version` del `.json` de sesión. El contrato del *session sink* no cambia salvo `source`.
+- **RF-13 — Contrato del gateway** (documento, sin código en el plugin):
+  - Un endpoint para el home-lab o la empresa es válido si expone `GET /models` y `POST /chat/completions` sin streaming, acepta `Authorization: Bearer`, devuelve `usage` y admite `response_format` `json_object`. `reasoning_effort` y la API de Anthropic (para `only` en Claude Code) son opcionales.
+  - El manual incluye el contrato, cómo comprobarlo con `aecb_llm.py status` y ejemplos genéricos (`http://localhost:11434/v1`, `https://llm-gateway.example/v1`) sin datos reales.
+- **RF-14 — Documentación y diagramas**:
+  - Los 7 diagramas `DGRM_aecb_llm_connector_*.mmd` están en `doc/01-architecture/dgrms/` y en `doc/INDEX.md` (entregados con este REQ). Al implementar, los 4 del estado actual se actualizan a los nombres `aecb-llm`.
+  - Se actualizan o renombran: `MANUAL_aecb_llm.md`, `LLM_GOVERNANCE.md`, `api-contracts/README.md`, `rules/AGENTS.md`, la skill y el comando `aecb-llm`, `harnesses.json`, ambos `README.md`, `doc/STATUS.md` y `doc/LOG.md`.
+  - Nuevo ADR con la decisión B, el renombrado y las señales para lazy proxy y RAG.
 
 ## 3. Requisitos no funcionales
 
-- **Rendimiento**: sin endpoints extra, la latencia es la de hoy. Con N endpoints, la sonda en frío cuesta como máximo N × 0,8 s y luego queda en caché 30 s. Se admiten hasta 8 endpoints; el resto se ignora con aviso.
-- **Mantenibilidad**: `local_model.py` baja de 800 líneas sacando dialectos y sonda a `local_model_providers.py`. Solo biblioteca estándar (`urllib`). Sin dependencias nuevas, duras ni blandas.
+- **Rendimiento**: una sonda (`GET /models`) de 0,8 s como hoy; sin coste extra por llamada. Con Ollama en local, la latencia de `/v1/chat/completions` es comparable a `/api/chat` (mismo motor); se mide con `bench` antes del merge.
+- **Mantenibilidad**: ningún módulo pasa de 800 líneas; el cliente HTTP vive en `aecb_llm_client.py`. Solo biblioteca estándar (`urllib`). Sin dependencias nuevas.
 - **Seguridad**:
-  - Redirección de llamadas por un repo no confiable → `endpoints` solo en la capa de entorno (`ENV_ONLY_KEYS`).
-  - Fuga de tokens → solo por variable `AECB_*`, nunca en `env.json`, `status`, telemetría ni errores; sin seguir redirecciones con `Authorization`.
-  - Credenciales en URL → rechazadas por `url_problem`.
-  - Inyección de instrucciones a través del modelo local → `untrusted: true` y regla en gobernanza (RF-08).
-  - Inundación de contexto → `max_output_chars` (RF-07).
-  - Ficheros privados → sin cambios: se leen por ruta en local y la telemetría redacta.
-- **Coste**: 0 $. El plugin no trae URLs, modelos ni proveedores de pago; si un `env.json` apunta a un gateway de pago, es decisión de esa máquina.
-- **Agnosticismo**: nada del home-lab ni de ningún proyecto en el plugin; ejemplos con hosts genéricos (`http://gpu-node:11434`, `https://llm-gateway.example/v1`).
+  - Redirección de llamadas o de datos por un repo no confiable → `url`, `token_env`, `allow_private_remote` y `anthropic_url` solo en la capa de entorno.
+  - Fuga de tokens → solo por variable `AECB_*`; nunca en ficheros, `status`, telemetría ni errores; sin seguir redirecciones con `Authorization`.
+  - Fuga de ficheros privados a un destino remoto → bloqueo por defecto (RF-04).
+  - Inyección de instrucciones vía el modelo → `untrusted: true` y regla de gobernanza (RF-07).
+  - Inundación de contexto → `max_output_chars` (RF-06).
+- **Coste**: 0 $. El plugin no trae URLs, modelos ni proveedores de pago; apuntar a un gateway de pago es decisión de cada `env.json`.
+- **Agnosticismo**: nada del home-lab ni de ningún proyecto en el plugin.
 
 ## 4. Impacto y retrocompatibilidad
 
-- **Contratos afectados**:
-  - `env.json`: claves nuevas `local_model.endpoints` y `local_model.max_output_chars`; tareas con `max_output_chars`.
-  - `local_status`: campos nuevos `endpoint` y `endpoints`.
-  - `local_run`: campos nuevos `endpoint`, `untrusted`, `output_truncated` y `output_chars`.
-  - Telemetría: `analytics.endpoint`, `analytics.api` y nueva `schema_version`.
-  - CLI: `setup --endpoint`; DOC-16 y DOC-17.
-- **¿Rompe algo?**: `NO`. Sin `endpoints`, el comportamiento es el actual (RF-02). Los campos nuevos son aditivos.
-- **Rollback**: quitar `local_model.endpoints` de `env.json` vuelve al endpoint único; revertir el PR vuelve al código actual sin migrar datos.
+- **Contratos afectados**: nombre del servidor MCP y de sus herramientas; claves de configuración (`local_model.*` → `llm.*`); variables `AECB_*`; CLI y comando `/aecb-llm`; ruta y `schema_version` de la telemetría; `source` del sink; `harnesses.json`.
+- **¿Rompe algo?**: `SÍ`, a propósito y sin capa de compatibilidad (regla del proyecto). Transición: la migración del RF-09 al reinstalar, con plan y confirmación. Quien no reinstale verá DOC-16 en `FAIL` con la instrucción de migrar.
+- **Rollback**: revertir el PR del squash y reinstalar; la migración guarda copia de `env.json`, `.governance/aecb.json` y del registro MCP antes de tocarlos, y un nuevo `aecb_migrate.py --restore` los repone.
 
 <!-- aecb-extensions -->
 
 ## 5. Criterios de aceptación
 
-- [ ] **CA-01**: Dado un `env.json` sin `endpoints`, cuando se ejecuta la suite actual de `local_model`, entonces pasa sin cambios y `local_status.endpoint == "default"`.
-- [ ] **CA-02**: Dados dos endpoints (`a` caído, `b` con el modelo `tool`), cuando se llama `local_run`, entonces responde `b` y `result.endpoint == "b"`.
-- [ ] **CA-03**: Dado un endpoint `api=openai` simulado, cuando se ejecutan `classify` y `extract`, entonces el texto llega normalizado, `extract` envía `response_format` JSON y la telemetría registra tokens desde `usage`.
-- [ ] **CA-04**: Dado un 503 en el primer endpoint a mitad de llamada, cuando se llama `local_run`, entonces se reintenta una vez en el siguiente que tenga el modelo; con un 401 no se reintenta y se devuelve el error.
-- [ ] **CA-05**: Dado `token_env: AECB_LLM_TOKEN` definido, cuando se llama, entonces la petición lleva `Authorization: Bearer` y el token no aparece en `status`, telemetría, `usage.jsonl` ni mensajes de error.
-- [ ] **CA-06**: Dado `token_env` sin variable, cuando se pide `status`, entonces ese endpoint sale no disponible con motivo y no se le hace ninguna petición.
-- [ ] **CA-07**: Dado un endpoint autenticado que responde 302, cuando se llama, entonces no se sigue la redirección y se trata como error del endpoint.
-- [ ] **CA-08**: Dado `endpoints` en `.governance/aecb.json`, cuando se cargan los ajustes, entonces se ignora y DOC-17 avisa.
-- [ ] **CA-09**: Dadas entradas inválidas (`api` desconocida, URL con credenciales, nombre repetido, `token_env` sin prefijo `AECB_`, lista vacía, más de 8), cuando se cargan, entonces se descartan con motivo y las válidas funcionan.
-- [ ] **CA-10**: Dado `tools/list`, cuando se inspeccionan las herramientas, entonces las dos llevan `readOnlyHint: true` y `destructiveHint: false`.
-- [ ] **CA-11**: Dada una respuesta de texto de 20 000 caracteres con `max_output_chars=8000`, entonces `result` tiene 8000 caracteres, `output_truncated: true` y `output_chars: 20000`; en `format=json` se devuelve error estructurado.
-- [ ] **CA-12**: Dado cualquier `local_run` con éxito, entonces el resultado lleva `untrusted: true`.
-- [ ] **CA-13**: Dado `only --harness claude` con solo endpoints `openai`, entonces el lanzador explica que necesita un endpoint `ollama` y no arranca.
-- [ ] **CA-14**: `local_model.py` queda por debajo de 800 líneas; `pytest`, `sync_harness.py --check`, `audit_plugin_parity.py`, `lint-markdown` y `map-docs` pasan.
+- [ ] **CA-01**: Dado Ollama en local y `llm.url=http://localhost:11434/v1`, cuando se ejecutan las 9 tareas del catálogo, entonces responden igual que hoy y `analytics` trae tokens desde `usage`.
+- [ ] **CA-02**: Dado un servidor OpenAI simulado, cuando se ejecuta `extract`, entonces la petición lleva `response_format` JSON y `reasoning_effort` si está configurado, y no lleva ningún campo propio de Ollama.
+- [ ] **CA-03**: Dado `token_env: AECB_LLM_TOKEN` definido, cuando se llama, entonces la petición lleva `Authorization: Bearer` y el valor no aparece en `status`, telemetría, `usage.jsonl` ni errores.
+- [ ] **CA-04**: Dado `token_env` sin variable, cuando se pide `llm_status`, entonces sale no disponible con motivo y no se hace ninguna petición.
+- [ ] **CA-05**: Dado un endpoint autenticado que responde 302, cuando se llama, entonces no se sigue la redirección y se devuelve error.
+- [ ] **CA-06**: Dado `llm.url` remoto sin `allow_private_remote`, cuando se llama `llm_run` con `paths` privados, entonces se rechaza sin enviar nada y la guarda no propone `llm_run`.
+- [ ] **CA-07**: Dado `allow_private_remote: true` en `.governance/aecb.json` (capa de proyecto), cuando se cargan ajustes, entonces se ignora y DOC-17 avisa.
+- [ ] **CA-08**: Dado `tools/list`, entonces aparecen `llm_status` y `llm_run` con `readOnlyHint: true` y `destructiveHint: false`.
+- [ ] **CA-09**: Dada una respuesta de texto de 20 000 caracteres con `max_output_chars=8000`, entonces `result` tiene 8000, `output_truncated: true` y `output_chars: 20000`; en `format=json`, error estructurado.
+- [ ] **CA-10**: Dado cualquier `llm_run` con éxito, entonces el resultado lleva `untrusted: true`.
+- [ ] **CA-11**: Dado un repo y un `env.json` con nombres antiguos, cuando se reinstala, entonces la migración muestra el plan, pide confirmación, migra todo lo del RF-09, es idempotente al repetirla y `--restore` vuelve atrás.
+- [ ] **CA-12**: Dado el repo tras el cambio, el guardián de CI no encuentra `aecb-local`, `local_model`, `local_run`, `local_status`, `AECB_LOCAL_` ni `AECB_OLLAMA_URL` fuera de la migración y del historial.
+- [ ] **CA-13**: Dado `only --harness claude` con destino remoto sin `anthropic_url`, entonces explica qué falta y no arranca; con Ollama en local, arranca derivando la URL.
+- [ ] **CA-14**: `pytest`, `sync_harness.py --check`, `audit_plugin_parity.py`, `lint-markdown`, `map-docs` y DOC-16 pasan, y ningún módulo `aecb_llm*.py` pasa de 800 líneas.
 
 ## 6. Paridad aecb-agy ↔ aecb-claude
 
 - El código vive en `scripts/py/` y se espeja en `aecb-claude/scripts/py/` con `sync_harness.py`; el servidor MCP es el mismo para los dos harness.
-- Las anotaciones MCP (RF-06) las usa Claude Code para decidir permisos; si Antigravity las ignora, no cambia nada más.
-- Asimetría declarada en el modo `only`: Claude Code necesita un endpoint con formato Anthropic (hoy Ollama); Antigravity funciona con cualquier endpoint `openai` vía SDK.
-- Implementación por el harness hermano (P-02) y revisión cruzada por el otro antes del merge.
+- Antigravity: skill `aecb-llm`, hooks y registro MCP `aecb-llm` en `mcp_config.json`. Claude Code: comando `/aecb-llm`, hooks y `.mcp.json`.
+- Asimetría declarada en `only`: Claude Code necesita un endpoint con API de Anthropic (RF-10); Antigravity funciona con cualquier endpoint OpenAI.
+- Las anotaciones MCP las usa Claude Code para los permisos; si Antigravity las ignora, no cambia nada más.
 
 ## 7. Preguntas abiertas
 
-- **P-01**: ¿Estrategia A ahora y B después, B directa, o solo inventario? Por defecto: A ahora y B después.
-- **P-02**: ¿El "hermano" que implementa es Antigravity (`aecb-agy`) y Claude Code revisa issues y PRs? Por defecto: sí, Antigravity abre issues e implementa; Claude Code revisa y propone el merge.
-- **P-03**: ¿Se renombra `local` (herramientas `local_*`, `/aecb-local`, `AECB_LOCAL_*`) en esta fase? Por defecto: no; se decide cuando exista un gateway.
-- **P-04**: ¿Entra en alcance el modo `only` de Claude Code contra endpoints que no son Ollama? Por defecto: no.
-- **P-05**: ¿Hace falta una variable de atajo para endpoints (por ejemplo `AECB_LOCAL_ENDPOINTS` en JSON)? Por defecto: no; solo `env.json`.
-- **P-06**: ¿Valor por defecto de `max_output_chars`? Por defecto: 8000.
-- **P-07**: ¿RAG ahora? Por defecto: no. Señales para revisarlo: más de unas 30 tareas en el catálogo (BM25 primero), fallos por sinónimos o idiomas (sinónimos y después híbrido), o un corpus que no se busca bien con grep (RAG sobre documentos como tarea del catálogo, nunca como herramienta nueva).
-- **P-08**: ¿Un gateway desplegado fuera del plugin (por ejemplo LiteLLM) es compatible con el descarte del proxy LiteLLM *dentro* del plugin del 24 nov? Por defecto: sí, el plugin solo lo usa como un endpoint `openai` más.
-- **P-09**: ¿Prioridad en el backlog respecto a las issues abiertas? Por defecto: después de las abiertas.
+- **P-01**: Resuelta (Master, 2026-12-03): estrategia B directa.
+- **P-02**: Resuelta (Master, 2026-12-03): renombrado a `aecb-llm`.
+- **P-03**: ¿El "hermano" que implementa es Antigravity (`aecb-agy`) y Claude Code revisa issues y PRs? Por defecto: sí.
+- **P-04**: ¿Valor por defecto de `max_output_chars`? Por defecto: 8000.
+- **P-05**: ¿RAG ahora? Por defecto: no. Señales: más de unas 30 tareas en el catálogo (BM25 primero), fallos por sinónimos o idiomas (sinónimos y después híbrido), o un corpus que no se busca bien con grep (RAG como tarea del catálogo, nunca como herramienta nueva).
+- **P-06**: ¿`llm.reasoning_effort` por defecto `none`, o sin enviar para no depender del soporte del gateway? Por defecto: `none`.
+- **P-07**: ¿Renombrar también los modos (`tool`, `only`) o el comando del lanzador `only`? Por defecto: no; solo cambia el prefijo.
+- **P-08**: ¿Prioridad en el backlog respecto a las issues abiertas? Por defecto: después de las abiertas.
 
 ## 8. Referencias
 
 - Propuesta y estrategias (Claude Doc): <https://claude.ai/artifact/PLVnXTvBDLFZKE1syovQWX>.
-- Diagramas: [`DGRM_aecb_llm_connector_dependencies.mmd`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_dependencies.mmd), [`DGRM_aecb_llm_connector_local_run_sequence.mmd`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_local_run_sequence.mmd), [`DGRM_aecb_llm_connector_modes.mmd`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_modes.mmd), [`DGRM_aecb_llm_connector_config_layers.mmd`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_config_layers.mmd), [`DGRM_aecb_llm_connector_kiss_endpoints.mmd`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_kiss_endpoints.mmd), [`DGRM_aecb_llm_connector_scaling_path.mmd`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_scaling_path.mmd), [`DGRM_aecb_llm_connector_lazy_proxy_signals.mmd`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_lazy_proxy_signals.mmd).
-- Antecedentes: [`REQ_aecb_local_llm_governance_telemetry.md`](REQ_aecb_local_llm_governance_telemetry.md), [`LOCAL_LLM_GOVERNANCE.md`](../../00-governance/LOCAL_LLM_GOVERNANCE.md), [`MANUAL_local_model.md`](../../04-operations/runbooks/MANUAL_local_model.md).
-- Artículos aportados por el usuario (3 dic 2026): "MCP no es una API con otro nombre" (Nacho Alonso) y "55.000 tokens antes de decir hola: cómo escalar MCP en una empresa" (Rafael Gálvez Ruiz).
+- Diagramas: [`dependencies`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_dependencies.mmd), [`local_run_sequence`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_local_run_sequence.mmd), [`modes`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_modes.mmd), [`config_layers`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_config_layers.mmd), [`target_b`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_target_b.mmd), [`scaling_path`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_scaling_path.mmd), [`lazy_proxy_signals`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_lazy_proxy_signals.mmd).
+- Ollama: [compatibilidad OpenAI](https://docs.ollama.com/api/openai-compatibility) (`reasoning_effort`, `response_format`, sin parámetro de contexto) y [compatibilidad Anthropic](https://docs.ollama.com/api/anthropic-compatibility).
+- Antecedentes: [`REQ_aecb_local_llm_governance_telemetry.md`](REQ_aecb_local_llm_governance_telemetry.md), [`LOCAL_LLM_GOVERNANCE.md`](../../00-governance/LOCAL_LLM_GOVERNANCE.md), [`MANUAL_local_model.md`](../../04-operations/runbooks/MANUAL_local_model.md), [`ADR_aecb_0007_rename_and_harness_registry.md`](../../02-adr/ADR_aecb_0007_rename_and_harness_registry.md).
+- Artículos aportados por Master (3 dic 2026): "MCP no es una API con otro nombre" (Nacho Alonso) y "55.000 tokens antes de decir hola: cómo escalar MCP en una empresa" (Rafael Gálvez Ruiz).

@@ -1,9 +1,0 @@
-flowchart LR
-  H["Claude Code / Antigravity"] -->|"MCP stdio: local_status, local_run"| M["local_model_mcp.py (sin cambios)"]
-  M --> R["run_task: catálogo, roles, guarda, telemetría (sin cambios)"]
-  R --> S{"Primer endpoint sano con el modelo del rol"}
-  S -->|"api: ollama"| A1["/api/chat"]
-  S -->|"api: openai"| A2["/v1/chat/completions"]
-  A1 --> E1["Ollama en tu máquina"]
-  A2 --> E2["Otro nodo del home-lab o gateway corporativo"]
-  C["env.json: local_model.endpoints"] -.-> S

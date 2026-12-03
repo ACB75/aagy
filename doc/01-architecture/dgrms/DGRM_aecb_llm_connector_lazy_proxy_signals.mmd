@@ -1,12 +1,12 @@
 flowchart LR
   subgraph Hoy["Hoy y fase 1"]
-    A1["Claude Code / Antigravity"] -->|"2 tools fijas"| L1["aecb-local"]
+    A1["Claude Code / Antigravity"] -->|"2 tools fijas"| L1["aecb-llm"]
     A1 -->|"MCPs del proyecto, carga nativa bajo demanda"| X1["Otros MCP"]
   end
   subgraph Luego["Fases 2-3, solo con señal"]
     A2["Clientes"] -->|"4 meta-tools: list_servers, search_tools, describe_tool, call_tool"| P2["Lazy proxy en el gateway (fuera del plugin)"]
     P2 --> R2["Registro versionado por PR: owner, roles, descripción"]
-    P2 -->|"conexión perezosa"| S2["aecb-local y otros MCP"]
+    P2 -->|"conexión perezosa"| S2["aecb-llm y otros MCP"]
     P2 --> AU["Auditoría sin argumentos"]
   end
   Hoy -->|"señal: 1er MCP sensible, varios usuarios o un harness sin carga bajo demanda"| Luego
