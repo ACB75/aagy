@@ -56,6 +56,13 @@ gate también corre en un repo consumidor.
   es un `OK` ni bloquea.
 - `python scripts/py/security_governance.py check` (o `DOC-18` en los doctores) valida la
   política y las excepciones.
+- El paso `sast` ejecuta [`sast_adapters.py`](../../../scripts/py/sast_adapters.py): delega el
+  análisis OWASP en `semgrep`, `bandit`, `gosec`, `gitleaks` y `trivy config` si están instalados
+  (sin ninguno, `SKIP`) y clasifica cada hallazgo por `owasp_2025`, `cwe` y `kind`
+  (`vulnerability` bloquea en `enforce`; `hotspot` pide revisión). Las reglas de `semgrep` salen
+  de `security.semgrep_config` en `env.json` (por defecto `p/owasp-top-ten`, que necesita red).
+- Antes de una release: `python scripts/py/security_governance.py release-gate` evalúa
+  `VERIFICATION_MATRIX.md` y sale con `1` si la decisión es `BLOQUEAR`.
 
 ## 4. Actions opcionales
 

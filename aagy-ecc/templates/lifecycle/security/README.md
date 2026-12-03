@@ -7,6 +7,8 @@ Plantilla del plugin. Cópiala a `doc/00-governance/security/` (clave `security_
 | Fichero | Para qué sirve | Quién lo valida |
 | :--- | :--- | :--- |
 | `EXCEPTIONS.md` | Excepciones a controles o CVE, con caducidad, control compensatorio y aprobación separada | `supply_chain_audit.py`, `DOC-18` |
+| `VERIFICATION_MATRIX.md` | Puerta `release-gate`: candidato, controles y decisión de salida | `security_governance.py release-gate` |
+| `SECURITY_BACKLOG.md` | Hallazgos confirmados y su estado | revisión manual |
 | `evidences/` | Evidencias sanitizadas (informes SCA, SBOM, hashes) | `security_audit.py` |
 
 ## Política (`.governance/aagy-security.json`)
@@ -43,3 +45,5 @@ Plantilla del plugin. Cópiala a `doc/00-governance/security/` (clave `security_
 | Herramientas obligatorias ausentes = `FAIL` | A10 Manejo de fallos | M1 1.6.5 (*fail-closed*) |
 | `EXCEPTIONS.md` con caducidad y separación de funciones | — | M1 1.6.5.6, M4 4.8.6 |
 | Evidencias sanitizadas | A09 Logging | M3 5.4.7, M5 4.3 |
+| SAST delegado (`sast_adapters.py`): categoría `owasp_2025`, `cwe`, `vulnerability`/`hotspot` | A01–A10 | M2, M3 2.4.11 |
+| `release-gate` (triplete, 4 estados, sin promedios) | — | M5 |

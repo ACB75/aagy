@@ -10,7 +10,7 @@ así que no puede divergir de lo local (audit_plugin_parity.py lo comprueba).
 
 Pasos por defecto (cada uno se salta si su herramienta o su script no existen):
 markdownlint, pytest, workspace_audit, sonar_audit, security_audit, cadena de
-suministro, esqueleto de plantillas, espejo de aagy-ecc y paridad de plugins.
+suministro, SAST delegado (sast_adapters.py), esqueleto de plantillas, espejo de aagy-ecc y paridad de plugins.
 Los scripts de seguridad se buscan primero en el repo y si no en el plugin, así
 que el gate también corre en un repo consumidor.
 
@@ -112,6 +112,8 @@ def default_steps(root: Path) -> List[Step]:
              needs=(_plugin_script(root, "security_audit.py"),)),
         Step("supply_chain", (PY, _plugin_script(root, "supply_chain_audit.py"), "--repo", str(root)),
              needs=(_plugin_script(root, "supply_chain_audit.py"),)),
+        Step("sast", (PY, _plugin_script(root, "sast_adapters.py"), "--repo", str(root)),
+             needs=(_plugin_script(root, "sast_adapters.py"),)),
         Step("templates", (PY, _script(root, "doc_templates.py"), "check"), needs=("scripts/py/doc_templates.py",)),
         Step("mirror", (PY, _script(root, "sync_aagy_ecc.py"), "--check"), needs=("scripts/py/sync_aagy_ecc.py",)),
         Step("parity", (PY, _script(root, "audit_plugin_parity.py")), needs=("scripts/py/audit_plugin_parity.py",)),
