@@ -98,12 +98,20 @@ K_NUM_CTX = "num_ctx"
 K_CONTENT = "content"
 K_MESSAGE = "message"
 K_DURATION = "duration_ms"
+K_MODEL_ROLE = "model_role"
+K_ALLOW_EMPTY_SOURCE = "allow_empty_source"
+
+ROLE_TOOL = "tool"
+ROLE_CODE = "code"
+ROLE_AUTO = "auto"
+EMPTY_SOURCE_PLACEHOLDER = "(sin contexto adicional)"
 
 # Variables de atajo del REQ, además de las AAGY_LOCAL_MODEL_<CLAVE> de aagy_config.
 ALIASES: Dict[str, str] = {
     "mode": "AAGY_LOCAL_MODEL",
     "url": "AAGY_OLLAMA_URL",
     "tool": "AAGY_LOCAL_MODEL_NAME",
+    "code": "AAGY_LOCAL_CODE_MODEL",
     "only": "AAGY_LOCAL_AGENT_MODEL",
     "fim": "AAGY_LOCAL_FIM_MODEL",
     K_NUM_CTX: "AAGY_LOCAL_NUM_CTX",
@@ -151,6 +159,42 @@ DEFAULT_TASKS: Dict[str, Dict[str, Any]] = {
         K_FORMAT: FORMAT_TEXT,
         K_MAX_CHARS: 8000,
     },
+    "code_gen": {
+        K_INSTRUCTION: "Genera código limpio en {language} que cumpla exactamente esta instrucción: {prompt}. Restricciones: {constraints}. Devuelve solo el código (y una nota breve solo si falta algún dato).",
+        K_PARAMS: ["prompt"],
+        K_DEFAULTS: {"language": "auto", "constraints": "código limpio, tipado y conciso"},
+        K_FORMAT: FORMAT_TEXT,
+        K_MAX_CHARS: DEFAULT_MAX_CHARS,
+        K_MODEL_ROLE: ROLE_CODE,
+        K_ALLOW_EMPTY_SOURCE: True,
+    },
+    "code_refactor": {
+        K_INSTRUCTION: "Refactoriza el código proporcionado siguiendo esta instrucción: {prompt}. Restricciones: {constraints}. Devuelve el código refactorizado completo o un diff unificado.",
+        K_PARAMS: ["prompt"],
+        K_DEFAULTS: {"constraints": "mantener comportamiento externo"},
+        K_FORMAT: FORMAT_TEXT,
+        K_MAX_CHARS: DEFAULT_MAX_CHARS,
+        K_MODEL_ROLE: ROLE_CODE,
+        K_ALLOW_EMPTY_SOURCE: False,
+    },
+    "code_test": {
+        K_INSTRUCTION: "Escribe tests unitarios en {framework} para el código proporcionado cubriendo: {prompt}. Incluye casos límite y errores.",
+        K_PARAMS: ["prompt"],
+        K_DEFAULTS: {"framework": "pytest"},
+        K_FORMAT: FORMAT_TEXT,
+        K_MAX_CHARS: DEFAULT_MAX_CHARS,
+        K_MODEL_ROLE: ROLE_CODE,
+        K_ALLOW_EMPTY_SOURCE: False,
+    },
+    "code_prompt": {
+        K_INSTRUCTION: "Eres un asistente de codificación básica. Responde de forma concisa y precisa a: {prompt}. Restricciones: {constraints}. Si hay código adjunto, úsalo como única fuente de verdad.",
+        K_PARAMS: ["prompt"],
+        K_DEFAULTS: {"constraints": "solo codificación básica; sin cambios fuera de alcance"},
+        K_FORMAT: FORMAT_TEXT,
+        K_MAX_CHARS: DEFAULT_MAX_CHARS,
+        K_MODEL_ROLE: ROLE_CODE,
+        K_ALLOW_EMPTY_SOURCE: True,
+    },
 }
 
 
@@ -174,6 +218,8 @@ class Settings:
     telemetry: Optional[lmt.TelemetryConfig] = None
     env_error: str = ""
     environ: Optional[Mapping[str, str]] = None
+    code_model: str = ""
+    strict_code_model: bool = False
 
 
 @dataclass
@@ -186,6 +232,8 @@ class Status:
     tool_model_present: bool
     models: List[str] = field(default_factory=list)
     reason: str = ""
+    code_model: str = ""
+    code_model_present: bool = False
 
 
 # --------------------------------------------------------------------------- configuración
@@ -260,6 +308,18 @@ def _env_error(cfg: aagy_config.Config, env: Mapping[str, str]) -> str:
     return ""
 
 
+def _as_bool(value: Any, default: bool = False) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        low = value.strip().lower()
+        if low in ("1", "true", "yes", "si"):
+            return True
+        if low in ("0", "false", "no"):
+            return False
+    return default
+
+
 def load_settings(start: Optional[Path] = None, environ: Optional[Mapping[str, str]] = None) -> Settings:
     cfg = aagy_config.load(start, environ)
     env = cfg.environ
@@ -281,6 +341,8 @@ def load_settings(start: Optional[Path] = None, environ: Optional[Mapping[str, s
         telemetry=lmt.load_telemetry_config(cfg),
         env_error=_env_error(cfg, env),
         environ=dict(env),
+        code_model=str(_value(cfg, "code", env) or ""),
+        strict_code_model=_as_bool(_value(cfg, "strict_code_model", env), False),
     )
 
 
@@ -312,7 +374,10 @@ def _model_present(model: str, models: Sequence[str]) -> bool:
 
 def get_status(settings: Settings) -> Status:
     """Modo pedido y modo efectivo. La sonda dura menos de 1 s y no se hace en ``off``."""
-    status = Status(settings.mode, MODE_OFF, settings.url, False, settings.tool_model, False)
+    status = Status(
+        settings.mode, MODE_OFF, settings.url, False, settings.tool_model, False,
+        code_model=settings.code_model, code_model_present=False,
+    )
     if settings.mode == MODE_OFF:
         status.reason = "Modo off."
         return status
@@ -323,6 +388,7 @@ def get_status(settings: Settings) -> Status:
         status.reason = str(exc)
         return status
     status.tool_model_present = _model_present(settings.tool_model, status.models)
+    status.code_model_present = _model_present(settings.code_model, status.models)
     if not settings.tool_model:
         status.reason = settings.env_error or "Sin modelo de herramienta (local_model.tool)."
     elif not status.tool_model_present:
@@ -399,10 +465,14 @@ def build_instruction(spec: Mapping[str, Any], params: Mapping[str, Any]) -> str
         raise LocalModelError(f"Instrucción de tarea mal formada: {exc}") from exc
 
 
-def _source(args: Mapping[str, Any], root: Path, max_chars: int) -> Tuple[str, bool]:
+def _source(args: Mapping[str, Any], root: Path, max_chars: int, allow_empty: bool = False) -> Tuple[str, bool]:
     text = args.get("text")
     paths = args.get("paths")
-    if bool(text) == bool(paths):
+    if text and paths:
+        raise LocalModelError("Pasa 'text' o 'paths', uno de los dos.")
+    if not text and not paths:
+        if allow_empty:
+            return EMPTY_SOURCE_PLACEHOLDER, False
         raise LocalModelError("Pasa 'text' o 'paths', uno de los dos.")
     if paths:
         return read_paths([str(p) for p in paths], root, max_chars)
@@ -416,8 +486,37 @@ def _paths_are_private(paths: Any, settings: Settings, root: Path) -> bool:
     return any(is_private(str(p), settings, root) for p in paths)
 
 
-def _execute_chat(settings: Settings, instruction: str, content: str, json_format: bool) -> Tuple[str, Dict[str, Any]]:
-    raw = chat_raw(settings, instruction, content, json_format)
+def resolve_task_model(
+    settings: Settings,
+    spec: Mapping[str, Any],
+    args: Mapping[str, Any],
+) -> Tuple[str, bool, str]:
+    """Resuelve (modelo, fallback_used, fallback_reason) según rol de tarea y override."""
+    override = str(args.get(K_MODEL_ROLE) or "").strip().lower()
+    role = override if override in (ROLE_TOOL, ROLE_CODE) else str(spec.get(K_MODEL_ROLE) or ROLE_TOOL).lower()
+    if role == ROLE_CODE:
+        if settings.code_model:
+            return settings.code_model, False, ""
+        if settings.strict_code_model:
+            raise LocalModelError("Sin modelo de código (local_model.code) con strict_code_model=true.")
+        if settings.only_model:
+            return settings.only_model, True, "fallback:only"
+        if settings.tool_model:
+            return settings.tool_model, True, "fallback:tool"
+        raise LocalModelError(settings.env_error or "Sin modelo de código ni respaldo (local_model.code/tool).")
+    if not settings.tool_model:
+        raise LocalModelError(settings.env_error or "Sin modelo de herramienta (local_model.tool).")
+    return settings.tool_model, False, ""
+
+
+def _execute_chat(
+    settings: Settings,
+    instruction: str,
+    content: str,
+    json_format: bool,
+    model: str = "",
+) -> Tuple[str, Dict[str, Any]]:
+    raw = chat_raw(settings, instruction, content, json_format, model)
     text = str(raw.get(K_MESSAGE, {}).get(K_CONTENT, "")).strip()
     if not json_format:
         return text, raw
@@ -425,7 +524,7 @@ def _execute_chat(settings: Settings, instruction: str, content: str, json_forma
         json.loads(text)
         return text, raw
     except ValueError:
-        retry_raw = chat_raw(settings, instruction + JSON_RETRY_SUFFIX, content, True)
+        retry_raw = chat_raw(settings, instruction + JSON_RETRY_SUFFIX, content, True, model)
         retry_text = str(retry_raw.get(K_MESSAGE, {}).get(K_CONTENT, "")).strip()
         try:
             json.loads(retry_text)
@@ -439,9 +538,10 @@ def run_task(settings: Settings, args: Mapping[str, Any], root: Optional[Path] =
     started = time.monotonic()
     base = (root or Path.cwd()).resolve()
     name = str(args.get("task", ""))
-    result: Dict[str, Any] = {"model": settings.tool_model, K_DURATION: 0, "truncated": False}
+    result: Dict[str, Any] = {"model": settings.tool_model, K_DURATION: 0, "truncated": False, "fallback_used": False}
     raw_data: Dict[str, Any] = {}
     content = ""
+    telemetry_prompt = ""
     private_redacted = _paths_are_private(args.get("paths"), settings, base)
     try:
         if settings.mode == MODE_OFF:
@@ -449,18 +549,27 @@ def run_task(settings: Settings, args: Mapping[str, Any], root: Optional[Path] =
         spec = settings.tasks.get(name)
         if spec is None:
             raise LocalModelError(f"Tarea desconocida '{name}'. Disponibles: {', '.join(sorted(settings.tasks))}")
-        if not settings.tool_model:
-            raise LocalModelError(settings.env_error or "Sin modelo de herramienta (local_model.tool).")
+        chosen_model, fallback_used, fallback_reason = resolve_task_model(settings, spec, args)
+        result["model"] = chosen_model
+        result["fallback_used"] = fallback_used
+        if fallback_reason:
+            result["fallback_reason"] = fallback_reason
         instruction = build_instruction(spec, args.get(K_PARAMS) or {})
-        content, truncated = _source(args, base, int(spec.get(K_MAX_CHARS, DEFAULT_MAX_CHARS)))
+        content, truncated = _source(
+            args,
+            base,
+            int(spec.get(K_MAX_CHARS, DEFAULT_MAX_CHARS)),
+            allow_empty=bool(spec.get(K_ALLOW_EMPTY_SOURCE, False)),
+        )
+        telemetry_prompt = instruction if content == EMPTY_SOURCE_PLACEHOLDER else content
         result["truncated"] = truncated
-        text, raw_data = _execute_chat(settings, instruction, content, spec.get(K_FORMAT) == FORMAT_JSON)
+        text, raw_data = _execute_chat(settings, instruction, content, spec.get(K_FORMAT) == FORMAT_JSON, model=chosen_model)
         result["result"] = text
     except LocalModelError as exc:
         result["error"] = str(exc)
     result[K_DURATION] = int((time.monotonic() - started) * 1000)
     log_usage(result, name, base)
-    lmt.record_from_run(settings, base, name, content, result, raw_data, private_redacted)
+    lmt.record_from_run(settings, base, name, telemetry_prompt or content, result, raw_data, private_redacted)
     return result
 
 
@@ -608,7 +717,7 @@ def default_agy_config() -> Path:
 
 # --------------------------------------------------------------------------- setup de la máquina
 
-SETUP_KEYS = ("url", "tool", "only", "fim", K_NUM_CTX)
+SETUP_KEYS = ("url", "tool", "code", "only", "fim", K_NUM_CTX)
 PULL_TIMEOUT_S = 3600
 
 
@@ -628,8 +737,8 @@ def write_env_settings(env_path: Path, values: Mapping[str, Any]) -> bool:
 
 
 def missing_models(settings: Settings, models: Sequence[str]) -> List[str]:
-    """Modelos configurados (tool, only, fim) que Ollama no tiene descargados."""
-    wanted = [m for m in (settings.tool_model, settings.only_model, settings.fim_model) if m]
+    """Modelos configurados (tool, code, only, fim) que Ollama no tiene descargados."""
+    wanted = [m for m in (settings.tool_model, settings.code_model, settings.only_model, settings.fim_model) if m]
     return [m for m in dict.fromkeys(wanted) if not _model_present(m, models)]
 
 
@@ -688,6 +797,9 @@ def _cmd_status(args: argparse.Namespace, settings: Settings) -> int:
     print(f"[aagy-local] modo={status.mode} efectivo={status.effective} url={status.url}")
     print(f"  modelo de herramienta: {status.tool_model or '(sin configurar)'}"
           f" ({'descargado' if status.tool_model_present else 'no disponible'})")
+    if status.code_model:
+        print(f"  modelo de código: {status.code_model}"
+              f" ({'descargado' if status.code_model_present else 'no disponible'})")
     if status.reason:
         print(f"  {status.reason}")
     return 0
@@ -704,10 +816,16 @@ def _cmd_set(args: argparse.Namespace, settings: Settings) -> int:
 def _cmd_run(args: argparse.Namespace, settings: Settings) -> int:
     params = dict(p.split("=", 1) for p in args.param or [] if "=" in p)
     payload: Dict[str, Any] = {"task": args.task, K_PARAMS: params}
+    if getattr(args, "model_role", ""):
+        payload[K_MODEL_ROLE] = args.model_role
     if args.path:
         payload["paths"] = args.path
-    else:
-        payload["text"] = sys.stdin.read()
+    elif getattr(args, "text", None) is not None:
+        payload["text"] = args.text
+    elif not sys.stdin.isatty():
+        stdin_text = sys.stdin.read()
+        if stdin_text:
+            payload["text"] = stdin_text
     result = run_task(settings, payload)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 1 if "error" in result else 0
@@ -762,10 +880,12 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     for mode in (MODE_AUTO, MODE_OFF, MODE_TOOL):
         sub.add_parser(mode, help=f"Guarda local_model.mode={mode} en .governance/aagy.json.")
     sub.add_parser("on", help="Igual que 'tool'.")
-    p_run = sub.add_parser("run", help="Ejecuta una tarea del catálogo (texto por stdin o --path).")
+    p_run = sub.add_parser("run", help="Ejecuta una tarea del catálogo (texto por stdin/--text o --path).")
     p_run.add_argument("task")
     p_run.add_argument("--path", action="append")
+    p_run.add_argument("--text", default=None, help="Texto de entrada directo (alternativa a stdin/--path).")
     p_run.add_argument("--param", action="append", help="clave=valor")
+    p_run.add_argument("--model-role", choices=(ROLE_AUTO, ROLE_TOOL, ROLE_CODE), default="", help="Fuerza rol de modelo.")
     p_only = sub.add_parser("only", help="Sesión solo local: --harness claude (Claude Code) o agy (SDK de Antigravity).")
     p_only.add_argument("--harness", choices=("claude", "agy"), default="claude")
     p_only.add_argument("extra", nargs=argparse.REMAINDER, help="Argumentos para claude, tras --.")
@@ -779,6 +899,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     p_setup.add_argument("--env-dir", default="", help=f"Carpeta privada de la máquina (por defecto, {aagy_config.ENV_DIR_VAR}).")
     p_setup.add_argument("--url", default="")
     p_setup.add_argument("--tool", default="", help="Modelo para tareas sencillas (local_run).")
+    p_setup.add_argument("--code", default="", help="Modelo para tareas de codificación básica (code_*).")
     p_setup.add_argument("--only", default="", help="Modelo con llamadas a herramientas para el modo solo local.")
     p_setup.add_argument("--fim", default="", help="Modelo de autocompletado (Tab).")
     p_setup.add_argument("--num-ctx", dest="num_ctx", type=int, default=None)

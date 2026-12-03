@@ -65,7 +65,8 @@ def _tools(settings: lm.Settings, include_run: bool) -> List[Dict[str, Any]]:
     if include_run:
         tools.append({
             "name": TOOL_RUN,
-            K_DESC: "Tarea sencilla en el modelo local (clasificar, resumir, extraer, traducir, completar). "
+            K_DESC: "Tarea sencilla o de codificación básica en el modelo local (classify, summarize, extract, "
+                    "translate, complete, code_gen, code_refactor, code_test, code_prompt). "
                     "Usa paths para ficheros privados: su contenido no vuelve al contexto.",
             "inputSchema": {
                 "type": "object",
@@ -73,7 +74,8 @@ def _tools(settings: lm.Settings, include_run: bool) -> List[Dict[str, Any]]:
                     "task": {"type": "string", "enum": tasks},
                     "text": {"type": "string"},
                     "paths": {"type": "array", "items": {"type": "string"}},
-                    "params": {"type": "object", K_DESC: "labels, fields, target_lang, max_words..."},
+                    "params": {"type": "object", K_DESC: "prompt, language, framework, constraints, labels, fields, target_lang, max_words..."},
+                    "model_role": {"type": "string", "enum": [lm.ROLE_AUTO, lm.ROLE_TOOL, lm.ROLE_CODE], K_DESC: "Rol opcional de modelo (tool o code)."},
                     K_ROOT: _root_prop(),
                 },
                 "required": ["task"],
