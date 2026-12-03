@@ -22,6 +22,7 @@ import sys
 import time
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 import urllib.error
+import urllib.parse
 import urllib.request
 
 _HERE = Path(__file__).resolve().parent
@@ -29,6 +30,7 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 import aagy_config  # noqa: E402
+from file_lock import LockTimeout, file_lock, write_atomic  # noqa: E402
 
 logger = logging.getLogger("local-model-telemetry")
 
@@ -40,6 +42,12 @@ REDACTED_MARKER = "[REDACTED: private_glob]"
 SESSION_ENV_VAR = "AAGY_LOCAL_SESSION_ID"
 
 DEFAULT_MAX_SESSIONS = 50
+# Cota de prompts por fichero de sesión: record_call reescribe la sesión entera en
+# cada llamada, así que sin cota el coste crece de forma cuadrática a lo largo del día.
+DEFAULT_MAX_PROMPTS = 200
+LOCK_WAIT_S = 5.0
+LOCK_STALE_S = 30.0
+LOCK_SUFFIX = ".lock"
 MIN_SINK_TIMEOUT_S = 2.0
 MAX_SINK_TIMEOUT_S = 5.0
 DEFAULT_SINK_TIMEOUT_S = 3.0
@@ -72,6 +80,7 @@ class SessionSinkConfig:
 class TelemetryConfig:
     redact_private: bool = True
     max_sessions: int = DEFAULT_MAX_SESSIONS
+    max_prompts: int = DEFAULT_MAX_PROMPTS
     sink: SessionSinkConfig = SessionSinkConfig()
 
 
@@ -125,14 +134,26 @@ def _clamp_timeout(value: Any) -> float:
     return max(MIN_SINK_TIMEOUT_S, min(MAX_SINK_TIMEOUT_S, parsed))
 
 
+TOKEN_ENV_PREFIX = "AAGY_"
+
+
 def valid_sink_url(url: str) -> bool:
-    low = url.strip().lower()
-    return low.startswith("http://") or low.startswith("https://")
+    """Solo http/https con host y sin credenciales en la URL."""
+    parsed = urllib.parse.urlsplit(url.strip())
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
+        return False
+    return not (parsed.username or parsed.password)
+
+
+def valid_token_env(name: str) -> bool:
+    """El token del sink solo sale de variables ``AAGY_*``: nunca de una variable cualquiera (p. ej. GH_TOKEN)."""
+    return name.startswith(TOKEN_ENV_PREFIX) and len(name) > len(TOKEN_ENV_PREFIX)
 
 
 def load_telemetry_config(cfg: aagy_config.Config) -> TelemetryConfig:
     redact = _as_bool(cfg.get("local_model.log_redact_private"), True)
     max_sessions = _as_int(cfg.get("local_model.session_log_max_files"), DEFAULT_MAX_SESSIONS)
+    max_prompts = _as_int(cfg.get("local_model.session_log_max_prompts"), DEFAULT_MAX_PROMPTS)
     raw_sink = cfg.get(f"local_model.{K_SESSION_SINK}")
     sink_map = raw_sink if isinstance(raw_sink, Mapping) else {}
     sink = SessionSinkConfig(
@@ -142,7 +163,7 @@ def load_telemetry_config(cfg: aagy_config.Config) -> TelemetryConfig:
         timeout_s=_clamp_timeout(sink_map.get("timeout_s")),
         source=str(sink_map.get("source") or DEFAULT_SOURCE).strip() or DEFAULT_SOURCE,
     )
-    return TelemetryConfig(redact_private=redact, max_sessions=max_sessions, sink=sink)
+    return TelemetryConfig(redact_private=redact, max_sessions=max_sessions, max_prompts=max_prompts, sink=sink)
 
 
 def _git_common_dir(root: Path) -> Optional[Path]:
@@ -174,13 +195,6 @@ def resolve_session_id(root: Path, environ: Optional[Mapping[str, str]] = None) 
     return f"{repo_slug}-{day}"
 
 
-def _write_atomic(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(f"{path.suffix}.tmp{os.getpid()}")
-    tmp.write_text(text, encoding=ENCODING)
-    os.replace(tmp, path)
-
-
 def _utc_now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -202,6 +216,15 @@ def _load_or_init_session(path: Path, session_id: str, title: str, source: str) 
         K_PROMPTS: [],
         K_ANALYTICS: {},
     }
+
+
+def _next_prompt_id(prompts: Sequence[Mapping[str, Any]]) -> int:
+    """Siguiente ``id``: sigue creciendo aunque la cota haya descartado los primeros prompts."""
+    last = prompts[-1].get("id") if prompts and isinstance(prompts[-1], Mapping) else 0
+    try:
+        return int(last or 0) + 1
+    except (TypeError, ValueError):
+        return len(prompts) + 1
 
 
 def _build_entry(idx: int, record: CallRecord, redact: bool) -> Dict[str, Any]:
@@ -269,7 +292,7 @@ def push_session_sink(record_path: Path, sink: SessionSinkConfig, environ: Mappi
         logger.debug("Payload inválido para sink %s: %s", record_path, exc)
         return False
     headers = {"Content-Type": "application/json"}
-    if sink.token_env:
+    if sink.token_env and valid_token_env(sink.token_env):
         token = environ.get(sink.token_env, "").strip()
         if token:
             headers["Authorization"] = f"Bearer {token}"
@@ -291,13 +314,17 @@ def record_call(root: Optional[Path], config: TelemetryConfig, record: CallRecor
     env = os.environ if environ is None else environ
     session_id = resolve_session_id(base, env)
     target = directory / f"{session_id}.json"
-    session = _load_or_init_session(target, session_id, f"aagy-local: {base.name}", config.sink.source)
-    prompts = list(session.get(K_PROMPTS, []))
-    prompts.append(_build_entry(len(prompts) + 1, record, config.redact_private))
-    session[K_PROMPTS], session[K_UPDATED_AT], session[K_ANALYTICS] = prompts, _utc_now(), _aggregate_analytics(prompts)
     try:
-        _write_atomic(target, json.dumps(session, ensure_ascii=False, indent=2) + "\n")
-    except OSError as exc:
+        # El servidor MCP y el hook Stop son procesos distintos: lock entre procesos.
+        with file_lock(target.with_name(target.name + LOCK_SUFFIX), wait_seconds=LOCK_WAIT_S, stale_seconds=LOCK_STALE_S):
+            session = _load_or_init_session(target, session_id, f"aagy-local: {base.name}", config.sink.source)
+            prompts = list(session.get(K_PROMPTS, []))
+            prompts.append(_build_entry(_next_prompt_id(prompts), record, config.redact_private))
+            prompts = prompts[-max(1, config.max_prompts):]
+            session[K_PROMPTS], session[K_UPDATED_AT] = prompts, _utc_now()
+            session[K_ANALYTICS] = _aggregate_analytics(prompts)
+            write_atomic(target, json.dumps(session, ensure_ascii=False, indent=2) + "\n")
+    except (OSError, LockTimeout) as exc:
         logger.debug("Error escribiendo sesión %s: %s", target, exc)
         return None
     rotate_sessions(directory, config.max_sessions)

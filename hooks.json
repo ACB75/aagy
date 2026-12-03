@@ -1,12 +1,62 @@
 {
-  "aagy-safety-gate": {
+  "aagy-pretool-guard": {
     "PreToolUse": [
       {
         "matcher": "run_command",
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/hook_safety.py\" --format agy",
+            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/hook_pretool.py\" --format agy --agent agy",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/hook_pretool.py\" --format agy --agent agy --guards worktree,private",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/hook_pretool.py\" --format agy --agent agy --guards worktree,private",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "read_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/hook_pretool.py\" --format agy --agent agy --guards private",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "view_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/hook_pretool.py\" --format agy --agent agy --guards private",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "grep_search",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/hook_pretool.py\" --format agy --agent agy --guards private",
             "timeout": 5
           }
         ]
@@ -21,7 +71,7 @@
           {
             "type": "command",
             "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/hook_post_write.py\" --format agy",
-            "timeout": 5
+            "timeout": 30
           }
         ]
       },
@@ -31,7 +81,7 @@
           {
             "type": "command",
             "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/hook_post_write.py\" --format agy",
-            "timeout": 5
+            "timeout": 30
           }
         ]
       }
@@ -60,84 +110,6 @@
             "type": "command",
             "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/backlog.py\" --quiet checkpoint --agent agy --auto",
             "timeout": 10
-          }
-        ]
-      }
-    ]
-  },
-  "aagy-worktree-guard": {
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/agent_worktree.py\" guard --agent agy --format agy",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "write_file",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/agent_worktree.py\" guard --agent agy --format agy",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "edit_file",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/agent_worktree.py\" guard --agent agy --format agy",
-            "timeout": 5
-          }
-        ]
-      }
-    ]
-  },
-  "aagy-private-guard": {
-    "PreToolUse": [
-      {
-        "matcher": "read_file",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/local_private_guard.py\" --format agy",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "view_file",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/local_private_guard.py\" --format agy",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "edit_file",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/local_private_guard.py\" --format agy",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "write_file",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/local_private_guard.py\" --format agy",
-            "timeout": 5
           }
         ]
       }

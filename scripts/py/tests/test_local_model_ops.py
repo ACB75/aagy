@@ -163,19 +163,21 @@ def test_doctor_validates_session_sink_and_reports_sessions(repo: Path, ollama: 
     settings = lm.load_settings(repo, _env(ollama))
     ops.save_bench([ops.bench_model(settings, MODEL, repo)], ops.bench_path(settings, repo))
 
-    (repo / ".governance").mkdir(exist_ok=True)
-    (repo / ".governance" / "aagy.json").write_text(
+    env_json = repo.parent / "@env" / "aagy" / "env.json"
+    env_json.parent.mkdir(parents=True, exist_ok=True)
+    env = _env(ollama, AAGY_ENV_DIR=str(env_json.parent.parent))
+    env_json.write_text(
         json.dumps({"local_model": {"session_sink": {"enabled": True, "url": "ftp://bad"}}}),
         encoding="utf-8",
     )
-    status, message, _e, _m = ops.doctor_findings(repo, True, _env(ollama))
+    status, message, _e, _m = ops.doctor_findings(repo, True, env)
     assert status == ops.STATUS_WARN and "session_sink" in message
 
-    (repo / ".governance" / "aagy.json").write_text(
+    env_json.write_text(
         json.dumps({"local_model": {"session_sink": {"enabled": True, "url": "http://127.0.0.1:8080/import"}}}),
         encoding="utf-8",
     )
-    status_ok, _m_ok, evidence, _miss = ops.doctor_findings(repo, True, _env(ollama))
+    status_ok, _m_ok, evidence, _miss = ops.doctor_findings(repo, True, env)
     assert status_ok == ops.STATUS_PASS
     assert any("Sesiones .json" in line for line in evidence)
 
@@ -207,3 +209,40 @@ def test_run_task_writes_redacted_session_json_and_usage_jsonl(repo: Path, ollam
     assert "secreto-super-confidencial" not in raw
     data = json.loads(raw)
     assert data["prompts"][0]["private_redacted"] is True
+
+
+def test_guard_covers_grep_and_shell_reads_141(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """#141: Grep sobre una carpeta con privados y comandos de shell que los nombran también preguntan."""
+    monkeypatch.setenv("AAGY_OLLAMA_URL", _dead_url())
+    _private_repo(repo)
+    (repo / "secrets").mkdir()
+    (repo / "secrets" / "a.txt").write_text("clave", encoding="utf-8")
+    (repo / "src").mkdir()
+    grep = {"tool_name": "Grep", "tool_input": {"pattern": "clave", "path": str(repo)}, "cwd": str(repo)}
+    assert guard.handle(grep, guard.FMT_CLAUDE)["hookSpecificOutput"]["permissionDecision"] == "ask"
+    grep["tool_input"]["path"] = str(repo / "src")
+    assert guard.handle(grep, guard.FMT_CLAUDE) == {}
+    bash = {"tool_name": "Bash", "tool_input": {"command": "cat secrets/a.txt | head -1"}, "cwd": str(repo)}
+    assert guard.handle(bash, guard.FMT_CLAUDE)["hookSpecificOutput"]["permissionDecision"] == "ask"
+    bash["tool_input"]["command"] = "rg clave ."
+    assert guard.handle(bash, guard.FMT_CLAUDE)["hookSpecificOutput"]["permissionDecision"] == "ask"
+    bash["tool_input"]["command"] = "ls src && cat README.md"
+    assert guard.handle(bash, guard.FMT_CLAUDE) == {}
+    agy = {"toolCall": {"args": {"CommandLine": "type secrets\\a.txt"}}, "cwd": str(repo)}
+    assert guard.handle(agy, guard.FMT_AGY)["decision"] == "force_ask"
+    agy = {"toolCall": {"args": {"SearchPath": str(repo)}}, "cwd": str(repo)}
+    assert guard.handle(agy, guard.FMT_AGY)["decision"] == "force_ask"
+
+
+def test_guard_glob_without_prefix_walks_folder(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AAGY_OLLAMA_URL", _dead_url())
+    gov = repo / ".governance"
+    gov.mkdir(exist_ok=True)
+    (gov / "aagy.json").write_text(json.dumps({"local_model": {"private_globs": ["**/*.pem"]}}), encoding="utf-8")
+    (repo / "keys").mkdir()
+    (repo / "keys" / "k.pem").write_text("x", encoding="utf-8")
+    (repo / "src").mkdir()
+    grep = {"tool_name": "Grep", "tool_input": {"pattern": "x"}, "cwd": str(repo)}
+    assert guard.handle(grep, guard.FMT_CLAUDE)["hookSpecificOutput"]["permissionDecision"] == "ask"
+    grep["tool_input"]["path"] = str(repo / "src")
+    assert guard.handle(grep, guard.FMT_CLAUDE) == {}

@@ -10,6 +10,10 @@ Expone el modelo local (Ollama) al agente con solo dos herramientas genéricas:
   ``complete`` y las que añada el proyecto). Con ``paths`` el servidor lee los
   ficheros él mismo y solo devuelve el resultado.
 
+El argumento ``root`` solo se acepta dentro de las raíces que negoció el cliente
+(``roots/list``) o, sin ellas, dentro de la carpeta del servidor y de
+``paths.workspace`` (capa de entorno o ``AAGY_PATHS_WORKSPACE``).
+
 Con el modo ``off``, o en ``auto`` sin Ollama, ``tools/list`` devuelve una lista
 vacía: cero tokens en reposo. Protocolo MCP por stdio (JSON-RPC 2.0, un mensaje
 por línea). Solo stdlib de Python. Se registra en aagy-ecc (``.mcp.json`` del
@@ -29,6 +33,7 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
+import aagy_config  # noqa: E402
 import local_model as lm  # noqa: E402
 
 PROTOCOL_VERSION = "2024-11-05"
@@ -39,6 +44,7 @@ ERR_METHOD = -32601
 ERR_PARAMS = -32602
 K_DESC = "description"
 K_ROOT = "root"
+K_WORKSPACE = "paths.workspace"
 K_JSONRPC = "jsonrpc"
 NOTIF_TOOLS_CHANGED = "notifications/tools/list_changed"
 
@@ -90,6 +96,14 @@ def _uri_to_path(uri: str) -> Optional[Path]:
     return candidate.resolve() if candidate.is_dir() else None
 
 
+def _is_within(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+        return True
+    except ValueError:
+        return False
+
+
 class Server:
     """Estado mínimo del servidor: la configuración se relee en cada tools/list y call_tool."""
 
@@ -99,16 +113,28 @@ class Server:
         self._client_roots: List[Path] = []
         self._last_tools_sig: Optional[Tuple[str, ...]] = None
 
+    def _allowed_roots(self) -> List[Path]:
+        """Perímetro de lectura: las raíces que negoció el cliente; si no hay (Antigravity registra el
+        servidor global), la del servidor más ``paths.workspace`` de la capa de entorno o ``AAGY_PATHS_WORKSPACE``
+        (el repo consumidor no puede ampliarlo: es una clave de ``ENV_ONLY_KEYS``)."""
+        if self._client_roots:
+            return list(self._client_roots)
+        allowed = [self.root]
+        workspace = str(aagy_config.load(self.root).get(K_WORKSPACE) or "").strip()
+        if workspace:
+            allowed.append(Path(workspace).expanduser().resolve())
+        return allowed
+
     def _effective_root(self, args: Optional[Dict[str, Any]] = None) -> Path:
         raw = str((args or {}).get(K_ROOT) or "").strip()
         if raw:
             candidate = Path(raw).expanduser().resolve()
             if not candidate.is_dir():
                 raise lm.LocalModelError(f"Raíz de proyecto inexistente: {raw}")
+            if not any(_is_within(candidate, allowed) for allowed in self._allowed_roots()):
+                raise lm.LocalModelError(f"Raíz fuera del workspace autorizado: {raw}")
             return candidate
-        if self._client_roots:
-            return self._client_roots[0]
-        return self.root
+        return self._allowed_roots()[0]
 
     def settings(self, root: Optional[Path] = None) -> lm.Settings:
         return lm.load_settings(root or self._effective_root())
