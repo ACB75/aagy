@@ -60,6 +60,7 @@ TITLE = "aagy"
 TEXT_MAX = 180
 NOTIFY_AUTO, NOTIFY_ON, NOTIFY_OFF = "auto", "on", "off"
 AGY_IDLE = "idle"
+KEY_STARTED = "started"
 AGY_STATE_PREFIX = "aagy-agy-turn-"
 AGY_ID_RE = re.compile(r"[^A-Za-z0-9_.-]")
 AGY_CONFIRM_TEXT = "Antigravity espera tu confirmación."
@@ -173,11 +174,11 @@ def agy_observe(data: Mapping[str, Any], now: Optional[float] = None, tmp: Optio
     prev = _read_state(path)
     state = str(data.get("agent_state") or "")
     stamp = datetime.now(timezone.utc).timestamp() if now is None else now
-    started = prev.get("started")
+    started = prev.get(KEY_STARTED)
     if state and state != AGY_IDLE and prev.get("state", AGY_IDLE) == AGY_IDLE:
         started = stamp
     pending = bool(data.get("tool_confirmation_pending"))
-    current = {"state": state or prev.get("state", AGY_IDLE), "started": started, "pending": pending}
+    current = {"state": state or prev.get("state", AGY_IDLE), KEY_STARTED: started, "pending": pending}
     if current != prev:
         try:
             path.write_text(json.dumps(current), encoding=ENCODING)
@@ -190,7 +191,7 @@ def agy_turn_seconds(data: Mapping[str, Any], now: Optional[datetime] = None,
                      tmp: Optional[Path] = None) -> Optional[float]:
     """Segundos del turno según la status line de Antigravity, o None si no se sabe."""
     path = agy_state_path(data.get("conversationId"), tmp)
-    started = _read_state(path).get("started") if path else None
+    started = _read_state(path).get(KEY_STARTED) if path else None
     if not isinstance(started, (int, float)):
         return None
     return (now or datetime.now(timezone.utc)).timestamp() - float(started)
