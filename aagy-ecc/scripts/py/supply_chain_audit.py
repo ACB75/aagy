@@ -221,9 +221,12 @@ def _registry_findings(rel: str, number: int, line: str, allowed: Sequence[str])
 
 
 def check_registry_file(root: Path, path: Path, allowed: Sequence[str]) -> List[Finding]:
-    rel = _rel(root, path)
+    return registry_text_findings(_rel(root, path), _read(path), allowed)
+
+
+def registry_text_findings(rel: str, text: str, allowed: Sequence[str]) -> List[Finding]:
     found: List[Finding] = []
-    for number, line in enumerate(_read(path).splitlines(), start=1):
+    for number, line in enumerate(text.splitlines(), start=1):
         if line.strip().startswith(("#", ";")):
             continue
         found.extend(_registry_findings(rel, number, line, allowed))
@@ -231,10 +234,14 @@ def check_registry_file(root: Path, path: Path, allowed: Sequence[str]) -> List[
 
 
 def check_workflow(root: Path, path: Path) -> List[Finding]:
-    rel = _rel(root, path)
+    return workflow_findings(_rel(root, path), _read(path))
+
+
+def workflow_findings(rel: str, text: str) -> List[Finding]:
+    """Actions sin SHA, write-all e inyección en run: sobre el texto de un workflow."""
     found: List[Finding] = []
     run_indent: Optional[int] = None
-    for number, line in enumerate(_read(path).splitlines(), start=1):
+    for number, line in enumerate(text.splitlines(), start=1):
         where = f"{rel}:{number}"
         indent = len(line) - len(line.lstrip())
         if run_indent is not None and line.strip() and indent <= run_indent:
@@ -265,11 +272,14 @@ def _image_finding(where: str, image: str) -> Optional[Finding]:
 
 
 def check_container(root: Path, path: Path) -> List[Finding]:
-    rel = _rel(root, path)
+    return container_findings(_rel(root, path), _read(path), path.name.lower().startswith(("dockerfile", "containerfile")))
+
+
+def container_findings(rel: str, text: str, is_dockerfile: bool) -> List[Finding]:
+    """Imágenes sin etiqueta o con :latest en un Dockerfile o un compose."""
     found: List[Finding] = []
     stages: set = set()
-    is_dockerfile = path.name.lower().startswith(("dockerfile", "containerfile"))
-    for number, line in enumerate(_read(path).splitlines(), start=1):
+    for number, line in enumerate(text.splitlines(), start=1):
         match = _FROM.match(line) if is_dockerfile else _IMAGE.match(line)
         if not match:
             continue
@@ -285,8 +295,13 @@ def check_container(root: Path, path: Path) -> List[Finding]:
 
 
 def check_mcp(root: Path, path: Path) -> List[Finding]:
+    return mcp_findings(_rel(root, path), _read(path))
+
+
+def mcp_findings(rel: str, text: str) -> List[Finding]:
+    """Servidores MCP lanzados con npx/uvx sin versión fijada."""
     try:
-        data = json.loads(_read(path) or "{}")
+        data = json.loads(text or "{}")
     except ValueError:
         return []
     servers = data.get("mcpServers") or data.get("servers") if isinstance(data, dict) else None
@@ -298,7 +313,7 @@ def check_mcp(root: Path, path: Path) -> List[Finding]:
             continue
         pkgs = [a for a in spec.get("args", []) if isinstance(a, str) and not a.startswith("-")]
         if pkgs and not re.search(r".@\d", pkgs[0]) and "==" not in pkgs[0]:
-            found.append(Finding(C_MCP_PIN, SEV_MEDIUM, _rel(root, path),
+            found.append(Finding(C_MCP_PIN, SEV_MEDIUM, rel,
                                  f"servidor MCP '{name}' lanza '{pkgs[0]}' sin versión fijada"))
     return found
 

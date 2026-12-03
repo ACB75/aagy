@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/hook_pretool.py\" --format agy --agent agy --guards worktree,private",
+            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/hook_pretool.py\" --format agy --agent agy --guards worktree,private,manifest",
             "timeout": 5
           }
         ]
@@ -26,7 +26,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/hook_pretool.py\" --format agy --agent agy --guards worktree,private",
+            "command": "python \"${AAGY_PLUGIN_ROOT}/scripts/py/hook_pretool.py\" --format agy --agent agy --guards worktree,private,manifest",
             "timeout": 5
           }
         ]

@@ -258,7 +258,7 @@ def _check_server_env(file_path: str, s_name: str, env_dict: Any) -> List[Securi
 
 
 def _is_agent_settings(norm: str) -> bool:
-    return "/.claude/settings" in norm and norm.endswith(".json")
+    return "/.claude/settings" in f"/{norm}" and norm.endswith(".json")
 
 
 _BASE_URL_KEY = re.compile(r"_BASE_URL$|^ANTHROPIC_API_URL$", re.IGNORECASE)
