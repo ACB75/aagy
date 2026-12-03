@@ -16,7 +16,8 @@ from pathlib import Path
 import re
 from typing import Any, Dict, Iterable, Sequence, Tuple
 
-ORIGIN_SESSION_ID = "cc240ae0-bb1b-4e71-8287-891d6f5ee2a0"
+ORIGIN_DATE = "2026-10-24"
+ORIGIN_LINEAGE = "`affaan-m/ecc` → `ecc-agy` → `aagy`"
 
 MARKER_CATALOG_START = "<!-- aagy-live-catalog:start -->"
 MARKER_CATALOG_END = "<!-- aagy-live-catalog:end -->"
@@ -166,7 +167,7 @@ def render_traceability_block() -> str:
     """Tabla de trazabilidad arquitectónica desde Two-Tier (ADR-0001) hasta ADR-0006 y v5.2.0."""
     lines = [
         MARKER_TRACE_START,
-        f"Origen documentado en la sesión `{ORIGIN_SESSION_ID}` (2026-10-24: `affaan-m/ecc` → `ecc-agy` → `aagy`):",
+        f"Origen documentado ({ORIGIN_DATE}: {ORIGIN_LINEAGE}):",
         "",
         "| Hito / ADR | Fecha | Evolución arquitectónica desde Two-Tier |",
         "| :--- | :---: | :--- |",
@@ -182,29 +183,39 @@ def render_traceability_block() -> str:
     return "\n".join(lines)
 
 
-def _format_agy_rows(rows: Sequence[AgySessionRow]) -> Tuple[str, ...]:
+def _session_label(session_id: str, index: int, redact_ids: bool) -> str:
+    """En ficheros versionados (``doc/STATUS.md``) el ID local de sesión no se publica (DOC-17)."""
+    return f"#{index}" if redact_ids else f"`{session_id}`"
+
+
+def _format_agy_rows(rows: Sequence[AgySessionRow], redact_ids: bool = False) -> Tuple[str, ...]:
     if not rows:
         return ("| _(sin sesiones)_ | - | 0 | 0 | - |",)
     out = []
-    for row in rows:
+    for index, row in enumerate(rows, 1):
         state = f"⚠️ `{STATUS_COMPACT}`" if row.compact_recommended else f"✅ `{STATUS_OK}`"
-        out.append(f"| `{row.session_id}` | `{row.updated_at}` | {row.steps} | ~{row.estimated_tokens:,} | {state} |")
+        out.append(f"| {_session_label(row.session_id, index, redact_ids)} | `{row.updated_at}` | {row.steps} | ~{row.estimated_tokens:,} | {state} |")
     return tuple(out)
 
 
-def _format_claude_rows(rows: Sequence[ClaudeSessionRow]) -> Tuple[str, ...]:
+def _format_claude_rows(rows: Sequence[ClaudeSessionRow], redact_ids: bool = False) -> Tuple[str, ...]:
     if not rows:
         return ("| _(sin sesiones)_ | - | - | - | 0 | 0 |",)
     out = []
-    for row in rows:
+    for index, row in enumerate(rows, 1):
         out.append(
-            f"| `{row.session_id}` | `{row.workspace}` | `{row.updated_at}` | `{row.model}` | {row.context_tokens:,} | {row.output_tokens:,} |"
+            f"| {_session_label(row.session_id, index, redact_ids)} | `{row.workspace}` | `{row.updated_at}` | `{row.model}` | {row.context_tokens:,} | {row.output_tokens:,} |"
         )
     return tuple(out)
 
 
-def render_telemetry_block(snap: LiveSnapshot) -> str:
-    """Bloque vivo de telemetría de sesiones para doc/STATUS.md y .agents/LIVE_TELEMETRY.md."""
+def render_telemetry_block(snap: LiveSnapshot, redact_ids: bool = False) -> str:
+    """Bloque vivo de telemetría de sesiones para doc/STATUS.md y .agents/LIVE_TELEMETRY.md.
+
+    ``redact_ids`` sustituye los IDs locales de sesión por un ordinal: se usa en
+    ``doc/STATUS.md``, que está versionado; ``.agents/LIVE_TELEMETRY.md`` (ignorado
+    por git) conserva los IDs completos.
+    """
     agy = snap.antigravity
     claude = snap.claude
     lines = [
@@ -218,7 +229,7 @@ def render_telemetry_block(snap: LiveSnapshot) -> str:
         "",
         "| Sesión (`brain/<id>`) | Última actividad | Pasos | Tokens (est.) | Estado |",
         "| :--- | :---: | :---: | :---: | :---: |",
-        *_format_agy_rows(agy.recent),
+        *_format_agy_rows(agy.recent, redact_ids),
         "",
         "### Claude Code (`~/.claude/projects/` / `aagy_statusline`)",
         "",
@@ -226,7 +237,7 @@ def render_telemetry_block(snap: LiveSnapshot) -> str:
         "",
         "| Sesión (`sessionId`) | Entorno | Última actividad | Modelo | Contexto | Salida |",
         "| :--- | :---: | :---: | :--- | :---: | :---: |",
-        *_format_claude_rows(claude.recent),
+        *_format_claude_rows(claude.recent, redact_ids),
         "",
         "Los hooks `SessionStart` y `Stop` refrescan automáticamente `.agents/LIVE_TELEMETRY.md` en el worktree del agente sin ensuciar git; ejecuta `python scripts/py/live_status.py sync` para volcar métricas en `doc/STATUS.md`.",
         MARKER_TELEMETRY_END,
@@ -251,7 +262,7 @@ def render_live_telemetry_page(snap: LiveSnapshot, forbidden_terms: Sequence[str
         "",
         "## 3. Trazabilidad Two-Tier (`ADR-0001` → `ADR-0004`)",
         "",
-        f"- Sesión origen: `{ORIGIN_SESSION_ID}` (2026-10-24).",
+        f"- Origen: {ORIGIN_DATE} ({ORIGIN_LINEAGE}).",
         "- Evolución: `ADR-0001` (Two-Tier) → `ADR-0002` (Multi-Harness) → `ADR-0003` (`/doc` v2) → `ADR-0004` (perfiles declarados por consumidor) → `ADR-0005` (backlog compartido) → `ADR-0006` (worktrees por agente).",
         "- Fuente de estado versionada: `doc/STATUS.md`.",
         "",
@@ -299,7 +310,7 @@ def update_status_markdown(existing: str, snap: LiveSnapshot, forbidden_terms: S
         text,
         MARKER_TELEMETRY_START,
         MARKER_TELEMETRY_END,
-        render_telemetry_block(snap),
+        render_telemetry_block(snap, redact_ids=True),
         "5. Telemetría y memoria de sesiones (Antigravity / Claude Code)",
     )
     backlog_heading = re.compile(r"^##\s+\d+\.\s+Backlog\b", re.MULTILINE)

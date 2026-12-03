@@ -86,17 +86,25 @@ python scripts/py/ci_local.py actions off   # quita solo las copiadas por aagy
 
 ## 6. Sin referencias a proyectos consumidores
 
-El plugin no nombra a ningún proyecto, máquina ni usuario que lo use (RF-14).
-`scripts/py/consumer_refs.py` busca, en los ficheros versionados, los términos que el
-repo declara en `consumer_refs` de `.governance/aagy.json` (o de la capa de entorno) y
-falla si aparece alguno. El fichero que declara la lista es el único excluido.
+El plugin no nombra a ningún proyecto, máquina ni usuario que lo use (RF-14, DOC-17).
+`scripts/py/consumer_refs.py` busca en los ficheros versionados con dos capas:
+
+1. **Patrones genéricos versionados** en el propio script, que funcionan en cualquier
+   máquina y en CI: rutas absolutas de usuario (`C:\Users\<x>`, `/home/<x>/`,
+   `/Users/<x>/`), UUIDs en `doc/` (IDs locales de sesión) y sufijos de dominio privados
+   (`.lan`, `.home.arpa`, `.ts.net`, `duckdns`). Ignora los nombres de ejemplo (`user`,
+   `you`…) y los ficheros bajo `tests/` o `fixtures/`.
+2. **Términos concretos** (nombres de proyectos, hosts, rutas de tu máquina): no se
+   versionan. Se declaran en `consumer_refs` de la capa de entorno
+   (`<AAGY_ENV_DIR>/aagy/env.json`); un repo consumidor puede añadir los suyos en
+   `.governance/aagy.json`, que es el único fichero excluido de la búsqueda.
 
 ```json
-{ "projects": ["api", "web"], "consumer_refs": ["nombre-de-mi-proyecto", "mi-host"] }
+{ "consumer_refs": ["nombre-de-mi-proyecto", "mi-host"] }
 ```
 
 Lo ejecutan `workspace_audit.py` (paso de auditoría de `ci_local.py`) y
 `audit_plugin_parity.py` (solo en los árboles de los plugins). Sin términos declarados,
-se salta. Los checks propios de un consumidor (paridad de SDK, bloqueos de migraciones,
+se aplican solo los patrones genéricos. Los checks propios de un consumidor (paridad de SDK, bloqueos de migraciones,
 rutas de ingress) viven en su repo y se declaran en `checks` de
 `.governance/docs-map.json`; `complete_task_pr.py` los ejecuta sin conocerlos.

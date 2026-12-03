@@ -361,3 +361,38 @@ def test_stop_hook_missing_transcript_is_noop(tmp_path: Path):
     payload = {"transcript_path": str(tmp_path / "missing.jsonl")}
     assert self_improve.capture_stop_event(payload, repo_root, tmp_path / "pd") == {}
     assert not (repo_root / ".agents" / "instincts" / "observations.jsonl").exists()
+
+
+def test_append_observation_trims_when_over_cap(tmp_path: Path):
+    """H-09: observations.jsonl tiene cota y conserva las líneas más recientes."""
+    obs = tmp_path / "observations.jsonl"
+    for idx in range(50):
+        self_improve.append_observation(obs, json.dumps({"n": idx}), max_bytes=200, keep=5)
+    lines = obs.read_text(encoding="utf-8").splitlines()
+    assert obs.stat().st_size <= 200
+    assert json.loads(lines[-1]) == {"n": 49}
+    assert 1 < len(lines) < 50
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["observations.jsonl"]
+
+
+_OBS_WORKER = """
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import self_improve
+for i in range(int(sys.argv[3])):
+    self_improve.append_observation(Path(sys.argv[2]), json.dumps({"i": i}))
+"""
+
+
+def test_append_observation_is_safe_across_processes(tmp_path: Path):
+    import subprocess  # noqa: PLC0415
+
+    obs = tmp_path / "observations.jsonl"
+    procs = [
+        subprocess.Popen([sys.executable, "-c", _OBS_WORKER, str(SCRIPTS_PY_DIR), str(obs), "20"])
+        for _ in range(4)
+    ]
+    assert all(p.wait(timeout=120) == 0 for p in procs)
+    lines = obs.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 80 and all(json.loads(ln) for ln in lines)

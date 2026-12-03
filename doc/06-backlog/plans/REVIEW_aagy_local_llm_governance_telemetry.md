@@ -1,7 +1,7 @@
 # Fase 4: Commits y PR
 
 > **ID de Tarea**: `feat/aagy/local-llm-governance-telemetry`
-> **Fecha**: `2026-11-29` | **Autor/Rol**: `Antigravity / Master`
+> **Fecha**: `2026-11-29` | **Autor/Rol**: `Antigravity / mantenedor`
 > **Estado**: `LISTO PARA PR`
 > **Ubicación en el repo**: `doc/06-backlog/plans/REVIEW_aagy_local_llm_governance_telemetry.md`
 

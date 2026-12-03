@@ -288,6 +288,43 @@ def test_done_without_archive_keeps_checked_task(repo: Path):
     assert "- [x] **Migrar logs**" in ctx.repo.todo_path.read_text(encoding="utf-8")
 
 
+def test_mark_done_relocates_task_by_id_not_stale_line(repo: Path):
+    """H-07: otro agente edita TODO.md entre la lectura y el [x]; se marca la tarea correcta."""
+    ctx = ctx_for(repo)
+    stale = ctx.backlog().find("logs")
+    path = ctx.repo.todo_path
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace("## 1. Backlog Activo\n", "## 1. Backlog Activo\n\n- [ ] **Nueva arriba**\n"), encoding="utf-8")
+    assert backlog.mark_done_in_todo(path, stale)
+    after = path.read_text(encoding="utf-8")
+    assert "- [ ] **Nueva arriba**" in after
+    assert "- [x] **Migrar logs**" in after
+    assert not backlog.mark_done_in_todo(path, stale)
+
+
+def test_concurrent_done_processes_keep_every_mark(repo: Path):
+    """CA-04: varios procesos cierran tareas a la vez sin perder marcas ni estado."""
+    ctx = ctx_for(repo)
+    ids = [op_add(ctx, f"Paralela {n}", None, f"par-{n}", None) for n in range(5)]
+    git(repo, "commit", "-qam", "tareas")
+    script = str(Path(backlog.__file__).resolve())
+    procs = [
+        subprocess.Popen(
+            [sys.executable, script, "--repo", str(repo), "done", tid, "--agent", "claude"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+        )
+        for tid in ids
+    ]
+    for proc in procs:
+        _out, err = proc.communicate(timeout=120)
+        assert proc.returncode == 0, err
+    todo = ctx.repo.todo_path.read_text(encoding="utf-8")
+    assert "- [ ] **Paralela" not in todo and "Configurar TLS" in todo
+    assert len(list(ctx.repo.done_dir.glob("TODO_Paralela_*.md"))) == 5
+    state = load_state(ctx.repo)["tasks"]
+    assert all(state[tid]["status"] == "done" for tid in ids)
+
+
 # ----------------------------------------------------------------- épicas y alta
 
 

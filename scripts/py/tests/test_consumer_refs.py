@@ -61,10 +61,43 @@ def test_parity_audit_flags_plugin_trees_only(tmp_path, monkeypatch):
     assert len(found) == 1 and "agents/a.md:1" in found[0]
 
 
-def test_this_repo_declares_terms_and_has_no_hits():
-    terms, hits = cr.audit(REPO_ROOT)
-    assert terms, "el repo debe declarar consumer_refs en .governance/aagy.json"
+def test_this_repo_has_no_hits_and_does_not_version_the_term_list(monkeypatch):
+    """DOC-17 / P-04: la lista concreta vive en env.json; el repo solo lleva los patrones genéricos."""
+    monkeypatch.delenv("AAGY_ENV_DIR", raising=False)
+    data = json.loads((REPO_ROOT / ".governance" / "aagy.json").read_text(encoding="utf-8"))
+    assert "consumer_refs" not in data
+    _terms, hits = cr.audit(REPO_ROOT)
     assert hits == [], hits[:5]
+
+
+def _generic(tmp_path: Path, rel: str, text: str) -> list:
+    path = tmp_path / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return [h.term for h in cr.scan(tmp_path, [], generic=True)]
+
+
+def test_generic_patterns_work_without_env_layer(tmp_path, monkeypatch):
+    """CA-05: el control sigue activo en CI, sin AAGY_ENV_DIR ni términos declarados."""
+    monkeypatch.delenv("AAGY_ENV_DIR", raising=False)
+    (tmp_path / ".git").mkdir()
+    (tmp_path / "doc").mkdir()
+    (tmp_path / "doc" / "s.md").write_text(
+        "C:\\Users\\pepe\\x\n/home/pepe/app\nsesión 0df01722-74cb-4bc6-baf6-9665a75a5357\nnas.lan\nx.duckdns.org\n",
+        encoding="utf-8",
+    )
+    terms, hits = cr.audit(tmp_path)
+    assert terms == ()
+    assert [(h.line, h.term) for h in hits] == [
+        (1, "ruta-de-usuario"), (2, "ruta-de-usuario"), (3, "uuid-de-sesion"), (4, "dominio-privado"), (5, "dominio-privado"),
+    ]
+    assert cr.main(["--repo", str(tmp_path)]) == 1
+
+
+def test_generic_patterns_ignore_placeholders_fixtures_and_code_uuids(tmp_path):
+    assert _generic(tmp_path, "a.md", "C:\\Users\\<user>\\x  /home/user/x  /Users/you/x  ~/.gemini\n") == []
+    assert _generic(tmp_path, "scripts/py/tests/t.py", "'/home/pepe/x'\n") == []
+    assert _generic(tmp_path, "scripts/py/m.py", "ID = '0df01722-74cb-4bc6-baf6-9665a75a5357'\n") == []
 
 
 def test_windows_paths_match_either_separator(tmp_path):
