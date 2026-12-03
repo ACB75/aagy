@@ -152,3 +152,4 @@ def test_security_scripts_resolve_from_plugin_in_consumer_repo(tmp_path: Path) -
     assert Path(steps["supply_chain"].argv[1]) == ci_local._HERE / "supply_chain_audit.py"
     assert ci_local._skip_reason(steps["supply_chain"], root) == ""
     assert Path(steps["security"].argv[1]) == ci_local._HERE / "security_audit.py"
+    assert steps["security"].argv[2:] == ("--root", str(root))  # audita el repo, no el plugin

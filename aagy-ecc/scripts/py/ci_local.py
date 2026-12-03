@@ -108,7 +108,7 @@ def default_steps(root: Path) -> List[Step]:
         Step("workspace_audit", (PY, _script(root, "workspace_audit.py"), "--skip-sonar", "--skip-security"),
              needs=("scripts/py/workspace_audit.py",)),
         Step("sonar", (PY, _script(root, "sonar_audit.py")), needs=("scripts/py/sonar_audit.py",)),
-        Step("security", (PY, _plugin_script(root, "security_audit.py")),
+        Step("security", (PY, _plugin_script(root, "security_audit.py"), "--root", str(root)),
              needs=(_plugin_script(root, "security_audit.py"),)),
         Step("supply_chain", (PY, _plugin_script(root, "supply_chain_audit.py"), "--repo", str(root)),
              needs=(_plugin_script(root, "supply_chain_audit.py"),)),
