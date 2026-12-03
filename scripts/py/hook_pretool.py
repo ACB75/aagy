@@ -2,12 +2,16 @@
 """
 Despachador único de PreToolUse (hook_pretool.py) para los dos plugins.
 
-Un solo proceso de Python por llamada a herramienta ejecuta, en orden, las tres
-guardas que antes eran tres hooks separados (#141, P-03):
+Un solo proceso de Python por llamada a herramienta ejecuta, en orden, las
+guardas que antes eran hooks separados (#141, P-03; #139):
 
 1. ``safety``: comandos catastróficos y ramas mal nombradas (hook_safety.py).
-2. ``worktree``: escrituras fuera del worktree del agente (agent_worktree_guard.py).
-3. ``private``: lecturas de ficheros privados del modelo local (local_private_guard.py).
+2. ``supply``: ejecución remota, TLS desactivado, hooks saltados e índices
+   inseguros, según la política de seguridad (hook_supply_guard.py).
+3. ``worktree``: escrituras fuera del worktree del agente (agent_worktree_guard.py).
+4. ``private``: lecturas de ficheros privados del modelo local (local_private_guard.py).
+5. ``manifest``: manifiestos, workflows, contenedores y configuración MCP o del
+   agente antes de escribirlos (hook_manifest_guard.py).
 
 La primera denegación gana; si nadie deniega, vale la pregunta de ``private``.
 Cada guarda es fail-open por separado: si una falla, avisa por stderr y las
@@ -42,7 +46,9 @@ FMT_AGY = "agy"
 GUARD_SAFETY = "safety"
 GUARD_WORKTREE = "worktree"
 GUARD_PRIVATE = "private"
-ALL_GUARDS: Tuple[str, ...] = (GUARD_SAFETY, GUARD_WORKTREE, GUARD_PRIVATE)
+GUARD_SUPPLY = "supply"
+GUARD_MANIFEST = "manifest"
+ALL_GUARDS: Tuple[str, ...] = (GUARD_SAFETY, GUARD_SUPPLY, GUARD_WORKTREE, GUARD_PRIVATE, GUARD_MANIFEST)
 DENY = "deny"
 ALLOW = "allow"
 K_DECISION = "decision"
@@ -57,6 +63,20 @@ def _safety(payload: Dict[str, Any], raw: str, fmt: str, _agent: str) -> Optiona
     command = hook_safety.extract_command(payload, fmt) if payload else hook_safety.command_from_raw(raw, fmt)
     reason = hook_safety.deny_reason(command)
     return (DENY, reason) if reason else None
+
+
+def _supply(payload: Dict[str, Any], raw: str, fmt: str, agent: str) -> Optional[Decision]:
+    import hook_safety  # noqa: PLC0415
+    import hook_supply_guard  # noqa: PLC0415
+
+    command = hook_safety.extract_command(payload, fmt) if payload else hook_safety.command_from_raw(raw, fmt)
+    return hook_supply_guard.guard(payload, command, agent) if command else None
+
+
+def _manifest(payload: Dict[str, Any], _raw: str, fmt: str, agent: str) -> Optional[Decision]:
+    import hook_manifest_guard  # noqa: PLC0415
+
+    return hook_manifest_guard.guard(payload, fmt, agent) if payload else None
 
 
 def _worktree(payload: Dict[str, Any], _raw: str, fmt: str, agent: str) -> Optional[Decision]:
@@ -83,6 +103,8 @@ GUARDS: Dict[str, Callable[[Dict[str, Any], str, str, str], Optional[Decision]]]
     GUARD_SAFETY: _safety,
     GUARD_WORKTREE: _worktree,
     GUARD_PRIVATE: _private,
+    GUARD_SUPPLY: _supply,
+    GUARD_MANIFEST: _manifest,
 }
 
 
@@ -124,7 +146,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Despachador único PreToolUse (Claude Code y Antigravity).")
     parser.add_argument("--format", choices=(FMT_CLAUDE, FMT_AGY), default=FMT_CLAUDE)
     parser.add_argument("--agent", choices=(FMT_CLAUDE, FMT_AGY), default=None, help="Por defecto, el de --format.")
-    parser.add_argument("--guards", type=parse_guards, default=list(ALL_GUARDS), help="safety,worktree,private")
+    parser.add_argument("--guards", type=parse_guards, default=list(ALL_GUARDS), help=",".join(ALL_GUARDS))
     args = parser.parse_args(argv)
     raw = ""
     try:

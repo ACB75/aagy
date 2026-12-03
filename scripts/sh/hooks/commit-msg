@@ -30,7 +30,6 @@ if [ $EXIT_CODE -ne 0 ]; then
     echo "Formato esperado: [type]-[projects]: <title> o type(project): <title>"
     echo "Ejemplo: [feat]-[aagy]: nueva funcionalidad implementada"
     echo "Y un cuerpo explicativo de al menos 20 caracteres."
-    echo "Para omitir esta comprobacion en emergencias, use 'git commit --no-verify'."
     exit 1
 fi
 
