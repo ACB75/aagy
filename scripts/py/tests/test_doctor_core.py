@@ -33,7 +33,7 @@ def _registry(**overrides):
 # Catálogo y registro
 # --------------------------------------------------------------------------- #
 def test_catalog_has_fifteen_unique_ids():
-    assert core.CATALOG_IDS == tuple(f"DOC-{n:02d}" for n in range(1, 18))
+    assert core.CATALOG_IDS == tuple(f"DOC-{n:02d}" for n in range(1, 19))
     assert json.loads(core.catalog_json())[0] == {"id": "DOC-01", "name": "Runtime del harness", "scope": core.SCOPE_INSTALL}
 
 
