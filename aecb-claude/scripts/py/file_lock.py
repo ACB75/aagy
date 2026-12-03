@@ -156,7 +156,19 @@ def write_atomic(path: Path, text: str, encoding: str = ENCODING) -> None:
         handle.write(text)
         tmp = Path(handle.name)
     try:
-        os.replace(tmp, path)
+        _replace_with_retry(tmp, path)
     except OSError:
         remove_quietly(tmp)
         raise
+
+
+def _replace_with_retry(src: Path, dst: Path, attempts: int = 20) -> None:
+    """``os.replace`` que reintenta si Windows lo rechaza porque un lector tiene ``dst`` abierto."""
+    for attempt in range(attempts):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if sys.platform != "win32" or attempt == attempts - 1:
+                raise
+            time.sleep(POLL_SECONDS)

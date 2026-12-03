@@ -81,3 +81,22 @@ def test_write_atomic_leaves_no_temporaries(tmp_path: Path):
     fl.write_atomic(target, "dos")
     assert target.read_text(encoding="utf-8") == "dos"
     assert sorted(p.name for p in target.parent.iterdir()) == ["state.json"]
+
+
+def test_replace_retries_windows_sharing_violation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """En Windows un lector con el destino abierto rechaza os.replace un instante: se reintenta."""
+    calls = []
+    real_replace = os.replace
+
+    def flaky_replace(src, dst):
+        calls.append(dst)
+        if len(calls) < 3:
+            raise PermissionError("sharing violation")
+        real_replace(src, dst)
+
+    monkeypatch.setattr(fl.sys, "platform", "win32")
+    monkeypatch.setattr(fl.os, "replace", flaky_replace)
+    monkeypatch.setattr(fl, "POLL_SECONDS", 0)
+    target = tmp_path / "TODO.md"
+    fl.write_atomic(target, "hola")
+    assert target.read_text(encoding="utf-8") == "hola" and len(calls) == 3

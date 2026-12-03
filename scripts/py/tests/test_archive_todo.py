@@ -104,3 +104,17 @@ def test_cli_resolves_v2_docs_map_and_legacy_fallback(tmp_path):
     assert res_leg.returncode == 0
     assert len(list(legacy_done.glob("TODO_*.md"))) == 1
 
+
+
+def test_process_archive_rewrites_todo_atomically(tmp_path, monkeypatch):
+    """TODO.md se reescribe con write_atomic: un lector concurrente nunca lo ve truncado."""
+    import archive_todo
+
+    todo_file = tmp_path / "TODO.md"
+    todo_file.write_text("# B\n\n* [ ] **Queda**\n\n* [x] **Hecha**\n", encoding="utf-8")
+    written = []
+    real = archive_todo.write_atomic
+    monkeypatch.setattr(archive_todo, "write_atomic", lambda path, text: (written.append(path), real(path, text)))
+    assert process_archive(todo_path=todo_file, done_dir=tmp_path / "TODO_DONE", archive_all=True) == 0
+    assert written == [todo_file]
+    assert "Hecha" not in todo_file.read_text(encoding="utf-8")
