@@ -16,6 +16,7 @@ Reglas:
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import json
 import re
 import ssl
@@ -103,6 +104,49 @@ def _opener(context: Optional[ssl.SSLContext]) -> urllib.request.OpenerDirector:
     return urllib.request.build_opener(*handlers)
 
 
+@dataclass(frozen=True)
+class Response:
+    """Respuesta cruda: tipo de contenido, cabeceras (en minúsculas) y cuerpo."""
+
+    content_type: str
+    headers: Dict[str, str]
+    body: bytes
+
+
+def request(
+    url: str,
+    payload: Optional[Mapping[str, Any]],
+    timeout: float,
+    headers: Optional[Mapping[str, str]] = None,
+    token_env: str = "",
+    environ: Optional[Mapping[str, str]] = None,
+    ca_bundle: str = "",
+) -> Response:
+    """GET (sin ``payload``) o POST JSON con cabeceras extra. Ninguna redirección se sigue."""
+    problem = url_problem(url)
+    if problem:
+        raise HttpError(problem)
+    all_headers = {"Content-Type": "application/json", **dict(headers or {}), **auth_headers(token_env, environ or {})}
+    data = json.dumps(payload).encode(ENCODING) if payload is not None else None
+    where = safe_url(url)
+    try:
+        req = urllib.request.Request(url, data=data, headers=all_headers)
+        with _opener(ssl_context(ca_bundle)).open(req, timeout=timeout) as response:
+            body = response.read()
+            got = {k.lower(): v for k, v in response.headers.items()}
+    except urllib.error.HTTPError as exc:
+        if 300 <= exc.code < 400:
+            raise HttpError(f"{where} respondió con una redirección (HTTP {exc.code}); no se sigue.") from None
+        raise HttpError(f"{where} respondió HTTP {exc.code}.") from None
+    except (urllib.error.URLError, OSError) as exc:
+        reason = getattr(exc, "reason", exc)
+        raise HttpError(f"{where} no responde: {type(reason).__name__}") from None
+    except ValueError:
+        raise HttpError(f"{where}: cabecera o petición no válida.") from None
+    content_type = got.get("content-type", "").split(";")[0].strip().lower()
+    return Response(content_type=content_type, headers=got, body=body)
+
+
 def request_json(
     url: str,
     payload: Optional[Mapping[str, Any]],
@@ -112,22 +156,8 @@ def request_json(
     ca_bundle: str = "",
 ) -> Dict[str, Any]:
     """GET (sin ``payload``) o POST JSON. Devuelve el JSON de la respuesta."""
-    problem = url_problem(url)
-    if problem:
-        raise HttpError(problem)
-    headers = {"Content-Type": "application/json", **auth_headers(token_env, environ or {})}
-    data = json.dumps(payload).encode(ENCODING) if payload is not None else None
-    request = urllib.request.Request(url, data=data, headers=headers)
-    where = safe_url(url)
+    response = request(url, payload, timeout, token_env=token_env, environ=environ, ca_bundle=ca_bundle)
     try:
-        with _opener(ssl_context(ca_bundle)).open(request, timeout=timeout) as response:
-            return json.loads(response.read().decode(ENCODING))
-    except urllib.error.HTTPError as exc:
-        if 300 <= exc.code < 400:
-            raise HttpError(f"{where} respondió con una redirección (HTTP {exc.code}); no se sigue.") from None
-        raise HttpError(f"{where} respondió HTTP {exc.code}.") from None
-    except (urllib.error.URLError, OSError) as exc:
-        reason = getattr(exc, "reason", exc)
-        raise HttpError(f"{where} no responde: {type(reason).__name__}") from None
+        return json.loads(response.body.decode(ENCODING))
     except ValueError:
-        raise HttpError(f"{where} devolvió una respuesta que no es JSON.") from None
+        raise HttpError(f"{safe_url(url)} devolvió una respuesta que no es JSON.") from None

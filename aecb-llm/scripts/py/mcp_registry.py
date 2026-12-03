@@ -30,6 +30,8 @@ import aecb_llm_http
 WILDCARD = "*"
 DEFAULT_ROLE_ENV = "AECB_MCP_ROLE"
 DEFAULT_CATALOG_TTL_S = 3600
+DEFAULT_IDLE_TIMEOUT_S = 300
+DEFAULT_CALL_TIMEOUT_S = 30
 TRANSPORT_STDIO = "stdio"
 TRANSPORT_HTTP = "http"
 MAX_SYNONYM_GROUPS = 64
@@ -66,6 +68,8 @@ class ProxyConfig:
     registry_path: Optional[Path] = None
     role_env: str = DEFAULT_ROLE_ENV
     catalog_ttl_s: int = DEFAULT_CATALOG_TTL_S
+    idle_timeout_s: int = DEFAULT_IDLE_TIMEOUT_S
+    call_timeout_s: int = DEFAULT_CALL_TIMEOUT_S
     synonyms: Tuple[Tuple[str, ...], ...] = ()
 
 
@@ -301,12 +305,12 @@ def parse_registry(data: Any, config: Optional[ProxyConfig] = None) -> MCPRegist
     return MCPRegistry(servers=tuple(servers), config=config or ProxyConfig())
 
 
-def _ttl(raw: Any) -> int:
+def _seconds(raw: Any, default: int, minimum: int) -> int:
     try:
         value = int(raw)
     except (TypeError, ValueError):
-        return DEFAULT_CATALOG_TTL_S
-    return value if value >= 0 else DEFAULT_CATALOG_TTL_S
+        return default
+    return value if value >= minimum else default
 
 
 def parse_synonyms(raw: Any) -> Tuple[Tuple[str, ...], ...]:
@@ -336,7 +340,9 @@ def load_config(environ: Optional[Mapping[str, str]] = None) -> ProxyConfig:
     return ProxyConfig(
         registry_path=aecb_llm_env.registry_path(environ),
         role_env=role_env,
-        catalog_ttl_s=_ttl(block.get("catalog_ttl_s", DEFAULT_CATALOG_TTL_S)),
+        catalog_ttl_s=_seconds(block.get("catalog_ttl_s"), DEFAULT_CATALOG_TTL_S, 0),
+        idle_timeout_s=_seconds(block.get("idle_timeout_s"), DEFAULT_IDLE_TIMEOUT_S, 1),
+        call_timeout_s=_seconds(block.get("call_timeout_s"), DEFAULT_CALL_TIMEOUT_S, 1),
         synonyms=parse_synonyms(block.get("synonyms")),
     )
 
