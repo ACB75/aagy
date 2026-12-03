@@ -14,6 +14,9 @@ clave):
    máquina fuera de cualquier proyecto. Hosts, IPs, dominios, rutas y modelos
    locales. Sin secretos: los tokens se quedan en variables de entorno y el
    fichero solo guarda el nombre de la variable.
+   Las claves de ``ENV_ONLY_KEYS`` (URL del modelo local, sink de sesiones,
+   redacción) no se aceptan en la capa de proyecto: el repo consumidor puede
+   no ser de confianza y no debe poder redirigir datos ni relajar controles.
 4. El valor por defecto que pase quien llama (neutro; si falta un dato, el
    script se salta el paso y avisa en vez de inventarlo).
 
@@ -68,6 +71,17 @@ PROJECT_KEYS = frozenset({"projects", "sdk", "quality_gates", "ingress", "ci", "
 ENV_KEYS = frozenset({"hosts", "domains", "paths", "local_model", "secrets_env", "budget", "consumer_refs", "ui", "session", "security"})
 
 # Un valor con pinta de secreto no debe estar en el fichero de entorno.
+# Claves que solo se aceptan de la capa de entorno o de variables AAGY_*. El repo
+# consumidor puede no ser de confianza: no puede redirigir datos (URL del modelo
+# local, sink de sesiones) ni rebajar la redacción. Se quitan al cargar la capa
+# de proyecto y el doctor avisa (REQ_aagy_security_stability_patch RF-01).
+ENV_ONLY_KEYS: Tuple[str, ...] = (
+    "local_model.url",
+    "local_model.session_sink",
+    "local_model.log_redact_private",
+    "paths.workspace",
+)
+
 _SECRET_NAME_RE = re.compile(r"(token|secret|password|passwd|api[_-]?key|private[_-]?key)", re.IGNORECASE)
 _KEY_RE = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)*$")
 
@@ -83,6 +97,7 @@ class Layer:
     path: Optional[Path]
     data: Mapping[str, Any]
     error: str = ""
+    ignored: Tuple[str, ...] = ()
 
 
 @dataclass
@@ -109,6 +124,20 @@ class Config:
     def get(self, key: str, default: Any = None) -> Any:
         value, layer = self.lookup(key)
         return default if not layer else value
+
+    def values(self, key: str) -> List[Tuple[Any, str]]:
+        """Todos los valores de ``key`` (variable, proyecto, entorno), para fusiones que solo endurecen."""
+        if not _KEY_RE.match(key):
+            raise ConfigError(f"Clave inválida '{key}': usa minúsculas, dígitos, '_' y '.'.")
+        found: List[Tuple[Any, str]] = []
+        raw = self.environ.get(env_var_name(key))
+        if raw is not None and raw.strip():
+            found.append((_parse_scalar(raw.strip()), LAYER_VAR))
+        for layer in (self.project, self.env):
+            present, value = _dig(layer.data, key)
+            if present:
+                found.append((value, layer.name))
+        return found
 
 
 def env_var_name(key: str) -> str:
@@ -145,13 +174,32 @@ def _read_json(path: Path) -> Dict[str, Any]:
     return data
 
 
+def strip_env_only(data: Mapping[str, Any]) -> Tuple[Dict[str, Any], Tuple[str, ...]]:
+    """Copia de ``data`` sin las claves de ``ENV_ONLY_KEYS``, y la lista de las que se han quitado."""
+    clean: Dict[str, Any] = json.loads(json.dumps(data))
+    removed: List[str] = []
+    for key in ENV_ONLY_KEYS:
+        *parents, leaf = key.split(".")
+        node: Any = clean
+        for part in parents:
+            node = node.get(part) if isinstance(node, dict) else None
+        if isinstance(node, dict) and leaf in node:
+            del node[leaf]
+            removed.append(key)
+    return clean, tuple(removed)
+
+
 def _load_layer(name: str, path: Optional[Path]) -> Layer:
     if path is None or not path.is_file():
         return Layer(name, path, {})
     try:
-        return Layer(name, path, _read_json(path))
+        data = _read_json(path)
     except ConfigError as exc:
         return Layer(name, path, {}, str(exc))
+    if name != LAYER_PROJECT:
+        return Layer(name, path, data)
+    clean, removed = strip_env_only(data)
+    return Layer(name, path, clean, ignored=removed)
 
 
 def find_project_file(start: Optional[Path] = None) -> Optional[Path]:
@@ -256,8 +304,16 @@ def secret_like_values(data: Mapping[str, Any], prefix: str = "") -> List[str]:
 def _layer_problems(layer: Layer, known: frozenset) -> List[str]:
     if layer.error:
         return [layer.error]
+    problems: List[str] = []
+    if layer.ignored:
+        problems.append(
+            f"{layer.path} declara claves que solo se aceptan del entorno y se ignoran: {', '.join(layer.ignored)}. "
+            f"Muévelas a <{ENV_DIR_VAR}>/{ENV_FILE.as_posix()} o a variables {ENV_PREFIX}*."
+        )
     unknown = _unknown_keys(layer, known)
-    return [f"Claves desconocidas en {layer.path}: {', '.join(unknown)}"] if unknown else []
+    if unknown:
+        problems.append(f"Claves desconocidas en {layer.path}: {', '.join(unknown)}")
+    return problems
 
 
 def _env_problems(cfg: Config) -> List[str]:

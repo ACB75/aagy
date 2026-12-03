@@ -150,7 +150,9 @@ def test_sync_updates_status_md_and_live_page_idempotently(sample_repo: Path, sa
     assert ls.MARKER_CATALOG_START in status_text and ls.MARKER_CATALOG_END in status_text
     assert ls.MARKER_TELEMETRY_START in status_text and ls.MARKER_TELEMETRY_END in status_text
     assert "ADR-0001" in status_text and "ADR-0004" in status_text
-    assert "cc240ae0-bb1b-4e71-8287-891d6f5ee2a0" in status_text
+    # DOC-17: doc/STATUS.md (versionado) no publica IDs locales de sesión; LIVE_TELEMETRY.md sí
+    assert "sess-agy-2" not in status_text and "claude-sess-1" not in status_text
+    assert "| #1 |" in status_text
     assert "sess-agy-2" in live_text and "claude-sess-1" in live_text
 
     # Cero fugas de consumer_refs ni rutas locales prohibidas

@@ -104,8 +104,9 @@ pwsh -File scripts/ps1/aagy.ps1 sync-aagy-ecc
 
 ## 4. Paridad de hooks y asimetrías
 
-Los dos plugins usan los mismos motores Python (`scripts/py/hook_safety.py`, `hook_post_write.py`,
-`agent_worktree.py guard`, `local_private_guard.py`, `self_improve.py`, `backlog.py`, `live_status.py`) con
+Los dos plugins usan los mismos motores Python (`scripts/py/hook_pretool.py`, que agrupa en un solo proceso
+`hook_safety.py`, la guarda de worktree y `local_private_guard.py`; `hook_post_write.py`, `self_improve.py`,
+`backlog.py`, `live_status.py`) con
 `--format claude` o `--format agy`; los hooks llaman directamente al `.py`, sin envoltorios. En `aagy`, `hooks.json` usa `${AAGY_PLUGIN_ROOT}` y el instalador lo sustituye por
 la carpeta del plugin, como `${CLAUDE_PLUGIN_ROOT}` en `aagy-ecc`.
 

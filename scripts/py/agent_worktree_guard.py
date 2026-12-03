@@ -38,8 +38,8 @@ READONLY_COMMANDS = frozenset(
 READONLY_GIT = frozenset(
     {
         "status", "log", "diff", "show", "fetch", "blame", "rev-parse", "ls-files", "ls-remote",
-        "describe", "shortlog", "grep", "remote", "config", "for-each-ref", "cat-file", "rev-list",
-        "merge-base", "reflog", "help", "version", "--version",
+        "describe", "shortlog", "grep", "for-each-ref", "cat-file", "rev-list",
+        "merge-base", "help", "version", "--version",
     }
 )
 GIT_OPTS_WITH_VALUE = frozenset({"-C", "-c", "--git-dir", "--work-tree"})
@@ -49,6 +49,18 @@ WRITE_HINTS = re.compile(
     r"\bri\b|\bni\b|\bcpi\b|\bmi\b)",
     re.IGNORECASE,
 )
+# Subcomandos que solo leen con ciertas formas: `config --get`, `remote -v`, `reflog show`.
+GIT_CONFIG_READ = re.compile(r"\sconfig\s+(?:--(?:global|local|system|worktree)\s+)?(?:--get(?:-all|-regexp)?|--list|-l)\b")
+GIT_REMOTE_READ = re.compile(r"\sremote(?:\s+(?:-v|--verbose|show|get-url)\b.*)?\s*$")
+GIT_REFLOG_READ = re.compile(r"\sreflog(?:\s+(?:show\b.*|-\S+.*))?\s*$")
+# `git -c core.fsmonitor=<cmd> status` ejecuta comandos aunque el subcomando sea de lectura.
+GIT_INLINE_CONFIG = re.compile(r"(?:^|\s)-c\s*\S+=|(?:^|\s)--config-env[= ]")
+# Opciones que convierten en escritura un comando de lectura.
+READONLY_WRITE_FLAGS = {
+    "find": re.compile(r"(?:^|\s)-(?:delete|exec|execdir|ok|okdir|fprint0?|fprintf|fls)(?:\s|$)"),
+    "sort": re.compile(r"(?:^|\s)(?:-o\S*|--output)(?:\s|=|$)"),
+    "tree": re.compile(r"(?:^|\s)-o(?:\s|$)"),
+}
 GIT_BRANCH_READ = re.compile(r"\s(--list|-l|-a|-r|-v|-vv|--show-current|--contains)\b|branch\s*$")
 GIT_STASH_READ = re.compile(r"\sstash\s+(list|show)\b")
 SEGMENT_SPLIT = re.compile(r"\s*(?:&&|\|\||;|\||\r?\n)\s*")
@@ -110,12 +122,22 @@ def _git_subcommand(words: List[str]) -> Optional[str]:
     return None
 
 
+_GIT_CONDITIONAL_READ = {
+    "branch": GIT_BRANCH_READ,
+    "stash": GIT_STASH_READ,
+    "config": GIT_CONFIG_READ,
+    "remote": GIT_REMOTE_READ,
+    "reflog": GIT_REFLOG_READ,
+}
+
+
 def _git_is_readonly(segment: str, words: List[str]) -> bool:
+    if GIT_INLINE_CONFIG.search(segment):
+        return False
     sub = _git_subcommand(words)
-    if sub == "branch":
-        return bool(GIT_BRANCH_READ.search(segment))
-    if sub == "stash":
-        return bool(GIT_STASH_READ.search(segment))
+    pattern = _GIT_CONDITIONAL_READ.get(sub or "")
+    if pattern is not None:
+        return bool(pattern.search(segment))
     return sub in READONLY_GIT
 
 
@@ -128,7 +150,8 @@ def is_readonly(segment: str) -> bool:
         return False
     if word == "git":
         return _git_is_readonly(segment, words)
-    return word in READONLY_COMMANDS
+    writes = READONLY_WRITE_FLAGS.get(word)
+    return word in READONLY_COMMANDS and not (writes is not None and writes.search(segment))
 
 
 def _paths_in(segment: str, cwd: Path) -> List[Path]:
@@ -194,13 +217,40 @@ def _scan_segments(agent: str, layout: Layout, cwd: Path, command: str) -> Optio
     return None
 
 
+INTERPRETERS = frozenset({"python", "python3", "py", "pwsh", "powershell", "bash", "sh", "uv"})
+SUBSHELL = re.compile(r"\$\(|`")
+
+
+def is_self_invocation(command: str) -> bool:
+    """True solo si el comando es una única llamada directa al gestor (agent_worktree.py|ps1|sh).
+
+    El nombre del script en un comentario, en un argumento o encadenado con ``&&``/``;``/``|``
+    no exime nada (#141).
+    """
+    segments = [seg for seg in SEGMENT_SPLIT.split(command) if seg.strip()]
+    if len(segments) != 1 or SUBSHELL.search(command):
+        return False
+    words = _words(segments[0])
+    if not words:
+        return False
+    index = 0
+    if _first_word(words) in INTERPRETERS:
+        index = 1
+        while index < len(words) and words[index].startswith("-"):
+            index += 1
+    if index >= len(words):
+        return False
+    script = words[index].replace("\\", "/").rsplit("/", 1)[-1]
+    return bool(SELF_SCRIPT.fullmatch(script))
+
+
 def guard_command(agent: str, cwd: Path, command: str) -> Optional[str]:
     if not command.strip():
         return None
     if NATIVE_WORKTREE.search(command):
         return MSG_NATIVE
     layout = _active_layout(cwd)
-    if layout is None or SELF_SCRIPT.search(command):
+    if layout is None or is_self_invocation(command):
         return None
     if WORKTREE_CMD.search(command):
         return MSG_MANUAL

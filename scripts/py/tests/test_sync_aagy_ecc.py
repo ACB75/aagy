@@ -99,11 +99,13 @@ def test_safety_check_allows_safe(command: str):
 
 
 def test_safety_gate_is_one_engine_for_both_plugins():
-    """Paridad (#108, #96): los dos plugins llaman al mismo hook_safety.py; los envoltorios no llevan patrones."""
+    """Paridad (#108, #96, #141): los dos plugins llaman al mismo despachador hook_pretool.py, que usa
+    hook_safety.py; los envoltorios no llevan patrones."""
     agy_hooks = (_REPO_ROOT / "hooks.json").read_text(encoding="utf-8")
     ecc_hooks = (_REPO_ROOT / "aagy-ecc" / "hooks" / "hooks.json").read_text(encoding="utf-8")
-    assert "scripts/py/hook_safety.py\\\" --format agy" in agy_hooks
-    assert "scripts/py/hook_safety.py\\\" --format claude" in ecc_hooks
+    assert "scripts/py/hook_pretool.py\\\" --format agy" in agy_hooks
+    assert "scripts/py/hook_pretool.py\\\" --format claude" in ecc_hooks
+    assert "hook_safety.py" not in agy_hooks and "hook_safety.py" not in ecc_hooks
     for launcher in ("scripts/ps1/aagy.ps1", "scripts/sh/aagy.sh"):
         assert "DROP" not in (_REPO_ROOT / launcher).read_text(encoding="utf-8-sig")
     mirrored = _REPO_ROOT / "aagy-ecc" / "scripts" / "py" / "hook_safety.py"

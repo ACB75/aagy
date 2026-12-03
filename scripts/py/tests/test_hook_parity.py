@@ -52,3 +52,47 @@ def test_post_write_extracts_agy_and_claude_paths(tmp_path):
     claude = {"tool_input": {"file_path": str(tmp_path / "b.md")}}
     assert hook_post_write.extract_path(claude, "claude") == tmp_path / "b.md"
     assert hook_post_write.extract_path({}, "agy") is None
+
+
+def test_agy_hooks_keep_plain_python_without_posix_syntax(tmp_path):
+    """#143 (P-07): el hooks.json de Antigravity no usa `$(command -v ...)` hasta validarlo en #122."""
+    posix = 'P=$(command -v python || command -v python3); "$P" "${AAGY_PLUGIN_ROOT}/scripts/py/self_improve.py"'
+    _write_hooks(
+        tmp_path,
+        {"g": {"Stop": [{"matcher": "*", "hooks": [{"command": posix}]}]}},
+        {"Stop": _cmd("self_improve.py", "${CLAUDE_PLUGIN_ROOT}/")},
+    )
+    discrepancies = []
+    parity._check_hook_parity(tmp_path, discrepancies)
+    assert any("sin sintaxis POSIX" in item for item in discrepancies)
+
+
+def test_real_agy_hook_timeouts_match_ecc_where_needed():
+    """#143: PreToolUse en 5 s y lint (PostToolUse) igualado hacia arriba; el reciclado de agy se queda
+    en 30 s porque security_audit (SEC-AGENTSHIELD-HOOK-TIMEOUT) no admite más en hooks.json."""
+    agy = json.loads((REPO_ROOT / "hooks.json").read_text(encoding="utf-8"))
+    timeouts = {}
+    for group in agy.values():
+        for event, entries in group.items():
+            for entry in entries:
+                for hook in entry["hooks"]:
+                    timeouts.setdefault(event, []).append((hook["command"], hook["timeout"]))
+    assert all(t == 5 for _, t in timeouts["PreToolUse"])
+    assert all(t == 30 for _, t in timeouts["PostToolUse"])
+    assert [t for c, t in timeouts["SessionStart"] if "recycle" in c] == [30]
+
+
+def test_detects_hooks_pointing_to_missing_scripts(tmp_path):
+    """RF-14 (#141): un hook hacia un script inexistente bloquea sesiones; el audit lo detecta."""
+    ecc = {"Stop": _cmd("backlog.py", "${CLAUDE_PLUGIN_ROOT}/")}
+    _write_hooks(tmp_path, {"g": {"Stop": _cmd("backlog.py")}}, ecc)
+    problems = parity.missing_hook_scripts(tmp_path)
+    assert len(problems) == 2 and all("backlog.py" in p for p in problems)
+    for root in (tmp_path, tmp_path / "aagy-ecc"):
+        (root / "scripts" / "py").mkdir(parents=True, exist_ok=True)
+        (root / "scripts" / "py" / "backlog.py").write_text("", encoding="utf-8")
+    assert parity.missing_hook_scripts(tmp_path) == []
+
+
+def test_real_hooks_point_to_existing_scripts():
+    assert parity.missing_hook_scripts(REPO_ROOT) == []
