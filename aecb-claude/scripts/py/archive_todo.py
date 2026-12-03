@@ -26,6 +26,7 @@ if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
 from docs_map import resolve_doc_path
+from file_lock import write_atomic
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logger: logging.Logger = logging.getLogger("archive_todo")
@@ -290,7 +291,8 @@ def process_archive(
 
     cleaned_content: str = "\n".join(final_lines)
     cleaned_content = re.sub(r"\n{3,}", "\n\n", cleaned_content).strip() + "\n"
-    todo_path.write_text(cleaned_content, encoding="utf-8")
+    # Atómico: otros procesos leen TODO.md sin lock y no deben verlo truncado.
+    write_atomic(todo_path, cleaned_content)
     logger.info("Actualizado %s (tareas completadas podadas).", todo_path)
     return 0
 

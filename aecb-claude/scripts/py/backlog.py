@@ -796,11 +796,13 @@ def mark_done_in_todo(path: Path, task: Task) -> bool:
 
 
 def op_done(ctx: Context, task_id: str, agent: str, note: Optional[str], archive: bool, force: bool) -> List[str]:
-    task = ctx.backlog().find(validate_id(task_id))
+    task_id = validate_id(task_id)
     messages: List[str] = []
     # Estado, [x] en TODO.md y archivado bajo el mismo lock y en una sección corta;
-    # el borrado del worktree (git, potencialmente lento) queda fuera.
+    # el borrado del worktree (git, potencialmente lento) queda fuera. La tarea se
+    # resuelve ya con el lock: otro ``done`` pudo reescribir TODO.md justo antes.
     with state_lock(ctx.repo):
+        task = ctx.backlog().find(task_id)
         _transition_locked(ctx, task, agent, ST_DONE, note, force)
         if mark_done_in_todo(ctx.repo.todo_path, task):
             messages.append(f"Marcada como [x] en {ctx.repo.todo_path.name}.")
@@ -874,8 +876,7 @@ def op_add(
         text = _insert_in_epic(text, backlog, validate_id(epic), block)
     else:
         text = _insert_after_section(text, block)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding=ENCODING)
+    write_atomic(path, text)
     return new_id
 
 
@@ -894,12 +895,12 @@ def link_task_issue(todo_path: Path, task: Task, issue_number: int) -> None:
             if f"issue={issue_number}" not in updated:
                 updated = f"{updated} issue={issue_number}"
             lines[idx] = f"  <!-- aecb-task: {updated} -->"
-            todo_path.write_text("\n".join(lines) + "\n", encoding=ENCODING)
+            write_atomic(todo_path, "\n".join(lines) + "\n")
             return
         idx += 1
     meta = f"id={task.task_id}" + (f" epic={task.epic}" if task.epic else "") + f" issue={issue_number}"
     lines.insert(task.line_no + 1, f"  <!-- aecb-task: {meta} -->")
-    todo_path.write_text("\n".join(lines) + "\n", encoding=ENCODING)
+    write_atomic(todo_path, "\n".join(lines) + "\n")
 
 
 def sync_gh_claim(cwd: Path, issue_number: Optional[int], agent: str, branch: str) -> bool:
@@ -1098,8 +1099,7 @@ def op_epic_add(ctx: Context, title: str, objective: Optional[str]) -> str:
     block = f"## Épica: {title.strip()}\n"
     if objective:
         block += f"\n> {objective.strip()}\n"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text.rstrip() + "\n\n" + block, encoding=ENCODING)
+    write_atomic(path, text.rstrip() + "\n\n" + block)
     return epic_id
 
 
@@ -1140,7 +1140,7 @@ def op_epic_close(ctx: Context, epic_id: str, agent: str) -> List[str]:
     lines = path.read_text(encoding=ENCODING).splitlines()
     epic = next(e for e in backlog.epics if e.epic_id == epic_id)
     lines[epic.line_no] = f"{lines[epic.line_no]} (cerrada {utc_now().date().isoformat()} por {agent})"
-    path.write_text("\n".join(lines) + "\n", encoding=ENCODING)
+    write_atomic(path, "\n".join(lines) + "\n")
     return [f"Épica '{epic_id}' cerrada ({summary[0]['total']} tareas)."]
 
 
