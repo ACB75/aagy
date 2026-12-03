@@ -1,0 +1,20 @@
+flowchart TB
+  subgraph E0["Etapa 0: hoy"]
+    P0["aecb-local"] -->|"API nativa /api/chat"| O0["Ollama en la misma máquina"]
+  end
+  subgraph E1["Etapa 1: aecb-llm en una máquina"]
+    P1["aecb-llm"] -->|"API OpenAI /v1"| O1["Ollama en la misma máquina"]
+  end
+  subgraph E2["Etapa 2: home-lab"]
+    P2["aecb-llm en cada equipo"] -->|"/v1 + Bearer"| G2["Gateway OpenAI-compatible del home-lab (fuera del plugin)"]
+    G2 --> N2a["Nodo GPU 1"]
+    G2 --> N2b["Nodo GPU 2"]
+  end
+  subgraph E3["Etapa 3: empresa"]
+    P3["aecb-llm en cada puesto"] -->|"/v1 + token por usuario"| G3["Gateway corporativo: SSO, cuotas, auditoría, registro de modelos"]
+    G3 --> N3["Granja de inferencia o proveedores aprobados"]
+    P3 -.->|"session sink"| A3["Auditoría central"]
+  end
+  E0 -->|"renombrado + migración"| E1
+  E1 -->|"cambiar llm.url"| E2
+  E2 -->|"cambiar llm.url y token_env"| E3

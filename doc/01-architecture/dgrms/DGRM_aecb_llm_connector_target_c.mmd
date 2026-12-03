@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph Harness["Plugins de harness (sin dependencia dura de aecb-llm)"]
+    AGY["aecb-agy: skill aecb-llm, guarda de privados"]
+    CC["aecb-claude: /aecb-llm, guarda de privados"]
+  end
+  subgraph Addon["Plugin aislado aecb-llm (un solo código, solo stdlib)"]
+    SRV["aecb_llm_mcp.py: esquema fijo, stdio o HTTP stateless"]
+    CORE["Núcleo: llm_status, llm_run, privacidad, max_output_chars, untrusted"]
+    CLI["aecb_llm_client.py: GET /models, POST /chat/completions"]
+    PROXY["Proxy MCP opcional (apagado): list_servers, search_tools, describe_tool, call_tool"]
+    TEL["Telemetría y auditoría sin PII: .git/aecb-llm/"]
+    SRV --> CORE --> CLI
+    SRV -.->|"solo con registry en la capa de entorno"| PROXY
+    CORE --> TEL
+    PROXY --> TEL
+  end
+  AGY -->|"MCP stdio local"| SRV
+  CC -->|"MCP stdio local"| SRV
+  REM["Otras máquinas o personas"] -->|"MCP HTTP + Bearer (modo remoto, sin paths)"| SRV
+  CFG["env.json: llm.url, llm.token_env, llm.server, mcp_proxy"] -.-> SRV
+  CLI -->|"una máquina"| O["Ollama /v1"]
+  CLI -->|"home-lab o empresa"| G["Gateway /v1 externo: enrutado, respaldo, cuotas"]
+  PROXY -->|"conexión perezosa"| MCPS["Servidores MCP de terceros"]

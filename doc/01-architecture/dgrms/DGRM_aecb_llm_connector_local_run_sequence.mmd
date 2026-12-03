@@ -1,0 +1,30 @@
+sequenceDiagram
+  autonumber
+  participant A as Claude Code / Antigravity
+  participant M as local_model_mcp.py
+  participant C as aecb_config
+  participant L as local_model.run_task
+  participant O as Ollama
+  participant T as telemetry
+  A->>M: initialize, roots/list
+  A->>M: tools/list
+  M->>C: load_settings(root)
+  M->>O: GET /api/tags (sonda 0,8 s)
+  O-->>M: modelos descargados
+  M-->>A: local_status y, si effective=tool, local_run
+  A->>M: tools/call local_run(task, text o paths, params, root)
+  M->>M: _effective_root: root dentro de las raíces autorizadas
+  M->>L: run_task(settings, args, root)
+  L->>L: tarea del catálogo y resolve_task_model (tool o code)
+  L->>L: build_instruction y read_paths (max_chars, truncated)
+  L->>O: POST /api/chat (stream=false, think=false, num_ctx)
+  O-->>L: message.content, eval_count, duration
+  alt format json y la respuesta no es JSON
+    L->>O: POST /api/chat de nuevo (un reintento)
+  end
+  L->>T: log_usage y record_from_run (redacta private_globs)
+  T-->>T: sessions/ID.json bajo lock y usage.jsonl
+  T--)T: POST al session sink si está activo (fail-open)
+  L-->>M: result, model, truncated, fallback_used o error
+  M-->>A: content JSON, isError
+  Note over A: con error o truncated insuficiente, fallback al modelo principal

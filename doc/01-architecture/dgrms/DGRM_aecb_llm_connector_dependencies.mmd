@@ -1,0 +1,65 @@
+flowchart LR
+  subgraph H["Harnesses"]
+    CC["Claude Code<br/>.mcp.json + hooks.json<br/>/aecb-local, /model-route"]
+    AG["Antigravity<br/>mcp_config.json + hooks.json<br/>skill aecb-local"]
+  end
+  subgraph P["aecb-local (Python stdlib)"]
+    MCP["local_model_mcp.py<br/>servidor MCP stdio"]
+    CORE["local_model.py<br/>núcleo + CLI"]
+    ONLY["local_model_only.py<br/>lanzador solo local"]
+    OPS["local_model_ops.py<br/>bench + DOC-16"]
+    TEL["local_model_telemetry.py"]
+    GRD["local_private_guard.py<br/>vía hook_pretool.py"]
+    CFG["aecb_config.py<br/>3 capas"]
+    LCK["file_lock.py"]
+    SSR["session_start_rules.py"]
+    DOC["doctor_claude.py / statusline"]
+  end
+  subgraph C["Configuración"]
+    ENV["Variables AECB_*"]
+    PRJ[".governance/aecb.json"]
+    ENVJ["AECB_ENV_DIR/aecb/env.json"]
+  end
+  subgraph X["Externo"]
+    OLL["Ollama :11434"]
+    MOD["Modelos: tool, code, only, fim"]
+    CLI["claude CLI"]
+    SDK["google-antigravity SDK"]
+    CNT["Continue (Tab FIM)"]
+    SNK["Session sink HTTP"]
+  end
+  subgraph S["Estado en .git/aecb-local/"]
+    USG["usage.jsonl"]
+    SES["sessions/ID.json"]
+  end
+  CC -->|"MCP stdio"| MCP
+  AG -->|"MCP stdio"| MCP
+  CC -->|"PreToolUse"| GRD
+  AG -->|"PreToolUse"| GRD
+  CC -->|"SessionStart"| SSR
+  CC -->|"Stop: --flush"| TEL
+  AG -->|"Stop: --flush"| TEL
+  MCP --> CORE
+  MCP --> CFG
+  CORE --> CFG
+  CORE --> TEL
+  ONLY --> CORE
+  OPS --> CORE
+  OPS --> TEL
+  GRD --> CORE
+  SSR --> CORE
+  DOC --> OPS
+  TEL --> LCK
+  CFG --> ENV
+  CFG --> PRJ
+  CFG --> ENVJ
+  CORE -->|"/api/tags, /api/chat, /api/pull"| OLL
+  OLL --> MOD
+  ONLY -->|"ANTHROPIC_BASE_URL"| CLI
+  ONLY -.->|"LocalOpenAIAgentConfig /v1"| SDK
+  CLI --> OLL
+  SDK --> OLL
+  CNT -.->|"modelo fim"| OLL
+  TEL --> USG
+  TEL --> SES
+  TEL -.->|"POST fail-open"| SNK
