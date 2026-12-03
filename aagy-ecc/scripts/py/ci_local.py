@@ -9,8 +9,15 @@ opcionales, están apagadas por defecto y solo existen como plantillas en
 así que no puede divergir de lo local (audit_plugin_parity.py lo comprueba).
 
 Pasos por defecto (cada uno se salta si su herramienta o su script no existen):
-markdownlint, pytest, workspace_audit, sonar_audit, security_audit, esqueleto de
-plantillas, espejo de aagy-ecc y paridad de plugins. Un repo consumidor puede
+markdownlint, pytest, workspace_audit, sonar_audit, security_audit, cadena de
+suministro, SAST delegado (sast_adapters.py), esqueleto de plantillas, espejo de aagy-ecc y paridad de plugins.
+Los scripts de seguridad se buscan primero en el repo y si no en el plugin, así
+que el gate también corre en un repo consumidor.
+
+Política (security_policy.py): en modo ``enforce`` con ``fail_closed_on_missing``,
+un paso cuya herramienta figura en ``required_tools`` y no está instalada da
+``FAIL`` en vez de ``SKIP``. Un paso que sale con 75 queda ``DEGRADED`` (sin red
+o timeout): no es un ``OK`` ni bloquea. Un repo consumidor puede
 declarar los suyos en ``ci.steps`` de ``.governance/aagy.json`` (lista de comandos).
 
 Uso::
@@ -40,6 +47,7 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 import aagy_config  # noqa: E402
+import security_policy  # noqa: E402
 
 ENCODING = "utf-8"
 TEMPLATES_REL = Path("templates") / "github-actions"
@@ -49,6 +57,8 @@ PY = sys.executable or "python"
 STATUS_OK = "OK"
 STATUS_FAIL = "FAIL"
 STATUS_SKIP = "SKIP"
+STATUS_DEGRADED = "DEGRADED"
+EXIT_DEGRADED = 75
 
 
 @dataclass(frozen=True)
@@ -69,6 +79,12 @@ def repo_root(start: Optional[Path] = None) -> Path:
 
 def _script(root: Path, name: str) -> str:
     return str(root / "scripts" / "py" / name)
+
+
+def _plugin_script(root: Path, name: str) -> str:
+    """El script del repo si existe; si no, el del plugin (repos consumidores)."""
+    local = root / "scripts" / "py" / name
+    return str(local if local.is_file() else _HERE / name)
 
 
 MD_LINT = "markdownlint"
@@ -92,7 +108,12 @@ def default_steps(root: Path) -> List[Step]:
         Step("workspace_audit", (PY, _script(root, "workspace_audit.py"), "--skip-sonar", "--skip-security"),
              needs=("scripts/py/workspace_audit.py",)),
         Step("sonar", (PY, _script(root, "sonar_audit.py")), needs=("scripts/py/sonar_audit.py",)),
-        Step("security", (PY, _script(root, "security_audit.py")), needs=("scripts/py/security_audit.py",)),
+        Step("security", (PY, _plugin_script(root, "security_audit.py"), "--root", str(root)),
+             needs=(_plugin_script(root, "security_audit.py"),)),
+        Step("supply_chain", (PY, _plugin_script(root, "supply_chain_audit.py"), "--repo", str(root)),
+             needs=(_plugin_script(root, "supply_chain_audit.py"),)),
+        Step("sast", (PY, _plugin_script(root, "sast_adapters.py"), "--repo", str(root)),
+             needs=(_plugin_script(root, "sast_adapters.py"),)),
         Step("templates", (PY, _script(root, "doc_templates.py"), "check"), needs=("scripts/py/doc_templates.py",)),
         Step("mirror", (PY, _script(root, "sync_aagy_ecc.py"), "--check"), needs=("scripts/py/sync_aagy_ecc.py",)),
         Step("parity", (PY, _script(root, "audit_plugin_parity.py")), needs=("scripts/py/audit_plugin_parity.py",)),
@@ -127,19 +148,43 @@ def _default_runner(argv: Sequence[str], cwd: Path) -> int:
     return subprocess.call(list(argv), cwd=str(cwd))  # noqa: S603 - comandos del propio repo
 
 
+def _required_tools(root: Path) -> frozenset:
+    """Herramientas cuya ausencia es FAIL (enforce + fail_closed_on_missing)."""
+    try:
+        policy = security_policy.load_policy(root).policy
+    except (OSError, ValueError):
+        return frozenset()
+    return frozenset(policy.all_required_tools()) if policy.fail_closed else frozenset()
+
+
+def _missing_status(step: Step, reason: str, required: frozenset) -> str:
+    tool = step.argv[0] if step.argv else step.name
+    if step.name in required or Path(str(tool)).name in required:
+        return f"{STATUS_FAIL} ({reason}; obligatoria por la política)"
+    return f"{STATUS_SKIP} ({reason})"
+
+
+def _status(code: int) -> str:
+    if code == 0:
+        return STATUS_OK
+    return STATUS_DEGRADED if code == EXIT_DEGRADED else STATUS_FAIL
+
+
 def run_steps(steps: Sequence[Step], root: Path, fast: bool = False, only: Sequence[str] = (),
-              runner: Runner = _default_runner) -> List[Tuple[str, str, float]]:
+              runner: Runner = _default_runner,
+              required: Optional[frozenset] = None) -> List[Tuple[str, str, float]]:
     results: List[Tuple[str, str, float]] = []
+    needed = _required_tools(root) if required is None else required
     for step in steps:
         if (only and step.name not in only) or (fast and not step.fast):
             continue
         reason = _skip_reason(step, root)
         if reason:
-            results.append((step.name, f"{STATUS_SKIP} ({reason})", 0.0))
+            results.append((step.name, _missing_status(step, reason, needed), 0.0))
             continue
         started = time.monotonic()
         code = runner(step.argv, root)
-        results.append((step.name, STATUS_OK if code == 0 else STATUS_FAIL, time.monotonic() - started))
+        results.append((step.name, _status(code), time.monotonic() - started))
     return results
 
 
@@ -185,9 +230,9 @@ def actions_off(root: Path) -> List[Path]:
 def _cmd_run(args: argparse.Namespace, root: Path) -> int:
     only = tuple(x for x in (args.only or "").split(",") if x)
     results = run_steps(configured_steps(root), root, args.fast, only)
-    failed = [name for name, status, _ in results if status == STATUS_FAIL]
+    failed = [name for name, status, _ in results if status.startswith(STATUS_FAIL)]
     for name, status, seconds in results:
-        print(f"[ci-local] {status:<4} {name}" + (f" ({seconds:.1f} s)" if seconds else ""))
+        print(f"[ci-local] {status:<8} {name}" + (f" ({seconds:.1f} s)" if seconds else ""))
     print(f"[ci-local] {'FALLA: ' + ', '.join(failed) if failed else 'Todo en verde.'}")
     return 1 if failed else 0
 

@@ -117,3 +117,39 @@ def test_toggle_gemini_refuses_without_budget(tmp_path: Path, monkeypatch) -> No
     monkeypatch.chdir(tmp_path)
     assert toggle_gemini_mcp.main(["--config", str(config), "--enable"]) == 2
     assert json.loads(config.read_text(encoding="utf-8"))["mcpServers"]["gemini-mcp"]["disabled"] is True
+
+
+def test_missing_required_tool_is_fail_not_skip(tmp_path: Path) -> None:
+    """CA-03: con enforce + fail_closed_on_missing, una herramienta obligatoria ausente no es un SKIP verde."""
+    root = _repo(tmp_path)
+    steps = [ci_local.Step("markdownlint", ()), ci_local.Step("other", ())]
+    results = ci_local.run_steps(steps, root, required=frozenset({"markdownlint"}))
+    assert results[0][1].startswith(ci_local.STATUS_FAIL)
+    assert results[1][1].startswith(ci_local.STATUS_SKIP)
+
+
+def test_required_tools_come_from_policy(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    (root / ".governance").mkdir()
+    (root / ".governance" / "aagy-security.json").write_text(
+        json.dumps({"schema_version": 1, "mode": "enforce", "fail_closed_on_missing": True,
+                    "required_tools": {"any": ["markdownlint"]}}), encoding="utf-8")
+    assert ci_local._required_tools(root) == frozenset({"markdownlint"})
+    (root / ".governance" / "aagy-security.json").write_text('{"schema_version": 1}', encoding="utf-8")
+    assert ci_local._required_tools(root) == frozenset()
+
+
+def test_exit_75_is_degraded_not_ok_nor_fail(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    results = ci_local.run_steps([ci_local.Step("supply_chain", ("x",))], root,
+                                 runner=lambda _argv, _cwd: ci_local.EXIT_DEGRADED, required=frozenset())
+    assert results[0][1] == ci_local.STATUS_DEGRADED
+
+
+def test_security_scripts_resolve_from_plugin_in_consumer_repo(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    steps = {s.name: s for s in ci_local.default_steps(root)}
+    assert Path(steps["supply_chain"].argv[1]) == ci_local._HERE / "supply_chain_audit.py"
+    assert ci_local._skip_reason(steps["supply_chain"], root) == ""
+    assert Path(steps["security"].argv[1]) == ci_local._HERE / "security_audit.py"
+    assert steps["security"].argv[2:] == ("--root", str(root))  # audita el repo, no el plugin

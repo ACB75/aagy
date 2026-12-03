@@ -56,4 +56,4 @@ pwsh -NoProfile -File <PLUGIN>/scripts/ps1/aagy.ps1 aagy-doctor --fix     # arre
 
 ## Paridad
 
-Claude Code: comando `/aagy-ecc-doctor`. Los dos ejecutan el mismo catálogo `DOC-01` a `DOC-17` (`doctor_core.py`).
+Claude Code: comando `/aagy-ecc-doctor`. Los dos ejecutan el mismo catálogo `DOC-01` a `DOC-18` (`doctor_core.py`).
