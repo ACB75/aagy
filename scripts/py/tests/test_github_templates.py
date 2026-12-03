@@ -44,10 +44,12 @@ def test_project_auto_sync_workflow_exists_and_handles_projects_and_labels() -> 
     assert "issues:" in text
     assert "pull_request:" in text
 
-    # 2. Sincronización con Projects Team Planning (#1) y aagy (#2)
-    assert "Team Planning" in text
-    assert "gh project item-add 1" in text
-    assert "gh project item-add 2" in text
+    # 2. Sincronización con los Projects v2 configurados (vars.GH_PROJECTS), sin números ni nombres
+    #    de tableros fijos en el plugin (#149: el plugin no conoce los proyectos del consumidor).
+    assert "vars.GH_PROJECTS" in text
+    assert 'gh project item-add "$pnum"' in text
+    assert "Team Planning" not in text
+    assert "gh project item-add 1" not in text
 
     # 3. Auto-etiquetado por prefijo [type]-[projects]
     assert "harness:both" in text
@@ -56,7 +58,7 @@ def test_project_auto_sync_workflow_exists_and_handles_projects_and_labels() -> 
     assert "enhancement" in text
     assert "bug" in text
 
-    # 4. Sincronización de estado al abrir / fusionar PR
-    assert "In Progress" in text
-    assert "Done" in text
+    # 4. El estado de los tableros (Review/Done) lo lleva gh_projects_sync.py en local ($0, #149):
+    #    la plantilla lo indica y no lo duplica (tests en test_gh_projects_sync.py).
+    assert "gh_projects_sync.py" in text
 
