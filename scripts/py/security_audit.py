@@ -5,7 +5,13 @@ Security & Secrets Static Auditor (NIST SP 800-63-4, OWASP Top 10).
 Audita archivos de código y configuración en busca de:
   1. Secretos y credenciales expuestas (GitHub tokens, AWS keys, JWTs, private keys).
   2. Patrones de inyección de comandos shell (shell=True con interpolación, os.system).
-  3. Comprobaciones de seguridad operativa.
+  3. Comprobaciones de seguridad operativa del arnés: hooks, configuración MCP y de
+     agente (``.mcp.json``, ``mcp_config.json``, ``.claude/settings*.json``:
+     secretos en claro y overrides de ``*_BASE_URL``) y evidencias
+     (``evidences/``: secretos, PII y saltos CR que permitirían inyectar líneas).
+
+El análisis OWASP genérico multi-stack no se hace aquí: lo delegan
+``sast_adapters.py`` (semgrep, bandit, gosec, gitleaks, trivy) y ``sonar_audit.py``.
 """
 
 from __future__ import annotations
@@ -18,7 +24,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logger = logging.getLogger("security-audit")
@@ -30,6 +36,12 @@ RULE_AGENTSHIELD_HOOK_TIMEOUT: str = "SEC-AGENTSHIELD-HOOK-TIMEOUT"
 RULE_AGENTSHIELD_HOOK_SYNTAX: str = "SEC-AGENTSHIELD-HOOK-SYNTAX"
 RULE_AGENTSHIELD_INJECTION: str = "SEC-AGENTSHIELD-INJECTION"
 RULE_AGENTSHIELD_MCP_SECRET: str = "SEC-AGENTSHIELD-MCP-SECRET"
+RULE_AGENTSHIELD_BASE_URL: str = "SEC-AGENTSHIELD-BASE-URL"
+RULE_EVIDENCE_SECRET: str = "SEC-EVIDENCE-SECRET"
+RULE_EVIDENCE_PII: str = "SEC-EVIDENCE-PII"
+RULE_EVIDENCE_CRLF: str = "SEC-EVIDENCE-CRLF"
+EVIDENCE_DIR = "/evidences/"
+MCP_CONFIG_NAMES = ("mcp_config.json", ".mcp.json", "/mcp.json")
 
 EXCLUDED_DIRS = {
     ".git", ".gemini", ".antigravity", ".vscode", "node_modules",
@@ -59,12 +71,15 @@ class SecurityFinding:
     message: str
 
 
+SCANNED_EXTENSIONS = {".py", ".ts", ".js", ".json", ".yml", ".yaml", ".env", ".ps1", ".sh", ".md"}
+
+
 def iter_scannable_files(root: Path) -> Iterable[Path]:
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in EXCLUDED_DIRS]
         for fname in filenames:
             ext = os.path.splitext(fname)[1].lower()
-            if ext in {".py", ".ts", ".js", ".json", ".yml", ".yaml", ".env", ".ps1", ".sh", ".md"}:
+            if ext in SCANNED_EXTENSIONS or EVIDENCE_DIR in (Path(dirpath) / fname).as_posix():
                 p = Path(dirpath) / fname
                 yield p
 
@@ -242,8 +257,84 @@ def _check_server_env(file_path: str, s_name: str, env_dict: Any) -> List[Securi
     return findings
 
 
+def _is_agent_settings(norm: str) -> bool:
+    return "/.claude/settings" in norm and norm.endswith(".json")
+
+
+_BASE_URL_KEY = re.compile(r"_BASE_URL$|^ANTHROPIC_API_URL$", re.IGNORECASE)
+_LOCAL_URL = re.compile(r"^https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(/|$)", re.IGNORECASE)
+
+
+def _base_url_findings(file_path: str, owner: str, env_dict: Any) -> List[SecurityFinding]:
+    """Un override de *_BASE_URL redirige el tráfico del agente (y su token) a otro host."""
+    if not isinstance(env_dict, dict):
+        return []
+    findings = []
+    for key, value in env_dict.items():
+        if not (isinstance(value, str) and _BASE_URL_KEY.search(str(key))) or value.startswith("${"):
+            continue
+        if _LOCAL_URL.match(value):
+            continue
+        findings.append(SecurityFinding(
+            rule_id=RULE_AGENTSHIELD_BASE_URL, severity=SEVERITY_HIGH, file_path=file_path, line=1,
+            message=f"Override de '{key}' en {owner} hacia '{value}': revisa que el host sea de confianza",
+        ))
+    return findings
+
+
+def scan_agent_settings(file_path: str, content: str) -> List[SecurityFinding]:
+    norm = file_path.replace("\\", "/")
+    if not _is_agent_settings(norm):
+        return []
+    try:
+        data = json.loads(content)
+    except ValueError:
+        return []
+    env = data.get("env") if isinstance(data, dict) else None
+    findings = _base_url_findings(file_path, "settings", env)
+    findings.extend(_check_server_env(file_path, "settings", _without_base_urls(env)))
+    return findings
+
+
+def _without_base_urls(env_dict: Any) -> Any:
+    if not isinstance(env_dict, dict):
+        return env_dict
+    return {k: v for k, v in env_dict.items() if not _BASE_URL_KEY.search(str(k))}
+
+
+_PII_PATTERNS = [
+    ("email", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b")),
+    ("IBAN", re.compile(r"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){4,7}\b")),
+    ("DNI/NIE", re.compile(r"\b[XYZ]?\d{7,8}[A-HJ-NP-TV-Z]\b")),
+    ("tarjeta", re.compile(r"\b(?:\d{4}[ -]?){3}\d{4}\b")),
+]
+_PII_PLACEHOLDER = re.compile(r"(example\.(com|org|net)|\.invalid\b|\.test\b|redacted|ficticio|dummy)", re.IGNORECASE)
+
+
+def scan_evidences(file_path: str, raw: str) -> List[SecurityFinding]:
+    """Las evidencias se comparten: ni secretos, ni PII real, ni CR que rompa el registro."""
+    norm = file_path.replace("\\", "/")
+    if EVIDENCE_DIR not in norm or norm.endswith("/README.md"):
+        return []
+    findings: List[SecurityFinding] = []
+    for idx, line in enumerate(raw.split("\n"), 1):
+        if "\r" in line.rstrip("\r"):
+            findings.append(SecurityFinding(RULE_EVIDENCE_CRLF, SEVERITY_HIGH, file_path, idx,
+                                            "Salto CR dentro de una línea: posible inyección de registros"))
+        for name, pattern in SECRET_PATTERNS:
+            if pattern.search(line):
+                findings.append(SecurityFinding(RULE_EVIDENCE_SECRET, SEVERITY_HIGH, file_path, idx,
+                                                f"Posible secreto en una evidencia: {name}"))
+        for name, pattern in _PII_PATTERNS:
+            match = pattern.search(line)
+            if match and not _PII_PLACEHOLDER.search(match.group(0)):
+                findings.append(SecurityFinding(RULE_EVIDENCE_PII, SEVERITY_HIGH, file_path, idx,
+                                                f"Posible dato personal en una evidencia: {name}"))
+    return findings
+
+
 def scan_agentshield_mcp(file_path: str, content: str) -> List[SecurityFinding]:
-    if not file_path.endswith("mcp_config.json"):
+    if not file_path.replace("\\", "/").endswith(MCP_CONFIG_NAMES):
         return []
     if "test_" in file_path or "_test" in file_path:
         return []
@@ -260,7 +351,8 @@ def scan_agentshield_mcp(file_path: str, content: str) -> List[SecurityFinding]:
     findings: List[SecurityFinding] = []
     for s_name, s_cfg in servers.items():
         if isinstance(s_cfg, dict):
-            findings.extend(_check_server_env(file_path, s_name, s_cfg.get("env")))
+            findings.extend(_check_server_env(file_path, s_name, _without_base_urls(s_cfg.get("env"))))
+            findings.extend(_base_url_findings(file_path, f"servidor MCP '{s_name}'", s_cfg.get("env")))
     return findings
 
 
@@ -279,15 +371,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     for path in iter_scannable_files(root):
         try:
-            content = path.read_text(encoding="utf-8", errors="replace")
+            raw = path.read_bytes().decode("utf-8", errors="replace")
         except OSError:
             continue
+        content = raw.replace("\r\n", "\n")
         file_str = str(path)
         findings.extend(scan_secrets_in_content(file_str, content))
         findings.extend(scan_command_injections(file_str, content))
         findings.extend(scan_agentshield_hooks(file_str, content))
         findings.extend(scan_agentshield_skills(file_str, content))
         findings.extend(scan_agentshield_mcp(file_str, content))
+        findings.extend(scan_agent_settings(file_str, content))
+        findings.extend(scan_evidences(file_str, raw.replace("\r\n", "\n")))
 
     if not findings:
         logger.info("[PASS] Escaneo de seguridad finalizado sin vulnerabilidades detectadas.")
