@@ -1,7 +1,7 @@
 # Fase 1: Toma de requisitos e impacto
 
 > **ID de Tarea**: `feat/aagy/local-llm-governance-telemetry`
-> **Fecha**: `2026-11-29` | **Autor/Rol**: `Antigravity / Master`
+> **Fecha**: `2026-11-29` | **Autor/Rol**: `Antigravity / mantenedor`
 > **Estado**: `APROBADO`
 > **Ubicación en el repo**: `doc/06-backlog/plans/REQ_aagy_local_llm_governance_telemetry.md`
 

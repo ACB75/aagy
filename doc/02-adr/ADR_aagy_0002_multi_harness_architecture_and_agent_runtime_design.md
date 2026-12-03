@@ -2,7 +2,7 @@
 
 **Date**: 2026-11-01  
 **Status**: accepted  
-**Deciders**: Master, Antigravity (Advanced Agentic Coding)  
+**Deciders**: mantenedor, Antigravity (Advanced Agentic Coding)  
 
 ---
 

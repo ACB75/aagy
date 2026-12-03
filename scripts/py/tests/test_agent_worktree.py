@@ -208,11 +208,11 @@ def test_recycle_keeps_dirty_main(repo, fake_gh):
     start_task(wt, "feat/app/t5")
     head = merge_on_remote(repo, wt, "feat/app/t5")
     fake_gh("MERGED", head)
-    (repo / "README.md").write_text("de Master\n", encoding="utf-8")
+    (repo / "README.md").write_text("del mantenedor\n", encoding="utf-8")
     before = git(repo, "rev-parse", "HEAD")
     messages = aw.op_recycle(layout, "claude", install=False)
     assert git(repo, "rev-parse", "HEAD") == before
-    assert (repo / "README.md").read_text(encoding="utf-8") == "de Master\n"
+    assert (repo / "README.md").read_text(encoding="utf-8") == "del mantenedor\n"
     assert any("cambios sin commit" in m for m in messages)
 
 
