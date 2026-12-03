@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pruebas de la paridad 1:1 entre /aecb-doctor y /aecb-claude-doctor y de la exclusión del espejo."""
+"""Pruebas de la paridad 1:1 entre /aecb-doctor y /aecb-doctor y de la exclusión del espejo."""
 
 from __future__ import annotations
 
@@ -17,8 +17,8 @@ from sync_harness import compare, sync  # noqa: E402
 
 DOCTOR_FILES = (
     Path("scripts/py/doctor_core.py"),
-    Path("scripts/py/aecb_doctor.py"),
-    Path("aecb-claude/scripts/py/aecb_claude_doctor.py"),
+    Path("scripts/py/doctor_agy.py"),
+    Path("aecb-claude/scripts/py/doctor_claude.py"),
 )
 
 
@@ -44,20 +44,20 @@ def test_doctor_parity_ok_and_skipped_without_doctors(tmp_path: Path):
 
 def test_doctor_parity_requires_both_doctors(tmp_path: Path):
     _copy_doctors(tmp_path)
-    (tmp_path / "aecb-claude" / "scripts" / "py" / "aecb_claude_doctor.py").unlink()
+    (tmp_path / "aecb-claude" / "scripts" / "py" / "doctor_claude.py").unlink()
     problems: list = []
     _check_doctor_parity(tmp_path, problems)
-    assert problems and "aecb_claude_doctor.py" in problems[0]
+    assert problems and "doctor_claude.py" in problems[0]
 
 
 def test_doctor_parity_detects_divergent_ids(tmp_path: Path):
     _copy_doctors(tmp_path)
-    ecc = tmp_path / "aecb-claude" / "scripts" / "py" / "aecb_claude_doctor.py"
+    ecc = tmp_path / "aecb-claude" / "scripts" / "py" / "doctor_claude.py"
     ecc.write_text(ecc.read_text(encoding="utf-8").replace('    "DOC-14": check_repo,\n', ""), encoding="utf-8")
     problems: list = []
     _check_doctor_parity(tmp_path, problems)
     assert any("checks distintos" in p for p in problems)
-    assert any("aecb_claude_doctor.py" in p and "catálogo" in p for p in problems)
+    assert any("doctor_claude.py" in p and "catálogo" in p for p in problems)
 
 
 def test_adapter_skills_live_in_aecb_agy_and_are_not_mirrored(tmp_path: Path):

@@ -164,7 +164,7 @@ def render_catalog_block(snap: LiveSnapshot) -> str:
 
 
 def render_traceability_block() -> str:
-    """Tabla de trazabilidad arquitectónica desde Two-Tier (ADR-0001) hasta ADR-0006 y v5.2.0."""
+    """Tabla de trazabilidad arquitectónica desde Two-Tier (ADR-0001) hasta ADR-0007 y v6.0.0."""
     lines = [
         MARKER_TRACE_START,
         f"Origen documentado ({ORIGIN_DATE}: {ORIGIN_LINEAGE}):",
@@ -178,6 +178,7 @@ def render_traceability_block() -> str:
         "| [**ADR-0005**](02-adr/ADR_aecb_0005_shared_backlog_multi_harness.md) | 2026-11-21 | **Backlog compartido**: `TODO.md` + estado en `.git/aecb-backlog/` y relevo entre agentes. |",
         "| [**ADR-0006**](02-adr/ADR_aecb_0006_agent_worktrees.md) | 2026-11-22 | **Worktrees fijos**: `<repo>-aecb-agy` y `<repo>-aecb-claude` con guarda PreToolUse y reciclado post-merge. |",
         "| `v5.0.0`–`v5.2.0` | 2026-11-25 | Motor único de hooks, LLM local (`local_model.py`), telemetría [`session_token_monitor`](04-operations/runbooks/MANUAL_session_token_telemetry.md) y [`aecb_ui`](04-operations/runbooks/MANUAL_ui.md). |",
+        "| [**ADR-0007**](02-adr/ADR_aecb_0007_rename_and_harness_registry.md) · `v6.0.0` | 2026-12-03 | **Rename a `aecb`**: raíz genérica, `aecb-<harness>` por harness, registro `harnesses.json`, `/aecb-doctor --harness` y migración `aecb_migrate.py`. |",
         MARKER_TRACE_END,
     ]
     return "\n".join(lines)

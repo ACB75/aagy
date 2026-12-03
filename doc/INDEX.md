@@ -68,7 +68,8 @@
 - 🧠 **[`MANUAL_gemini_deep_ops_multimodal.md`](04-operations/runbooks/MANUAL_gemini_deep_ops_multimodal.md)**: Diagnósticos multimodales bajo demanda con Gemini MCP.
 - 📊 **[`MANUAL_session_token_telemetry.md`](04-operations/runbooks/MANUAL_session_token_telemetry.md)**: Telemetría de tokens en sesión y política de auto-compactación.
 - 🧹 **[`MANUAL_scripts_and_token_optimization.md`](04-operations/runbooks/MANUAL_scripts_and_token_optimization.md)**: Arquitectura multi-runtime en `scripts/` y poda agresiva de reglas.
-- 🩺 **[`MANUAL_aecb_doctor.md`](04-operations/runbooks/MANUAL_aecb_doctor.md)**: Doctors `/aecb-doctor` y `/aecb-claude-doctor` con catálogo común `DOC-01..17`, manifiesto `.aecb-install.json` y `--fix` con confirmación.
+- 🩺 **[`MANUAL_aecb_doctor.md`](04-operations/runbooks/MANUAL_aecb_doctor.md)**: Doctor único `/aecb-doctor` (`--harness agy|claude|all`) con catálogo común `DOC-01..19`, manifiesto `.aecb-install.json` y `--fix` con confirmación.
+- 🔁 **[`MANUAL_aecb_migration.md`](04-operations/runbooks/MANUAL_aecb_migration.md)**: Migración a `aecb` 6.0.0 (`aecb_migrate.py`, plan con confirmación, pasos `M-1..M-7`).
 - 🧬 **[`MANUAL_unified_self_improvement.md`](04-operations/runbooks/MANUAL_unified_self_improvement.md)**: Motor unificado de autodescubrimiento, hook `Stop` pasivo, instintos a doble nivel y promoción con *budget gate*.
 
 ### Guías de Configuración (`doc/04-operations/setup-guides/`)

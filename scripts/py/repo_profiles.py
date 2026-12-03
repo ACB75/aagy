@@ -32,7 +32,7 @@ _SCRIPT_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
-from aecb_doctor import expected_catalog  # noqa: E402
+from doctor_agy import expected_catalog  # noqa: E402
 
 PROFILES_FILE = ".governance/aecb-profiles.json"
 AGENTS_DIR = ".agents"

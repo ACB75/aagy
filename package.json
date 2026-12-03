@@ -1,6 +1,6 @@
 {
   "name": "aecb",
-  "version": "5.2.0",
+  "version": "6.0.0",
   "description": "Anything Everything Can Believe (aecb) Master Ecosystem: Multi-distribution architecture hosting aecb-agy and aecb-claude",
   "private": true,
   "license": "MIT",

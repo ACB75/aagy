@@ -150,6 +150,11 @@ if ($Repo) {
     if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
     if (-not $py) { throw "Python es necesario para -Repo." }
     $action = if ($Phase -eq "status") { "status" } else { "install" }
+    if ($action -eq "install") {
+        # Restos de la instalación anterior en el repo: plan + confirmación antes de tocar nada.
+        & $py.Source (Join-Path $RepoRoot "scripts\py\aecb_migrate.py") --repo $Repo
+        if ($LASTEXITCODE -ne 0) { throw "Migración no completada ($LASTEXITCODE): repite python scripts/py/aecb_migrate.py --repo $Repo" }
+    }
     & $py.Source $repoProfiles $action --repo $Repo
     exit $LASTEXITCODE
 }

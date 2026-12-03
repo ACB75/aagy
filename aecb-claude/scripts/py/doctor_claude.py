@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-/aecb-claude-doctor: diagnóstico de la instalación de aecb-claude en Claude Code (aecb_claude_doctor.py).
+/aecb-doctor: diagnóstico de la instalación de aecb-claude en Claude Code (doctor_claude.py).
 
 Revisa el plugin aecb-claude instalado en Claude Code (marketplace, plugin
 habilitado, copia en caché, hooks y comandos), el repo aecb de origen y el
-proyecto actual con el catálogo común DOC-01..DOC-18 de doctor_core.py, el
+proyecto actual con el catálogo común DOC-01..DOC-19 de doctor_core.py, el
 mismo que usa /aecb-doctor en Antigravity (paridad 1:1).
 
 Fuente propia de aecb-claude (no es un espejo). doctor_core.py, install_manifest.py
@@ -14,9 +14,9 @@ Solo lectura por defecto. Con --fix propone arreglos seguros y los aplica tras
 confirmarlos (--yes para no preguntar).
 
 Uso:
-  python "${CLAUDE_PLUGIN_ROOT}/scripts/py/aecb_claude_doctor.py"
-  python "${CLAUDE_PLUGIN_ROOT}/scripts/py/aecb_claude_doctor.py" --json
-  python "${CLAUDE_PLUGIN_ROOT}/scripts/py/aecb_claude_doctor.py" --fix
+  python "${CLAUDE_PLUGIN_ROOT}/scripts/py/doctor_claude.py"
+  python "${CLAUDE_PLUGIN_ROOT}/scripts/py/doctor_claude.py" --json
+  python "${CLAUDE_PLUGIN_ROOT}/scripts/py/doctor_claude.py" --fix
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ FILE_HOOKS = "hooks/hooks.json"
 FILE_KNOWN_MARKETPLACES = "known_marketplaces.json"
 FILE_INSTALLED_PLUGINS = "installed_plugins.json"
 FILE_SETTINGS = "settings.json"
-DOCTOR_COMMAND = "aecb-claude-doctor.md"
+DOCTOR_COMMAND = "aecb-doctor.md"
 ENV_CLAUDE_CONFIG_DIR = "CLAUDE_CONFIG_DIR"
 MIN_PYTHON = (3, 10, 0)
 SAFETY_PROBE_DENY = "rm -rf / "
@@ -444,7 +444,7 @@ def check_hook_smoke(ctx: EccContext) -> core.CheckResult:
     python = hook_python()
     if python is None or core.is_windows_store_stub(python):
         return core.result("DOC-11", core.STATUS_SKIP, "Sin un Python real en el PATH para ejecutar los hooks.")
-    with tempfile.TemporaryDirectory(prefix="aecb-claude-doctor-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="aecb-doctor-") as tmp:
         problems = _smoke_problems(python, ctx.install_path / DIR_SCRIPTS, Path(tmp))
     if problems:
         return core.result("DOC-11", core.STATUS_FAIL, problems[0], *problems[1:], fix=reinstall_fix(ctx))
@@ -589,6 +589,12 @@ def check_local_model(ctx) -> core.CheckResult:
     return core.result("DOC-16", status, message, *evidence, fix=fix)
 
 
+
+def check_legacy(ctx: EccContext) -> core.CheckResult:
+    """DOC-19: restos de la instalación anterior en la máquina y en el proyecto."""
+    return core.check_legacy(ctx.project_dir, ctx.home)
+
+
 REGISTRY: Dict[str, core.CheckFunc] = {
     "DOC-01": check_runtime,
     "DOC-02": check_plugin_installed,
@@ -608,11 +614,12 @@ REGISTRY: Dict[str, core.CheckFunc] = {
     "DOC-16": check_local_model,
     "DOC-17": check_external_config,
     "DOC-18": check_security_policy,
+    "DOC-19": check_legacy,
 }
 
 
 def parse_args(args: Optional[Sequence[str]] = None):
-    parser = core.build_parser("Diagnóstico de la instalación de aecb-claude en Claude Code (/aecb-claude-doctor).")
+    parser = core.build_parser("Diagnóstico de la instalación de aecb-claude en Claude Code (/aecb-doctor).")
     parser.add_argument("--claude-home", type=Path, default=None, help="Configuración de Claude Code (por defecto ~/.claude o CLAUDE_CONFIG_DIR).")
     parser.add_argument("--plugin-dir", type=Path, default=None, help="Copia instalada de aecb-claude a revisar (por defecto, la de installed_plugins.json).")
     return parser.parse_args(args)
@@ -631,7 +638,7 @@ def main(args: Optional[Sequence[str]] = None) -> int:
         plugin_dir = str(ctx.install_path) if ctx.install_path else ""
         report = core.Report(TARGET_NAME, plugin_dir, manifest_version(ctx.install_path), results)
     except Exception as exc:  # error del propio doctor, no de la instalación
-        print(f"[aecb-claude-doctor] Error interno: {exc}", file=sys.stderr)
+        print(f"[aecb-doctor] Error interno: {exc}", file=sys.stderr)
         return core.EXIT_INTERNAL
     return core.finish(report, parsed)
 

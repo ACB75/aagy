@@ -14,7 +14,7 @@
 ## 3. Criterios de aceptación
 
 - [ ] `python scripts/py/ci_local.py run` en verde (tests, linters, Sonar, seguridad, plantillas, espejo y paridad).
-- [ ] Doctores sin `FAIL`: `python scripts/py/aecb_doctor.py` y `python aecb-claude/scripts/py/aecb_claude_doctor.py`.
+- [ ] Doctores sin `FAIL`: `python scripts/py/aecb_doctor.py --harness all`.
 - [ ] Los criterios de la issue tienen un test que los cubre.
 
 ## 4. Paridad aecb-agy ↔ aecb-claude

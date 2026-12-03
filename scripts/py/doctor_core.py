@@ -2,8 +2,8 @@
 """
 Núcleo común de los doctors de aecb (doctor_core.py).
 
-Define el catálogo único de checks DOC-01..DOC-18 que comparten
-/aecb-doctor (Antigravity) y /aecb-claude-doctor (Claude Code), el modelo de
+Define el catálogo único de checks DOC-01..DOC-19 que comparten
+/aecb-doctor (Antigravity) y /aecb-doctor (Claude Code), el modelo de
 resultados, el runner con límite de tiempo por check, la salida humana y
 JSON, los códigos de salida y el plan de arreglos (--fix) con confirmación.
 
@@ -100,6 +100,7 @@ DOC_CATALOG: Tuple[CheckSpec, ...] = (
     CheckSpec("DOC-16", "Modelo local", SCOPE_PROJECT),
     CheckSpec("DOC-17", "Configuración externa", SCOPE_PROJECT),
     CheckSpec("DOC-18", "Política de seguridad", SCOPE_PROJECT),
+    CheckSpec("DOC-19", "Restos de la instalación anterior", SCOPE_PROJECT),
 )
 CATALOG_IDS: Tuple[str, ...] = tuple(spec.check_id for spec in DOC_CATALOG)
 _CATALOG_BY_ID: Dict[str, CheckSpec] = {spec.check_id: spec for spec in DOC_CATALOG}
@@ -616,3 +617,24 @@ def finish(report: Report, args: argparse.Namespace) -> int:
         if failures:
             return EXIT_FAILED
     return exit_code(report, strict=args.strict)
+
+
+def check_legacy(project_dir: Optional[Path], home: Optional[Path] = None, check_id: str = "DOC-19") -> CheckResult:
+    """DOC-19: restos de la instalación anterior (máquina y proyecto). aecb no los lee: hay que migrarlos."""
+    here = str(Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    try:
+        import aecb_migrate  # noqa: PLC0415
+    except ImportError:
+        return result(check_id, STATUS_SKIP, "aecb_migrate.py no está instalado junto al doctor.")
+    repo = project_dir if project_dir is not None and (project_dir / ".git").exists() else None
+    steps = aecb_migrate.plan(aecb_migrate.default_env(repo, home))
+    if not steps:
+        return result(check_id, STATUS_PASS, "Sin restos de la instalación anterior.")
+    argv = [sys.executable, str(Path(here) / "aecb_migrate.py"), "--yes"]
+    if repo is not None:
+        argv += ["--repo", str(repo)]
+    fix = FixAction("Migrar la instalación anterior (plan de aecb_migrate.py)", tuple(argv))
+    return result(check_id, STATUS_FAIL, f"{len(steps)} restos de la instalación anterior: aecb no los lee.",
+                  *aecb_migrate.summary(steps)[:8], fix=fix)

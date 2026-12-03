@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pruebas de /aecb-claude-doctor (aecb-claude/scripts/py/aecb_claude_doctor.py) con un ~/.claude falso en tmp_path."""
+"""Pruebas de /aecb-doctor (aecb-claude/scripts/py/doctor_claude.py) con un ~/.claude falso en tmp_path."""
 
 from __future__ import annotations
 
@@ -17,8 +17,8 @@ for _p in (_SCRIPTS_DIR, _ECC / "scripts" / "py"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-import aecb_claude_doctor as doc  # noqa: E402
-import aecb_doctor  # noqa: E402
+import doctor_claude as doc  # noqa: E402
+import doctor_agy  # noqa: E402
 import doctor_core as core  # noqa: E402
 import install_manifest as im  # noqa: E402
 
@@ -41,7 +41,7 @@ def _make_plugin(root: Path, version: str = "1.0.0") -> Path:
     _write(root / "agents" / "a1.md", AGENT)
     shutil.copytree(_ECC / "hooks", root / "hooks")
     shutil.copytree(_ECC / "scripts" / "hooks", root / "scripts" / "hooks", ignore=shutil.ignore_patterns("__pycache__"))
-    _write(root / "commands" / "aecb-claude-doctor.md", (_ECC / "commands" / "aecb-claude-doctor.md").read_text(encoding="utf-8"))
+    _write(root / "commands" / "aecb-doctor.md", (_ECC / "commands" / "aecb-doctor.md").read_text(encoding="utf-8"))
     _write(root / "commands" / "plan.md", "---\ndescription: Plan\n---\n")
     _write(root / "project-template" / "CLAUDE.md", "# Plantilla\n")
     _write(root / "scripts" / "py" / "self_improve.py", "print('stop')\n")
@@ -110,7 +110,7 @@ def data_dir(tmp_path: Path, monkeypatch):
 
 def test_registry_matches_catalog_and_sibling_doctor():
     core.validate_registry(doc.REGISTRY)
-    assert tuple(doc.REGISTRY) == tuple(aecb_doctor.REGISTRY) == core.CATALOG_IDS
+    assert tuple(doc.REGISTRY) == tuple(doctor_agy.REGISTRY) == core.CATALOG_IDS
 
 
 def test_plugin_entries_supports_v1_and_v2():
@@ -194,7 +194,7 @@ def test_rules_missing_fails(tmp_path: Path, repo: Path, claude_home: Path):
 
 def test_commands_checks(tmp_path: Path, repo: Path, claude_home: Path):
     install = _install(claude_home)
-    (install / "commands" / "aecb-claude-doctor.md").unlink()
+    (install / "commands" / "aecb-doctor.md").unlink()
     _write(install / "commands" / "sin-desc.md", "# nada\n")
     other = tmp_path / "otro-plugin"
     _write(other / "commands" / "plan.md", "---\ndescription: x\n---\n")
@@ -204,7 +204,7 @@ def test_commands_checks(tmp_path: Path, repo: Path, claude_home: Path):
     result = _run(_ctx(tmp_path, claude_home, repo), "DOC-08")
     assert result.status == core.STATUS_WARN
     text = " ".join(result.evidence)
-    assert "/aecb-claude-doctor" in text and "sin-desc" in text and "otro@m" in text
+    assert "/aecb-doctor" in text and "sin-desc" in text and "otro@m" in text
 
 
 def test_hook_targets(tmp_path: Path, repo: Path, claude_home: Path):

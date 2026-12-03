@@ -1,6 +1,6 @@
 {
   "name": "aecb-claude",
-  "version": "5.2.0",
+  "version": "6.0.0",
   "description": "Anything Everything Can Believe (aecb) para Claude Code: mismas skills, subagentes, reglas y hooks de seguridad que el plugin aecb de Antigravity, mas comandos slash propios.",
   "author": {
     "name": "ACB75",

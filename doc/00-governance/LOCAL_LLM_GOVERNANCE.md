@@ -68,7 +68,7 @@
 
 ## 6. Compuertas de verificación
 
-- `python scripts/py/aecb_doctor.py --only DOC-16,DOC-17` y `/aecb-claude-doctor`: validan entorno, modelos, existencia del script MCP registrado, URL del `session_sink` y conteo de sesiones `.json`.
+- `python scripts/py/aecb_doctor.py --only DOC-16,DOC-17` y `/aecb-doctor`: validan entorno, modelos, existencia del script MCP registrado, URL del `session_sink` y conteo de sesiones `.json`.
 - `python scripts/py/consumer_refs.py`: `0` referencias a proyectos consumidores o máquinas.
 - `python scripts/py/sync_harness.py --check` y `audit_plugin_parity.py`: paridad `IN_SYNC`.
 - `python scripts/py/ci_local.py run`: suite completa en verde (presupuesto `$0`).

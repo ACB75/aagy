@@ -1,6 +1,6 @@
 {
   "name": "aecb-claude-shared",
-  "version": "5.2.0",
+  "version": "6.0.0",
   "description": "Paquete opcional de aecb-claude con las skills y subagentes del perfil 'shared'. Requiere aecb-claude.",
   "author": {
     "name": "ACB75",

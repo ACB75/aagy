@@ -19,8 +19,8 @@
   `.gitignore                                         |   3 +
  README.md                                          |   4 +
  aecb-claude/README.md                                 |   4 +-
- aecb-claude/commands/aecb-claude-doctor.md               |  44 ++
- aecb-claude/scripts/py/aecb_claude_doctor.py             | 564 ++++++++++++++++++++
+ aecb-claude/commands/aecb-doctor.md               |  44 ++
+ aecb-claude/scripts/py/doctor_claude.py             | 564 ++++++++++++++++++++
  aecb-claude/scripts/py/doctor_core.py                 | 572 +++++++++++++++++++++
  aecb-claude/scripts/py/install_manifest.py            | 149 ++++++
  .../GUIA_ARQUITECTURA_HARNESS_Y_ENTORNO_AGY.md     |   2 +-
@@ -32,7 +32,7 @@
  install.ps1                                        |   3 +
  install.sh                                         |   1 +
  scripts/ps1/aecb-doctor.ps1                        |  43 ++
- scripts/ps1/aecb-claude-doctor.ps1                    |  43 ++
+ scripts/ps1/aecb-doctor.ps1                    |  43 ++
  scripts/ps1/aecb-sync.ps1                          |  20 +-
  scripts/ps1/tests/test_scripts_ps1.py              |   2 +
  scripts/py/aecb_doctor.py                          | 501 ++++++++++++++++++
@@ -41,11 +41,11 @@
  scripts/py/install_manifest.py                     | 149 ++++++
  scripts/py/sync_harness.py                        |  11 +
  scripts/py/tests/test_aecb_doctor.py               | 292 +++++++++++
- scripts/py/tests/test_aecb_claude_doctor.py           | 292 +++++++++++
+ scripts/py/tests/test_doctor_claude.py           | 292 +++++++++++
  scripts/py/tests/test_doctor_core.py               | 302 +++++++++++
  scripts/py/tests/test_doctor_parity.py             |  75 +++
  scripts/sh/aecb-doctor.sh                          |  19 +
- scripts/sh/aecb-claude-doctor.sh                      |  19 +
+ scripts/sh/aecb-doctor.sh                      |  19 +
  scripts/sh/aecb-sync.sh                            |  14 +-
  scripts/sh/tests/test_scripts_sh.py                |   2 +
  aecb-agy/skills/aecb-doctor/SKILL.md                        |  58 +++

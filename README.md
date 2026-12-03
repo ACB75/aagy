@@ -1,7 +1,7 @@
 # Anything Everything Can Believe (`aecb`)
 
 > **Arnés multi-harness: una raíz genérica y una implementación por harness (`aecb-agy`, `aecb-claude`), con paridad entre hermanos**  
-> Repositorio Canónico: [`ACB75/aecb`](https://github.com/ACB75/aecb) | Versión: `5.2.0`
+> Repositorio Canónico: [`ACB75/aecb`](https://github.com/ACB75/aecb) | Versión: `6.0.0`
 
 ---
 
@@ -115,9 +115,10 @@ pwsh -NoProfile -File scripts/ps1/aecb.ps1 workspace-audit --clean
 # Auditoría de paridad multi-harness (aecb-agy <-> aecb-claude)
 pwsh -NoProfile -File scripts/ps1/aecb.ps1 audit-plugin-parity
 
-# Diagnóstico de la instalación (mismos checks DOC-01..17 en los dos harnesses; -Fix con confirmación)
-pwsh -NoProfile -File scripts/ps1/aecb.ps1 aecb-doctor        # Antigravity / Gemini
-pwsh -NoProfile -File scripts/ps1/aecb.ps1 aecb-claude-doctor    # Claude Code (o /aecb-claude-doctor en la sesión)
+# Diagnóstico de la instalación (mismos checks DOC-01..19 en todos los harnesses; --harness agy|claude|all; -Fix con confirmación)
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 aecb-doctor --harness agy     # Antigravity / Gemini
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 aecb-doctor --harness claude  # Claude Code (o /aecb-doctor en la sesión)
+pwsh -NoProfile -File scripts/ps1/aecb.ps1 aecb-doctor --harness all     # todos los harnesses
 
 # Validación de enlaces relativos y contrato .governance/docs-map.json
 pwsh -NoProfile -File scripts/ps1/aecb.ps1 map-docs

@@ -13,7 +13,7 @@
   - [`scripts/py/aecb_config.py`](../../../scripts/py/aecb_config.py): lectura de capas `AECB_*` > `.governance/aecb.json` > `<AECB_ENV_DIR>/aecb/env.json`, fallback `HKCU\Environment` en Windows y detección de secretos (`secret_like_values`).
   - [`scripts/py/local_model.py`](../../../scripts/py/local_model.py): gestión de modos `auto|off|tool|only`, catálogo `DEFAULT_TASKS`, cliente stdlib a Ollama (`/api/tags`, `/api/chat` con `think=False`), `_git_common_dir`, `is_private`, `register_agy` y `setup`.
   - [`scripts/py/local_model_mcp.py`](../../../scripts/py/local_model_mcp.py): servidor JSON-RPC 2.0 por stdio sin dependencias externas.
-  - [`scripts/py/local_model_ops.py`](../../../scripts/py/local_model_ops.py), [`scripts/py/aecb_doctor.py`](../../../scripts/py/aecb_doctor.py) y [`aecb-claude/scripts/py/aecb_claude_doctor.py`](../../../aecb-claude/scripts/py/aecb_claude_doctor.py): framework `DOC-16` compartido.
+  - [`scripts/py/local_model_ops.py`](../../../scripts/py/local_model_ops.py), [`scripts/py/aecb_doctor.py`](../../../scripts/py/aecb_doctor.py) y [`aecb-claude/scripts/py/doctor_claude.py`](../../../aecb-claude/scripts/py/doctor_claude.py): framework `DOC-16` compartido.
   - [`scripts/py/local_private_guard.py`](../../../scripts/py/local_private_guard.py): motor único de hook `PreToolUse` para Antigravity (`--format agy`) y Claude Code (`--format claude`).
   - [`scripts/py/sync_harness.py`](../../../scripts/py/sync_harness.py): espejado determinista y `MIRRORED_PY_MODULES` hacia `aecb-claude/`.
 - **Se crea**:
@@ -88,7 +88,7 @@ flowchart LR
    - En `local_private_guard.py`: incluir `"NotebookEdit"` en `CLAUDE_READ_TOOLS`; leer `settings.private_policy` y devolver `"deny"` (`permissionDecision="deny"` en Claude / `"decision": "deny"` en Antigravity) cuando sea `"block"`.
    - Añadir llamada ligera fail-open en `Stop` (`local_model_telemetry.py --flush --quiet`) en ambos `hooks.json` para respaldar el envío del último `.json` si `session_sink.enabled` está activo.
 
-5. **[`scripts/py/local_model_ops.py`](../../../scripts/py/local_model_ops.py), [`scripts/py/aecb_doctor.py`](../../../scripts/py/aecb_doctor.py), [`aecb-claude/scripts/py/aecb_claude_doctor.py`](../../../aecb-claude/scripts/py/aecb_claude_doctor.py) y [`aecb-claude/scripts/hooks/session_start_rules.py`](../../../aecb-claude/scripts/hooks/session_start_rules.py)**:
+5. **[`scripts/py/local_model_ops.py`](../../../scripts/py/local_model_ops.py), [`scripts/py/aecb_doctor.py`](../../../scripts/py/aecb_doctor.py), [`aecb-claude/scripts/py/doctor_claude.py`](../../../aecb-claude/scripts/py/doctor_claude.py) y [`aecb-claude/scripts/hooks/session_start_rules.py`](../../../aecb-claude/scripts/hooks/session_start_rules.py)**:
    - Ampliar `DOC-16` para comprobar que el comando/script registrado en `mcp_config.json` / `.mcp.json` existe en disco, validar configuración de `session_sink` (URL válida si `enabled=true`, cero secretos literales) y reportar en evidencias las sesiones `.json` registradas.
    - En `session_start_rules.py`: añadir aviso compacto de 1 línea si `AECB_ENV_DIR` no existe o `mode == "tool"` no alcanza Ollama/modelo.
 
@@ -108,7 +108,7 @@ flowchart LR
   - Ampliar [`scripts/py/tests/test_local_model_ops.py`](../../../scripts/py/tests/test_local_model_ops.py): matchers `read_file` (`agy`) y `NotebookEdit` (`claude`), política `private_policy="block"`, `DOC-16` validando ruta MCP y `session_sink`, aviso `SessionStart` con `AECB_ENV_DIR` roto.
 - [ ] **GREEN**: Implementar cambios mínimos cohesivos:
   - Crear `scripts/py/local_model_telemetry.py` y conectarlo desde `local_model.py` y hooks `Stop`.
-  - Actualizar `local_model.py`, `local_model_mcp.py`, `local_private_guard.py`, `local_model_ops.py`, `aecb_doctor.py`, `aecb_claude_doctor.py`, `session_start_rules.py`, `hooks.json`, `aecb-claude/hooks/hooks.json`, `sync_harness.py`, `install.ps1` e `install.sh`.
+  - Actualizar `local_model.py`, `local_model_mcp.py`, `local_private_guard.py`, `local_model_ops.py`, `aecb_doctor.py`, `doctor_claude.py`, `session_start_rules.py`, `hooks.json`, `aecb-claude/hooks/hooks.json`, `sync_harness.py`, `install.ps1` e `install.sh`.
   - Ejecutar `python scripts/py/sync_harness.py` para regenerar el espejo en `aecb-claude/`.
 - [ ] **REFACTOR**: Revisar límites SonarQube A (todos los módulos nuevos/editados ≤ 400 líneas objetivo y complejidad ≤ 15, sin literales duplicados S1192, sin código muerto, funciones pequeñas).
 - [ ] **VERIFY**:

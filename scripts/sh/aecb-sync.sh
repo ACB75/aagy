@@ -22,7 +22,12 @@ PHASE="${1:-status}"
 if [ "$PHASE" = "--repo" ]; then
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   py="$(command -v python3 || command -v python)"
-  exec "$py" "$SCRIPT_DIR/../py/repo_profiles.py" install --repo "${2:?Falta la ruta del repositorio}"
+  # Restos de la instalación anterior en el repo: plan + confirmación antes de tocar nada.
+  "$py" "$SCRIPT_DIR/../py/aecb_migrate.py" --repo "${2:?Falta la ruta del repositorio}" || {
+    echo "[aecb-sync] Migración no completada: repite $py scripts/py/aecb_migrate.py --repo $2" >&2
+    exit 3
+  }
+  exec "$py" "$SCRIPT_DIR/../py/repo_profiles.py" install --repo "$2"
 fi
 DEST_DIR="${2:-$HOME/.gemini/config/plugins/aecb-agy}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

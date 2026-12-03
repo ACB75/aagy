@@ -16,7 +16,7 @@ _SCRIPTS_DIR = _REPO_ROOT / "scripts" / "py"
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
-import aecb_doctor as doc  # noqa: E402
+import doctor_agy as doc  # noqa: E402
 import doctor_core as core  # noqa: E402
 import install_manifest as im  # noqa: E402
 

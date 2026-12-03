@@ -14,7 +14,7 @@ completed_at: "2026-11-22 00:27:27"
 ### Detalle Original
 
   <!-- aecb-task: id=doctor-doc14-skip issue=77 -->
-  aecb_claude_doctor/aecb_doctor: DOC-14 devolvía FAIL (ModuleNotFoundError) con --repo-root de otro repo.
+  doctor_claude/aecb_doctor: DOC-14 devolvía FAIL (ModuleNotFoundError) con --repo-root de otro repo.
 
 ## 2. Verificación y Criterios de Aceptación
 
