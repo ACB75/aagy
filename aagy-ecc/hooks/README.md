@@ -8,12 +8,12 @@ y nunca bloquean por error propio (fail-open). En `aagy`, el instalador sustituy
 
 | Momento | Evento Claude Code | Motor (`scripts/py/`) | En `aagy` (Antigravity) |
 | :--- | :--- | :--- | :--- |
-| Antes de un comando | `PreToolUse` `Bash\|PowerShell` | `hook_safety.py --format claude` | `run_command`, `--format agy` |
-| Antes de escribir | `PreToolUse` | `agent_worktree.py guard`, `local_private_guard.py` | `run_command`, `write_file`, `edit_file`, `view_file` |
+| Antes de usar una herramienta | `PreToolUse` `Bash\|PowerShell\|Read\|Write\|Edit\|MultiEdit\|Notebook*\|Grep\|EnterWorktree` | `hook_pretool.py --format claude` (un solo proceso: `hook_safety`, guarda de worktree y `local_private_guard`) | `run_command` (todas), `write_file`/`edit_file` (`--guards worktree,private`), `read_file`/`view_file`/`grep_search` (`--guards private`) |
 | Después de escribir | `PostToolUse` | `hook_post_write.py --format claude` | `write_file`, `edit_file`, `--format agy` |
 | Fin de turno | `Stop` | `self_improve.py --capture-stop`, `backlog.py checkpoint --auto` | `Stop` |
 | Inicio | `SessionStart` | `scripts/hooks/session_start_rules.py`, `agent_worktree.py recycle` | `SessionStart` con `agent_worktree.py recycle --agent agy`; las reglas las lee de forma nativa |
 | Telemetría y estado vivo | `SessionStart`, `Stop` | `live_status.py --hook --agent claude` | Mismos eventos con `live_status.py --hook --agent agy` |
+| Telemetría del modelo local | `Stop` | `local_model_telemetry.py --flush --quiet` | `Stop` |
 | Compactación | `PreCompact` | `backlog.py checkpoint --auto` | Asimetría: sin evento |
 | Fin de sesión | `SessionEnd` | `backlog.py handoff --auto` | Asimetría: sin evento |
 | Inicio (UI) | `SessionStart` `startup` | `aagy_ui.py --quiet repair` | `SessionStart` (repara la status line del CLI) |
@@ -27,5 +27,17 @@ están en `doc/01-architecture/MANUAL_aagy_ecc_parity_and_migration.md`.
 - **UI**: `repair` actualiza la ruta de la status line de aagy si el plugin cambió de versión. `aagy_notify.py`
   avisa en el escritorio al pedir permiso y al acabar un turno de más de `ui.notify_min_s` (30 s); se apaga con
   `ui.notify=off` y no hace nada sin escritorio. Ver `doc/04-operations/runbooks/MANUAL_ui.md`.
+
+## Intérprete y timeouts
+
+- **Intérprete (asimetría declarada)**: `aagy-ecc` lanza `P=$(command -v python || command -v python3)`,
+  porque Claude Code ejecuta los hooks en un shell POSIX (Git Bash en Windows). El `hooks.json` de
+  `aagy` mantiene `python` a secas: no está garantizado que Antigravity use un shell POSIX en Windows y
+  la sintaxis `$(...)` rompería todos sus hooks. La asimetría se mantiene hasta validarla en Windows
+  (#122); `audit_plugin_parity.py` compara los motores, no el prefijo del intérprete.
+- **Timeouts**: los `PreToolUse` siguen en 5 s en los dos plugins. Se igualan hacia arriba solo donde
+  hace falta: el linter de `PostToolUse` tiene 30 s en ambos. El reciclado de worktrees de `SessionStart`
+  tiene 300 s en `aagy-ecc` y 30 s en `aagy`, porque `security_audit.py`
+  (`SEC-AGENTSHIELD-HOOK-TIMEOUT`) no admite más de 30 s en el `hooks.json` raíz.
 
 `scripts/py/` es una copia generada desde la raíz del repositorio; no se edita a mano.

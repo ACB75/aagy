@@ -84,6 +84,6 @@ Si el repo usa worktrees fijos por agente ([`MANUAL_agent_worktrees.md`](MANUAL_
 
 ## 5. Problemas frecuentes
 
-- **"La tarea la tiene claude/agy"**: no la toques; usa `next`. Master puede liberarla con `release --agent human --force`.
-- **"El backlog está bloqueado"**: otro proceso está escribiendo; el lock se rompe solo a los 60 s.
+- **"La tarea la tiene claude/agy"**: no la toques; usa `next`. El mantenedor puede liberarla con `release --agent human --force`.
+- **"El backlog está bloqueado"**: otro proceso está escribiendo. El lock (`file_lock.py`) solo se rompe pasados 60 s si el proceso que lo tiene ya no existe; `done` actualiza el estado, la marca `[x]` de `TODO.md` y el archivado bajo ese mismo lock.
 - **Estado perdido**: borrar `.git/aagy-backlog/` deja todas las tareas en `todo`; `TODO.md` no cambia.

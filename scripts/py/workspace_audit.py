@@ -42,7 +42,7 @@ _SCRIPT_DIR: str = str(Path(__file__).resolve().parent)
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
-from docs_map import DOCS_MAP_REL, validate_docs_map_targets
+from docs_map import DOCS_MAP_REL, resolve_doc_path, validate_docs_map_targets
 
 logger: logging.Logger = logging.getLogger("workspace-audit")
 
@@ -546,6 +546,39 @@ def _audit_catalog_descriptions(root: Path) -> int:
     return len(too_long)
 
 
+# Marcadores que deja la plantilla TEMPLATE_POSTMORTEM.md hasta que alguien la rellena.
+POSTMORTEM_PLACEHOLDERS: Tuple[str, ...] = ("`HH:MM:SS UTC`", "Breve resumen descriptivo del fallo")
+POSTMORTEM_ARCHIVE_DIR: str = "archive"
+
+
+def find_unfilled_postmortems(root: Path) -> List[Path]:
+    """#143: post-mortems generados que siguen siendo la plantilla (se ignora ``archive/``)."""
+    try:
+        pm_dir = resolve_doc_path(root, "postmortems")
+    except (KeyError, ValueError, OSError):
+        return []
+    if not pm_dir.is_dir():
+        return []
+    unfilled: List[Path] = []
+    for path in sorted(pm_dir.glob("PM_*.md")):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        if any(marker in text for marker in POSTMORTEM_PLACEHOLDERS):
+            unfilled.append(path)
+    return unfilled
+
+
+def _audit_postmortems(root: Path) -> int:
+    """Aviso (no fallo): ``complete_task_pr`` genera la plantilla al cerrar un ``fix/*`` y se rellena después."""
+    unfilled = find_unfilled_postmortems(root)
+    for path in unfilled:
+        logger.warning("  [POST-MORTEM] %s: plantilla sin rellenar (rellénala o muévela a %s/)",
+                       path.relative_to(root).as_posix(), POSTMORTEM_ARCHIVE_DIR)
+    return len(unfilled)
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(argv)
     root = args.root.resolve() if args.root else Path(__file__).resolve().parent.parent.parent
@@ -591,6 +624,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     # 2.8 Tope de 200 caracteres en las description del catálogo (#107)
     total_violations += _audit_catalog_descriptions(root)
+
+    # 2.9 Post-mortems sin rellenar (#143): solo aviso
+    _audit_postmortems(root)
 
     # 3. Artefactos muertos
     logger.info("\n=== [3/4] ARTEFACTOS MUERTOS O HUÉRFANOS ===")

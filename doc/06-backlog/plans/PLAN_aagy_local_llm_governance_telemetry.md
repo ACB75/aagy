@@ -1,7 +1,7 @@
 # Fase 2: Plan de acción, diseño y TDD
 
 > **ID de Tarea**: `feat/aagy/local-llm-governance-telemetry`
-> **Fecha**: `2026-11-29` | **Autor/Rol**: `Antigravity / Master`
+> **Fecha**: `2026-11-29` | **Autor/Rol**: `Antigravity / mantenedor`
 > **Estado**: `LISTO PARA EJECUCIÓN`
 > **Ubicación en el repo**: `doc/06-backlog/plans/PLAN_aagy_local_llm_governance_telemetry.md` (requisitos en [`REQ_aagy_local_llm_governance_telemetry.md`](REQ_aagy_local_llm_governance_telemetry.md))
 
