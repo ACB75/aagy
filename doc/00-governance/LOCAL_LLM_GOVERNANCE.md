@@ -32,7 +32,8 @@
 ## 3. Política de routing y fallback
 
 1. **Qué va al modelo local (`local_run`)**:
-   - Únicamente tareas declarativas acotadas de una llamada: `classify`, `summarize`, `extract`, `translate`, `complete` y las extensiones declaradas en `local_model.tasks`.
+   - Tareas declarativas de texto (`model_role="tool"`): `classify`, `summarize`, `extract`, `translate`, `complete` y las extensiones declaradas en `local_model.tasks`.
+   - Tareas de codificación básica con `params.prompt` (`model_role="code"` usando `local_model.code`, con cadena de fallback `code → only → tool` salvo `strict_code_model=true`): `code_gen`, `code_refactor`, `code_test` y `code_prompt`. Nunca escriben en disco ni ejecutan comandos: devuelven borrador para revisión y verificación del modelo principal.
    - Análisis preliminar de ficheros privados declarados en `local_model.private_globs` mediante `paths` (el contenido no entra al contexto del modelo principal).
 2. **Qué permanece en el modelo principal (Gemini / Claude)**:
    - Diseño arquitectónico, planificación multiarchivo, depuración profunda, revisión de seguridad/código, ediciones complejas y decisiones de ciclo de vida.

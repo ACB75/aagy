@@ -24,7 +24,7 @@ de Claude Code: los dos usan `<PLUGIN>/scripts/py/local_model.py` y el mismo ser
 /aecb-local bench      # mide precisión y tokens/s de los modelos configurados
 /aecb-local usage      # resumen del registro de uso (sin contenido)
 /aecb-local register   # registra aecb-local en mcp_config.json de Antigravity
-/aecb-local setup --tool <m> --only <m> --fim <m> [--pull]   # configura la máquina
+/aecb-local setup --tool <m> --code <m> --only <m> --fim <m> [--pull]   # configura la máquina
 ```
 
 ## Qué hacer
@@ -41,7 +41,7 @@ Ejecuta desde la carpeta del repo en el que trabajas.
 ## Reglas
 
 1. Los modelos y la URL se leen con `aecb_config` (`local_model.*`); el plugin no trae nombres de modelo.
-2. Al modelo local solo van tareas sencillas del catálogo (`local_run`). Lo que requiere pensar se queda en Gemini; si `local_run` falla o trunca (`truncated=true`) de forma insuficiente, asume el fallback en el modelo principal.
+2. Al modelo local solo van tareas sencillas de texto (`classify`, `summarize`, `extract`, `translate`, `complete`) y codificación básica con `params.prompt` (`code_gen`, `code_refactor`, `code_test`, `code_prompt` vía `local_model.code`, con fallback `code -> only -> tool`). Lo que requiere pensar o editar múltiples archivos se queda en Gemini/Claude; si `local_run` falla o trunca (`truncated=true`) de forma insuficiente, asume el fallback en el modelo principal.
 3. En `auto`/`tool`/`only`, `local_status` siempre está visible (pasa `root` si el MCP arrancó fuera del repo). En `off` queda vacío.
 4. Con ficheros privados, usa `local_run` con `paths`: su contenido no entra en el contexto y la telemetría `.json` lo redacta (`log_redact_private=true`). La guarda `local_private_guard.py` protege `read_file`/`view_file`/`edit_file`/`write_file`/`grep_search` y `run_command` según `private_policy`.
 5. Gobernanza y diagnóstico completo: `doc/00-governance/LOCAL_LLM_GOVERNANCE.md` y DOC-16.
