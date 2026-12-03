@@ -2,7 +2,7 @@
 """
 Guarda PreToolUse de los worktrees por agente.
 
-Si el repo activó los worktrees por agente (marcador `$(git common dir)/aagy-worktrees.json`,
+Si el repo activó los worktrees por agente (marcador `$(git common dir)/aecb-worktrees.json`,
 lo crea `agent_worktree.py init`), cada agente solo puede escribir en su worktree:
 se deniegan escrituras y comandos que modifican el checkout principal (el de la persona) o el
 worktree del otro agente, y los `git worktree add|remove|move` a mano. El worktree nativo

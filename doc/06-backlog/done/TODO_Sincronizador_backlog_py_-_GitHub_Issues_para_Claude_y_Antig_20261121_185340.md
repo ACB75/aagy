@@ -13,8 +13,8 @@ completed_at: "2026-11-21 18:53:40"
 
 ### Detalle Original
 
-  <!-- aagy-task: id=gh-63 epic=flujo-github-issues-y-projects-v2 -->
-  GitHub Issue: <https://github.com/ACB75/aagy/issues/63> | Labels: enhancement, harness:both, area:scripts | Milestone: v4.2.0
+  <!-- aecb-task: id=gh-63 epic=flujo-github-issues-y-projects-v2 -->
+  GitHub Issue: <https://github.com/ACB75/aecb/issues/63> | Labels: enhancement, harness:both, area:scripts | Milestone: v4.2.0
 
 ## 2. Verificación y Criterios de Aceptación
 
@@ -22,7 +22,7 @@ completed_at: "2026-11-21 18:53:40"
 
 ## 3. Entregables y Notas de Cierre
 
-Soporte bidireccional gh-sync y --gh en backlog.py + espejo aagy-ecc
+Soporte bidireccional gh-sync y --gh en backlog.py + espejo aecb-claude
 
 ## 4. Metadatos de Integración y Commit
 

@@ -2,12 +2,12 @@
 name: plan-orchestrate
 description: "Read a plan document, decompose it into steps, classify. Use when the user has a multi-step plan and wants the right command for each step."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Plan Orchestrate
 
-Bridge a plan document to the current AAGY slash-command surface by emitting one ready-to-paste command per step. This skill is a router only: it picks the command and fills in the command's own documented argument form. It does not compose agent chains and does not influence what a command runs internally — each command owns its own execution behavior. The skill is generative only; it never executes commands. The user pastes each line when ready.
+Bridge a plan document to the current AECB slash-command surface by emitting one ready-to-paste command per step. This skill is a router only: it picks the command and fills in the command's own documented argument form. It does not compose agent chains and does not influence what a command runs internally — each command owns its own execution behavior. The skill is generative only; it never executes commands. The user pastes each line when ready.
 
 ## Reglas
 
@@ -199,7 +199,7 @@ Append a final "Batch execution" block aggregating every **emitted** step's comm
 
 ### Phase 5 — Self-check (run before emitting)
 
-- [ ] Every command is from the catalogue above; no `legacy-command-shims/` command and no `/orchestrate` or `/aagy:orchestrate` appears in the rendered output.
+- [ ] Every command is from the catalogue above; no `legacy-command-shims/` command and no `/orchestrate` or `/aecb:orchestrate` appears in the rendered output.
 - [ ] Every emitted command is scope-carrying, and its task description starts with `[Plan: <path>#step-<id>]` and includes Acceptance (1–3 items). The `Out of scope:` clause is present only when inherited from the plan.
 - [ ] Every emitted quoted task description is single-line, double-quoted, with embedded `"` escaped, 200–600 characters, and does not request secret access, unapproved tool use, destructive operations, or data exfiltration.
 - [ ] No invented `--mode`, `--gate`, or `--agents=...` flags on any emitted command.
@@ -266,4 +266,4 @@ and the step is excluded from the Batch execution block.
 
 ## Paridad
 
-Claude Code: el mismo skill `plan-orchestrate` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `plan-orchestrate` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

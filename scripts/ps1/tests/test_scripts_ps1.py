@@ -9,8 +9,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 PS1_DIR = REPO_ROOT / "scripts" / "ps1"
 
 EXPECTED_PS1_SCRIPTS = [
-    "aagy.ps1",
-    "aagy-sync.ps1",
+    "aecb.ps1",
+    "aecb-sync.ps1",
     "git-flow-helper.ps1",
     "install-git-hooks.ps1",
     "lint-markdown.ps1",
@@ -40,7 +40,7 @@ def test_ps1_scripts_valid_structure():
 @pytest.mark.skipif(shutil.which("pwsh") is None, reason="necesita pwsh")
 def test_launcher_is_agnostic_and_forwards_to_python():
     import subprocess
-    launcher = PS1_DIR / "aagy.ps1"
+    launcher = PS1_DIR / "aecb.ps1"
     content = launcher.read_text(encoding="utf-8")
     assert not [w for w in _consumer_terms() if w in content.lower()]
     assert "../py" in content
@@ -54,8 +54,8 @@ def test_launcher_is_agnostic_and_forwards_to_python():
 
 
 def _consumer_terms():
-    """Términos de consumer_refs del repo (.governance/aagy.json): el plugin no los conoce."""
+    """Términos de consumer_refs del repo (.governance/aecb.json): el plugin no los conoce."""
     import json
-    cfg = Path(__file__).resolve().parents[3] / ".governance" / "aagy.json"
+    cfg = Path(__file__).resolve().parents[3] / ".governance" / "aecb.json"
     data = json.loads(cfg.read_text(encoding="utf-8")) if cfg.is_file() else {}
     return [str(t).lower() for t in data.get("consumer_refs", [])]

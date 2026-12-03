@@ -2,11 +2,11 @@
 """
 Recolectores de catálogo, backlog y telemetría de sesiones para live_status.py.
 
-Reutiliza `session_token_monitor`, `aagy_statusline`, `workspace_audit` y
+Reutiliza `session_token_monitor`, `aecb_statusline`, `workspace_audit` y
 `backlog`. Mantiene caché incremental por hash SHA-256 + mtime/size para que
 los hooks `SessionStart` y `Stop` completen en < 150 ms sin filtrar rutas.
 
-Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-import aagy_statusline as sl  # noqa: E402
+import aecb_statusline as sl  # noqa: E402
 import backlog as bl  # noqa: E402
 import live_status_render as rnd  # noqa: E402
 from live_status_render import (  # noqa: E402
@@ -40,7 +40,7 @@ import workspace_audit as wa  # noqa: E402
 
 try:
     import session_token_monitor as stm  # noqa: E402
-except ImportError:  # aagy-ecc no espeja session_token_monitor.py
+except ImportError:  # aecb-claude no espeja session_token_monitor.py
     stm = None  # type: ignore[assignment]
 
 logger = logging.getLogger("live-status")
@@ -52,7 +52,7 @@ DEFAULT_THRESHOLD = 45_000
 CHARS_PER_TOKEN = 3.8
 RECENT_SESSIONS_LIMIT = 8
 MAX_CLAUDE_FILES = 60
-DIR_AAGY_ECC = "aagy-ecc"
+DIR_AECB_CLAUDE = "aecb-claude"
 FILE_HOOKS = "hooks.json"
 UNKNOWN_LABEL = "unknown"
 DATE_FMT = "%Y-%m-%d %H:%M"
@@ -114,7 +114,7 @@ def collect_catalog(repo_root: Path) -> CatalogStats:
     agy_skills, _sc, _se = wa.audit_skills(repo_root / "skills")
     agy_agents, _ac, _ae = wa.audit_agents(repo_root / "agents")
     rules_chars, rules_tokens, _re = wa.audit_rules(repo_root, include_rules=True)
-    ecc_dir = repo_root / DIR_AAGY_ECC
+    ecc_dir = repo_root / DIR_AECB_CLAUDE
     packs_dir = ecc_dir / "packs"
     packs = tuple(sorted(p.name for p in packs_dir.iterdir() if p.is_dir())) if packs_dir.is_dir() else ()
     return CatalogStats(
@@ -126,7 +126,7 @@ def collect_catalog(repo_root: Path) -> CatalogStats:
         ecc_agents=_count_md(ecc_dir / "agents"),
         ecc_commands=_count_md(ecc_dir / "commands", ignore_readme=False),
         ecc_packs=packs,
-        agy_hook_events=_hook_events_agy(repo_root / FILE_HOOKS),
+        agy_hook_events=_hook_events_agy(repo_root / "aecb-agy" / FILE_HOOKS),
         ecc_hook_events=_hook_events_ecc(ecc_dir / "hooks" / FILE_HOOKS),
     )
 

@@ -61,4 +61,4 @@ Output: `EVAL REPORT: harness-optimization` with Capability Eval `hooks-latency`
 
 ## Paridad
 
-Claude Code: el mismo subagente `harness-optimizer` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo subagente `harness-optimizer` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

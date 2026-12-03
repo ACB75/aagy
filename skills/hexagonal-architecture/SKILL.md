@@ -2,7 +2,7 @@
 name: hexagonal-architecture
 description: "Design, implement, and refactor Ports & Adapters systems with clear domain boundaries, dependency inversion, and testable use-case..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Hexagonal Architecture
@@ -282,4 +282,4 @@ Use the same boundary rules across ecosystems; only syntax and wiring style chan
 
 ## Paridad
 
-Claude Code: el mismo skill `hexagonal-architecture` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `hexagonal-architecture` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

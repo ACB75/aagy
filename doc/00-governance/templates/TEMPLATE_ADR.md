@@ -36,13 +36,13 @@ La opción elegida y por qué gana a las demás.
 - **Seguridad y robustez**: amenazas nuevas y su mitigación.
 - **Retrocompatibilidad**: qué contratos cambian y cómo se migra.
 
-<!-- aagy-extensions -->
+<!-- aecb-extensions -->
 
 ## 5. Criterios de aceptación
 
 - [ ] **CA-01**: `<cómo se comprueba que la decisión se cumple>`.
 
-## 6. Paridad aagy ↔ aagy-ecc
+## 6. Paridad aecb-agy ↔ aecb-claude
 
 Cómo se aplica la decisión en los dos plugins.
 

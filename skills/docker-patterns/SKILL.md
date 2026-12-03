@@ -308,7 +308,7 @@ Do not claim that a Linux container validates macOS or Windows behavior.
   container user can inspect project data.
 - Keep npm and npx's executable cache at `NPM_CONFIG_CACHE=/tmp/npm-cache` on
   the executable `/tmp` mount. Its default size is 2 GiB and can be adjusted
-  with `AAGY_TMPFS_SIZE`; `AAGY_WORKSPACE_SIZE` separately controls the private
+  with `AECB_TMPFS_SIZE`; `AECB_WORKSPACE_SIZE` separately controls the private
   workspace mount.
 - Set `read_only: true`, `no-new-privileges:true`, `cap_drop: [ALL]`, and a finite `pids_limit`.
 - Keep the default real-CLI services on `network_mode: none`. Add network access
@@ -320,7 +320,7 @@ Do not claim that a Linux container validates macOS or Windows behavior.
   `plugin`, and `shell` modes.
 - Use argument arrays or `spawnSync(..., { shell: false })` for cross-platform runners. Never interpolate project paths into a shell command.
 
-### Exercise the AAGY Plugin Setup Harness
+### Exercise the AECB Plugin Setup Harness
 
 Use `docker/plugin-setup/compose.yaml` as the reference implementation. It provides:
 
@@ -344,11 +344,11 @@ docker compose -f docker/plugin-setup/compose.yaml \
 Run the safe default flow in each image:
 
 ```bash
-docker compose -p aagy-plugin-debian-test \
+docker compose -p aecb-plugin-debian-test \
   -f docker/plugin-setup/compose.yaml \
   run --rm -T real-cli dry-run
 
-docker compose -p aagy-plugin-ubuntu-test \
+docker compose -p aecb-plugin-ubuntu-test \
   -f docker/plugin-setup/compose.yaml \
   run --rm -T real-cli-ubuntu dry-run
 ```
@@ -356,14 +356,14 @@ docker compose -p aagy-plugin-ubuntu-test \
 The dry run executes the current public command contract:
 
 ```bash
-aagy install --profile core --target claude-project --dry-run --json
+aecb install --profile core --target claude-project --dry-run --json
 ```
 
 Before that command runs, the container creates a locally packed npm artifact
 from the read-only checkout with `npm pack --ignore-scripts`. It extracts the
-self-created tarball under `/tmp`, validates the `aagy-universal` package name,
-required install manifests, and the confined `package.json` `bin.aagy` mapping,
-then invokes the extracted `aagy` executable. The runtime stays on
+self-created tarball under `/tmp`, validates the `aecb-universal` package name,
+required install manifests, and the confined `package.json` `bin.aecb` mapping,
+then invokes the extracted `aecb` executable. The runtime stays on
 `network_mode: none`, does not execute package lifecycle scripts, and does not
 rely on host `node_modules`; its exact pinned production dependencies are
 already present in the image.
@@ -379,9 +379,9 @@ Start a detached container without `--rm` so leaving a terminal does not remove
 the session:
 
 ```bash
-docker compose -p aagy-plugin-session \
+docker compose -p aecb-plugin-session \
   -f docker/plugin-setup/compose.yaml \
-  run --detach --name aagy-plugin-shell real-cli shell
+  run --detach --name aecb-plugin-shell real-cli shell
 ```
 
 The container copies the read-only fixture to the stable private directory
@@ -389,9 +389,9 @@ The container copies the read-only fixture to the stable private directory
 terminal-opener v1 data contract:
 
 ```bash
-docker inspect --format '{{.State.Running}}' aagy-plugin-shell
+docker inspect --format '{{.State.Running}}' aecb-plugin-shell
 node docker/plugin-setup/interactive-plan.js \
-  --container aagy-plugin-shell \
+  --container aecb-plugin-shell \
   --workdir /workspace/project \
   --json \
   -- bash
@@ -405,7 +405,7 @@ terminal adapter, interpolate a shell command, or manage a host GUI process.
 Until then, open the same PTY in the current host terminal directly:
 
 ```bash
-docker exec -it -w /workspace/project aagy-plugin-shell bash
+docker exec -it -w /workspace/project aecb-plugin-shell bash
 ```
 
 Exit the shell without stopping the detached container. Reconnect with the
@@ -413,8 +413,8 @@ same `docker exec -it` command. When finished, remove the exact named container
 and its Compose project resources:
 
 ```bash
-docker rm --force aagy-plugin-shell
-docker compose -p aagy-plugin-session \
+docker rm --force aecb-plugin-shell
+docker compose -p aecb-plugin-session \
   -f docker/plugin-setup/compose.yaml \
   down --remove-orphans
 ```
@@ -444,14 +444,14 @@ logging in:
 (
   set -e
   npm install --global @openai/codex@0.162.0   # the harness image does not ship codex
-  node /aagy/docker/plugin-setup/codex-auth-relay.js &
+  node /aecb/docker/plugin-setup/codex-auth-relay.js &
   relay_pid=$!
   trap 'kill "$relay_pid" 2>/dev/null || true; wait "$relay_pid" 2>/dev/null || true' EXIT
   codex login
 )
 ```
 
-The networked service sets `NPM_CONFIG_PREFIX=/tmp/aagy-npm` and adds its `bin`
+The networked service sets `NPM_CONFIG_PREFIX=/tmp/aecb-npm` and adds its `bin`
 directory to `PATH`. This keeps the pinned installation writable for UID 1000
 on the executable `/tmp` mount while the root filesystem remains read-only.
 
@@ -477,15 +477,15 @@ npm run test:plugin-setup-platform
 Inspect the produced identity and environment before trusting the image:
 
 ```bash
-docker image inspect aagy-plugin-setup:debian aagy-plugin-setup:ubuntu
+docker image inspect aecb-plugin-setup:debian aecb-plugin-setup:ubuntu
 ```
 
 Clean each named test project without deleting unrelated volumes or images:
 
 ```bash
-docker compose -p aagy-plugin-debian-test \
+docker compose -p aecb-plugin-debian-test \
   -f docker/plugin-setup/compose.yaml down --remove-orphans
-docker compose -p aagy-plugin-ubuntu-test \
+docker compose -p aecb-plugin-ubuntu-test \
   -f docker/plugin-setup/compose.yaml down --remove-orphans
 ```
 
@@ -573,4 +573,4 @@ docker network inspect <project>_default
 
 ## Paridad
 
-Claude Code: el mismo skill `docker-patterns` en el paquete `aagy-ecc-shared`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `docker-patterns` en el paquete `aecb-claude-shared`, espejado desde la raíz por `sync_harness.py`.

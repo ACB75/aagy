@@ -60,16 +60,16 @@ flowchart TB
 - **Disparadores extraordinarios**: incidente grave (`fix/*` con post-mortem), cambio de stack o agotamiento de presupuesto/cuota.
 - **Responsable**: propietario del repositorio y revisión en sesión dedicada de gobernanza.
 
-<!-- aagy-extensions -->
+<!-- aecb-extensions -->
 
 ## 6. Criterios de aceptación
 
 - [ ] **CA-01**: Cada factor (`F-*`, `D-*`, `O-*`, `A-*`) incluye evidencia verificable en el repositorio o entorno.
 - [ ] **CA-02**: Todo factor de impacto `Alto` en `D-*` o `A-*` tiene al menos una acción trazada en la matriz CAME hacia `TODO.md`, un ADR o una issue.
 
-## 7. Paridad aagy ↔ aagy-ecc
+## 7. Paridad aecb-agy ↔ aecb-claude
 
-Plantilla agnóstica distribuida en `doc/00-governance/templates/` y espejada en `aagy-ecc/templates/lifecycle/` mediante `sync_aagy_ecc.py`.
+Plantilla agnóstica distribuida en `doc/00-governance/templates/` y espejada en `aecb-claude/templates/lifecycle/` mediante `sync_harness.py`.
 
 ## 8. Preguntas abiertas
 

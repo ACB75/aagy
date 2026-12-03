@@ -3,7 +3,7 @@ name: benchmark
 description: "Measure performance baselines and detect regressions across browser Core Web Vitals (LCP, INP, CLS, page weight), API endpoint latency..."
 license: MIT
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Benchmark — Performance Baseline & Regression Detection
@@ -96,7 +96,7 @@ Output:
 
 ## Output
 
-Stores baselines in `.aagy/benchmarks/` as JSON. Git-tracked so the team shares baselines.
+Stores baselines in `.aecb/benchmarks/` as JSON. Git-tracked so the team shares baselines.
 
 ## Integration
 
@@ -106,4 +106,4 @@ Stores baselines in `.aagy/benchmarks/` as JSON. Git-tracked so the team shares 
 
 ## Paridad
 
-Claude Code: el mismo skill `benchmark` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `benchmark` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

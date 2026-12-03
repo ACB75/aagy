@@ -2,7 +2,7 @@
 name: continuous-agent-loop
 description: "Patterns for continuous autonomous agent loo. Use when running an agent loop that must self-check, gate on evals, and recover from failures."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Continuous Agent Loop
@@ -65,4 +65,4 @@ Recommended production stack:
 
 ## Paridad
 
-Claude Code: el mismo skill `continuous-agent-loop` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `continuous-agent-loop` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

@@ -13,7 +13,7 @@ completed_at: "2026-11-25 05:12:22"
 
 ### Detalle Original
 
-  <!-- aagy-task: id=parity-phase4-python epic=plantilla-generica-ampliable-y-paridad-entre-plugins-91 issue=95 -->
+  <!-- aecb-task: id=parity-phase4-python epic=plantilla-generica-ampliable-y-paridad-entre-plugins-91 issue=95 -->
 
 ## 2. Verificación y Criterios de Aceptación
 
@@ -25,7 +25,7 @@ complete_task_pr.py motor único (espejado), envoltorios ps1/sh finos, sin auto-
 
 ## 4. Metadatos de Integración y Commit
 
-- **Rama / PR**: `feat/aagy-ecc/phase4-python`
+- **Rama / PR**: `feat/aecb-claude/phase4-python`
 - **Commit SHA**: `056863e`
 - **Fecha**: `2026-11-25 05:12:22`
 - **Gobernanza**: Quality Gate A / markdownlint OK

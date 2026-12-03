@@ -11,8 +11,8 @@ sys.path.insert(0, str(REPO_ROOT / "scripts" / "py"))
 import doctor_core  # noqa: E402
 
 EXPECTED_SH_SCRIPTS = [
-    "aagy.sh",
-    "aagy-sync.sh",
+    "aecb.sh",
+    "aecb-sync.sh",
     "git-flow-helper.sh",
     "install-git-hooks.sh",
     "lint-markdown.sh",
@@ -37,7 +37,7 @@ def test_sh_scripts_have_shebang_and_lf():
 
 def test_launcher_is_agnostic_and_forwards_to_python():
     import subprocess
-    launcher = SH_DIR / "aagy.sh"
+    launcher = SH_DIR / "aecb.sh"
     content = launcher.read_text(encoding="utf-8")
     assert not [w for w in _consumer_terms() if w in content.lower()]
     assert "../py" in content
@@ -54,8 +54,8 @@ def test_launcher_is_agnostic_and_forwards_to_python():
 
 
 def _consumer_terms():
-    """Términos de consumer_refs del repo (.governance/aagy.json): el plugin no los conoce."""
+    """Términos de consumer_refs del repo (.governance/aecb.json): el plugin no los conoce."""
     import json
-    cfg = Path(__file__).resolve().parents[3] / ".governance" / "aagy.json"
+    cfg = Path(__file__).resolve().parents[3] / ".governance" / "aecb.json"
     data = json.loads(cfg.read_text(encoding="utf-8")) if cfg.is_file() else {}
     return [str(t).lower() for t in data.get("consumer_refs", [])]

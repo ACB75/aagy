@@ -2,7 +2,7 @@
 name: enterprise-agent-ops
 description: "Operational controls for long-lived or cloud-hosted agent systems — runtime lifecycle (start, pause, stop, restart), observability..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Enterprise Agent Ops
@@ -71,4 +71,4 @@ This skill pairs with:
 
 ## Paridad
 
-Claude Code: el mismo skill `enterprise-agent-ops` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `enterprise-agent-ops` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

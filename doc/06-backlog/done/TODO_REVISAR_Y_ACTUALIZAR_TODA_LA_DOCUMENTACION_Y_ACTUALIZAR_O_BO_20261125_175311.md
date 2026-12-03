@@ -13,7 +13,7 @@ completed_at: "2026-11-25 17:53:11"
 
 ### Detalle Original
 
-  <!-- aagy-task: id=docs-full-review epic=plantilla-generica-ampliable-y-paridad-entre-plugins-91 issue=97 deps=81,82,83,84,85,86,87,88,89,92,93,94,95,96,100,101,105,106,107,116,122,123,124 -->
+  <!-- aecb-task: id=docs-full-review epic=plantilla-generica-ampliable-y-paridad-entre-plugins-91 issue=97 deps=81,82,83,84,85,86,87,88,89,92,93,94,95,96,100,101,105,106,107,116,122,123,124 -->
 
 ## 2. Verificación y Criterios de Aceptación
 

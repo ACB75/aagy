@@ -12,7 +12,7 @@ A self-contained, file-based delivery loop: **Epic → Stories → Sprint → Im
 
 No external PM tool required. All ledger state lives in the repo under `.stories/`. This is
 **opt-in, project-local planning**, not a synchronized project-management authority and
-never canonical AAGY execution state — see [Authority](#authority) and
+never canonical AECB execution state — see [Authority](#authority) and
 [Boundary with shared-backlog coordination](#boundary-with-shared-backlog-coordination).
 
 ## When to Activate
@@ -34,8 +34,8 @@ never canonical AAGY execution state — see [Authority](#authority) and
 
 ## Authority
 
-`.stories/` is an **opt-in planning projection**. It is never canonical AAGY Task, Evidence,
-Completion, or Integration state. Where AAGY execution-capsule contracts, an issue tracker,
+`.stories/` is an **opt-in planning projection**. It is never canonical AECB Task, Evidence,
+Completion, or Integration state. Where AECB execution-capsule contracts, an issue tracker,
 or another external task/evidence system is configured, that system stays authoritative:
 the ledger only mirrors outcomes that system has already recorded, and it never asserts
 completion or integration on its own.
@@ -45,7 +45,7 @@ created on an unmerged branch are not visible elsewhere until that branch is mer
 
 ## Boundary with shared-backlog coordination
 
-AAGY's `epic-*` commands and the `shared-backlog` skill own **multi-agent** coordination:
+AECB's `epic-*` commands and the `shared-backlog` skill own **multi-agent** coordination:
 `TODO.md` plus the live state of `<PLUGIN>/scripts/py/backlog.py` are the authority, and Claude
 Code and Antigravity claim, check-point and hand off work there.
 `.stories/` is deliberately smaller: a local, single-repo planning ledger with no
@@ -388,4 +388,4 @@ Show sprint assignment when relevant.
 
 ## Paridad
 
-Claude Code: el mismo skill `story-lifecycle` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `story-lifecycle` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

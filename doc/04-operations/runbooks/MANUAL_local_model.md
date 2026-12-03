@@ -2,7 +2,7 @@
 
 > **Motor**: [`local_model.py`](../../../scripts/py/local_model.py) | [`local_model_telemetry.py`](../../../scripts/py/local_model_telemetry.py)
 > **Gobernanza**: [`LOCAL_LLM_GOVERNANCE.md`](../../00-governance/LOCAL_LLM_GOVERNANCE.md)
-> **Claude Code**: `/aagy-local` | **Antigravity**: skill `aagy-local` | **Doctor**: DOC-16
+> **Claude Code**: `/aecb-local` | **Antigravity**: skill `aecb-local` | **Doctor**: DOC-16
 
 ---
 
@@ -21,7 +21,7 @@ locales. Sin Ollama todo sigue igual: el modo `auto` se queda en `off`.
 
 ## 2. Configuración
 
-El plugin no trae nombres de modelo. Se leen con `aagy_config` (DOC-17):
+El plugin no trae nombres de modelo. Se leen con `aecb_config` (DOC-17):
 
 ```json
 {
@@ -35,11 +35,11 @@ El plugin no trae nombres de modelo. Se leen con `aagy_config` (DOC-17):
 }
 ```
 
-- Modelos y URL: en `<AAGY_ENV_DIR>/aagy/env.json` (la máquina).
-- Lo del proyecto (`private_globs`, `tasks`, `mode`): en `.governance/aagy.json`.
-- Atajos que mandan sobre los ficheros: `AAGY_LOCAL_MODEL`, `AAGY_OLLAMA_URL`,
-  `AAGY_LOCAL_MODEL_NAME`, `AAGY_LOCAL_AGENT_MODEL`, `AAGY_LOCAL_FIM_MODEL`,
-  `AAGY_LOCAL_NUM_CTX`, `AAGY_LOCAL_TIMEOUT_S`.
+- Modelos y URL: en `<AECB_ENV_DIR>/aecb/env.json` (la máquina).
+- Lo del proyecto (`private_globs`, `tasks`, `mode`): en `.governance/aecb.json`.
+- Atajos que mandan sobre los ficheros: `AECB_LOCAL_MODEL`, `AECB_OLLAMA_URL`,
+  `AECB_LOCAL_MODEL_NAME`, `AECB_LOCAL_AGENT_MODEL`, `AECB_LOCAL_FIM_MODEL`,
+  `AECB_LOCAL_NUM_CTX`, `AECB_LOCAL_TIMEOUT_S`.
 
 La forma rápida de configurar una máquina es `setup`. Escribe solo la sección `local_model` de
 `env.json` (el resto se conserva), comprueba qué modelos faltan en Ollama, los descarga con `--pull`
@@ -47,18 +47,18 @@ y registra el servidor MCP en Antigravity con el Python actual:
 
 ```text
 python scripts/py/local_model.py setup --tool <modelo> --only <modelo> --fim <modelo> [--pull]
-python scripts/py/local_model.py setup --env-dir <carpeta privada> ...   # si AAGY_ENV_DIR no está
+python scripts/py/local_model.py setup --env-dir <carpeta privada> ...   # si AECB_ENV_DIR no está
 ```
 
-Claude Code no necesita registro: `aagy-ecc` trae el servidor en su `.mcp.json`. Los dos harness
-lo leen de `AAGY_ENV_DIR`, así que esa variable tiene que estar en el entorno del usuario, no solo
+Claude Code no necesita registro: `aecb-claude` trae el servidor en su `.mcp.json`. Los dos harness
+lo leen de `AECB_ENV_DIR`, así que esa variable tiene que estar en el entorno del usuario, no solo
 en una terminal. Con Ollama y el modelo de herramienta descargado, el modo `auto` pasa a `tool` sin
 más pasos; `local_model.py off` lo apaga.
 
 Tareas propias: `local_model.tasks` añade una tarea (`instruction`, `params`,
 `format` `text` o `json`, `max_chars`) o quita una con `null`. En `format="json"`, `run_task` valida JSON y reintenta una vez si falla.
 
-Registro y *session sink* (`.git/aagy-local/sessions/<session_id>.json`). `session_sink`, `log_redact_private` y `url` van en `<AAGY_ENV_DIR>/aagy/env.json` (o en variables `AAGY_*`): si aparecen en `.governance/aagy.json` se ignoran y el doctor avisa (DOC-17), porque un repo no confiable podría redirigir datos:
+Registro y *session sink* (`.git/aecb-local/sessions/<session_id>.json`). `session_sink`, `log_redact_private` y `url` van en `<AECB_ENV_DIR>/aecb/env.json` (o en variables `AECB_*`): si aparecen en `.governance/aecb.json` se ignoran y el doctor avisa (DOC-17), porque un repo no confiable podría redirigir datos:
 
 ```json
 {
@@ -70,9 +70,9 @@ Registro y *session sink* (`.git/aagy-local/sessions/<session_id>.json`). `sessi
     "session_sink": {
       "enabled": false,
       "url": "http://127.0.0.1:8080/api/v1/sessions/import",
-      "token_env": "AAGY_SINK_TOKEN",
+      "token_env": "AECB_SINK_TOKEN",
       "timeout_s": 3.0,
-      "source": "aagy-local"
+      "source": "aecb-local"
     }
   }
 }
@@ -80,7 +80,7 @@ Registro y *session sink* (`.git/aagy-local/sessions/<session_id>.json`). `sessi
 
 - Cada fichero de sesión guarda como mucho `session_log_max_prompts` prompts (200 por defecto; se conservan los más recientes) y se escribe bajo un lock entre procesos (`<sesión>.json.lock`, `file_lock.py`), porque el servidor MCP y el hook `Stop` escriben a la vez.
 - Con `log_redact_private: true` (por defecto), los prompts/respuestas procedentes de `private_globs` se redactan como `[REDACTED: private_glob]` conservando las métricas `analytics`.
-- `token_env` debe empezar por `AAGY_`; con otro nombre se envía sin cabecera `Authorization`. La URL del sink y la de Ollama solo admiten `http`/`https` sin credenciales (`usuario:clave@`).
+- `token_env` debe empezar por `AECB_`; con otro nombre se envía sin cabecera `Authorization`. La URL del sink y la de Ollama solo admiten `http`/`https` sin credenciales (`usuario:clave@`).
 - `private_globs` se une entre capas y `private_policy` toma la más estricta: el repo solo puede endurecer.
 - El *session sink* envía `POST` fail-open (`{"sessionId", "title", "source", "rawJson"}`) tras cada `local_run` y como respaldo en el hook `Stop` (`local_model_telemetry.py --flush --quiet`).
 
@@ -95,8 +95,8 @@ python scripts/py/local_model.py register-agy  # registra el servidor en Antigra
 python scripts/py/local_model.py setup ...     # configura la máquina (sección 2)
 ```
 
-En Antigravity, `install.ps1` / `install.sh` (`-Target agy`) registran `aagy-local` automáticamente de forma idempotente (salvo `-NoRegisterMcp` / `AAGY_NO_REGISTER_MCP=1`). Tanto `local_status` como `local_run` admiten el parámetro opcional `root` (y `roots/list`) para resolver `.governance/aagy.json` y `paths` del repositorio activo.
-En Claude Code, `aagy-ecc` registra el servidor en su `.mcp.json`. Los ficheros de
+En Antigravity, `install.ps1` / `install.sh` (`-Target agy`) registran `aecb-local` automáticamente de forma idempotente (salvo `-NoRegisterMcp` / `AECB_NO_REGISTER_MCP=1`). Tanto `local_status` como `local_run` admiten el parámetro opcional `root` (y `roots/list`) para resolver `.governance/aecb.json` y `paths` del repositorio activo.
+En Claude Code, `aecb-claude` registra el servidor en su `.mcp.json`. Los ficheros de
 `local_model.private_globs` (incluidos globs `**`) pasan por la guarda `local_private_guard.py`: Claude Code
 pregunta antes de leerlos (`ask` sobre `Read|Edit|MultiEdit|Write|NotebookEdit`, `Grep` sobre una carpeta que los contiene y comandos `Bash`/`PowerShell` que los nombran) y Antigravity también (`force_ask` sobre `read_file|view_file|edit_file|write_file|grep_search` y `run_command`), o bloquea con `deny` si `private_policy="block"`. En los dos casos el motivo propone `local_run` con `paths`. La detección en shell es heurística (rutas que aparecen en el comando): es defensa en profundidad, no una frontera.
 
@@ -108,7 +108,7 @@ python scripts/py/local_model.py only --harness agy
 ```
 
 - **Claude Code**: fija `ANTHROPIC_BASE_URL` (la URL de Ollama), `ANTHROPIC_AUTH_TOKEN=ollama`,
-  `ANTHROPIC_API_KEY=""` y `AAGY_LOCAL_MODEL=only` solo para ese proceso y lanza
+  `ANTHROPIC_API_KEY=""` y `AECB_LOCAL_MODEL=only` solo para ese proceso y lanza
   `claude --model <local_model.only>`. El SessionStart lo anuncia e inyecta reglas reducidas.
   Ollama recomienda 64k de contexto (`OLLAMA_CONTEXT_LENGTH`); por debajo de 32k avisa.
 - **Antigravity**: el editor no admite Ollama como modelo principal, así que usa el
@@ -119,7 +119,7 @@ python scripts/py/local_model.py only --harness agy
 
 1. Instala la extensión Continue en el editor.
 2. `ollama pull <modelo-fim>` (el de `local_model.fim`).
-3. Copia [`continue-config.yaml`](../../../skills/aagy-local/templates/continue-config.yaml)
+3. Copia [`continue-config.yaml`](../../../aecb-agy/skills/aecb-local/templates/continue-config.yaml)
    a `~/.continue/config.yaml` y cambia `<modelo-fim>`. Los dos editores comparten ese fichero.
 4. Desactiva en Continue el chat y el agente: solo se usa el rol `autocomplete`.
    El chat sigue en Claude Code o Antigravity con sus suscripciones.

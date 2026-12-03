@@ -13,13 +13,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import complete_task_pr as ctp  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-TITLE = "[feat]-[aagy]: algo nuevo"
+TITLE = "[feat]-[aecb]: algo nuevo"
 
 
 class FakeRunner:
     """Simula git y gh: responde por prefijo de comando y guarda las llamadas."""
 
-    def __init__(self, branch: str = "feat/aagy/gh-42-algo", dirty: str = "", pr: str = "", fail: Sequence[str] = ()):
+    def __init__(self, branch: str = "feat/aecb/gh-42-algo", dirty: str = "", pr: str = "", fail: Sequence[str] = ()):
         self.calls: List[List[str]] = []
         self.branch, self.dirty, self.pr, self.fail = branch, dirty, pr, tuple(fail)
         self.created = False
@@ -55,10 +55,10 @@ def _args(tmp_path: Path, *extra: str):
 
 def test_issue_detection_order(tmp_path):
     assert ctp.detect_issue("feat/x/y", tmp_path, 5) == 5
-    assert ctp.detect_issue("feat/aagy/gh-42-algo", tmp_path) == 42
+    assert ctp.detect_issue("feat/aecb/gh-42-algo", tmp_path) == 42
     (tmp_path / ".governance").mkdir()
     (tmp_path / ctp.ACTIVE_ISSUE_REL).write_text('{"issue": 9}', encoding="utf-8")
-    assert ctp.detect_issue("feat/aagy/algo", tmp_path) == 9
+    assert ctp.detect_issue("feat/aecb/algo", tmp_path) == 9
 
 
 def test_with_closes_injects_once():
@@ -123,26 +123,26 @@ def test_declared_checks_run_after_ci_local(tmp_path):
 
 
 def test_fix_branch_generates_postmortem(tmp_path):
-    run = FakeRunner(branch="fix/aagy/roto")
+    run = FakeRunner(branch="fix/aecb/roto")
     ctp.run_phase(_args(tmp_path, "--skip-gate"), run, run)
     assert any("generate_postmortem.py" in " ".join(c) for c in run.calls)
 
 
 def test_launchers_are_thin_and_generic():
-    for rel in ("scripts/ps1/aagy.ps1", "scripts/sh/aagy.sh"):
+    for rel in ("scripts/ps1/aecb.ps1", "scripts/sh/aecb.sh"):
         text = (REPO_ROOT / rel).read_text(encoding="utf-8")
         assert "complete_task_pr" not in text and "gh pr" not in text and len(text.splitlines()) < 60
-    assert b"\r\n" not in (REPO_ROOT / "scripts/sh/aagy.sh").read_bytes()
+    assert b"\r\n" not in (REPO_ROOT / "scripts/sh/aecb.sh").read_bytes()
 
 
-def test_engine_is_mirrored_in_aagy_ecc():
+def test_engine_is_mirrored_in_aecb_claude():
     for name in ("complete_task_pr.py", "generate_postmortem.py", "ci_local.py", "archive_todo.py", "validate_branch.py"):
-        assert (REPO_ROOT / "aagy-ecc" / "scripts" / "py" / name).is_file(), name
+        assert (REPO_ROOT / "aecb-claude" / "scripts" / "py" / name).is_file(), name
 
 
 def test_sh_wrapper_review_only_runs_engine():
     branch = subprocess.run(["git", "branch", "--show-current"], capture_output=True, text=True, cwd=REPO_ROOT).stdout.strip()
-    res = subprocess.run(["bash", str(REPO_ROOT / "scripts/sh/aagy.sh"), "complete-task-pr", "--review-only", "--title", TITLE],
+    res = subprocess.run(["bash", str(REPO_ROOT / "scripts/sh/aecb.sh"), "complete-task-pr", "--review-only", "--title", TITLE],
                          capture_output=True, text=True, cwd=REPO_ROOT)
     if ctp.validate_branch_name(branch)[0]:
         assert res.returncode == 0 and "AVISO DE" in res.stdout

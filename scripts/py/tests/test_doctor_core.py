@@ -88,9 +88,9 @@ def test_exit_code_and_strict():
 # Salida
 # --------------------------------------------------------------------------- #
 def _sample_report() -> core.Report:
-    fix = core.FixAction("Re-sincronizar", ("bash", "aagy sync.sh"))
+    fix = core.FixAction("Re-sincronizar", ("bash", "aecb sync.sh"))
     return core.Report(
-        "aagy (Antigravity)",
+        "aecb (Antigravity)",
         "/p",
         "4.1.0",
         (
@@ -104,7 +104,7 @@ def _sample_report() -> core.Report:
 def test_render_text_shows_fix_and_summary_without_color():
     text = core.render_text(_sample_report())
     assert "[FAIL] DOC-05 Reglas Tier 1: mal" in text
-    assert '→ Arreglo: bash "aagy sync.sh"' in text
+    assert '→ Arreglo: bash "aecb sync.sh"' in text
     assert "detalle oculto" not in text
     assert "1 PASS · 0 WARN · 1 FAIL · 1 SKIP  (3 checks)" in text
     assert "\033[" not in text
@@ -117,7 +117,7 @@ def test_render_json_matches_schema():
     assert data["summary"] == {"PASS": 1, "WARN": 0, "FAIL": 1, "SKIP": 1}
     assert data["checks"][1] == {
         "id": "DOC-05", "name": "Reglas Tier 1", "scope": core.SCOPE_INSTALL, "status": "FAIL",
-        "message": "mal", "evidence": ["evidencia"], "fix": 'bash "aagy sync.sh"',
+        "message": "mal", "evidence": ["evidencia"], "fix": 'bash "aecb sync.sh"',
     }
 
 
@@ -262,8 +262,9 @@ def test_required_interpreter_windows_store(monkeypatch):
 
 
 def test_find_repo_root(tmp_path: Path):
-    (tmp_path / "aagy-ecc").mkdir()
-    (tmp_path / "plugin.json").write_text('{"name": "aagy"}', encoding="utf-8")
+    (tmp_path / "aecb-claude").mkdir()
+    (tmp_path / "aecb-agy").mkdir()
+    (tmp_path / "harnesses.json").write_text('{"harnesses": {}}', encoding="utf-8")
     nested = tmp_path / "a" / "b"
     nested.mkdir(parents=True)
     assert core.find_repo_root(nested) == tmp_path
@@ -275,9 +276,10 @@ def test_find_repo_root(tmp_path: Path):
 # --------------------------------------------------------------------------- #
 def _fake_repo(tmp_path: Path) -> Path:
     repo = tmp_path / "repo"
-    (repo / "aagy-ecc" / ".claude-plugin").mkdir(parents=True)
-    (repo / "plugin.json").write_text('{"name": "aagy", "version": "4.1.0"}', encoding="utf-8")
-    (repo / "aagy-ecc" / ".claude-plugin" / "plugin.json").write_text('{"name": "aagy-ecc", "version": "4.2.0"}', encoding="utf-8")
+    (repo / "aecb-claude" / ".claude-plugin").mkdir(parents=True)
+    (repo / "aecb-agy").mkdir()
+    (repo / "aecb-agy" / "plugin.json").write_text('{"name": "aecb-agy", "version": "4.1.0"}', encoding="utf-8")
+    (repo / "aecb-claude" / ".claude-plugin" / "plugin.json").write_text('{"name": "aecb-claude", "version": "4.2.0"}', encoding="utf-8")
     return repo
 
 

@@ -1,10 +1,10 @@
 ---
-title: "**Unificar y optimizar `auto-evolve`, `instinct_manager`, `agent-self-evaluation` y skills de aprendizaje continuo en un motor único para `aagy`**"
+title: "**Unificar y optimizar `auto-evolve`, `instinct_manager`, `agent-self-evaluation` y skills de aprendizaje continuo en un motor único para `aecb`**"
 status: COMPLETED
 completed_at: "2026-11-20 22:40:17"
 ---
 
-# TODO: **Unificar y optimizar `auto-evolve`, `instinct_manager`, `agent-self-evaluation` y skills de aprendizaje continuo en un motor único para `aagy`**
+# TODO: **Unificar y optimizar `auto-evolve`, `instinct_manager`, `agent-self-evaluation` y skills de aprendizaje continuo en un motor único para `aecb`**
 
 ## 1. Descripción de la Tarea
 
@@ -14,10 +14,10 @@ completed_at: "2026-11-20 22:40:17"
 ### Detalle Original
 
 - **01 - ROLE:** Autonomous Agent Reliability & Self-Improvement Systems Architect.
-- **02 - CONTEXT:** `[Sector: Agent Self-Discovery & Continuous Learning]` `[Data Type: auto-evolve, instinct_manager.py, hooks.json, skills de evaluación/aprendizaje]` `[Objective: Unificar las piezas sueltas de autodescubrimiento y automejora en un flujo determinista y acotado en presupuesto para aagy]` `[Restrictions: Toma de requisitos dedicada previa a la implementación; cero inflación de AGENTS.md/rules/; promoción segura con smoke-test y gate de presupuesto]`.
+- **02 - CONTEXT:** `[Sector: Agent Self-Discovery & Continuous Learning]` `[Data Type: auto-evolve, instinct_manager.py, hooks.json, skills de evaluación/aprendizaje]` `[Objective: Unificar las piezas sueltas de autodescubrimiento y automejora en un flujo determinista y acotado en presupuesto para aecb]` `[Restrictions: Toma de requisitos dedicada previa a la implementación; cero inflación de AGENTS.md/rules/; promoción segura con smoke-test y gate de presupuesto]`.
 - **03 - PHASE 1 (ANALYSIS):**
   - Existen piezas desconectadas (`auto-evolve.ps1` orientado a `app`, `instinct_manager.py`, skills legacy `continuous-learning-v2` / `eval-harness` / `agent-self-evaluation`).
-  - Ver requisitos aprobados en `REQ_aagy_unified_self_improvement.md` (retirado en #130; consultar el historial de git).
+  - Ver requisitos aprobados en `REQ_aecb_unified_self_improvement.md` (retirado en #130; consultar el historial de git).
 - **04 - PHASE 2 (STRATEGY):**
   - Definir requisitos formales primero y consolidar un único motor agnóstico conectado al ciclo de vida y presupuesto.
 - **05 - PHASE 3 (EXECUTION):**
@@ -37,7 +37,7 @@ completed_at: "2026-11-20 22:40:17"
 
 ## 4. Metadatos de Integración y Commit
 
-- **Rama / PR**: `feat/aagy/unified-self-improvement`
+- **Rama / PR**: `feat/aecb/unified-self-improvement`
 - **Commit SHA**: `736d577`
 - **Fecha**: `2026-11-20 22:40:17`
 - **Gobernanza**: Quality Gate A / markdownlint OK

@@ -1,6 +1,6 @@
 ---
 name: cost-tracking
-description: "Track and report Claude Code token usage, spending, and budgets from the local AAGY cost-tracker metrics log."
+description: "Track and report Claude Code token usage, spending, and budgets from the local AECB cost-tracker metrics log."
 metadata:
   origin: community
 ---
@@ -8,7 +8,7 @@ metadata:
 # Cost Tracking
 
 Use this skill to analyze Claude Code cost and usage history from the metrics log
-that AAGY's `stop:cost-tracker` hook writes.
+that AECB's `stop:cost-tracker` hook writes.
 
 ## Where the data lives
 
@@ -17,7 +17,7 @@ The tracker appends one JSON object per session-stop to
 session**, so to total spend you take the **latest row per `session_id`** and
 sum across sessions — summing every row multiply-counts.
 
-AAGY also maintains internal per-session files under
+AECB also maintains internal per-session files under
 `~/.claude/metrics/cost-snapshots/` so runtime hooks can read the current
 session total without rescanning all history. Treat those files as a
 rebuildable cache; each snapshot stores a byte cursor so only newly appended
@@ -108,4 +108,4 @@ with four decimals, larger amounts with two.
 
 ## Paridad
 
-Claude Code: el mismo skill `cost-tracking` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `cost-tracking` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

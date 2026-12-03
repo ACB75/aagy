@@ -1,29 +1,29 @@
-# Guía Maestra de Arquitectura de Harnesses y Entorno Google Antigravity (`aagy`)
+# Guía Maestra de Arquitectura de Harnesses y Entorno Google Antigravity (`aecb`)
 
 > **Documento de Arquitectura, Manual de Referencia y Especificación Técnica**  
-> Repositorio: [`ACB75/aagy`](https://github.com/ACB75/aagy)  
+> Repositorio: [`ACB75/aecb`](https://github.com/ACB75/aecb)  
 > Versión del Ecosistema: `3.0.0` | Fecha: 2026-11-01  
 > Clasificación: Ingeniería de Agentes Autónomos & Runtimes de IA
 
 ---
 
-## 1. Visión General del Ecosistema Multi-Harness `aagy`
+## 1. Visión General del Ecosistema Multi-Harness `aecb`
 
-El proyecto `aagy` (Everything Claude Code / Antigravity Master Ecosystem) representa una plataforma de ingeniería avanzada diseñada para orquestar, estandarizar y ejecutar agentes autónomos de inteligencia artificial sobre múltiples motores de inferencia y entornos de desarrollo.
+El proyecto `aecb` (Everything Claude Code / Antigravity Master Ecosystem) representa una plataforma de ingeniería avanzada diseñada para orquestar, estandarizar y ejecutar agentes autónomos de inteligencia artificial sobre múltiples motores de inferencia y entornos de desarrollo.
 
-Históricamente, las configuraciones de agentes de codificación estaban rígidamente acopladas a una única herramienta (por ejemplo, el CLI de Claude Code). El ecosistema `aagy` resuelve este acoplamiento introduciendo una **Arquitectura Multi-Harness Desacoplada**, permitiendo que las mismas reglas de ingeniería de nivel industrial (los 5 Pilares de Google, TDD riguroso, SonarQube Rating A, SRE Baseline y Trunk-Based PRs) se ejecuten con idéntica fiabilidad tanto en entornos de terminal como en runtimes agénticos integrados.
+Históricamente, las configuraciones de agentes de codificación estaban rígidamente acopladas a una única herramienta (por ejemplo, el CLI de Claude Code). El ecosistema `aecb` resuelve este acoplamiento introduciendo una **Arquitectura Multi-Harness Desacoplada**, permitiendo que las mismas reglas de ingeniería de nivel industrial (los 5 Pilares de Google, TDD riguroso, SonarQube Rating A, SRE Baseline y Trunk-Based PRs) se ejecuten con idéntica fiabilidad tanto en entornos de terminal como en runtimes agénticos integrados.
 
 ```mermaid
 flowchart TD
-    subgraph AAGYMaster["Repositorio Maestro aagy"]
-        RootOrchestrator["aagy (Orquestador Maestro Multi-Distribución)"]
-        AAGYJson["plugin.json / install.ps1 / install.sh"]
-        RootOrchestrator --> AAGYJson
+    subgraph AECBMaster["Repositorio Maestro aecb"]
+        RootOrchestrator["aecb (Orquestador Maestro Multi-Distribución)"]
+        AECBJson["plugin.json / install.ps1 / install.sh"]
+        RootOrchestrator --> AECBJson
     end
 
     subgraph HarnessDistributions["Distribuciones Especializadas"]
-        ClaudeDist["1. aagy-ecc<br/>(Harness para Anthropic Claude Code)"]
-        AGYDist["2. aagy<br/>(Harness para Google Antigravity & Gemini)"]
+        ClaudeDist["1. aecb-claude<br/>(Harness para Anthropic Claude Code)"]
+        AGYDist["2. aecb<br/>(Harness para Google Antigravity & Gemini)"]
     end
 
     subgraph ExecutionSurfaces["Superficies de Ejecución"]
@@ -36,8 +36,8 @@ flowchart TD
         Targetproyecto consumidor["Laboratorios y Monorepos Complejos<br/>(proyecto consumidor / Microservicios Políglotas)"]
     end
 
-    AAGYJson -->|"Target: claude"| ClaudeDist
-    AAGYJson -->|"Target: agy"| AGYDist
+    AECBJson -->|"Target: claude"| ClaudeDist
+    AECBJson -->|"Target: agy"| AGYDist
 
     ClaudeDist --> ClaudeCLI
     AGYDist --> AGYIDE
@@ -51,7 +51,7 @@ flowchart TD
     classDef surf fill:#fff8e1,stroke:#f57f17,stroke-width:1px;
     classDef target fill:#e8f5e9,stroke:#2e7d32,stroke-width:1px;
 
-    class AAGYMaster,RootOrchestrator,AAGYJson master;
+    class AECBMaster,RootOrchestrator,AECBJson master;
     class ClaudeDist,AGYDist harness;
     class ClaudeCLI,AGYIDE surf;
     class TargetCorp,Targetproyecto consumidor target;
@@ -59,13 +59,13 @@ flowchart TD
 
 ### 1.1. Distribuciones Integradas
 
-1. **`aagy-ecc`**:
+1. **`aecb-claude`**:
    - **Motor**: Anthropic Claude Code CLI.
-   - **Artefactos**: espejo generado de `skills/`, `agents/` y `rules/AGENTS.md`, hooks Python de Claude Code (`aagy-ecc/hooks/hooks.json`), comandos slash (`/plan`, `/code-review`, `/prp-*`) y plantilla de proyecto [`CLAUDE.md`](../../aagy-ecc/project-template/CLAUDE.md).
+   - **Artefactos**: espejo generado de `skills/`, `agents/` y `rules/AGENTS.md`, hooks Python de Claude Code (`aecb-claude/hooks/hooks.json`), comandos slash (`/plan`, `/code-review`, `/prp-*`) y plantilla de proyecto [`CLAUDE.md`](../../aecb-claude/project-template/CLAUDE.md).
    - **Paradigma**: Ejecución secuencial interactiva en terminal con captura directa de flujos estándar (`stdin`/`stdout`).
-2. **`aagy`**:
+2. **`aecb`**:
    - **Motor**: Google Antigravity & Gemini (modelos Gemini 2.5 Pro / Flash).
-   - **Artefactos**: Reglas jerárquicas ([`rules/AGENTS.md`](../../rules/AGENTS.md)), catálogo de 168 skills ([`skills/`](../../skills/)), 47 subagentes especializados ([`agents/`](../../agents/)) y puntos de entrada en forma de skill, como [`aagy-doctor`](../../skills/aagy-doctor/SKILL.md). La raíz no tiene carpeta `commands/`: los comandos slash viven en [`aagy-ecc/commands/`](../../aagy-ecc/commands/).
+   - **Artefactos**: Reglas jerárquicas ([`rules/AGENTS.md`](../../rules/AGENTS.md)), catálogo de 168 skills ([`skills/`](../../skills/)), 47 subagentes especializados ([`agents/`](../../agents/)) y puntos de entrada en forma de skill, como [`aecb-doctor`](../../aecb-agy/skills/aecb-doctor/SKILL.md). La raíz no tiene carpeta `commands/`: los comandos slash viven en [`aecb-claude/commands/`](../../aecb-claude/commands/).
    - **Paradigma**: Invocación estructurada de herramientas en sandboxes OS, orquestación concurrente de subagentes en workspaces aislados (`branch`/`share`), integración nativa de Model Context Protocol (MCP) y bucle de despertar reactivo (*reactive wakeup*).
 
 ---
@@ -189,7 +189,7 @@ flowchart TD
     subgraph DiscoveryHierarchy["1. Jerarquía de Descubrimiento (Precedencia Canónica)"]
         Tier1["1. Proyecto Local: <project>/.agents/ (Máxima Precedencia)"]
         Tier2["2. Reglas de Directorio: AGENTS.md / GEMINI.md"]
-        Tier3["3. Configuración Global de Usuario: ~/.gemini/config/plugins/aagy/"]
+        Tier3["3. Configuración Global de Usuario: ~/.gemini/config/plugins/aecb-agy/"]
         Tier4["4. Customizaciones Built-in: Runtime Antigravity"]
         Tier1 --> ResolvePrecedence["Motor de Precedencia y Deduplicación Canónica"]
         Tier2 --> ResolvePrecedence
@@ -256,7 +256,7 @@ Antigravity localiza e inyecta configuraciones recorriendo la estructura de arch
 
 1. **Workspace Project (`<project>/.agents/`)**: Reglas, subagentes y skills específicos del repositorio, comprometidos en Git y compartidos con el equipo.
 2. **Reglas Jerárquicas de Directorio (`GEMINI.md`, `AGENTS.md`, `.agents/rules/*.md`)**: Se descubren al abrir o modificar archivos en cualquier nivel del árbol.
-3. **Configuración Global de Usuario (`~/.gemini/config/plugins/`)**: Plugins instalados en la máquina del usuario (donde se aloja la distribución `aagy`).
+3. **Configuración Global de Usuario (`~/.gemini/config/plugins/`)**: Plugins instalados en la máquina del usuario (donde se aloja la distribución `aecb`).
 4. **Customizaciones Nativas (*Built-in*)**: Capacidades base montadas por el propio binario de Antigravity.
 
 ### 4.2. El Principio de Revelación Progresiva (*Progressive Disclosure*)
@@ -295,7 +295,7 @@ Antigravity permite la bifurcación de la ejecución mediante subagentes especia
 
 ## 5. Flujos de Trabajo Operativos (Engineering Workflows)
 
-Todo agente operando bajo el ecosistema `aagy` está estrictamente vinculado a los siguientes flujos de trabajo estandarizados:
+Todo agente operando bajo el ecosistema `aecb` está estrictamente vinculado a los siguientes flujos de trabajo estandarizados:
 
 ```mermaid
 flowchart TD
@@ -351,10 +351,10 @@ Conforme al **ADR-0006**, el repositorio utiliza desarrollo basado en tronco (*T
 
 | Caso de Uso | Harness Recomendado | Configuración de Despliegue | Salvaguardas Críticas |
 | :--- | :---: | :--- | :--- |
-| **1. Empresa / Cliente Externo (ej. Barcelona)** | `aagy` (Nivel 1) | `pwsh -File install.ps1 -Target agy`<br/>Reglas locales en `.agents/rules/` | Cero fuga de secretos, validación de dependencias oficiales únicamente, SonarQube A. |
-| **2. Laboratorio Complejo Monorepo (`app`)** | `aagy` (Niveles 1 y 2) | Sincronización vía `aagy-sync.ps1`<br/>Reglas de clúster en `app/.agents/rules/` | SRE Error Budgets, GOMEMLIMIT=80% en Go, límites de memoria Docker, probes de salud. |
-| **3. Entorno de Terminal Rápido con Claude** | `aagy-ecc` | `pwsh -File install.ps1 -Target claude -Destination <repo>` | Hooks bash nativos, comandos slash en `.claude/commands/`. |
-| **4. Bucle Autónomo de Generador-Evaluador (GAN)** | `aagy` con Subagentes | Subagente Generador (`gan-generator`) + Subagente Evaluador (`gan-evaluator`) | Workspace aislado en modo `branch`, límite estricto de 3 iteraciones antes de congelación. |
+| **1. Empresa / Cliente Externo (ej. Barcelona)** | `aecb` (Nivel 1) | `pwsh -File install.ps1 -Target agy`<br/>Reglas locales en `.agents/rules/` | Cero fuga de secretos, validación de dependencias oficiales únicamente, SonarQube A. |
+| **2. Laboratorio Complejo Monorepo (`app`)** | `aecb` (Niveles 1 y 2) | Sincronización vía `aecb-sync.ps1`<br/>Reglas de clúster en `app/.agents/rules/` | SRE Error Budgets, GOMEMLIMIT=80% en Go, límites de memoria Docker, probes de salud. |
+| **3. Entorno de Terminal Rápido con Claude** | `aecb-claude` | `pwsh -File install.ps1 -Target claude -Destination <repo>` | Hooks bash nativos, comandos slash en `.claude/commands/`. |
+| **4. Bucle Autónomo de Generador-Evaluador (GAN)** | `aecb` con Subagentes | Subagente Generador (`gan-generator`) + Subagente Evaluador (`gan-evaluator`) | Workspace aislado en modo `branch`, límite estricto de 3 iteraciones antes de congelación. |
 
 ---
 

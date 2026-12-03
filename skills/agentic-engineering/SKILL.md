@@ -2,7 +2,7 @@
 name: agentic-engineering
 description: "Operate as an agentic engineer using eval-first exec. Use when planning or executing engineering work that agents will carry out end to end."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Agentic Engineering
@@ -85,4 +85,4 @@ Escalate model tier only when lower tier fails with a clear reasoning gap.
 
 ## Paridad
 
-Claude Code: el mismo skill `agentic-engineering` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `agentic-engineering` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

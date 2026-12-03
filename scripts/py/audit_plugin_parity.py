@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Módulo de auditoría de paridad multi-harness entre Anything Antigravity (aagy)
-y el subplugin para Claude Code (aagy-ecc) (audit_plugin_parity.py).
+Módulo de auditoría de paridad multi-harness entre Anything Everything Can Believe (aecb)
+y el subplugin para Claude Code (aecb-claude) (audit_plugin_parity.py).
 
 Verifica la simetría y coherencia estructural entre el arnés Antigravity/Gemini
 y el arnés Claude Code para garantizar capacidades equivalentes sin deriva.
@@ -23,8 +23,9 @@ _SCRIPT_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
-from sync_aagy_ecc import compare as sync_compare  # noqa: E402
+from sync_harness import compare as sync_compare  # noqa: E402
 import consumer_refs  # noqa: E402
+import harness_registry  # noqa: E402
 import workflow_skeleton  # noqa: E402
 
 # Constantes de Estado y Literales para SonarQube (S1192)
@@ -32,18 +33,19 @@ STATUS_PASS = "PASS"
 STATUS_FAIL = "FAIL"
 STATUS_SKIPPED = "SKIPPED"
 
-PLUGIN_NAME_AAGY = "aagy"
-PLUGIN_NAME_AAGY_ECC = "aagy-ecc"
+PLUGIN_NAME_AECB = "aecb-agy"
+PLUGIN_NAME_AECB_CLAUDE = "aecb-claude"
 
 FILE_PLUGIN_JSON = "plugin.json"
 FILE_MARKETPLACE_JSON = "marketplace.json"
 DIR_SKILLS = "skills"
 DIR_AGENTS = "agents"
-DIR_AAGY_ECC = "aagy-ecc"
+DIR_AECB_CLAUDE = "aecb-claude"
+DIR_AECB_AGY = "aecb-agy"
 PLUGIN_ROOT_REF = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([A-Za-z0-9_./-]+)")
 DIR_SCRIPTS_PY = Path("scripts", "py")
-DOCTOR_AAGY = DIR_SCRIPTS_PY / "aagy_doctor.py"
-DOCTOR_AAGY_ECC = Path(DIR_AAGY_ECC) / DIR_SCRIPTS_PY / "aagy_ecc_doctor.py"
+DOCTOR_AECB = DIR_SCRIPTS_PY / "aecb_doctor.py"
+DOCTOR_AECB_CLAUDE = Path(DIR_AECB_CLAUDE) / DIR_SCRIPTS_PY / "aecb_claude_doctor.py"
 DOCTOR_CATALOG = DIR_SCRIPTS_PY / "doctor_core.py"
 DOCTOR_REGISTRY_ID = re.compile(r'^\s*"(DOC-\d{2})"\s*:', re.MULTILINE)
 DOCTOR_CATALOG_ID = re.compile(r'CheckSpec\("(DOC-\d{2})"')
@@ -91,17 +93,19 @@ def _load_json_file(file_path: Path) -> Optional[Dict[str, Any]]:
 
 
 def _check_root_plugin(repo_root: Path, discrepancies: List[str]) -> str:
-    """Valida el manifiesto plugin.json del plugin raíz Antigravity."""
-    root_manifest = repo_root / FILE_PLUGIN_JSON
+    """Valida el manifiesto plugin.json del plugin de Antigravity (aecb-agy/)."""
+    if (repo_root / FILE_PLUGIN_JSON).is_file():
+        discrepancies.append(f"La raíz es genérica y no se instala: '{FILE_PLUGIN_JSON}' va en '{DIR_AECB_AGY}/'.")
+    root_manifest = repo_root / DIR_AECB_AGY / FILE_PLUGIN_JSON
     root_data = _load_json_file(root_manifest)
     if not root_data:
-        discrepancies.append(f"No se encontró o es inválido '{FILE_PLUGIN_JSON}' en la raíz del repositorio.")
+        discrepancies.append(f"No se encontró o es inválido '{DIR_AECB_AGY}/{FILE_PLUGIN_JSON}'.")
         return ""
 
     root_name = str(root_data.get("name", "")).strip()
-    if root_name != PLUGIN_NAME_AAGY:
+    if root_name != PLUGIN_NAME_AECB:
         discrepancies.append(
-            f"El nombre del plugin raíz ('{root_name}') no coincide con '{PLUGIN_NAME_AAGY}'."
+            f"El nombre del plugin de Antigravity ('{root_name}') no coincide con '{PLUGIN_NAME_AECB}'."
         )
     return root_name
 
@@ -130,9 +134,9 @@ def _check_marketplace(claude_dir: Path, discrepancies: List[str]) -> None:
     if market is None:
         return
     names = [str(p.get("name", "")) for p in market.get("plugins", []) if isinstance(p, dict)]
-    if PLUGIN_NAME_AAGY_ECC not in names:
+    if PLUGIN_NAME_AECB_CLAUDE not in names:
         discrepancies.append(
-            f"'{FILE_MARKETPLACE_JSON}' no publica un plugin llamado '{PLUGIN_NAME_AAGY_ECC}' (encontrado: {names})."
+            f"'{FILE_MARKETPLACE_JSON}' no publica un plugin llamado '{PLUGIN_NAME_AECB_CLAUDE}' (encontrado: {names})."
         )
 
 
@@ -140,23 +144,37 @@ def _check_hook_targets(claude_dir: Path, discrepancies: List[str]) -> None:
     """Cada script referenciado con ${CLAUDE_PLUGIN_ROOT} en hooks.json debe existir dentro del plugin."""
     hooks_file = claude_dir / "hooks" / FILE_HOOKS
     if not hooks_file.is_file():
-        discrepancies.append(f"No se encontró '{DIR_AAGY_ECC}/hooks/hooks.json'.")
+        discrepancies.append(f"No se encontró '{DIR_AECB_CLAUDE}/hooks/hooks.json'.")
         return
     text = hooks_file.read_text(encoding="utf-8")
     for rel in sorted(set(PLUGIN_ROOT_REF.findall(text))):
         if not (claude_dir / rel).is_file():
-            discrepancies.append(f"El hook referencia '{rel}', que no existe dentro de '{DIR_AAGY_ECC}/'.")
+            discrepancies.append(f"El hook referencia '{rel}', que no existe dentro de '{DIR_AECB_CLAUDE}/'.")
 
 
 def _check_mirror(repo_root: Path, discrepancies: List[str]) -> None:
-    report = sync_compare(repo_root)
-    if report.in_sync:
+    """Cada harness con espejo generado (mirror: true en harnesses.json) está al día con la raíz."""
+    try:
+        mirrored = harness_registry.load(repo_root).mirrored()
+    except ValueError:
         return
-    discrepancies.append(
-        f"Espejo de '{DIR_AAGY_ECC}/' desincronizado: {len(report.missing)} faltan, "
-        f"{len(report.changed)} distintos, {len(report.extra)} sobrantes. "
-        "Ejecuta scripts/ps1/aagy.ps1 sync-aagy-ecc (o scripts/sh/aagy.sh sync-aagy-ecc)."
-    )
+    for harness in mirrored:
+        report = sync_compare(repo_root, harness.id)
+        if report.in_sync:
+            continue
+        discrepancies.append(
+            f"Espejo de '{harness.dir}/' desincronizado: {len(report.missing)} faltan, "
+            f"{len(report.changed)} distintos, {len(report.extra)} sobrantes. "
+            "Ejecuta scripts/ps1/aecb.ps1 sync-harness (o scripts/sh/aecb.sh sync-harness)."
+        )
+
+
+def _check_registry(repo_root: Path, discrepancies: List[str]) -> None:
+    """Todos los harnesses de harnesses.json implementan las mismas capacidades (o declaran la asimetría)."""
+    try:
+        discrepancies.extend(harness_registry.check(repo_root))
+    except ValueError as exc:
+        discrepancies.append(str(exc))
 
 
 def _doctor_ids(path: Path, pattern: "re.Pattern[str]") -> Tuple[str, ...]:
@@ -164,8 +182,8 @@ def _doctor_ids(path: Path, pattern: "re.Pattern[str]") -> Tuple[str, ...]:
 
 
 def _check_doctor_parity(repo_root: Path, discrepancies: List[str]) -> None:
-    """/aagy-doctor y /aagy-ecc-doctor deben implementar exactamente los mismos checks del catálogo (1:1)."""
-    doctors = {"aagy_doctor.py": repo_root / DOCTOR_AAGY, "aagy_ecc_doctor.py": repo_root / DOCTOR_AAGY_ECC}
+    """/aecb-doctor y /aecb-claude-doctor deben implementar exactamente los mismos checks del catálogo (1:1)."""
+    doctors = {"aecb_doctor.py": repo_root / DOCTOR_AECB, "aecb_claude_doctor.py": repo_root / DOCTOR_AECB_CLAUDE}
     present = {name: path for name, path in doctors.items() if path.is_file()}
     if not present:
         return
@@ -184,25 +202,25 @@ def _check_doctor_parity(repo_root: Path, discrepancies: List[str]) -> None:
 
 
 def _check_claude_plugin(repo_root: Path, root_version: str, discrepancies: List[str]) -> Tuple[str, int, int]:
-    """Valida el subplugin aagy-ecc para Claude Code."""
-    claude_dir = repo_root / DIR_AAGY_ECC
+    """Valida el subplugin aecb-claude para Claude Code."""
+    claude_dir = repo_root / DIR_AECB_CLAUDE
     if not claude_dir.is_dir():
-        discrepancies.append(f"No se encontró el subdirectorio del plugin Claude Code '{DIR_AAGY_ECC}/'.")
+        discrepancies.append(f"No se encontró el subdirectorio del plugin Claude Code '{DIR_AECB_CLAUDE}/'.")
         return "", 0, 0
 
     claude_data = _load_claude_manifest(claude_dir, discrepancies)
     claude_name = str(claude_data.get("name", "")).strip()
-    if claude_name and claude_name != PLUGIN_NAME_AAGY_ECC:
-        discrepancies.append(f"El nombre del plugin Claude Code ('{claude_name}') no es '{PLUGIN_NAME_AAGY_ECC}'.")
+    if claude_name and claude_name != PLUGIN_NAME_AECB_CLAUDE:
+        discrepancies.append(f"El nombre del plugin Claude Code ('{claude_name}') no es '{PLUGIN_NAME_AECB_CLAUDE}'.")
 
     claude_version = str(claude_data.get("version", "")).strip()
     if claude_data and root_version and claude_version != root_version:
         discrepancies.append(
-            f"Versión de '{PLUGIN_NAME_AAGY_ECC}' ('{claude_version}') distinta de la de '{PLUGIN_NAME_AAGY}' ('{root_version}')."
+            f"Versión de '{PLUGIN_NAME_AECB_CLAUDE}' ('{claude_version}') distinta de la de '{PLUGIN_NAME_AECB}' ('{root_version}')."
         )
 
     if not (claude_dir / DIR_SKILLS).is_dir():
-        discrepancies.append(f"No existe '{DIR_AAGY_ECC}/{DIR_SKILLS}/': Claude Code no cargaría ninguna skill.")
+        discrepancies.append(f"No existe '{DIR_AECB_CLAUDE}/{DIR_SKILLS}/': Claude Code no cargaría ninguna skill.")
 
     _check_marketplace(claude_dir, discrepancies)
     _check_hook_targets(claude_dir, discrepancies)
@@ -254,37 +272,38 @@ def _check_ci_template(repo_root: Path, discrepancies: List[str]) -> None:
 def _check_paid_skills(repo_root: Path, discrepancies: List[str]) -> None:
     """Toda skill que dependa de una API de pago declara ``cost: paid`` (presupuesto 0 $)."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import aagy_config  # noqa: PLC0415
+    import aecb_config  # noqa: PLC0415
 
     for skill_md in sorted((repo_root / DIR_SKILLS).glob("*/SKILL.md")):
         name = skill_md.parent.name
         head = skill_md.read_text(encoding="utf-8", errors="replace")[:600]
-        if _PAID_HINT.search(head) and aagy_config.skill_cost(skill_md) != "paid":
+        if _PAID_HINT.search(head) and aecb_config.skill_cost(skill_md) != "paid":
             discrepancies.append(f"La skill '{name}' usa una API de pago y no declara 'cost: paid' en su frontmatter.")
 
 
 # Eventos de Claude Code sin equivalente en Antigravity (asimetría documentada en
-# MANUAL_aagy_ecc_parity_and_migration.md): se cubren con Stop + TTL y con `claim`. Notification
+# MANUAL_aecb_claude_parity_and_migration.md): se cubren con Stop + TTL y con `claim`. Notification
 # (avisos de permiso) lo suple la status line del CLI de Antigravity (MANUAL_ui.md §4.1).
 HOOK_ASYMMETRY_EVENTS = frozenset({"PreCompact", "SessionEnd", "Notification"})
-# Asimetría de intérprete (#143, P-07): aagy-ecc usa `P=$(command -v python || command -v python3)`
+# Asimetría de intérprete (#143, P-07): aecb-claude usa `P=$(command -v python || command -v python3)`
 # porque Claude Code lanza los hooks en un shell POSIX (Git Bash en Windows). Antigravity no garantiza
-# ese shell en Windows, así que el hooks.json raíz mantiene `python` a secas hasta validarlo en #122.
+# ese shell en Windows, así que aecb-agy/hooks.json mantiene `python` a secas hasta validarlo en #122.
 AGY_HOOK_INTERPRETER = "python "
 _POSIX_SUBSHELL = "$("
-AGY_PLUGIN_ROOT_REF = "${AAGY_PLUGIN_ROOT}/"
+AGY_PLUGIN_ROOT_REF = "${AECB_PLUGIN_ROOT}/"
 FILE_HOOKS = "hooks.json"
+AGY_HOOKS = Path(DIR_AECB_AGY, FILE_HOOKS)
 DIR_SCRIPTS_PREFIX = "scripts/"
 _HOOK_PY = re.compile(r"scripts/py/([A-Za-z0-9_]+\.py)")
 
 
 def hook_coverage(repo_root: Path) -> Tuple[Dict[str, Set[str]], Dict[str, Set[str]]]:
-    """{evento: scripts de scripts/py} de aagy (hooks.json raíz) y de aagy-ecc."""
+    """{evento: scripts de scripts/py} de aecb-agy y de aecb-claude."""
     agy: Dict[str, Set[str]] = {}
-    for group in (_load_json_file(repo_root / FILE_HOOKS) or {}).values():
+    for group in (_load_json_file(repo_root / AGY_HOOKS) or {}).values():
         for event, entries in (group.items() if isinstance(group, dict) else ()):
             agy.setdefault(event, set()).update(_HOOK_PY.findall(json.dumps(entries)))
-    ecc_hooks = (_load_json_file(repo_root / DIR_AAGY_ECC / "hooks" / FILE_HOOKS) or {}).get("hooks") or {}
+    ecc_hooks = (_load_json_file(repo_root / DIR_AECB_CLAUDE / "hooks" / FILE_HOOKS) or {}).get("hooks") or {}
     ecc = {event: set(_HOOK_PY.findall(json.dumps(entries))) for event, entries in ecc_hooks.items()}
     return agy, ecc
 
@@ -293,12 +312,12 @@ _HOOK_COMMAND = re.compile(r'"command":\s*("(?:[^"\\]|\\.)*")')
 
 
 def _agy_hook_commands(repo_root: Path) -> List[str]:
-    """Todos los `command` del hooks.json raíz (misma técnica que hook_coverage: JSON serializado)."""
-    raw = json.dumps(_load_json_file(repo_root / FILE_HOOKS) or {})
+    """Todos los `command` de aecb-agy/hooks.json (misma técnica que hook_coverage: JSON serializado)."""
+    raw = json.dumps(_load_json_file(repo_root / AGY_HOOKS) or {})
     return [json.loads(match) for match in _HOOK_COMMAND.findall(raw)]
 
 
-_HOOK_TARGET = re.compile(r"\$\{(?:AAGY|CLAUDE)_PLUGIN_ROOT\}/((?:scripts)/[A-Za-z0-9_./-]+\.py)")
+_HOOK_TARGET = re.compile(r"\$\{(?:AECB|CLAUDE)_PLUGIN_ROOT\}/((?:scripts)/[A-Za-z0-9_./-]+\.py)")
 
 
 def missing_hook_scripts(repo_root: Path) -> List[str]:
@@ -307,8 +326,8 @@ def missing_hook_scripts(repo_root: Path) -> List[str]:
     Un hook que apunta a un script inexistente bloquea todas las sesiones (caché 4.4.0, #122).
     """
     problems: List[str] = []
-    for hooks_file, plugin_root in ((repo_root / FILE_HOOKS, repo_root),
-                                    (repo_root / DIR_AAGY_ECC / "hooks" / FILE_HOOKS, repo_root / DIR_AAGY_ECC)):
+    for hooks_file, plugin_root in ((repo_root / AGY_HOOKS, repo_root),
+                                    (repo_root / DIR_AECB_CLAUDE / "hooks" / FILE_HOOKS, repo_root / DIR_AECB_CLAUDE)):
         if not hooks_file.is_file():
             continue
         text = hooks_file.read_text(encoding="utf-8")
@@ -325,32 +344,32 @@ def _check_hook_parity(repo_root: Path, discrepancies: List[str]) -> None:
         return
     shared = set(ecc) - HOOK_ASYMMETRY_EVENTS
     if set(agy) != shared:
-        discrepancies.append(f"Eventos de hooks distintos: aagy={sorted(agy)}, aagy-ecc sin asimetrías={sorted(shared)}.")
+        discrepancies.append(f"Eventos de hooks distintos: aecb={sorted(agy)}, aecb-claude sin asimetrías={sorted(shared)}.")
     for event in sorted(shared & set(agy)):
         if agy[event] != ecc[event]:
-            discrepancies.append(f"Hooks '{event}' con motores distintos: aagy={sorted(agy[event])}, aagy-ecc={sorted(ecc[event])}.")
+            discrepancies.append(f"Hooks '{event}' con motores distintos: aecb={sorted(agy[event])}, aecb-claude={sorted(ecc[event])}.")
     for command in _agy_hook_commands(repo_root):
         if not command.startswith(AGY_HOOK_INTERPRETER) or _POSIX_SUBSHELL in command:
             discrepancies.append(f"hooks.json debe lanzar '{AGY_HOOK_INTERPRETER.strip()}' sin sintaxis POSIX: {command[:80]}")
     discrepancies.extend(missing_hook_scripts(repo_root))
-    agy_file = repo_root / FILE_HOOKS
+    agy_file = repo_root / AGY_HOOKS
     raw = agy_file.read_text(encoding="utf-8") if agy_file.is_file() else ""
     if DIR_SCRIPTS_PREFIX in raw.replace(AGY_PLUGIN_ROOT_REF + DIR_SCRIPTS_PREFIX, ""):
         discrepancies.append(f"hooks.json usa rutas relativas: usa '{AGY_PLUGIN_ROOT_REF}scripts/py/...'.")
 
 
-AGY_ROOT_REF = re.compile(r"\$\{AAGY_PLUGIN_ROOT\}/([A-Za-z0-9_./-]+)")
+AGY_ROOT_REF = re.compile(r"\$\{AECB_PLUGIN_ROOT\}/([A-Za-z0-9_./-]+)")
 
 
 def _check_agy_hook_targets(repo_root: Path, discrepancies: List[str]) -> None:
-    """H-13 (#122): cada script de hooks.json (raíz) debe existir. Un hook que apunta a un script borrado
-    hace que Python salga con 2, que en PreToolUse se lee como bloqueo: deja la sesión sin comandos."""
-    agy_file = repo_root / FILE_HOOKS
+    """H-13 (#122): cada script de aecb-agy/hooks.json debe existir (se instala desde la raíz genérica). Un hook
+    que apunta a un script borrado hace que Python salga con 2, que en PreToolUse se lee como bloqueo."""
+    agy_file = repo_root / AGY_HOOKS
     if not agy_file.is_file():
         return
     for rel in sorted(set(AGY_ROOT_REF.findall(agy_file.read_text(encoding="utf-8")))):
         if not (repo_root / rel).is_file():
-            discrepancies.append(f"hooks.json referencia '{rel}', que no existe en el plugin aagy.")
+            discrepancies.append(f"hooks.json referencia '{rel}', que no existe en el plugin aecb.")
 
 
 def _check_workflow_skeleton(repo_root: Path, discrepancies: List[str]) -> None:
@@ -359,7 +378,7 @@ def _check_workflow_skeleton(repo_root: Path, discrepancies: List[str]) -> None:
         discrepancies.append(f"El workflow '{item.key}' no sigue el esqueleto común: {'; '.join(item.problems)}")
 
 
-PLUGIN_TREES: Tuple[str, ...] = ("aagy-ecc/", "skills/", "agents/", "rules/", DIR_SCRIPTS_PREFIX, "templates/", "hooks.json")
+PLUGIN_TREES: Tuple[str, ...] = ("aecb-claude/", "aecb-agy/", "skills/", "agents/", "rules/", DIR_SCRIPTS_PREFIX, "templates/")
 
 
 def _check_consumer_refs(repo_root: Path, discrepancies: List[str]) -> None:
@@ -374,14 +393,15 @@ def _check_consumer_refs(repo_root: Path, discrepancies: List[str]) -> None:
 
 def audit_parity(repo_root: Path) -> ParityAuditResult:
     """
-    Ejecuta la auditoría de paridad completa entre Anything Antigravity y Claude Code.
+    Ejecuta la auditoría de paridad completa entre Anything Everything Can Believe y Claude Code.
     """
     discrepancies: List[str] = []
 
     root_name = _check_root_plugin(repo_root, discrepancies)
-    root_data = _load_json_file(repo_root / FILE_PLUGIN_JSON) or {}
+    root_data = _load_json_file(repo_root / DIR_AECB_AGY / FILE_PLUGIN_JSON) or {}
     root_version = str(root_data.get("version", "")).strip()
     claude_name, claude_skills_count, claude_agents_count = _check_claude_plugin(repo_root, root_version, discrepancies)
+    _check_registry(repo_root, discrepancies)
     _check_doctor_parity(repo_root, discrepancies)
     _check_ci_template(repo_root, discrepancies)
     _check_paid_skills(repo_root, discrepancies)
@@ -415,10 +435,10 @@ def print_report(result: ParityAuditResult) -> None:
     reset_code = "\033[0m"
 
     logger.info("=======================================================")
-    logger.info("   AUDITORIA DE PARIDAD MULTI-HARNESS (aagy <-> aagy-ecc)   ")
+    logger.info("   AUDITORIA DE PARIDAD MULTI-HARNESS (aecb-agy <-> aecb-claude)   ")
     logger.info("=======================================================")
     logger.info(f"Estado de Paridad:        {color_code}[{result.status}]{reset_code}")
-    logger.info(f"Plugin Raíz Antigravity:  {result.root_plugin_name or 'N/A'}")
+    logger.info(f"Plugin Antigravity:       {result.root_plugin_name or 'N/A'}")
     logger.info(f"Subplugin Claude Code:    {result.claude_plugin_name or 'N/A'}")
     logger.info(f"Habilidades Antigravity:  {result.skills_count}")
     logger.info(f"Habilidades Claude Code:  {result.claude_skills_count}")
@@ -435,7 +455,7 @@ def print_report(result: ParityAuditResult) -> None:
 def parse_args(args: Optional[Sequence[str]] = None) -> argparse.Namespace:
     """Parsea los argumentos de línea de comandos."""
     parser = argparse.ArgumentParser(
-        description="Auditoría de paridad multi-harness entre Anything Antigravity (aagy) y Claude Code (aagy-ecc)."
+        description="Auditoría de paridad multi-harness entre Anything Everything Can Believe (aecb) y Claude Code (aecb-claude)."
     )
     parser.add_argument(
         "--repo-root",

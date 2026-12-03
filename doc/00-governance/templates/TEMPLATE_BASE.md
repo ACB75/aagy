@@ -24,13 +24,13 @@ Qué hay hoy (ficheros, comportamiento, datos) y qué falla o falta. Cita rutas 
 
 Secciones propias del tipo de documento.
 
-<!-- aagy-extensions -->
+<!-- aecb-extensions -->
 
 ## 3. Criterios de aceptación
 
 - [ ] **CA-01**: Dado `<contexto>`, cuando `<acción>`, entonces `<resultado verificable>`.
 
-## 4. Paridad aagy ↔ aagy-ecc
+## 4. Paridad aecb-agy ↔ aecb-claude
 
 Cómo se comporta en los dos plugins. Si un harness no lo permite, declara la asimetría.
 

@@ -12,18 +12,18 @@ de suministro o desactiva controles:
   ``--trusted-host``, ``strict-ssl false``. ``-k`` solo cuenta con ``curl``:
   ``pytest -k``, ``sort -k`` o ``ssh-keygen -k`` no se tocan.
 - Hooks saltados: ``GIT_HOOKS_BYPASS=1``, ``git commit|push|merge --no-verify``
-  (``git commit -n``) y ``AAGY_CI_SKIP=1``.
+  (``git commit -n``) y ``AECB_CI_SKIP=1``.
 - Índices de paquetes: ``http://`` o fuera de ``allowed_registries``; con
   ``require_pinned_installs``, ``git+https://`` sin SHA de 40 caracteres.
 
 Severidad según la política (security_policy.py, solo endurecer): ``off`` no
 decide; ``warn`` deniega lo crítico y pregunta (``ask``) por ``--no-verify``,
-``AAGY_CI_SKIP`` y registros HTTPS no permitidos; ``enforce`` lo deniega todo.
+``AECB_CI_SKIP`` y registros HTTPS no permitidos; ``enforce`` lo deniega todo.
 Cada decisión deja un ``security-event`` (security_events.py).
 
 Defensa en profundidad, no frontera: una regex se evade (``base64 -d | sh``).
 
-Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -67,7 +67,7 @@ CRITICAL_PATTERNS: Tuple[Tuple[str, re.Pattern], ...] = (
     ("hooks de git saltados", re.compile(r"\bGIT_HOOKS_BYPASS\s*=\s*['\"]?1\b")),
 )
 REVIEW_PATTERNS: Tuple[Tuple[str, re.Pattern], ...] = (
-    ("CI local saltada", re.compile(r"\bAAGY_CI_SKIP\s*=\s*['\"]?1\b")),
+    ("CI local saltada", re.compile(r"\bAECB_CI_SKIP\s*=\s*['\"]?1\b")),
 )
 # Filtro barato: sin ninguna de estas palabras no hace falta cargar la política.
 PREFILTER = re.compile(r"curl|wget|iwr|irm|iex|invoke-|tls|ssl|verify|trusted-host|bypass|git\b.*\bcommit|"

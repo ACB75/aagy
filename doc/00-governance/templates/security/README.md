@@ -11,7 +11,7 @@ Plantilla del plugin. Cópiala a `doc/00-governance/security/` (clave `security_
 | `SECURITY_BACKLOG.md` | Hallazgos confirmados y su estado | revisión manual |
 | `evidences/` | Evidencias sanitizadas (informes SCA, SBOM, hashes) | `security_audit.py` |
 
-## Política (`.governance/aagy-security.json`)
+## Política (`.governance/aecb-security.json`)
 
 ```json
 {
@@ -25,16 +25,16 @@ Plantilla del plugin. Cópiala a `doc/00-governance/security/` (clave `security_
 ```
 
 - **Solo endurecer**: el repo puede subir `mode` (`off` < `warn` < `enforce`), activar `fail_closed_on_missing`, añadir herramientas obligatorias o reducir los registros permitidos. Lo que relaje la política se ignora y `DOC-18` lo avisa.
-- **Relajar** (rollback de emergencia) solo se hace en la máquina: clave `security` de `env.json` o `AAGY_SECURITY_MODE=off`.
+- **Relajar** (rollback de emergencia) solo se hace en la máquina: clave `security` de `env.json` o `AECB_SECURITY_MODE=off`.
 - **Sin red**: una herramienta SCA que no llega a su base de datos o supera `tool_timeout_s` da `DEGRADED`, nunca un `PASS` falso.
 
 ## Guardarraíles en tiempo real
 
 El despachador único `hook_pretool.py` (un proceso por llamada) aplica dos guardas con esta misma política:
 
-- `supply` (comandos): ejecución remota sin verificar (`curl | bash`, `iwr | iex`), TLS desactivado (`curl -k`, `--insecure`, `NODE_TLS_REJECT_UNAUTHORIZED=0`...), `GIT_HOOKS_BYPASS=1` e índices `http://` se deniegan siempre (salvo `mode: off` desde la máquina). `--no-verify`, `AAGY_CI_SKIP=1` e índices HTTPS fuera de `allowed_registries` piden confirmación en `warn` y se deniegan en `enforce`. `-k` solo cuenta con `curl`: `pytest -k` o `sort -k` no se tocan.
+- `supply` (comandos): ejecución remota sin verificar (`curl | bash`, `iwr | iex`), TLS desactivado (`curl -k`, `--insecure`, `NODE_TLS_REJECT_UNAUTHORIZED=0`...), `GIT_HOOKS_BYPASS=1` e índices `http://` se deniegan siempre (salvo `mode: off` desde la máquina). `--no-verify`, `AECB_CI_SKIP=1` e índices HTTPS fuera de `allowed_registries` piden confirmación en `warn` y se deniegan en `enforce`. `-k` solo cuenta con `curl`: `pytest -k` o `sort -k` no se tocan.
 - `manifest` (escrituras): workflows, Dockerfile/compose, `requirements*.txt`, `.npmrc`, `.mcp.json` y `.claude/settings*.json`. Un hallazgo alto pide confirmación en `warn` y se deniega en `enforce`.
-- Cada decisión deja un `security-event` en `<git-dir>/aagy-security/events.jsonl` (sin secretos, correos ni saltos de línea; rota a 2 MB y guarda 3 ficheros).
+- Cada decisión deja un `security-event` en `<git-dir>/aecb-security/events.jsonl` (sin secretos, correos ni saltos de línea; rota a 2 MB y guarda 3 ficheros).
 - El hook `pre-commit` bloquea secretos staged siempre y los manifiestos de riesgo en `enforce`. `GIT_HOOKS_BYPASS=1` sigue disponible para emergencias, pero queda registrado.
 - Son defensa en profundidad: una regex se evade (`base64 -d | sh`). No sustituyen a la revisión ni al gate de CI.
 

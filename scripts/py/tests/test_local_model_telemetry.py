@@ -19,7 +19,7 @@ _SCRIPTS_DIR = _REPO_ROOT / "scripts" / "py"
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
-import aagy_config  # noqa: E402
+import aecb_config  # noqa: E402
 import local_model_telemetry as lmt  # noqa: E402
 
 
@@ -88,11 +88,11 @@ def _record(prompt: str = "resume esto", response: str = "resumen", private_reda
 
 def test_record_call_creates_and_accumulates_session_json(repo: Path) -> None:
     cfg = lmt.TelemetryConfig(redact_private=True, max_sessions=10)
-    env = {"AAGY_LOCAL_SESSION_ID": "sess-001"}
+    env = {"AECB_LOCAL_SESSION_ID": "sess-001"}
 
     path = lmt.record_call(repo, cfg, _record("prompt 1", "resp 1"), env)
     assert path is not None and path.is_file()
-    assert path.parent == repo / ".git" / "aagy-local" / "sessions"
+    assert path.parent == repo / ".git" / "aecb-local" / "sessions"
 
     path2 = lmt.record_call(repo, cfg, _record("prompt 2", "resp 2"), env)
     assert path2 == path
@@ -100,7 +100,7 @@ def test_record_call_creates_and_accumulates_session_json(repo: Path) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     assert data["schema_version"] == 1
     assert data["session_id"] == "sess-001"
-    assert data["source"] == "aagy-local"
+    assert data["source"] == "aecb-local"
     assert len(data["prompts"]) == 2
     assert data["prompts"][0]["prompt"] == "prompt 1"
     assert data["prompts"][0]["response"] == "resp 1"
@@ -117,7 +117,7 @@ def test_record_call_redacts_private_content_and_preserves_analytics(repo: Path)
         repo,
         cfg,
         _record("API_KEY=supersecreto", "contiene secreto", private_redacted=True),
-        {"AAGY_LOCAL_SESSION_ID": "sess-priv"},
+        {"AECB_LOCAL_SESSION_ID": "sess-priv"},
     )
     assert path is not None
     raw = path.read_text(encoding="utf-8")
@@ -135,7 +135,7 @@ def test_record_call_redacts_private_content_and_preserves_analytics(repo: Path)
 def test_record_call_caps_prompts_per_session(repo: Path) -> None:
     """H-08: la sesión del día no crece sin límite; los IDs siguen creciendo."""
     cfg = lmt.TelemetryConfig(redact_private=True, max_sessions=10, max_prompts=3)
-    env = {"AAGY_LOCAL_SESSION_ID": "cap"}
+    env = {"AECB_LOCAL_SESSION_ID": "cap"}
     for idx in range(5):
         path = lmt.record_call(repo, cfg, _record(f"p{idx}"), env)
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -153,7 +153,7 @@ analytics = lmt.PromptAnalytics(1, 0, 1, 1, 1.0, False, True)
 rec = lmt.CallRecord("t", "m", "p", "r", False, "", analytics)
 cfg = lmt.TelemetryConfig(max_prompts=1000)
 for _ in range(int(sys.argv[3])):
-    assert lmt.record_call(Path(sys.argv[2]), cfg, rec, {"AAGY_LOCAL_SESSION_ID": "conc"}) is not None
+    assert lmt.record_call(Path(sys.argv[2]), cfg, rec, {"AECB_LOCAL_SESSION_ID": "conc"}) is not None
 """
 
 
@@ -166,7 +166,7 @@ def test_record_call_is_safe_across_processes(repo: Path) -> None:
         for _ in range(4)
     ]
     assert all(p.wait(timeout=120) == 0 for p in procs)
-    data = json.loads((repo / ".git" / "aagy-local" / "sessions" / "conc.json").read_text(encoding="utf-8"))
+    data = json.loads((repo / ".git" / "aecb-local" / "sessions" / "conc.json").read_text(encoding="utf-8"))
     assert len(data["prompts"]) == 60
     assert sorted(p["id"] for p in data["prompts"]) == list(range(1, 61))
 
@@ -174,7 +174,7 @@ def test_record_call_is_safe_across_processes(repo: Path) -> None:
 def test_rotate_sessions_limits_files(repo: Path) -> None:
     cfg = lmt.TelemetryConfig(redact_private=True, max_sessions=2)
     for idx in range(4):
-        p = lmt.record_call(repo, cfg, _record(), {"AAGY_LOCAL_SESSION_ID": f"s-{idx}"})
+        p = lmt.record_call(repo, cfg, _record(), {"AECB_LOCAL_SESSION_ID": f"s-{idx}"})
         assert p is not None
         os.utime(p, (1000 + idx * 10, 1000 + idx * 10))
     lmt.rotate_sessions(lmt.sessions_dir(repo), 2)
@@ -183,16 +183,16 @@ def test_rotate_sessions_limits_files(repo: Path) -> None:
 
 
 def test_session_sink_pushes_import_payload_with_bearer_token(repo: Path, sink_server: str) -> None:
-    sink = lmt.SessionSinkConfig(enabled=True, url=sink_server, token_env="AAGY_SINK_TOKEN", timeout_s=3.0, source="aagy-local")
+    sink = lmt.SessionSinkConfig(enabled=True, url=sink_server, token_env="AECB_SINK_TOKEN", timeout_s=3.0, source="aecb-local")
     cfg = lmt.TelemetryConfig(redact_private=True, max_sessions=10, sink=sink)
-    env = {"AAGY_LOCAL_SESSION_ID": "sess-sink", "AAGY_SINK_TOKEN": "tok-123"}
+    env = {"AECB_LOCAL_SESSION_ID": "sess-sink", "AECB_SINK_TOKEN": "tok-123"}
 
     path = lmt.record_call(repo, cfg, _record("hola", "mundo"), env)
     assert path is not None and len(_SinkHandler.received) == 1
     headers, payload = _SinkHandler.received[0]
     assert headers.get("authorization") == "Bearer tok-123"
     assert payload["sessionId"] == "sess-sink"
-    assert payload["source"] == "aagy-local"
+    assert payload["source"] == "aecb-local"
     raw_inner = json.loads(payload["rawJson"])
     assert raw_inner["prompts"][0]["response"] == "mundo"
 
@@ -204,7 +204,7 @@ def test_session_sink_is_fail_open_on_error_and_unreachable(repo: Path, sink_ser
         repo,
         lmt.TelemetryConfig(sink=sink_err),
         _record(),
-        {"AAGY_LOCAL_SESSION_ID": "sess-fail"},
+        {"AECB_LOCAL_SESSION_ID": "sess-fail"},
     )
     assert path is not None and path.is_file()
     assert lmt.push_session_sink(path, sink_err, {}) is False
@@ -214,7 +214,7 @@ def test_session_sink_is_fail_open_on_error_and_unreachable(repo: Path, sink_ser
 
     gov = repo / ".governance"
     gov.mkdir()
-    (gov / "aagy.json").write_text(
+    (gov / "aecb.json").write_text(
         json.dumps({"local_model": {"session_sink": {"enabled": True, "url": "http://127.0.0.1:9/import"}}}),
         encoding="utf-8",
     )
@@ -223,8 +223,8 @@ def test_session_sink_is_fail_open_on_error_and_unreachable(repo: Path, sink_ser
 
 def test_load_telemetry_config_clamps_timeout(repo: Path) -> None:
     env_root = repo.parent / "@env"
-    (env_root / "aagy").mkdir(parents=True)
-    (env_root / "aagy" / "env.json").write_text(
+    (env_root / "aecb").mkdir(parents=True)
+    (env_root / "aecb" / "env.json").write_text(
         json.dumps({
             "local_model": {
                 "log_redact_private": False,
@@ -234,7 +234,7 @@ def test_load_telemetry_config_clamps_timeout(repo: Path) -> None:
         }),
         encoding="utf-8",
     )
-    cfg = aagy_config.load(repo, {aagy_config.ENV_DIR_VAR: str(env_root)})
+    cfg = aecb_config.load(repo, {aecb_config.ENV_DIR_VAR: str(env_root)})
     tel = lmt.load_telemetry_config(cfg)
     assert tel.redact_private is False
     assert tel.max_sessions == 12
@@ -243,10 +243,10 @@ def test_load_telemetry_config_clamps_timeout(repo: Path) -> None:
 
 
 def test_sink_rejects_credentials_in_url_and_foreign_token_env() -> None:
-    """#141: el sink no acepta usuario:clave@ en la URL ni tokens fuera de AAGY_*."""
+    """#141: el sink no acepta usuario:clave@ en la URL ni tokens fuera de AECB_*."""
     assert lmt.valid_sink_url("https://host/api") is True
     assert lmt.valid_sink_url("https://u:p@host/api") is False
     assert lmt.valid_sink_url("file:///tmp/x") is False
-    assert lmt.valid_token_env("AAGY_SINK_TOKEN") is True
+    assert lmt.valid_token_env("AECB_SINK_TOKEN") is True
     assert lmt.valid_token_env("GH_TOKEN") is False
-    assert lmt.valid_token_env("AAGY_") is False
+    assert lmt.valid_token_env("AECB_") is False

@@ -68,7 +68,7 @@ def _repo(tmp_path: Path, policy: Optional[Dict] = None, files: Optional[Dict[st
         (root / rel).write_text(text, encoding="utf-8")
     if policy is not None:
         (root / ".governance").mkdir()
-        (root / ".governance" / "aagy-security.json").write_text(json.dumps({"schema_version": 1, **policy}),
+        (root / ".governance" / "aecb-security.json").write_text(json.dumps({"schema_version": 1, **policy}),
                                                                   encoding="utf-8")
     return root
 

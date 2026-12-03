@@ -18,16 +18,16 @@ TODO = """# Backlog
 ## Épica: Algo grande (#10)
 
 - [ ] **Tarea abierta**
-  <!-- aagy-task: id=abierta issue=11 -->
+  <!-- aecb-task: id=abierta issue=11 -->
 
 - [ ] **Tarea con issue cerrada**
-  <!-- aagy-task: id=cerrada issue=12 -->
+  <!-- aecb-task: id=cerrada issue=12 -->
 
 - [x] **Tarea hecha**
-  <!-- aagy-task: id=hecha issue=13 -->
+  <!-- aecb-task: id=hecha issue=13 -->
 
 - [ ] **Sin issue**
-  <!-- aagy-task: id=sin-issue -->
+  <!-- aecb-task: id=sin-issue -->
 """
 
 

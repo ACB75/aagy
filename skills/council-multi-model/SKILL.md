@@ -2,7 +2,7 @@
 name: council-multi-model
 description: "Add one optional external Codex critique after the existing council has produced a decision draft."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Council - External Review
@@ -126,7 +126,7 @@ places an outside-directory sentinel beside the review sandbox and proves a
 real Codex invocation cannot read it:
 
 ```bash
-AAGY_CODEX_ISOLATION_INTEGRATION=1 \
+AECB_CODEX_ISOLATION_INTEGRATION=1 \
   node tests/scripts/council-multi-model.test.js
 ```
 
@@ -177,4 +177,4 @@ truth. Do not create a running review log.
 
 ## Paridad
 
-Claude Code: el mismo skill `council-multi-model` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `council-multi-model` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

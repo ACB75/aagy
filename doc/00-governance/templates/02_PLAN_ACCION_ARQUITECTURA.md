@@ -58,15 +58,15 @@ flowchart LR
 - **Riesgo**: `<escenario>`. **Mitigación**: `<contramedida>`.
 - **Rollback**: `git revert <sha-del-squash>` y, si hay datos, la migración inversa probada.
 
-<!-- aagy-extensions -->
+<!-- aecb-extensions -->
 
 ## 7. Criterios de aceptación
 
 - [ ] **CA-01**: los CA del REQ tienen un test que los cubre.
 
-## 8. Paridad aagy ↔ aagy-ecc
+## 8. Paridad aecb-agy ↔ aecb-claude
 
-Qué ficheros se espejan (`sync_aagy_ecc.py`) y qué asimetrías hay.
+Qué ficheros se espejan (`sync_harness.py`) y qué asimetrías hay.
 
 ## 9. Preguntas abiertas
 

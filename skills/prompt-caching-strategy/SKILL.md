@@ -168,7 +168,7 @@ prefixes can also turn expected savings into higher cost.
 
 1. Capture eligible prefix size and model/platform requirements from current docs.
 2. Run the offline example and edge cases with
-   `node tests/skills/prompt-caching-strategy.test.js` in the AAGY repository.
+   `node tests/skills/prompt-caching-strategy.test.js` in the AECB repository.
 3. If provider traffic is authorized, compare matched requests and aggregate
    actual cached-token counts, all input categories, output, storage, latency and
    realized cost by approved user/workspace. Record misses and rewrites too.
@@ -185,4 +185,4 @@ prefixes can also turn expected savings into higher cost.
 
 ## Paridad
 
-Claude Code: el mismo skill `prompt-caching-strategy` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `prompt-caching-strategy` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

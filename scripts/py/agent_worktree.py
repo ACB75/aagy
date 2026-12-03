@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Un git worktree fijo por agente (Claude Code / aagy-ecc y Antigravity / aagy).
+Un git worktree fijo por agente (Claude Code / aecb-claude y Antigravity / aecb).
 
 Para un clon principal `<padre>/<repo>` (el de la persona) se mantienen dos worktrees
 hermanos del mismo clon:
 
-- `<padre>/<repo>-aagy`      → Antigravity (agy)
-- `<padre>/<repo>-aagy-ecc`  → Claude Code (claude)
+- `<padre>/<repo>-aecb-agy`      → Antigravity (agy)
+- `<padre>/<repo>-aecb-claude`  → Claude Code (claude)
 
 Comandos:
 
@@ -20,7 +20,7 @@ Comandos:
 - `guard`    hook PreToolUse: impide que un agente escriba fuera de su worktree.
 - `notice`   aviso de arranque de sesión.
 
-El marcador `$(git common dir)/aagy-worktrees.json` activa la guarda; sin él, el repo
+El marcador `$(git common dir)/aecb-worktrees.json` activa la guarda; sin él, el repo
 sigue como siempre. Ver doc/04-operations/runbooks/MANUAL_agent_worktrees.md.
 """
 
@@ -412,7 +412,7 @@ def init_argv(start: Path) -> Tuple[str, ...]:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Un git worktree fijo por agente (aagy / aagy-ecc).")
+    parser = argparse.ArgumentParser(description="Un git worktree fijo por agente (aecb-agy / aecb-claude).")
     parser.add_argument("--repo", default=".", help="Cualquier carpeta del repositorio (por defecto, la actual).")
     parser.add_argument("--quiet", action=FLAG, help="No imprime nada si no hay nada que hacer.")
     sub = parser.add_subparsers(dest="command", required=True)

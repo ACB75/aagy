@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Modelo local con Ollama para aagy y aagy-ecc (local_model.py).
+Modelo local con Ollama para aecb-agy y aecb-claude (local_model.py).
 
-Núcleo común del servidor MCP ``aagy-local`` (local_model_mcp.py), del comando
-``/aagy-local`` y del doctor. Solo stdlib de Python. Sin Ollama, todo sigue
+Núcleo común del servidor MCP ``aecb-local`` (local_model_mcp.py), del comando
+``/aecb-local`` y del doctor. Solo stdlib de Python. Sin Ollama, todo sigue
 igual que sin este módulo: el modo ``auto`` se queda en ``off`` sin avisos.
 
-Modos (``local_model.mode`` o ``AAGY_LOCAL_MODEL``):
+Modos (``local_model.mode`` o ``AECB_LOCAL_MODEL``):
 
 - ``auto`` (por defecto): si Ollama responde y tiene el modelo de herramienta,
   se comporta como ``tool``; si no, como ``off``.
@@ -14,27 +14,27 @@ Modos (``local_model.mode`` o ``AAGY_LOCAL_MODEL``):
 - ``tool``: como ``auto``, pero forzado; si Ollama no responde, el doctor falla.
 - ``only``: sesión solo local (lanzadores ``claude-local`` y ``agy-local``).
 
-Configuración (se lee con aagy_config; gana la primera capa que tenga la clave):
+Configuración (se lee con aecb_config; gana la primera capa que tenga la clave):
 
 | Clave                      | Variable de atajo          | Por defecto              |
 |----------------------------|----------------------------|--------------------------|
-| ``local_model.mode``       | ``AAGY_LOCAL_MODEL``       | ``auto``                 |
-| ``local_model.url``        | ``AAGY_OLLAMA_URL``        | ``http://localhost:11434`` |
-| ``local_model.tool``       | ``AAGY_LOCAL_MODEL_NAME``  | (ninguno)                |
-| ``local_model.only``       | ``AAGY_LOCAL_AGENT_MODEL`` | (ninguno)                |
-| ``local_model.fim``        | ``AAGY_LOCAL_FIM_MODEL``   | (ninguno)                |
-| ``local_model.num_ctx``    | ``AAGY_LOCAL_NUM_CTX``     | ``8192``                 |
-| ``local_model.timeout_s``  | ``AAGY_LOCAL_TIMEOUT_S``   | ``120``                  |
+| ``local_model.mode``       | ``AECB_LOCAL_MODEL``       | ``auto``                 |
+| ``local_model.url``        | ``AECB_OLLAMA_URL``        | ``http://localhost:11434`` |
+| ``local_model.tool``       | ``AECB_LOCAL_MODEL_NAME``  | (ninguno)                |
+| ``local_model.only``       | ``AECB_LOCAL_AGENT_MODEL`` | (ninguno)                |
+| ``local_model.fim``        | ``AECB_LOCAL_FIM_MODEL``   | (ninguno)                |
+| ``local_model.num_ctx``    | ``AECB_LOCAL_NUM_CTX``     | ``8192``                 |
+| ``local_model.timeout_s``  | ``AECB_LOCAL_TIMEOUT_S``   | ``120``                  |
 | ``local_model.tasks``      | —                          | catálogo del plugin      |
 | ``local_model.private_globs`` | —                       | ``[]``                   |
 
 ``local_model.url`` solo se acepta del entorno (``env.json`` o variables), nunca
-de ``.governance/aagy.json`` (``aagy_config.ENV_ONLY_KEYS``), y debe ser
+de ``.governance/aecb.json`` (``aecb_config.ENV_ONLY_KEYS``), y debe ser
 ``http``/``https`` sin credenciales. ``private_globs`` se une entre capas y
 ``private_policy`` toma la más estricta: el repo solo puede endurecer.
 
 El plugin no trae nombres de modelo: van en la capa de entorno
-(``<AAGY_ENV_DIR>/aagy/env.json``) o en la del proyecto.
+(``<AECB_ENV_DIR>/aecb/env.json``) o en la del proyecto.
 
 Uso::
 
@@ -47,7 +47,7 @@ Uso::
     python local_model.py register-agy [--config <mcp_config.json>]
     python local_model.py setup --tool <m> --only <m> --fim <m> [--pull]  # configura la máquina
 
-Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -70,11 +70,11 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-import aagy_config  # noqa: E402
+import aecb_config  # noqa: E402
 import local_model_telemetry as lmt  # noqa: E402
 
 ENCODING = "utf-8"
-SERVER_NAME = "aagy-local"
+SERVER_NAME = "aecb-local"
 KEY_ROOT = "local_model"
 
 MODE_AUTO = "auto"
@@ -106,16 +106,16 @@ ROLE_CODE = "code"
 ROLE_AUTO = "auto"
 EMPTY_SOURCE_PLACEHOLDER = "(sin contexto adicional)"
 
-# Variables de atajo del REQ, además de las AAGY_LOCAL_MODEL_<CLAVE> de aagy_config.
+# Variables de atajo del REQ, además de las AECB_LOCAL_MODEL_<CLAVE> de aecb_config.
 ALIASES: Dict[str, str] = {
-    "mode": "AAGY_LOCAL_MODEL",
-    "url": "AAGY_OLLAMA_URL",
-    "tool": "AAGY_LOCAL_MODEL_NAME",
-    "code": "AAGY_LOCAL_CODE_MODEL",
-    "only": "AAGY_LOCAL_AGENT_MODEL",
-    "fim": "AAGY_LOCAL_FIM_MODEL",
-    K_NUM_CTX: "AAGY_LOCAL_NUM_CTX",
-    "timeout_s": "AAGY_LOCAL_TIMEOUT_S",
+    "mode": "AECB_LOCAL_MODEL",
+    "url": "AECB_OLLAMA_URL",
+    "tool": "AECB_LOCAL_MODEL_NAME",
+    "code": "AECB_LOCAL_CODE_MODEL",
+    "only": "AECB_LOCAL_AGENT_MODEL",
+    "fim": "AECB_LOCAL_FIM_MODEL",
+    K_NUM_CTX: "AECB_LOCAL_NUM_CTX",
+    "timeout_s": "AECB_LOCAL_TIMEOUT_S",
 }
 
 FORMAT_TEXT = "text"
@@ -238,7 +238,7 @@ class Status:
 
 # --------------------------------------------------------------------------- configuración
 
-def _value(cfg: aagy_config.Config, key: str, environ: Mapping[str, str]) -> Any:
+def _value(cfg: aecb_config.Config, key: str, environ: Mapping[str, str]) -> Any:
     alias = ALIASES.get(key)
     raw = environ.get(alias, "").strip() if alias else ""
     if raw:
@@ -253,7 +253,7 @@ def _as_int(value: Any, default: int) -> int:
         return default
 
 
-def _all_values(cfg: aagy_config.Config, key: str, environ: Mapping[str, str]) -> List[Any]:
+def _all_values(cfg: aecb_config.Config, key: str, environ: Mapping[str, str]) -> List[Any]:
     """Valores de ``local_model.<key>`` en todas las capas (atajo, variable, proyecto, entorno)."""
     alias = ALIASES.get(key)
     raw = environ.get(alias, "").strip() if alias else ""
@@ -261,7 +261,7 @@ def _all_values(cfg: aagy_config.Config, key: str, environ: Mapping[str, str]) -
     return found + [value for value, _layer in cfg.values(f"{KEY_ROOT}.{key}")]
 
 
-def merged_private_globs(cfg: aagy_config.Config, environ: Mapping[str, str]) -> Tuple[str, ...]:
+def merged_private_globs(cfg: aecb_config.Config, environ: Mapping[str, str]) -> Tuple[str, ...]:
     """Unión de ``private_globs`` de todas las capas: ninguna puede quitar lo que otra protege."""
     globs: List[str] = []
     for value in _all_values(cfg, "private_globs", environ):
@@ -270,7 +270,7 @@ def merged_private_globs(cfg: aagy_config.Config, environ: Mapping[str, str]) ->
     return tuple(dict.fromkeys(globs))
 
 
-def strictest_policy(cfg: aagy_config.Config, environ: Mapping[str, str]) -> str:
+def strictest_policy(cfg: aecb_config.Config, environ: Mapping[str, str]) -> str:
     """``block`` si alguna capa lo pide; si no, ``ask``."""
     values = (str(v or "").strip().lower() for v in _all_values(cfg, "private_policy", environ))
     return POLICY_BLOCK if POLICY_BLOCK in values else POLICY_ASK
@@ -299,12 +299,12 @@ def merge_tasks(overrides: Any) -> Dict[str, Dict[str, Any]]:
     return tasks
 
 
-def _env_error(cfg: aagy_config.Config, env: Mapping[str, str]) -> str:
+def _env_error(cfg: aecb_config.Config, env: Mapping[str, str]) -> str:
     if cfg.env.error:
         return cfg.env.error
-    env_dir = env.get(aagy_config.ENV_DIR_VAR, "").strip()
+    env_dir = env.get(aecb_config.ENV_DIR_VAR, "").strip()
     if env_dir and not Path(env_dir).expanduser().is_dir():
-        return f"{aagy_config.ENV_DIR_VAR} apunta a {env_dir}, que no existe."
+        return f"{aecb_config.ENV_DIR_VAR} apunta a {env_dir}, que no existe."
     return ""
 
 
@@ -321,7 +321,7 @@ def _as_bool(value: Any, default: bool = False) -> bool:
 
 
 def load_settings(start: Optional[Path] = None, environ: Optional[Mapping[str, str]] = None) -> Settings:
-    cfg = aagy_config.load(start, environ)
+    cfg = aecb_config.load(start, environ)
     env = cfg.environ
     mode = str(_value(cfg, "mode", env) or MODE_AUTO).lower()
     globs = merged_private_globs(cfg, env)
@@ -669,10 +669,10 @@ def is_private(path: str, settings: Settings, root: Optional[Path] = None) -> bo
 # --------------------------------------------------------------------------- escritura de configuración
 
 def set_mode(mode: str, settings: Settings, start: Optional[Path] = None) -> Path:
-    """Guarda ``local_model.mode`` en .governance/aagy.json (idempotente)."""
+    """Guarda ``local_model.mode`` en .governance/aecb.json (idempotente)."""
     if mode not in MODES:
         raise LocalModelError(f"Modo inválido '{mode}'. Usa: {', '.join(MODES)}")
-    path = settings.project_file or (_repo_root(start) / aagy_config.PROJECT_FILE)
+    path = settings.project_file or (_repo_root(start) / aecb_config.PROJECT_FILE)
     data: Dict[str, Any] = {}
     if path.is_file():
         data = json.loads(path.read_text(encoding=ENCODING))
@@ -697,7 +697,7 @@ def server_entry(python: str = "python") -> Dict[str, Any]:
 
 
 def register_agy(config_path: Path, python: str = "python") -> bool:
-    """Añade aagy-local al mcp_config.json de Antigravity. Devuelve True si cambió algo."""
+    """Añade aecb-local al mcp_config.json de Antigravity. Devuelve True si cambió algo."""
     data: Dict[str, Any] = {}
     if config_path.is_file():
         data = json.loads(config_path.read_text(encoding=ENCODING) or "{}")
@@ -751,11 +751,11 @@ def pull_model(settings: Settings, model: str) -> None:
 
 def _setup_env_path(args: argparse.Namespace) -> Path:
     if args.env_dir:
-        return Path(args.env_dir).expanduser() / aagy_config.ENV_FILE
-    path = aagy_config.env_file()
+        return Path(args.env_dir).expanduser() / aecb_config.ENV_FILE
+    path = aecb_config.env_file()
     if path is None:
         raise LocalModelError(
-            f"Falta {aagy_config.ENV_DIR_VAR}: define la carpeta privada de la máquina o pasa --env-dir."
+            f"Falta {aecb_config.ENV_DIR_VAR}: define la carpeta privada de la máquina o pasa --env-dir."
         )
     return path
 
@@ -764,10 +764,10 @@ def _cmd_setup(args: argparse.Namespace, _settings: Settings) -> int:
     env_path = _setup_env_path(args)
     values = {k: getattr(args, k) for k in SETUP_KEYS}
     changed = write_env_settings(env_path, values)
-    print(f"[aagy-local] {'actualizado' if changed else 'sin cambios'}: {env_path}")
-    if args.env_dir and aagy_config.env_file() != env_path:
-        print(f"  Aviso: define {aagy_config.ENV_DIR_VAR}={Path(args.env_dir).expanduser()} para que el plugin lo lea.")
-    environ = {**os.environ, aagy_config.ENV_DIR_VAR: str(env_path.parent.parent)}
+    print(f"[aecb-local] {'actualizado' if changed else 'sin cambios'}: {env_path}")
+    if args.env_dir and aecb_config.env_file() != env_path:
+        print(f"  Aviso: define {aecb_config.ENV_DIR_VAR}={Path(args.env_dir).expanduser()} para que el plugin lo lea.")
+    environ = {**os.environ, aecb_config.ENV_DIR_VAR: str(env_path.parent.parent)}
     settings = load_settings(environ=environ)
     try:
         missing = missing_models(settings, list_models(settings))
@@ -794,7 +794,7 @@ def _cmd_status(args: argparse.Namespace, settings: Settings) -> int:
     if args.json:
         print(json.dumps(asdict(status), ensure_ascii=False, indent=2))
         return 0
-    print(f"[aagy-local] modo={status.mode} efectivo={status.effective} url={status.url}")
+    print(f"[aecb-local] modo={status.mode} efectivo={status.effective} url={status.url}")
     print(f"  modelo de herramienta: {status.tool_model or '(sin configurar)'}"
           f" ({'descargado' if status.tool_model_present else 'no disponible'})")
     if status.code_model:
@@ -807,7 +807,7 @@ def _cmd_status(args: argparse.Namespace, settings: Settings) -> int:
 
 def _cmd_set(args: argparse.Namespace, settings: Settings) -> int:
     path = set_mode(args.command, settings)
-    print(f"[aagy-local] local_model.mode={args.command} en {path}")
+    print(f"[aecb-local] local_model.mode={args.command} en {path}")
     if ALIASES["mode"] in os.environ:
         print(f"  Aviso: {ALIASES['mode']}={os.environ[ALIASES['mode']]} manda sobre el fichero en esta sesión.")
     return 0
@@ -834,7 +834,7 @@ def _cmd_run(args: argparse.Namespace, settings: Settings) -> int:
 def _cmd_bench(args: argparse.Namespace, settings: Settings) -> int:
     models = [m for m in (args.models.split(",") if args.models else [settings.tool_model, settings.only_model]) if m]
     if not models:
-        print("[aagy-local] Sin modelos que medir (local_model.tool / --models).", file=sys.stderr)
+        print("[aecb-local] Sin modelos que medir (local_model.tool / --models).", file=sys.stderr)
         return 1
     import local_model_ops as ops  # noqa: PLC0415 - evita la importación circular
 
@@ -843,7 +843,7 @@ def _cmd_bench(args: argparse.Namespace, settings: Settings) -> int:
     path = ops.bench_path(settings)
     ops.save_bench(results, path)
     for row in results:
-        print(f"[aagy-local] {row['model']}: precisión {row['accuracy']} · {row['tokens_per_s']} tokens/s ({row['samples']} muestras)")
+        print(f"[aecb-local] {row['model']}: precisión {row['accuracy']} · {row['tokens_per_s']} tokens/s ({row['samples']} muestras)")
     print(f"  Guardado en {path}")
     return 0
 
@@ -860,7 +860,7 @@ def _cmd_only(args: argparse.Namespace, settings: Settings) -> int:
 def _cmd_usage(_args: argparse.Namespace, _settings: Settings) -> int:
     summary = usage_summary()
     sess = lmt.sessions_summary()
-    print(f"[aagy-local] {summary['calls']} llamadas ({summary['ok']} sin error), {summary['total_ms']} ms en total. {summary['path']}")
+    print(f"[aecb-local] {summary['calls']} llamadas ({summary['ok']} sin error), {summary['total_ms']} ms en total. {summary['path']}")
     print(f"  Sesiones .json: {sess['sessions']} ({sess['prompts']} prompts). {sess['dir']}")
     return 0
 
@@ -868,17 +868,17 @@ def _cmd_usage(_args: argparse.Namespace, _settings: Settings) -> int:
 def _cmd_register(args: argparse.Namespace, _settings: Settings) -> int:
     path = args.config or default_agy_config()
     changed = register_agy(path, args.python)
-    print(f"[aagy-local] {'registrado' if changed else 'ya estaba registrado'} en {path}")
+    print(f"[aecb-local] {'registrado' if changed else 'ya estaba registrado'} en {path}")
     return 0
 
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Modelo local con Ollama (aagy-local).")
+    parser = argparse.ArgumentParser(description="Modelo local con Ollama (aecb-local).")
     sub = parser.add_subparsers(dest="command", required=True)
     p_status = sub.add_parser("status", help="Modo pedido, modo efectivo y modelos.")
     p_status.add_argument("--json", action="store_true")
     for mode in (MODE_AUTO, MODE_OFF, MODE_TOOL):
-        sub.add_parser(mode, help=f"Guarda local_model.mode={mode} en .governance/aagy.json.")
+        sub.add_parser(mode, help=f"Guarda local_model.mode={mode} en .governance/aecb.json.")
     sub.add_parser("on", help="Igual que 'tool'.")
     p_run = sub.add_parser("run", help="Ejecuta una tarea del catálogo (texto por stdin/--text o --path).")
     p_run.add_argument("task")
@@ -892,11 +892,11 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     p_bench = sub.add_parser("bench", help="Mide precisión y tokens/s de los modelos con ficheros del repo.")
     p_bench.add_argument("--models", default="", help="Lista separada por comas (por defecto, los configurados).")
     sub.add_parser("usage", help="Resumen del registro de uso local (sin contenido).")
-    p_reg = sub.add_parser("register-agy", help="Registra aagy-local en el mcp_config.json de Antigravity.")
+    p_reg = sub.add_parser("register-agy", help="Registra aecb-local en el mcp_config.json de Antigravity.")
     p_reg.add_argument("--config", type=Path, default=None)
     p_reg.add_argument("--python", default=sys.executable or "python")
     p_setup = sub.add_parser("setup", help="Guarda los modelos en env.json de la máquina, comprueba Ollama y registra Antigravity.")
-    p_setup.add_argument("--env-dir", default="", help=f"Carpeta privada de la máquina (por defecto, {aagy_config.ENV_DIR_VAR}).")
+    p_setup.add_argument("--env-dir", default="", help=f"Carpeta privada de la máquina (por defecto, {aecb_config.ENV_DIR_VAR}).")
     p_setup.add_argument("--url", default="")
     p_setup.add_argument("--tool", default="", help="Modelo para tareas sencillas (local_run).")
     p_setup.add_argument("--code", default="", help="Modelo para tareas de codificación básica (code_*).")
@@ -922,7 +922,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         return handlers.get(args.command, _cmd_set)(args, settings)
     except (LocalModelError, ValueError, OSError) as exc:
-        print(f"[aagy-local] {exc}", file=sys.stderr)
+        print(f"[aecb-local] {exc}", file=sys.stderr)
         return 2
 
 

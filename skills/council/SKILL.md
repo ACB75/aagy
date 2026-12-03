@@ -2,7 +2,7 @@
 name: council
 description: "Convene a four-voice council for ambiguous decisi. Use when multiple valid paths exist and you need structured disagreement before choosing."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Council
@@ -204,7 +204,7 @@ If the user wants another round:
 Question:
 
 ```text
-Should we ship AAGY 2.0 as alpha now, or hold until the control-plane UI is more complete?
+Should we ship AECB 2.0 as alpha now, or hold until the control-plane UI is more complete?
 ```
 
 Likely council shape:
@@ -218,4 +218,4 @@ The value is not unanimity. The value is making the disagreement legible before 
 
 ## Paridad
 
-Claude Code: el mismo skill `council` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `council` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

@@ -9,7 +9,7 @@ configuración, no hace nada. Nunca bloquea.
 - ``--format claude``: ``tool_input.file_path``.
 - ``--format agy``: ``toolCall.args`` (``TargetFile``, ``AbsolutePath``, ``Path``, ``FilePath``); responde ``{}``.
 
-Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -77,7 +77,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if path is not None:
             lint_markdown(path)
     except Exception as exc:  # noqa: BLE001 - nunca bloquea
-        print(f"[aagy-lint] hook omitido: {exc}", file=sys.stderr)
+        print(f"[aecb-lint] hook omitido: {exc}", file=sys.stderr)
     if args.format == FMT_AGY:
         print("{}")
     return 0

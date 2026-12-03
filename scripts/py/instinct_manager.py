@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Gestor de Instintos y Aprendizajes a Doble Nivel (Proyecto + PLUGIN_DATA) para aagy / aagy (stdlib pura).
+Gestor de Instintos y Aprendizajes a Doble Nivel (Proyecto + PLUGIN_DATA) para aecb / aecb (stdlib pura).
 
 Permite capturar, sanitizar (AgentShield + redacción de secretos), almacenar y exportar
 instintos en <repo>/.agents/instincts/*.md (nivel proyecto) y $PLUGIN_DATA/instincts/*.md
@@ -93,7 +93,7 @@ class Instinct:
 
 
 def resolve_plugin_data_dir(plugin_data_dir: Optional[Path] = None) -> Path:
-    """Resuelve el directorio global PLUGIN_DATA para instintos transversales de aagy/aagy."""
+    """Resuelve el directorio global PLUGIN_DATA para instintos transversales de aecb/aecb."""
     if plugin_data_dir is not None:
         return plugin_data_dir.resolve()
 
@@ -102,7 +102,7 @@ def resolve_plugin_data_dir(plugin_data_dir: Optional[Path] = None) -> Path:
         if env_val:
             return Path(env_val).expanduser().resolve()
 
-    return (Path.home() / ".gemini" / "config" / "plugins" / "aagy" / ".data").resolve()
+    return (Path.home() / ".gemini" / "config" / "plugins" / "aecb-agy" / ".data").resolve()
 
 
 def redact_secrets(text: str) -> Tuple[str, int]:

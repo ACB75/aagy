@@ -25,21 +25,21 @@ from test_local_model import MODEL, _dead_url, _env, ollama, repo  # noqa: E402,
 def _private_repo(repo_dir: Path) -> Path:
     gov = repo_dir / ".governance"
     gov.mkdir(exist_ok=True)
-    (gov / "aagy.json").write_text(json.dumps({"local_model": {"private_globs": ["secrets/**"]}}), encoding="utf-8")
+    (gov / "aecb.json").write_text(json.dumps({"local_model": {"private_globs": ["secrets/**"]}}), encoding="utf-8")
     return repo_dir
 
 
 def test_doctor_skip_when_off_or_auto_without_ollama(repo: Path) -> None:
-    assert ops.doctor_findings(repo, None, _env(_dead_url(), AAGY_LOCAL_MODEL="off"))[0] == ops.STATUS_SKIP
+    assert ops.doctor_findings(repo, None, _env(_dead_url(), AECB_LOCAL_MODEL="off"))[0] == ops.STATUS_SKIP
     assert ops.doctor_findings(repo, None, _env(_dead_url()))[0] == ops.STATUS_SKIP
 
 
 def test_doctor_fail_when_forced_without_ollama(repo: Path) -> None:
-    assert ops.doctor_findings(repo, None, _env(_dead_url(), AAGY_LOCAL_MODEL="tool"))[0] == ops.STATUS_FAIL
+    assert ops.doctor_findings(repo, None, _env(_dead_url(), AECB_LOCAL_MODEL="tool"))[0] == ops.STATUS_FAIL
 
 
 def test_doctor_warns_missing_model_and_registration(repo: Path, ollama: str) -> None:
-    status, message, _evidence, missing = ops.doctor_findings(repo, False, _env(ollama, AAGY_LOCAL_MODEL_NAME="other"))
+    status, message, _evidence, missing = ops.doctor_findings(repo, False, _env(ollama, AECB_LOCAL_MODEL_NAME="other"))
     assert status == ops.STATUS_WARN and missing == ["other"] and "sin descargar" in message
     assert ops.pull_argv("other") == ["ollama", "pull", "other"]
 
@@ -73,7 +73,7 @@ def _claude(path: str, cwd: Path, tool: str = "Read") -> Dict[str, Any]:
 
 
 def test_guard_asks_in_claude_for_private(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("AAGY_OLLAMA_URL", _dead_url())
+    monkeypatch.setenv("AECB_OLLAMA_URL", _dead_url())
     _private_repo(repo)
     out = guard.handle(_claude("secrets/a.txt", repo), guard.FMT_CLAUDE)
     assert out["hookSpecificOutput"]["permissionDecision"] == "ask"
@@ -82,7 +82,7 @@ def test_guard_asks_in_claude_for_private(repo: Path, monkeypatch: pytest.Monkey
 
 
 def test_guard_denies_in_agy_for_private(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("AAGY_OLLAMA_URL", _dead_url())
+    monkeypatch.setenv("AECB_OLLAMA_URL", _dead_url())
     _private_repo(repo)
     payload = {"toolCall": {"args": {"AbsolutePath": str(repo / "secrets" / "a.txt")}}, "cwd": str(repo)}
     assert guard.handle(payload, guard.FMT_AGY)["decision"] == "force_ask"
@@ -97,10 +97,10 @@ def test_guard_noop_without_globs(repo: Path) -> None:
 def test_only_env_and_argv(repo: Path) -> None:
     import local_model_only as only
 
-    settings = lm.load_settings(repo, {"AAGY_LOCAL_AGENT_MODEL": "agent:9b", "AAGY_OLLAMA_URL": "http://h:1"})
+    settings = lm.load_settings(repo, {"AECB_LOCAL_AGENT_MODEL": "agent:9b", "AECB_OLLAMA_URL": "http://h:1"})
     env = only.claude_env(settings, {"PATH": "x"})
     assert env["ANTHROPIC_BASE_URL"] == "http://h:1" and env["ANTHROPIC_API_KEY"] == ""
-    assert env["ANTHROPIC_AUTH_TOKEN"] == "ollama" and env["AAGY_LOCAL_MODEL"] == "only" and env["PATH"] == "x"
+    assert env["ANTHROPIC_AUTH_TOKEN"] == "ollama" and env["AECB_LOCAL_MODEL"] == "only" and env["PATH"] == "x"
     assert only.claude_argv(settings, ["-p", "hola"]) == ["claude", "--model", "agent:9b", "-p", "hola"]
 
 
@@ -118,19 +118,19 @@ def test_only_preflight_and_agy_without_sdk(repo: Path, ollama: str, monkeypatch
     no_model = lm.load_settings(repo, _env(ollama))
     assert "local_model.only" in only._preflight(no_model)
     assert only.run_claude(no_model, [], {}) == 1
-    settings = lm.load_settings(repo, _env(ollama, AAGY_LOCAL_AGENT_MODEL="nope"))
+    settings = lm.load_settings(repo, _env(ollama, AECB_LOCAL_AGENT_MODEL="nope"))
     assert "ollama pull nope" in only._preflight(settings)
     monkeypatch.setitem(sys.modules, "google.antigravity", None)
     assert only.run_agy(settings) == 1
 
 
 def test_session_start_only_mode(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
-    hooks = _REPO_ROOT / "aagy-ecc" / "scripts" / "hooks"
+    hooks = _REPO_ROOT / "aecb-claude" / "scripts" / "hooks"
     if str(hooks) not in sys.path:
         sys.path.insert(0, str(hooks))
     import session_start_rules as ssr
 
-    monkeypatch.setenv("AAGY_LOCAL_MODEL", "only")
+    monkeypatch.setenv("AECB_LOCAL_MODEL", "only")
     monkeypatch.setattr(ssr, "read_hook_input", lambda: {})
     assert ssr.main() == 0
     out = json.loads(capsys.readouterr().out)
@@ -138,7 +138,7 @@ def test_session_start_only_mode(monkeypatch: pytest.MonkeyPatch, capsys: pytest
 
 
 def test_guard_covers_read_file_notebook_edit_and_block_policy(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("AAGY_OLLAMA_URL", _dead_url())
+    monkeypatch.setenv("AECB_OLLAMA_URL", _dead_url())
     _private_repo(repo)
 
     # read_file en Antigravity usa Path
@@ -150,7 +150,7 @@ def test_guard_covers_read_file_notebook_edit_and_block_policy(repo: Path, monke
     assert guard.handle(nb_claude, guard.FMT_CLAUDE)["hookSpecificOutput"]["permissionDecision"] == "ask"
 
     # Política block -> deny en ambos formatos
-    (repo / ".governance" / "aagy.json").write_text(
+    (repo / ".governance" / "aecb.json").write_text(
         json.dumps({"local_model": {"private_globs": ["secrets/**"], "private_policy": "block"}}),
         encoding="utf-8",
     )
@@ -163,9 +163,9 @@ def test_doctor_validates_session_sink_and_reports_sessions(repo: Path, ollama: 
     settings = lm.load_settings(repo, _env(ollama))
     ops.save_bench([ops.bench_model(settings, MODEL, repo)], ops.bench_path(settings, repo))
 
-    env_json = repo.parent / "@env" / "aagy" / "env.json"
+    env_json = repo.parent / "@env" / "aecb" / "env.json"
     env_json.parent.mkdir(parents=True, exist_ok=True)
-    env = _env(ollama, AAGY_ENV_DIR=str(env_json.parent.parent))
+    env = _env(ollama, AECB_ENV_DIR=str(env_json.parent.parent))
     env_json.write_text(
         json.dumps({"local_model": {"session_sink": {"enabled": True, "url": "ftp://bad"}}}),
         encoding="utf-8",
@@ -183,14 +183,14 @@ def test_doctor_validates_session_sink_and_reports_sessions(repo: Path, ollama: 
 
 
 def test_session_start_warns_broken_env_dir(repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    hooks = _REPO_ROOT / "aagy-ecc" / "scripts" / "hooks"
+    hooks = _REPO_ROOT / "aecb-claude" / "scripts" / "hooks"
     if str(hooks) not in sys.path:
         sys.path.insert(0, str(hooks))
     import session_start_rules as ssr
 
-    monkeypatch.setenv("AAGY_ENV_DIR", str(tmp_path / "no-existe"))
+    monkeypatch.setenv("AECB_ENV_DIR", str(tmp_path / "no-existe"))
     notice = ssr.local_model_notice(str(repo))
-    assert "AAGY_ENV_DIR" in notice and "\n" not in notice
+    assert "AECB_ENV_DIR" in notice and "\n" not in notice
 
 
 def test_run_task_writes_redacted_session_json_and_usage_jsonl(repo: Path, ollama: str) -> None:
@@ -199,11 +199,11 @@ def test_run_task_writes_redacted_session_json_and_usage_jsonl(repo: Path, ollam
     secret_file.parent.mkdir(parents=True)
     secret_file.write_text("secreto-super-confidencial", encoding="utf-8")
 
-    settings = lm.load_settings(repo, _env(ollama, AAGY_LOCAL_SESSION_ID="sess-integ"))
+    settings = lm.load_settings(repo, _env(ollama, AECB_LOCAL_SESSION_ID="sess-integ"))
     res = lm.run_task(settings, {"task": "summarize", "paths": ["secrets/cred.txt"]}, repo)
     assert "error" not in res
     assert lm.usage_summary(repo)["calls"] == 1
-    session_file = repo / ".git" / "aagy-local" / "sessions" / "sess-integ.json"
+    session_file = repo / ".git" / "aecb-local" / "sessions" / "sess-integ.json"
     assert session_file.is_file()
     raw = session_file.read_text(encoding="utf-8")
     assert "secreto-super-confidencial" not in raw
@@ -213,7 +213,7 @@ def test_run_task_writes_redacted_session_json_and_usage_jsonl(repo: Path, ollam
 
 def test_guard_covers_grep_and_shell_reads_141(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """#141: Grep sobre una carpeta con privados y comandos de shell que los nombran también preguntan."""
-    monkeypatch.setenv("AAGY_OLLAMA_URL", _dead_url())
+    monkeypatch.setenv("AECB_OLLAMA_URL", _dead_url())
     _private_repo(repo)
     (repo / "secrets").mkdir()
     (repo / "secrets" / "a.txt").write_text("clave", encoding="utf-8")
@@ -235,10 +235,10 @@ def test_guard_covers_grep_and_shell_reads_141(repo: Path, monkeypatch: pytest.M
 
 
 def test_guard_glob_without_prefix_walks_folder(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("AAGY_OLLAMA_URL", _dead_url())
+    monkeypatch.setenv("AECB_OLLAMA_URL", _dead_url())
     gov = repo / ".governance"
     gov.mkdir(exist_ok=True)
-    (gov / "aagy.json").write_text(json.dumps({"local_model": {"private_globs": ["**/*.pem"]}}), encoding="utf-8")
+    (gov / "aecb.json").write_text(json.dumps({"local_model": {"private_globs": ["**/*.pem"]}}), encoding="utf-8")
     (repo / "keys").mkdir()
     (repo / "keys" / "k.pem").write_text("x", encoding="utf-8")
     (repo / "src").mkdir()

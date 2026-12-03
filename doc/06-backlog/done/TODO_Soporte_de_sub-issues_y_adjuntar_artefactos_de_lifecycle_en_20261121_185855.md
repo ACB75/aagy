@@ -13,8 +13,8 @@ completed_at: "2026-11-21 18:58:55"
 
 ### Detalle Original
 
-  <!-- aagy-task: id=gh-64 epic=flujo-github-issues-y-projects-v2 -->
-  GitHub Issue: <https://github.com/ACB75/aagy/issues/64> | Labels: enhancement, harness:both, area:scripts | Milestone: v4.2.0
+  <!-- aecb-task: id=gh-64 epic=flujo-github-issues-y-projects-v2 -->
+  GitHub Issue: <https://github.com/ACB75/aecb/issues/64> | Labels: enhancement, harness:both, area:scripts | Milestone: v4.2.0
 
 ## 2. Verificación y Criterios de Aceptación
 

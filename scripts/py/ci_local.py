@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CI local de aagy (ci_local.py): la única fuente de las comprobaciones de calidad.
+CI local de aecb (ci_local.py): la única fuente de las comprobaciones de calidad.
 
 Presupuesto 0 $: las comprobaciones se ejecutan en el equipo, en el hook
 ``pre-push`` (scripts/py/hooks/pre-push), no en GitHub Actions. Las Actions son
@@ -10,7 +10,7 @@ así que no puede divergir de lo local (audit_plugin_parity.py lo comprueba).
 
 Pasos por defecto (cada uno se salta si su herramienta o su script no existen):
 markdownlint, pytest, workspace_audit, sonar_audit, security_audit, cadena de
-suministro, SAST delegado (sast_adapters.py), esqueleto de plantillas, espejo de aagy-ecc y paridad de plugins.
+suministro, SAST delegado (sast_adapters.py), esqueleto de plantillas, espejo de aecb-claude y paridad de plugins.
 Los scripts de seguridad se buscan primero en el repo y si no en el plugin, así
 que el gate también corre en un repo consumidor.
 
@@ -18,7 +18,7 @@ Política (security_policy.py): en modo ``enforce`` con ``fail_closed_on_missing
 un paso cuya herramienta figura en ``required_tools`` y no está instalada da
 ``FAIL`` en vez de ``SKIP``. Un paso que sale con 75 queda ``DEGRADED`` (sin red
 o timeout): no es un ``OK`` ni bloquea. Un repo consumidor puede
-declarar los suyos en ``ci.steps`` de ``.governance/aagy.json`` (lista de comandos).
+declarar los suyos en ``ci.steps`` de ``.governance/aecb.json`` (lista de comandos).
 
 Uso::
 
@@ -26,7 +26,7 @@ Uso::
     python ci_local.py list
     python ci_local.py actions status|on|off
 
-Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -46,13 +46,13 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-import aagy_config  # noqa: E402
+import aecb_config  # noqa: E402
 import security_policy  # noqa: E402
 
 ENCODING = "utf-8"
 TEMPLATES_REL = Path("templates") / "github-actions"
 WORKFLOWS_REL = Path(".github") / "workflows"
-TEMPLATE_MARKER = "# aagy-template:"
+TEMPLATE_MARKER = "# aecb-template:"
 PY = sys.executable or "python"
 STATUS_OK = "OK"
 STATUS_FAIL = "FAIL"
@@ -115,7 +115,7 @@ def default_steps(root: Path) -> List[Step]:
         Step("sast", (PY, _plugin_script(root, "sast_adapters.py"), "--repo", str(root)),
              needs=(_plugin_script(root, "sast_adapters.py"),)),
         Step("templates", (PY, _script(root, "doc_templates.py"), "check"), needs=("scripts/py/doc_templates.py",)),
-        Step("mirror", (PY, _script(root, "sync_aagy_ecc.py"), "--check"), needs=("scripts/py/sync_aagy_ecc.py",)),
+        Step("mirror", (PY, _script(root, "sync_harness.py"), "--check"), needs=("scripts/py/sync_harness.py",)),
         Step("parity", (PY, _script(root, "audit_plugin_parity.py")), needs=("scripts/py/audit_plugin_parity.py",)),
     ]
     return steps
@@ -123,7 +123,7 @@ def default_steps(root: Path) -> List[Step]:
 
 def configured_steps(root: Path) -> List[Step]:
     """``ci.steps`` del proyecto (lista de comandos) o los pasos por defecto."""
-    raw = aagy_config.get("ci.steps", None, root)
+    raw = aecb_config.get("ci.steps", None, root)
     if not isinstance(raw, list) or not raw:
         return default_steps(root)
     return [Step(f"step-{i + 1}", tuple(shlex.split(str(cmd)))) for i, cmd in enumerate(raw)]
@@ -258,7 +258,7 @@ def _cmd_actions(args: argparse.Namespace, root: Path) -> int:
 
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="CI local de aagy (pre-push).")
+    parser = argparse.ArgumentParser(description="CI local de aecb (pre-push).")
     parser.add_argument("--repo", type=Path, default=None)
     sub = parser.add_subparsers(dest="command", required=True)
     p_run = sub.add_parser("run", help="Ejecuta las comprobaciones.")
@@ -275,8 +275,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         sys.stdout.reconfigure(encoding=ENCODING)
     args = parse_args(argv)
     root = repo_root(args.repo)
-    if os.environ.get("AAGY_CI_SKIP") == "1" and args.command == "run":
-        print("[ci-local] AAGY_CI_SKIP=1: comprobaciones omitidas.")
+    if os.environ.get("AECB_CI_SKIP") == "1" and args.command == "run":
+        print("[ci-local] AECB_CI_SKIP=1: comprobaciones omitidas.")
         return 0
     handler = {"run": _cmd_run, "list": _cmd_list, "actions": _cmd_actions}[args.command]
     return handler(args, root)

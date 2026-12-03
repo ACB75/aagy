@@ -2,7 +2,7 @@
 name: deployment-patterns
 description: "Zero-downtime deployment, health checks, rollback, and CI/CD release pipelines. Not for local dev scripting."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Deployment Patterns
@@ -447,4 +447,4 @@ Before any production deployment:
 
 ## Paridad
 
-Claude Code: el mismo skill `deployment-patterns` en el paquete `aagy-ecc-network-infra`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `deployment-patterns` en el paquete `aecb-claude-network-infra`, espejado desde la raíz por `sync_harness.py`.

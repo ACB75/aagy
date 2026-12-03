@@ -2,7 +2,7 @@
 name: browser-qa
 description: "Run automated post-deploy UI verification with a browser automation MCP (claude-in-chrome, Playwright, or Puppeteer): console-error and..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Browser QA — Automated Visual Testing & Interaction
@@ -120,4 +120,4 @@ Pair with `/canary-watch` for post-deploy monitoring.
 
 ## Paridad
 
-Claude Code: el mismo skill `browser-qa` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `browser-qa` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

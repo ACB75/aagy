@@ -13,8 +13,8 @@ completed_at: "2026-11-21 18:36:01"
 
 ### Detalle Original
 
-  <!-- aagy-task: id=gh-60 epic=flujo-github-issues-y-projects-v2 -->
-  GitHub Issue: <https://github.com/ACB75/aagy/issues/60> | Labels: enhancement, harness:both, area:scripts | Milestone: v4.2.0
+  <!-- aecb-task: id=gh-60 epic=flujo-github-issues-y-projects-v2 -->
+  GitHub Issue: <https://github.com/ACB75/aecb/issues/60> | Labels: enhancement, harness:both, area:scripts | Milestone: v4.2.0
 
 ## 2. Verificación y Criterios de Aceptación
 
@@ -22,7 +22,7 @@ completed_at: "2026-11-21 18:36:01"
 
 ## 3. Entregables y Notas de Cierre
 
-Implementado soporte --issue/-Issue en new-lifecycle-task (.py/.ps1/.sh) y espejado en aagy-ecc.
+Implementado soporte --issue/-Issue en new-lifecycle-task (.py/.ps1/.sh) y espejado en aecb-claude.
 
 ## 4. Metadatos de Integración y Commit
 

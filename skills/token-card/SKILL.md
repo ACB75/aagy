@@ -33,7 +33,7 @@ different sources and produce different things:
 
 | | `/cost-report` | Token Card |
 |---|---|---|
-| Source | `~/.claude/metrics/costs.jsonl`, written by AAGY's `stop:cost-tracker` hook | The agents' own session logs |
+| Source | `~/.claude/metrics/costs.jsonl`, written by AECB's `stop:cost-tracker` hook | The agents' own session logs |
 | Agents | Claude Code | Claude Code, Codex, Gemini CLI, OpenCode |
 | Output | Terminal summary, optional CSV | An SVG file committed to the repo |
 
@@ -131,4 +131,4 @@ On a dry run: what would have been written, and nothing on disk changed.
 
 ## Paridad
 
-Claude Code: el mismo skill `token-card` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `token-card` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

@@ -11,5 +11,5 @@ carpeta. Para cerrar el aviso, rellena el post-mortem o muévelo aquí.
 | :--- | :---: |
 | `fix/scripts/install-dir-creation` | 2026-11-20 |
 | `fix/infra/ci-workflow-scripts-paths` | 2026-11-20 |
-| `fix/aagy/doctor-windows-store-python` | 2026-11-21 |
+| `fix/aecb/doctor-windows-store-python` | 2026-11-21 |
 | `fix/scripts/doctor-ignore-agents` | 2026-11-21 |

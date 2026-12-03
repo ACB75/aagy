@@ -13,7 +13,7 @@ _SCRIPTS_DIR = _REPO_ROOT / "scripts" / "py"
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
-import aagy_config  # noqa: E402
+import aecb_config  # noqa: E402
 import audit_plugin_parity as parity  # noqa: E402
 import ci_local  # noqa: E402
 
@@ -43,7 +43,7 @@ def test_run_steps_skips_missing_and_reports_failures(tmp_path: Path) -> None:
 def test_project_steps_override_defaults(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     (root / ".governance").mkdir()
-    (root / ".governance" / "aagy.json").write_text(json.dumps({"ci": {"steps": ["make test", "make lint"]}}), encoding="utf-8")
+    (root / ".governance" / "aecb.json").write_text(json.dumps({"ci": {"steps": ["make test", "make lint"]}}), encoding="utf-8")
     assert [s.argv for s in ci_local.configured_steps(root)] == [("make", "test"), ("make", "lint")]
 
 
@@ -51,8 +51,8 @@ def test_actions_on_off_never_touch_own_workflows(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     templates = root / "templates" / "github-actions"
     templates.mkdir(parents=True)
-    (templates / "ci.yml").write_text("# aagy-template: ci\nname: x\n", encoding="utf-8")
-    (templates / "own.yml").write_text("# aagy-template: own\n", encoding="utf-8")
+    (templates / "ci.yml").write_text("# aecb-template: ci\nname: x\n", encoding="utf-8")
+    (templates / "own.yml").write_text("# aecb-template: own\n", encoding="utf-8")
     workflows = root / ".github" / "workflows"
     workflows.mkdir(parents=True)
     (workflows / "own.yml").write_text("name: propio\n", encoding="utf-8")
@@ -82,17 +82,17 @@ def test_ci_template_with_extra_step_fails(tmp_path: Path) -> None:
 
 def test_budget_defaults_to_zero(tmp_path: Path) -> None:
     root = _repo(tmp_path)
-    assert aagy_config.paid_allowed(root, {}) is False
-    assert aagy_config.paid_allowed(root, {"AAGY_BUDGET": "10"}) is True
-    assert aagy_config.paid_allowed(root, {"AAGY_BUDGET": "abc"}) is False
+    assert aecb_config.paid_allowed(root, {}) is False
+    assert aecb_config.paid_allowed(root, {"AECB_BUDGET": "10"}) is True
+    assert aecb_config.paid_allowed(root, {"AECB_BUDGET": "abc"}) is False
 
 
 def test_paid_skills_declared(tmp_path: Path) -> None:
-    assert aagy_config.paid_skills(_REPO_ROOT / "skills") == []
+    assert aecb_config.paid_skills(_REPO_ROOT / "skills") == []
     sample = tmp_path / "paid-demo"
     sample.mkdir()
     (sample / "SKILL.md").write_text("---\nname: paid-demo\ncost: paid\n---\n", encoding="utf-8")
-    assert aagy_config.paid_skills(tmp_path) == ["paid-demo"]
+    assert aecb_config.paid_skills(tmp_path) == ["paid-demo"]
     discrepancies: List[str] = []
     parity._check_paid_skills(_REPO_ROOT, discrepancies)
     assert discrepancies == []
@@ -101,11 +101,11 @@ def test_paid_skills_declared(tmp_path: Path) -> None:
 def test_doctor_warns_private_repo_with_workflows(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     (root / ".governance").mkdir()
-    (root / ".governance" / "aagy.json").write_text(json.dumps({"ci": {"private": True}}), encoding="utf-8")
+    (root / ".governance" / "aecb.json").write_text(json.dumps({"ci": {"private": True}}), encoding="utf-8")
     (root / ".github" / "workflows").mkdir(parents=True)
     (root / ".github" / "workflows" / "x.yml").write_text("name: x\n", encoding="utf-8")
-    status, message, _ = aagy_config.doctor_findings(root, {})
-    assert status == aagy_config.STATUS_WARN and "minutos de pago" in message
+    status, message, _ = aecb_config.doctor_findings(root, {})
+    assert status == aecb_config.STATUS_WARN and "minutos de pago" in message
 
 
 def test_toggle_gemini_refuses_without_budget(tmp_path: Path, monkeypatch) -> None:
@@ -113,7 +113,7 @@ def test_toggle_gemini_refuses_without_budget(tmp_path: Path, monkeypatch) -> No
 
     config = tmp_path / "mcp_config.json"
     config.write_text(json.dumps({"mcpServers": {"gemini-mcp": {"disabled": True}}}), encoding="utf-8")
-    monkeypatch.delenv("AAGY_BUDGET", raising=False)
+    monkeypatch.delenv("AECB_BUDGET", raising=False)
     monkeypatch.chdir(tmp_path)
     assert toggle_gemini_mcp.main(["--config", str(config), "--enable"]) == 2
     assert json.loads(config.read_text(encoding="utf-8"))["mcpServers"]["gemini-mcp"]["disabled"] is True
@@ -131,11 +131,11 @@ def test_missing_required_tool_is_fail_not_skip(tmp_path: Path) -> None:
 def test_required_tools_come_from_policy(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     (root / ".governance").mkdir()
-    (root / ".governance" / "aagy-security.json").write_text(
+    (root / ".governance" / "aecb-security.json").write_text(
         json.dumps({"schema_version": 1, "mode": "enforce", "fail_closed_on_missing": True,
                     "required_tools": {"any": ["markdownlint"]}}), encoding="utf-8")
     assert ci_local._required_tools(root) == frozenset({"markdownlint"})
-    (root / ".governance" / "aagy-security.json").write_text('{"schema_version": 1}', encoding="utf-8")
+    (root / ".governance" / "aecb-security.json").write_text('{"schema_version": 1}', encoding="utf-8")
     assert ci_local._required_tools(root) == frozenset()
 
 

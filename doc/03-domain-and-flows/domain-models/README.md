@@ -4,7 +4,7 @@ Documentación conceptual de dominio y compuertas operacionales, con fuentes vis
 
 ## Diagramas de Dominio Asociados
 
-- **Transformación 7 Fases**: [`DGRM_aagy_todo_prompt_transformation_flow.mmd`](../dgrms/DGRM_aagy_todo_prompt_transformation_flow.mmd)
-- **Optimización de Tokens y CI Gate**: [`DGRM_aagy_token_optimization_and_ci_gate.mmd`](../dgrms/DGRM_aagy_token_optimization_and_ci_gate.mmd)
-- **Pipeline de Calidad SonarQube**: [`DGRM_aagy_sonarqube_quality_gate_pipeline.mmd`](../dgrms/DGRM_aagy_sonarqube_quality_gate_pipeline.mmd)
-- **Higiene y Optimización de Workspace**: [`DGRM_aagy_workspace_hygiene_and_optimization_pipeline.mmd`](../dgrms/DGRM_aagy_workspace_hygiene_and_optimization_pipeline.mmd)
+- **Transformación 7 Fases**: [`DGRM_aecb_todo_prompt_transformation_flow.mmd`](../dgrms/DGRM_aecb_todo_prompt_transformation_flow.mmd)
+- **Optimización de Tokens y CI Gate**: [`DGRM_aecb_token_optimization_and_ci_gate.mmd`](../dgrms/DGRM_aecb_token_optimization_and_ci_gate.mmd)
+- **Pipeline de Calidad SonarQube**: [`DGRM_aecb_sonarqube_quality_gate_pipeline.mmd`](../dgrms/DGRM_aecb_sonarqube_quality_gate_pipeline.mmd)
+- **Higiene y Optimización de Workspace**: [`DGRM_aecb_workspace_hygiene_and_optimization_pipeline.mmd`](../dgrms/DGRM_aecb_workspace_hygiene_and_optimization_pipeline.mmd)

@@ -216,4 +216,4 @@ For detailed patterns and examples:
 
 ## Paridad
 
-Claude Code: el mismo subagente `java-reviewer` en el paquete `aagy-ecc-java-spring`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo subagente `java-reviewer` en el paquete `aecb-claude-java-spring`, espejado desde la raíz por `sync_harness.py`.

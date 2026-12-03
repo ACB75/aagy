@@ -37,14 +37,14 @@
 - **¿Rompe algo?**: `NO` o `SÍ` con la ruta de transición (deprecación, doble lectura).
 - **Rollback**: cómo se vuelve atrás.
 
-<!-- aagy-extensions -->
+<!-- aecb-extensions -->
 
 ## 5. Criterios de aceptación
 
 - [ ] **CA-01**: Dado `<contexto>`, cuando `<acción>`, entonces `<resultado verificable>`.
 - [ ] **CA-02**: Casos límite: entradas vacías, nulas, fuera de rango o malformadas.
 
-## 6. Paridad aagy ↔ aagy-ecc
+## 6. Paridad aecb-agy ↔ aecb-claude
 
 Cómo se comporta en los dos plugins. Si un harness no lo permite, declara la asimetría.
 

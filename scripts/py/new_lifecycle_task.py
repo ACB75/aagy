@@ -92,7 +92,7 @@ def _infer_type_and_project(labels: Sequence[str]) -> Tuple[str, str]:
     elif "documentation" in lowered or "area:docs" in lowered:
         b_type = "docs"
 
-    project = "aagy"
+    project = "aecb"
     for lbl in sorted(lowered):
         if lbl.startswith("area:"):
             candidate = re.sub(r"[^a-z0-9-]+", "", lbl.split(":", 1)[1])
@@ -449,7 +449,7 @@ def _scaffold_todo_quick_entry(
     if task_marker not in existing_todo:
         task_block = (
             f"\n- [ ] {task_marker}\n"
-            f"  <!-- aagy-task: id={_backlog_id(ctx.slug)} -->\n"
+            f"  <!-- aecb-task: id={_backlog_id(ctx.slug)} -->\n"
             f"  Nota: `{quick_path.name}` (Motivación, Criterios de aceptación, Paridad, Artefactos).\n"
         )
         if ctx.dry_run:
@@ -468,7 +468,7 @@ def _scaffold_todo_quick_entry(
             f"## 1. Motivación\n\nQué se hace y por qué.\n\n"
             f"## 2. Criterios de aceptación\n\n"
             f"- [ ] Tests en verde y `python scripts/py/ci_local.py run` en verde.\n\n"
-            f"## 3. Paridad aagy ↔ aagy-ecc\n\n- [ ] Igual en los dos plugins o asimetría declarada.\n\n"
+            f"## 3. Paridad aecb-agy ↔ aecb-claude\n\n- [ ] Igual en los dos plugins o asimetría declarada.\n\n"
             f"## 4. Artefactos\n\n- `<rutas>`; cierre con `complete-task-pr`.\n"
         )
         if ctx.dry_run:
@@ -598,7 +598,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         target_issue = args.issue
         if args.parent_issue is not None and target_issue is None:
-            sub_title = args.task_id or f"[feat]-[aagy]: sub-issue de #{args.parent_issue}"
+            sub_title = args.task_id or f"[feat]-[aecb]: sub-issue de #{args.parent_issue}"
             sub_res = create_sub_issue(
                 parent_issue=args.parent_issue,
                 title=sub_title,

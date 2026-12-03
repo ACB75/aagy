@@ -94,7 +94,7 @@ def test_dispatcher_runs_manifest_guard_for_claude_and_agy(tmp_path: Path) -> No
     agy = {"cwd": str(root), "toolCall": {"name": "write_file",
                                           "args": {"TargetFile": str(root / "Dockerfile"), "CodeContent": "FROM a:latest"}}}
     assert _hook(agy, "--format", "agy", "--agent", "agy", "--guards", "manifest")["decision"] == "ask"
-    assert (Path(root) / ".git" / "aagy-security" / "events.jsonl").is_file()
+    assert (Path(root) / ".git" / "aecb-security" / "events.jsonl").is_file()
 
 
 def test_pre_commit_blocks_staged_secret_always_and_latest_only_in_enforce(tmp_path: Path) -> None:
@@ -103,9 +103,9 @@ def test_pre_commit_blocks_staged_secret_always_and_latest_only_in_enforce(tmp_p
     subprocess.run(["git", "add", "Dockerfile"], cwd=root, check=True)
     assert mg.main(["--staged", "--repo", str(root)]) == 0
     (root / ".governance").mkdir()
-    (root / ".governance" / "aagy-security.json").write_text('{"schema_version": 1, "mode": "enforce"}', encoding="utf-8")
+    (root / ".governance" / "aecb-security.json").write_text('{"schema_version": 1, "mode": "enforce"}', encoding="utf-8")
     assert mg.main(["--staged", "--repo", str(root)]) == 1
-    (root / ".governance" / "aagy-security.json").unlink()
+    (root / ".governance" / "aecb-security.json").unlink()
     (root / "conf.py").write_text("TOKEN = 'ghp_" + "a" * 36 + "'\n", encoding="utf-8")
     subprocess.run(["git", "add", "conf.py"], cwd=root, check=True)
     assert mg.main(["--staged", "--repo", str(root)]) == 1

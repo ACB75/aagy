@@ -1,4 +1,4 @@
-"""Tests unitarios de local_model.code y tareas code_* con prompts (aagy-local)."""
+"""Tests unitarios de local_model.code y tareas code_* con prompts (aecb-local)."""
 
 from pathlib import Path
 import sys

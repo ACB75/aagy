@@ -3,7 +3,7 @@
 Registro de eventos de seguridad (security_events.py): ``security-event`` en JSONL.
 
 Cada decisión de un guardarraíl (deny, ask, bypass de un hook git) deja una
-línea en ``<git-dir>/aagy-security/events.jsonl`` con un esquema fijo:
+línea en ``<git-dir>/aecb-security/events.jsonl`` con un esquema fijo:
 ``timestamp`` (UTC), ``event_id``, ``event_type``, ``source``, ``actor_type``,
 ``actor_id``, ``action``, ``resource_type``, ``resource_id``, ``result`` y
 ``correlation_id``. El mapeo a marcos de referencia (IFCT122 M4) está en la
@@ -19,7 +19,7 @@ Uso desde un hook git::
 
     python security_events.py bypass --source pre-commit
 
-Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 ENCODING = "utf-8"
-LOG_DIR = "aagy-security"
+LOG_DIR = "aecb-security"
 LOG_NAME = "events.jsonl"
 MAX_BYTES = 2 * 1024 * 1024
 MAX_FILES = 3
@@ -138,7 +138,7 @@ def write_event(event: Dict[str, str], path: Optional[Path]) -> bool:
             _append(path, line)
         return True
     except Exception as exc:  # noqa: BLE001 - el registro nunca bloquea al hook
-        print(f"[aagy-security] no se pudo registrar el evento: {exc}", file=sys.stderr)
+        print(f"[aecb-security] no se pudo registrar el evento: {exc}", file=sys.stderr)
         return False
 
 

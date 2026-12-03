@@ -20,8 +20,8 @@ Sigue las secciones de abajo en orden: Overview, Rule File Format, Event Type Gu
 - No escribas datos de proyectos consumidores ni credenciales en el resultado.
 ## Overview
 
-AAGY evaluates project-local Hookify rules with its built-in Node runtime. No
-separate Hookify plugin or Python installation is required when AAGY hooks are
+AECB evaluates project-local Hookify rules with its built-in Node runtime. No
+separate Hookify plugin or Python installation is required when AECB hooks are
 enabled.
 
 Hookify rules are markdown files with YAML frontmatter that define patterns to watch for and messages to show when those patterns match. Rules are stored in `.claude/hookify.{rule-name}.local.md` files.
@@ -135,7 +135,7 @@ symlinked, or oversized local rules fail open and emit a
 diagnostic without disabling other Hookify rules.
 
 Git-tracked local rules are disabled by default. Set
-`AAGY_HOOKIFY_ALLOW_TRACKED=1` only after reviewing those files; ordinary
+`AECB_HOOKIFY_ALLOW_TRACKED=1` only after reviewing those files; ordinary
 gitignored rules created locally remain active without that override.
 
 ## Runtime Behavior
@@ -174,4 +174,4 @@ Warning message here
 
 ## Paridad
 
-Claude Code: el mismo skill `hookify-rules` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `hookify-rules` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

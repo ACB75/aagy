@@ -26,7 +26,7 @@ def _repo(tmp_path: Path, policy: Dict = None) -> Path:
     (root / ".git").mkdir(parents=True)
     if policy is not None:
         (root / ".governance").mkdir()
-        (root / ".governance" / "aagy-security.json").write_text(json.dumps(policy), encoding="utf-8")
+        (root / ".governance" / "aecb-security.json").write_text(json.dumps(policy), encoding="utf-8")
     return root
 
 
@@ -34,9 +34,9 @@ def _env(tmp_path: Path, security: Dict = None, **variables: str) -> Dict[str, s
     env = {k: v for k, v in variables.items()}
     if security is not None:
         env_dir = tmp_path / "envrepo"
-        (env_dir / "aagy").mkdir(parents=True)
-        (env_dir / "aagy" / "env.json").write_text(json.dumps({"security": security}), encoding="utf-8")
-        env["AAGY_ENV_DIR"] = str(env_dir)
+        (env_dir / "aecb").mkdir(parents=True)
+        (env_dir / "aecb" / "env.json").write_text(json.dumps({"security": security}), encoding="utf-8")
+        env["AECB_ENV_DIR"] = str(env_dir)
     return env
 
 
@@ -80,7 +80,7 @@ def test_repo_off_cannot_relax_default_warn(tmp_path: Path) -> None:
 
 def test_trusted_layer_can_relax_and_variables_win(tmp_path: Path) -> None:
     root = _repo(tmp_path)
-    env = _env(tmp_path, {"mode": "enforce"}, AAGY_SECURITY_MODE="off")
+    env = _env(tmp_path, {"mode": "enforce"}, AECB_SECURITY_MODE="off")
     assert sp.load_policy(root, env).policy.mode == sp.MODE_OFF
 
 
@@ -94,7 +94,7 @@ def test_repo_paths_must_stay_inside_repo(tmp_path: Path) -> None:
 def test_invalid_json_is_an_error(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     (root / ".governance").mkdir()
-    (root / ".governance" / "aagy-security.json").write_text("{nope", encoding="utf-8")
+    (root / ".governance" / "aecb-security.json").write_text("{nope", encoding="utf-8")
     loaded = sp.load_policy(root, {})
     assert loaded.errors and loaded.policy.mode == sp.MODE_WARN
 
@@ -141,12 +141,12 @@ def test_doctor_findings_states(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     assert sg.doctor_findings(root, {})[0] == sp.STATUS_SKIP
     (root / ".governance").mkdir()
-    (root / ".governance" / "aagy-security.json").write_text('{"schema_version": 1, "mode": "enforce"}',
+    (root / ".governance" / "aecb-security.json").write_text('{"schema_version": 1, "mode": "enforce"}',
                                                               encoding="utf-8")
     assert sg.doctor_findings(root, {})[0] == sp.STATUS_PASS
-    (root / ".governance" / "aagy-security.json").write_text('{"schema_version": 1, "mode": "off"}',
+    (root / ".governance" / "aecb-security.json").write_text('{"schema_version": 1, "mode": "off"}',
                                                               encoding="utf-8")
     status, _msg, evidence = sg.doctor_findings(root, {})
     assert status == sp.STATUS_WARN and any("solo endurecer" in e for e in evidence)
-    (root / ".governance" / "aagy-security.json").write_text("[]", encoding="utf-8")
+    (root / ".governance" / "aecb-security.json").write_text("[]", encoding="utf-8")
     assert sg.doctor_findings(root, {})[0] == sp.STATUS_FAIL

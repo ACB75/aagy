@@ -23,7 +23,7 @@ def test_valid_fix_branches(branch: str):
     assert is_fix_branch(branch) is True
 
 @pytest.mark.parametrize("branch", [
-    "feat/aagy/new-feature",
+    "feat/aecb/new-feature",
     "feat/cluster-portal",
     "refactor/app/signals",
     "infra/cluster/traefik-v3",
@@ -67,7 +67,7 @@ def _current():
     ("git -C /repo switch --create=feat/a/b", ["feat/a/b"]),
     ("git branch worktree-abc", ["worktree-abc"]),
     ("git branch -m old feature/x", ["feature/x"]),
-    ("git push -u origin HEAD:fix/aagy/x", ["fix/aagy/x"]),
+    ("git push -u origin HEAD:fix/aecb/x", ["fix/aecb/x"]),
     ("git push -u origin HEAD", ["claude/project-thread-x"]),
     ("git push", ["claude/project-thread-x"]),
     ("git add . && git commit -m 'x; y' && git push origin +refs/heads/chore/x", ["chore/x"]),
@@ -98,7 +98,7 @@ def test_cli_git_command_exit_codes():
     script = Path(__file__).resolve().parent.parent / "validate_branch.py"
     bad = subprocess.run([sys.executable, str(script), "--git-command", "git switch -c claude/x"],
                          capture_output=True, text=True, check=False)
-    good = subprocess.run([sys.executable, str(script), "--git-command", "git switch -c fix/aagy/x"],
+    good = subprocess.run([sys.executable, str(script), "--git-command", "git switch -c fix/aecb/x"],
                           capture_output=True, text=True, check=False)
     assert bad.returncode == 1 and "[BRANCH-GUARD]" in bad.stdout
     assert good.returncode == 0 and good.stdout == ""

@@ -2,7 +2,7 @@
 name: fastapi-patterns
 description: "FastAPI async routes, Pydantic v2 response_model schemas, Depends() DI, and lifespan pooling. No sync blocking I/O."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # FastAPI Patterns
@@ -527,4 +527,4 @@ async def list_items(db: AsyncSession = Depends(get_db)):
 
 ## Paridad
 
-Claude Code: el mismo skill `fastapi-patterns` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `fastapi-patterns` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

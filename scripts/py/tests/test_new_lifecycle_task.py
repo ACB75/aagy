@@ -185,34 +185,34 @@ def test_flexible_phase_template_slices_with_v2_docs_map(
     _seed_v2_repo(tmp_path)
     plans_dir = tmp_path / "doc" / "06-backlog" / "plans"
 
-    created = scaffold_lifecycle_task(task_id="feat/aagy/test-phase", repo_root=tmp_path, phase=phase)
+    created = scaffold_lifecycle_task(task_id="feat/aecb/test-phase", repo_root=tmp_path, phase=phase)
     assert len(created) == len(expected_prefixes)
     for prefix in expected_prefixes:
-        assert (plans_dir / f"{prefix}_aagy_test_phase.md").is_file()
+        assert (plans_dir / f"{prefix}_aecb_test_phase.md").is_file()
     for prefix in absent_prefixes:
-        assert not (plans_dir / f"{prefix}_aagy_test_phase.md").exists()
+        assert not (plans_dir / f"{prefix}_aecb_test_phase.md").exists()
 
 
 def test_flexible_entry_ideas_and_todo_with_v2_docs_map(tmp_path: Path) -> None:
     """Verifica puntos de entrada IDEAS y TODO bajo esquema v2."""
     _seed_v2_repo(tmp_path)
 
-    idea_files = scaffold_lifecycle_task(task_id="feat/aagy/fast-sync", repo_root=tmp_path, phase="IDEAS")
+    idea_files = scaffold_lifecycle_task(task_id="feat/aecb/fast-sync", repo_root=tmp_path, phase="IDEAS")
     ideas_path = tmp_path / "doc" / "06-backlog" / "IDEAS.md"
     assert ideas_path in idea_files
-    assert "feat/aagy/fast-sync" in ideas_path.read_text(encoding="utf-8")
+    assert "feat/aecb/fast-sync" in ideas_path.read_text(encoding="utf-8")
 
     # Idempotente si ya existe la idea
-    assert scaffold_lifecycle_task(task_id="feat/aagy/fast-sync", repo_root=tmp_path, phase="IDEAS") == []
+    assert scaffold_lifecycle_task(task_id="feat/aecb/fast-sync", repo_root=tmp_path, phase="IDEAS") == []
 
-    todo_files = scaffold_lifecycle_task(task_id="feat/aagy/quick-fix", repo_root=tmp_path, phase="TODO")
+    todo_files = scaffold_lifecycle_task(task_id="feat/aecb/quick-fix", repo_root=tmp_path, phase="TODO")
     todo_path = tmp_path / "doc" / "06-backlog" / "TODO.md"
-    quick_path = tmp_path / "doc" / "06-backlog" / "quick" / "QUICK_aagy_quick_fix.md"
+    quick_path = tmp_path / "doc" / "06-backlog" / "quick" / "QUICK_aecb_quick_fix.md"
     assert todo_path in todo_files
     assert quick_path in todo_files
     todo_text = todo_path.read_text(encoding="utf-8")
-    assert "**feat/aagy/quick-fix**" in todo_text
-    assert "<!-- aagy-task: id=aagy-quick-fix -->" in todo_text
+    assert "**feat/aecb/quick-fix**" in todo_text
+    assert "<!-- aecb-task: id=aecb-quick-fix -->" in todo_text
     assert quick_path.is_file()
 
 
@@ -234,7 +234,7 @@ def test_parse_issue_metadata_extracts_canonical_branch() -> None:
         issue_number=60,
         title="[feat]-[scripts]: soporte -Issue en new-lifecycle-task para crear rama gh-<N> y asignar",
         labels=["enhancement", "harness:both", "area:scripts"],
-        url="https://github.com/ACB75/aagy/issues/60",
+        url="https://github.com/ACB75/aecb/issues/60",
     )
     assert meta["issue"] == 60
     assert meta["type"] == "feat"
@@ -273,7 +273,7 @@ def test_bind_github_issue_and_cli_integration(tmp_path: Path, monkeypatch: pyte
                 "number": 60,
                 "title": "[feat]-[scripts]: soporte -Issue en new-lifecycle-task",
                 "labels": [{"name": "enhancement"}, {"name": "area:scripts"}],
-                "url": "https://github.com/ACB75/aagy/issues/60",
+                "url": "https://github.com/ACB75/aecb/issues/60",
             }
             return DummyProc(0, json.dumps(payload))
         if cmd[:3] == ["git", "branch", "--show-current"]:
@@ -306,7 +306,7 @@ def test_create_sub_issue_links_via_graphql(tmp_path: Path, monkeypatch: pytest.
     def fake_run(cmd, **kwargs):
         calls.append(list(cmd))
         if cmd[:3] == ["gh", "issue", "create"]:
-            return DummyProc(0, "https://github.com/ACB75/aagy/issues/75\n")
+            return DummyProc(0, "https://github.com/ACB75/aecb/issues/75\n")
         if cmd[:3] == ["gh", "issue", "view"] and "64" in cmd:
             return DummyProc(0, json.dumps({"id": "I_parent_64", "number": 64}))
         if cmd[:3] == ["gh", "issue", "view"] and "75" in cmd:

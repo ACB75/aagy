@@ -1,6 +1,6 @@
 # Índice Maestro de Documentación y Gobernanza (`/doc` v2)
 
-> **Espina Dorsal Documental**: Repositorio [ACB75/aagy](https://github.com/ACB75/aagy)  
+> **Espina Dorsal Documental**: Repositorio [ACB75/aecb](https://github.com/ACB75/aecb)  
 > **Versión del Esquema**: `2.0.0` | **Última Actualización**: 2026-11-29
 
 ---
@@ -30,32 +30,32 @@
 ## 3. Arquitectura y Diagramas Estructurales (`doc/01-architecture/`)
 
 - 📘 **[`GUIA_ARQUITECTURA_HARNESS_Y_ENTORNO_AGY.md`](01-architecture/GUIA_ARQUITECTURA_HARNESS_Y_ENTORNO_AGY.md)**: Manual maestro sobre los arneses de IA, runtime Google Antigravity y Gemini 3.8.
-- 🤝 **[`MANUAL_aagy_ecc_parity_and_migration.md`](01-architecture/MANUAL_aagy_ecc_parity_and_migration.md)**: Arquitectura y paridad multi-harness entre `aagy` y `aagy`.
+- 🤝 **[`MANUAL_aecb_claude_parity_and_migration.md`](01-architecture/MANUAL_aecb_claude_parity_and_migration.md)**: Arquitectura y paridad multi-harness entre `aecb` y `aecb`.
 - 🔌 **[`doc/01-architecture/api-contracts/README.md`](01-architecture/api-contracts/README.md)**: Contratos JSON y salidas estandarizadas `--json`.
 - 📐 **Diagramas de Arquitectura (`doc/01-architecture/dgrms/`)**:
-  - **[`DGRM_aagy_doc_v2_structure.mmd`](01-architecture/dgrms/DGRM_aagy_doc_v2_structure.mmd)**: Resolución de `/doc` v2 vs fallback clásico en `docs_map.py`.
-  - **[`DGRM_aagy_harness_anatomy_and_lifecycle.mmd`](01-architecture/dgrms/DGRM_aagy_harness_anatomy_and_lifecycle.mmd)**: Anatomía del arnés y ciclo de razonamiento/ejecución.
-  - **[`DGRM_aagy_agy_environment_architecture.mmd`](01-architecture/dgrms/DGRM_aagy_agy_environment_architecture.mmd)**: Capas de descubrimiento, disclosure progresivo y wakeup reactivo.
-  - **[`DGRM_aagy_harness_dual_claude_vs_agy.mmd`](01-architecture/dgrms/DGRM_aagy_harness_dual_claude_vs_agy.mmd)**: Comparativa Claude Code CLI vs Google Antigravity.
-  - **[`DGRM_aagy_actors.mmd`](01-architecture/dgrms/DGRM_aagy_actors.mmd)**: Mapa de actores y límites del ecosistema.
-  - **[`DGRM_aagy_local_llm_telemetry_flow.mmd`](01-architecture/dgrms/DGRM_aagy_local_llm_telemetry_flow.mmd)**: Flujo de configuración, guarda `private_globs`, MCP `aagy-local`, sesiones `.json` y *session sink* HTTP.
+  - **[`DGRM_aecb_doc_v2_structure.mmd`](01-architecture/dgrms/DGRM_aecb_doc_v2_structure.mmd)**: Resolución de `/doc` v2 vs fallback clásico en `docs_map.py`.
+  - **[`DGRM_aecb_harness_anatomy_and_lifecycle.mmd`](01-architecture/dgrms/DGRM_aecb_harness_anatomy_and_lifecycle.mmd)**: Anatomía del arnés y ciclo de razonamiento/ejecución.
+  - **[`DGRM_aecb_agy_environment_architecture.mmd`](01-architecture/dgrms/DGRM_aecb_agy_environment_architecture.mmd)**: Capas de descubrimiento, disclosure progresivo y wakeup reactivo.
+  - **[`DGRM_aecb_harness_dual_claude_vs_agy.mmd`](01-architecture/dgrms/DGRM_aecb_harness_dual_claude_vs_agy.mmd)**: Comparativa Claude Code CLI vs Google Antigravity.
+  - **[`DGRM_aecb_actors.mmd`](01-architecture/dgrms/DGRM_aecb_actors.mmd)**: Mapa de actores y límites del ecosistema.
+  - **[`DGRM_aecb_local_llm_telemetry_flow.mmd`](01-architecture/dgrms/DGRM_aecb_local_llm_telemetry_flow.mmd)**: Flujo de configuración, guarda `private_globs`, MCP `aecb-local`, sesiones `.json` y *session sink* HTTP.
 
 ---
 
 ## 4. Decisiones de Arquitectura (`doc/02-adr/`)
 
 - 📑 **[`doc/02-adr/README.md`](02-adr/README.md)**: Índice consolidado de ADRs:
-  - **[`ADR-0001`](02-adr/ADR_aagy_0001_two_tier_global_plugin_and_project_scaffolding.md)**: Arquitectura Two-Tier (Plugin Global + Scaffolding por Proyecto).
-  - **[`ADR-0002`](02-adr/ADR_aagy_0002_multi_harness_architecture_and_agent_runtime_design.md)**: Arquitectura Multi-Harness (`aagy` vs `aagy`).
-  - **[`ADR-0003`](02-adr/ADR_aagy_0003_doc_structure_v2_and_manual_parity.md)**: Arquitectura documental `/doc` v2, `.governance/docs-map.json` parametrizado y paridad CLI manual.
-  - **[`ADR-0005`](02-adr/ADR_aagy_0005_shared_backlog_multi_harness.md)**: Backlog compartido entre Claude Code y Antigravity (`backlog.py`, relevos y épicas).
+  - **[`ADR-0001`](02-adr/ADR_aecb_0001_two_tier_global_plugin_and_project_scaffolding.md)**: Arquitectura Two-Tier (Plugin Global + Scaffolding por Proyecto).
+  - **[`ADR-0002`](02-adr/ADR_aecb_0002_multi_harness_architecture_and_agent_runtime_design.md)**: Arquitectura Multi-Harness (`aecb` vs `aecb`).
+  - **[`ADR-0003`](02-adr/ADR_aecb_0003_doc_structure_v2_and_manual_parity.md)**: Arquitectura documental `/doc` v2, `.governance/docs-map.json` parametrizado y paridad CLI manual.
+  - **[`ADR-0005`](02-adr/ADR_aecb_0005_shared_backlog_multi_harness.md)**: Backlog compartido entre Claude Code y Antigravity (`backlog.py`, relevos y épicas).
 
 ---
 
 ## 5. Dominio, Procesos de Negocio y Secuencias (`doc/03-domain-and-flows/`)
 
-- 🔄 **[`doc/03-domain-and-flows/business-processes/`](03-domain-and-flows/business-processes/README.md)**: Procesos de negocio y ciclo de entrega ([`BP_aagy_task_delivery.bpmn`](03-domain-and-flows/dgrms/BP_aagy_task_delivery.bpmn), [`UC_aagy_lifecycle_parity.puml`](03-domain-and-flows/dgrms/UC_aagy_lifecycle_parity.puml)).
-- 🧩 **[`doc/03-domain-and-flows/domain-models/`](03-domain-and-flows/domain-models/README.md)**: Modelos de calidad, presupuesto de tokens y 7 fases ([`doc/03-domain-and-flows/dgrms/`](03-domain-and-flows/dgrms/DGRM_aagy_business_flow.mmd)).
+- 🔄 **[`doc/03-domain-and-flows/business-processes/`](03-domain-and-flows/business-processes/README.md)**: Procesos de negocio y ciclo de entrega ([`BP_aecb_task_delivery.bpmn`](03-domain-and-flows/dgrms/BP_aecb_task_delivery.bpmn), [`UC_aecb_lifecycle_parity.puml`](03-domain-and-flows/dgrms/UC_aecb_lifecycle_parity.puml)).
+- 🧩 **[`doc/03-domain-and-flows/domain-models/`](03-domain-and-flows/domain-models/README.md)**: Modelos de calidad, presupuesto de tokens y 7 fases ([`doc/03-domain-and-flows/dgrms/`](03-domain-and-flows/dgrms/DGRM_aecb_business_flow.mmd)).
 - 🔁 **[`doc/03-domain-and-flows/sequences/`](03-domain-and-flows/sequences/README.md)**: Recuperación autónoma de bucles, smoke-test al sintetizar, formato de commits y sync-clean-align.
 
 ---
@@ -68,7 +68,7 @@
 - 🧠 **[`MANUAL_gemini_deep_ops_multimodal.md`](04-operations/runbooks/MANUAL_gemini_deep_ops_multimodal.md)**: Diagnósticos multimodales bajo demanda con Gemini MCP.
 - 📊 **[`MANUAL_session_token_telemetry.md`](04-operations/runbooks/MANUAL_session_token_telemetry.md)**: Telemetría de tokens en sesión y política de auto-compactación.
 - 🧹 **[`MANUAL_scripts_and_token_optimization.md`](04-operations/runbooks/MANUAL_scripts_and_token_optimization.md)**: Arquitectura multi-runtime en `scripts/` y poda agresiva de reglas.
-- 🩺 **[`MANUAL_aagy_doctor.md`](04-operations/runbooks/MANUAL_aagy_doctor.md)**: Doctors `/aagy-doctor` y `/aagy-ecc-doctor` con catálogo común `DOC-01..17`, manifiesto `.aagy-install.json` y `--fix` con confirmación.
+- 🩺 **[`MANUAL_aecb_doctor.md`](04-operations/runbooks/MANUAL_aecb_doctor.md)**: Doctors `/aecb-doctor` y `/aecb-claude-doctor` con catálogo común `DOC-01..17`, manifiesto `.aecb-install.json` y `--fix` con confirmación.
 - 🧬 **[`MANUAL_unified_self_improvement.md`](04-operations/runbooks/MANUAL_unified_self_improvement.md)**: Motor unificado de autodescubrimiento, hook `Stop` pasivo, instintos a doble nivel y promoción con *budget gate*.
 
 ### Guías de Configuración (`doc/04-operations/setup-guides/`)
@@ -81,7 +81,7 @@
 
 ## 7. Post-Mortems SRE 5W (`doc/05-post-mortems/`)
 
-- 🦙 **[`PM_fix_aagy_local_model_env_fallback_20261125_220641.md`](05-post-mortems/PM_fix_aagy_local_model_env_fallback_20261125_220641.md)**: Incidente de propagación de `AAGY_ENV_DIR` (fallback `HKCU\Environment`) en `local_model.py` y `aagy_statusline.py`.
+- 🦙 **[`PM_fix_aecb_local_model_env_fallback_20261125_220641.md`](05-post-mortems/PM_fix_aecb_local_model_env_fallback_20261125_220641.md)**: Incidente de propagación de `AECB_ENV_DIR` (fallback `HKCU\Environment`) en `local_model.py` y `aecb_statusline.py`.
 - 🗄️ **[`doc/05-post-mortems/archive/`](05-post-mortems/archive/README.md)**: post-mortems generados que quedaron como plantilla sin rellenar (4).
 - 📄 **Plantilla Canónica**: [`doc/00-governance/templates/TEMPLATE_POSTMORTEM.md`](00-governance/templates/TEMPLATE_POSTMORTEM.md).
 
@@ -94,7 +94,7 @@
 - 🗂️ **[`doc/06-backlog/plans/`](06-backlog/plans/README.md)**: Requisitos y planes de las épicas abiertas; se borran al cerrarlas.
 - ⚡ **[`doc/06-backlog/quick/README.md`](06-backlog/quick/README.md)**: Notas ligeras para entradas directas vía `--phase TODO` y notas de relevo `HANDOFF_<id>.md`.
 - 🤝 **[`MANUAL_shared_backlog.md`](04-operations/runbooks/MANUAL_shared_backlog.md)**: Backlog compartido entre Claude Code y Antigravity (`backlog.py`).
-- 🦙 **[`MANUAL_local_model.md`](04-operations/runbooks/MANUAL_local_model.md)**: Modelo local con Ollama (`local_model.py`, servidor MCP `aagy-local`, modo solo local y autocompletado).
+- 🦙 **[`MANUAL_local_model.md`](04-operations/runbooks/MANUAL_local_model.md)**: Modelo local con Ollama (`local_model.py`, servidor MCP `aecb-local`, modo solo local y autocompletado).
 - 💶 **[`MANUAL_ci_local.md`](04-operations/runbooks/MANUAL_ci_local.md)**: CI local en `pre-push`, Actions opcionales apagadas y presupuesto 0 $ (`ci_local.py`).
 - 🧰 **[`MANUAL_local_maintenance.md`](04-operations/runbooks/MANUAL_local_maintenance.md)**: Checklist de la máquina de desarrollo fuera de los PR (podar los worktrees temporales de Claude Code, instalar git hooks, `local_model.py bench`).
 - 🖥️ **[`MANUAL_ui.md`](04-operations/runbooks/MANUAL_ui.md)**: UI de Claude Code y Antigravity (status line, avisos de escritorio, `ccusage` opcional y extensiones de VS Code).

@@ -1,8 +1,8 @@
 ---
 name: terminal-ops
-description: "Evidence-first repo execution workflow for AAGY."
+description: "Evidence-first repo execution workflow for AECB."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Terminal Ops
@@ -17,7 +17,7 @@ This skill is intentionally narrower than general coding guidance. It is an oper
 
 ## Skill Stack
 
-Pull these AAGY-native skills into the workflow when relevant:
+Pull these AECB-native skills into the workflow when relevant:
 
 - `verification-loop` for exact proving steps after changes
 - `tdd-workflow` when the right fix needs regression coverage
@@ -115,4 +115,4 @@ STATUS
 
 ## Paridad
 
-Claude Code: el mismo skill `terminal-ops` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `terminal-ops` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

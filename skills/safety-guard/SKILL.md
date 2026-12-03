@@ -2,7 +2,7 @@
 name: safety-guard
 description: "Block destructive rm, drop, firewall flush, or purge commands."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Safety Guard — Prevent Destructive Operations
@@ -81,9 +81,9 @@ Uses PreToolUse hooks to intercept Bash, Write, Edit, and MultiEdit tool calls. 
 ## Integration
 
 - Enable by default for `codex -a never` sessions
-- Pair with observability risk scoring in AAGY 2.0
+- Pair with observability risk scoring in AECB 2.0
 - Logs all blocked actions to `~/.claude/safety-guard.log`
 
 ## Paridad
 
-Claude Code: el mismo skill `safety-guard` en el núcleo de `aagy-ecc`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `safety-guard` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.

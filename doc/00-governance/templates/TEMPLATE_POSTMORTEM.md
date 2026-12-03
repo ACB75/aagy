@@ -45,13 +45,13 @@ Sin culpables: el objetivo es reforzar sistemas, guardrails y procesos.
 | Mitigación | Corrección en `{{BRANCH}}` | `{{AUTHOR}}` | P0 | Resuelto |
 | Prevención | Test de regresión | `<responsable>` | P1 | Planificado |
 
-<!-- aagy-extensions -->
+<!-- aecb-extensions -->
 
 ## 5. Criterios de aceptación
 
 - [ ] **CA-01**: el test de regresión falla sin la corrección y pasa con ella.
 
-## 6. Paridad aagy ↔ aagy-ecc
+## 6. Paridad aecb-agy ↔ aecb-claude
 
 Si el fallo afecta a un plugin, comprobar el otro.
 

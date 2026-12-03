@@ -13,7 +13,7 @@ completed_at: "2026-11-24 21:28:57"
 
 ### Detalle Original
 
-  <!-- aagy-task: id=parity-safety-gate epic=plantilla-generica-ampliable-y-paridad-entre-plugins-91 issue=108 -->
+  <!-- aecb-task: id=parity-safety-gate epic=plantilla-generica-ampliable-y-paridad-entre-plugins-91 issue=108 -->
 
 ## 2. Verificación y Criterios de Aceptación
 

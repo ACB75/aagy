@@ -2,7 +2,7 @@
 name: rules-distill
 description: "Scan skills to extract cross-cutting principl. Use when the same principle keeps recurring across skills and belongs in a rule file instead."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Rules Distill
@@ -273,4 +273,4 @@ Results saved to results.json
 
 ## Paridad
 
-Claude Code: el mismo skill `rules-distill` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `rules-distill` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

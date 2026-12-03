@@ -2,9 +2,9 @@
 """
 Fase 4 (complete_task_pr.py): revisión previa, gate de calidad, commit, push y PR.
 
-Motor único de los dos plugins. Se lanza con ``aagy complete-task-pr`` (lanzador
-``scripts/ps1/aagy.ps1`` o ``scripts/sh/aagy.sh``) y ``aagy-ecc`` lo trae en
-``scripts/py/`` (sync_aagy_ecc.py), así que
+Motor único de los dos plugins. Se lanza con ``aecb complete-task-pr`` (lanzador
+``scripts/ps1/aecb.ps1`` o ``scripts/sh/aecb.sh``) y ``aecb-claude`` lo trae en
+``scripts/py/`` (sync_harness.py), así que
 funciona en cualquier repo con solo los scripts del plugin (CA-06).
 
 1. Valida la rama (``<tipo>/<proyecto>/<nombre>``) y detecta la issue
@@ -20,7 +20,7 @@ funciona en cualquier repo con solo los scripts del plugin (CA-06).
 Uso::
 
     python complete_task_pr.py --review-only [--issue N]
-    python complete_task_pr.py --yes --title "[feat]-[aagy]: ..." [--body ...] [--merge]
+    python complete_task_pr.py --yes --title "[feat]-[aecb]: ..." [--body ...] [--merge]
 """
 
 from __future__ import annotations
@@ -123,7 +123,7 @@ def default_body(branch: str, target: str) -> str:
         f"## 1. Motivación\n\n- Tarea terminada en la rama `{branch}`.\n\n"
         "## 2. Issues\n\n"
         "## 3. Criterios de aceptación\n\n- [x] `python scripts/py/ci_local.py run` en verde.\n\n"
-        "## 4. Paridad aagy ↔ aagy-ecc\n\n- [ ] Igual en los dos plugins o asimetría declarada.\n\n"
+        "## 4. Paridad aecb-agy ↔ aecb-claude\n\n- [ ] Igual en los dos plugins o asimetría declarada.\n\n"
         "## 5. Artefactos\n\n- Ver los ficheros de la PR.\n\n"
         f"## 6. Rollback\n\n- `git revert` del squash en `{target}`.\n"
     )

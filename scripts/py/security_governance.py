@@ -8,7 +8,7 @@ Gobernanza de seguridad del repo (security_governance.py).
 - ``VERIFICATION_MATRIX.md`` (puerta ``release-gate``): el candidato es el
   triplete ``git_commit``, ``artifact`` y ``policy_sha256``. Si ``git_commit`` no
   es el ``HEAD`` actual o ``policy_sha256`` no es el SHA-256 de
-  ``.governance/aagy-security.json`` (``none`` si no existe), las evidencias
+  ``.governance/aecb-security.json`` (``none`` si no existe), las evidencias
   están obsoletas y todos los controles pasan a ``Pendiente``. Estados:
   ``Cumple``, ``Incumple``, ``Pendiente`` y ``No aplicable`` (con
   justificación). Un control obligatorio ``Cumple`` necesita prueba positiva y
@@ -23,7 +23,7 @@ Uso::
     python security_governance.py check [--repo <raíz>]
     python security_governance.py release-gate [--repo <raíz>] [--json]
 
-Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations

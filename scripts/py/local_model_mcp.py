@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Servidor MCP genérico ``aagy-local`` (local_model_mcp.py).
+Servidor MCP genérico ``aecb-local`` (local_model_mcp.py).
 
 Expone el modelo local (Ollama) al agente con solo dos herramientas genéricas:
 
@@ -12,11 +12,11 @@ Expone el modelo local (Ollama) al agente con solo dos herramientas genéricas:
 
 El argumento ``root`` solo se acepta dentro de las raíces que negoció el cliente
 (``roots/list``) o, sin ellas, dentro de la carpeta del servidor y de
-``paths.workspace`` (capa de entorno o ``AAGY_PATHS_WORKSPACE``).
+``paths.workspace`` (capa de entorno o ``AECB_PATHS_WORKSPACE``).
 
 Con el modo ``off``, o en ``auto`` sin Ollama, ``tools/list`` devuelve una lista
 vacía: cero tokens en reposo. Protocolo MCP por stdio (JSON-RPC 2.0, un mensaje
-por línea). Solo stdlib de Python. Se registra en aagy-ecc (``.mcp.json`` del
+por línea). Solo stdlib de Python. Se registra en aecb-claude (``.mcp.json`` del
 plugin) y en Antigravity (``local_model.py register-agy``).
 """
 
@@ -33,7 +33,7 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-import aagy_config  # noqa: E402
+import aecb_config  # noqa: E402
 import local_model as lm  # noqa: E402
 
 PROTOCOL_VERSION = "2024-11-05"
@@ -117,12 +117,12 @@ class Server:
 
     def _allowed_roots(self) -> List[Path]:
         """Perímetro de lectura: las raíces que negoció el cliente; si no hay (Antigravity registra el
-        servidor global), la del servidor más ``paths.workspace`` de la capa de entorno o ``AAGY_PATHS_WORKSPACE``
+        servidor global), la del servidor más ``paths.workspace`` de la capa de entorno o ``AECB_PATHS_WORKSPACE``
         (el repo consumidor no puede ampliarlo: es una clave de ``ENV_ONLY_KEYS``)."""
         if self._client_roots:
             return list(self._client_roots)
         allowed = [self.root]
-        workspace = str(aagy_config.load(self.root).get(K_WORKSPACE) or "").strip()
+        workspace = str(aecb_config.load(self.root).get(K_WORKSPACE) or "").strip()
         if workspace:
             allowed.append(Path(workspace).expanduser().resolve())
         return allowed

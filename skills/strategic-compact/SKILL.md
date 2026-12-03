@@ -2,7 +2,7 @@
 name: strategic-compact
 description: "Guidance on manual context compaction at task milestones to preserve state. Not for automated code changes."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Strategic Compact Skill
@@ -75,8 +75,8 @@ Environment variables:
 - `COMPACT_CONTEXT_THRESHOLD` — Context tokens before the context-size suggestion (default: 160000 on a 200k window, 250000 on a 1M window; `0` disables the context signal)
 - `COMPACT_CONTEXT_INTERVAL` — Additional context tokens before the suggestion repeats (default: 60000)
 - `COMPACT_STATE_TTL_DAYS` — Days before stale per-session state files in the temp dir are swept (default: 14)
-- `AAGY_CONTEXT_WINDOW_TOKENS` — Explicit context-window size, in tokens, overriding auto-detection. Set this for large-window models whose reported id lacks a `[1m]` marker (e.g. 400k Opus 4.x, or a new 1M-window model family) so the threshold scales to the real window instead of defaulting to 200k and overstating context usage.
-- `CLAUDE_CODE_AUTO_COMPACT_WINDOW` — Claude Code's native window-size override, in tokens; honored as a fallback when `AAGY_CONTEXT_WINDOW_TOKENS` is unset.
+- `AECB_CONTEXT_WINDOW_TOKENS` — Explicit context-window size, in tokens, overriding auto-detection. Set this for large-window models whose reported id lacks a `[1m]` marker (e.g. 400k Opus 4.x, or a new 1M-window model family) so the threshold scales to the real window instead of defaulting to 200k and overstating context usage.
+- `CLAUDE_CODE_AUTO_COMPACT_WINDOW` — Claude Code's native window-size override, in tokens; honored as a fallback when `AECB_CONTEXT_WINDOW_TOKENS` is unset.
 
 > The context window is otherwise auto-detected from a `[1m]` model marker or inferred when observed tokens already exceed 200k. On a large-window model that carries neither signal, set one of the overrides above so the `/compact` suggestion fires at the right point.
 
@@ -170,4 +170,4 @@ Common sources of duplicate context:
 
 ## Paridad
 
-Claude Code: el mismo skill `strategic-compact` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `strategic-compact` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

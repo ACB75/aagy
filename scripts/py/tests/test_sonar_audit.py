@@ -92,7 +92,7 @@ def test_ci_workflow_references_valid_script_paths():
     workflow = repo_root / "templates" / "github-actions" / "ci-quality-gate.yml"
     assert workflow.is_file()
     content = workflow.read_text(encoding="utf-8")
-    assert "scripts/aagy/" not in content
+    assert "scripts/aecb/" not in content
     assert "scripts/ecc-agy/" not in content
     assert "scripts/pwsh/" not in content
     assert "scripts/py/ci_local.py run" in content

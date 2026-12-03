@@ -2,7 +2,7 @@
 name: security-scan
 description: "Audit agent configs, hooks, MCPs, and repo boundaries for prompt injection and secret exposure."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Security Scan Skill
@@ -42,13 +42,13 @@ AgentShield must be installed. Check and install if needed:
 
 ```bash
 # Check if installed
-npx aagy-agentshield --version
+npx aecb-agentshield --version
 
 # Install globally (recommended)
-npm install -g aagy-agentshield
+npm install -g aecb-agentshield
 
 # Or run directly via npx (no install needed)
-npx aagy-agentshield scan .
+npx aecb-agentshield scan .
 ```
 
 ## Usage
@@ -59,29 +59,29 @@ Run against the current project's `.claude/` directory:
 
 ```bash
 # Scan current project
-npx aagy-agentshield scan
+npx aecb-agentshield scan
 
 # Scan a specific path
-npx aagy-agentshield scan --path /path/to/.claude
+npx aecb-agentshield scan --path /path/to/.claude
 
 # Scan with minimum severity filter
-npx aagy-agentshield scan --min-severity medium
+npx aecb-agentshield scan --min-severity medium
 ```
 
 ### Output Formats
 
 ```bash
 # Terminal output (default) — colored report with grade
-npx aagy-agentshield scan
+npx aecb-agentshield scan
 
 # JSON — for CI/CD integration
-npx aagy-agentshield scan --format json
+npx aecb-agentshield scan --format json
 
 # Markdown — for documentation
-npx aagy-agentshield scan --format markdown
+npx aecb-agentshield scan --format markdown
 
 # HTML — self-contained dark-theme report
-npx aagy-agentshield scan --format html > security-report.html
+npx aecb-agentshield scan --format html > security-report.html
 ```
 
 ### Auto-Fix
@@ -89,7 +89,7 @@ npx aagy-agentshield scan --format html > security-report.html
 Apply safe fixes automatically (only fixes marked as auto-fixable):
 
 ```bash
-npx aagy-agentshield scan --fix
+npx aecb-agentshield scan --fix
 ```
 
 This will:
@@ -105,7 +105,7 @@ Run the adversarial three-agent pipeline for deeper analysis:
 ```bash
 # Requires ANTHROPIC_API_KEY
 export ANTHROPIC_API_KEY=your-key
-npx aagy-agentshield scan --opus --stream
+npx aecb-agentshield scan --opus --stream
 ```
 
 This runs:
@@ -119,7 +119,7 @@ This runs:
 Scaffold a new secure `.claude/` configuration from scratch:
 
 ```bash
-npx aagy-agentshield init
+npx aecb-agentshield init
 ```
 
 Creates:
@@ -179,8 +179,8 @@ Add to your CI pipeline:
 ## Links
 
 - **GitHub**: [github.com/affaan-m/agentshield](https://github.com/affaan-m/agentshield)
-- **npm**: [npmjs.com/package/aagy-agentshield](https://www.npmjs.com/package/aagy-agentshield)
+- **npm**: [npmjs.com/package/aecb-agentshield](https://www.npmjs.com/package/aecb-agentshield)
 
 ## Paridad
 
-Claude Code: el mismo skill `security-scan` en el paquete `aagy-ecc-network-infra`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `security-scan` en el paquete `aecb-claude-network-infra`, espejado desde la raíz por `sync_harness.py`.

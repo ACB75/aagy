@@ -2,7 +2,7 @@
 name: engineering-lifecycle
 description: "Run the 4-phase lifecycle (requirements, plan, docs, PR) from the generic base templates."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # engineering-lifecycle
@@ -25,7 +25,7 @@ python <PLUGIN>/scripts/py/new_lifecycle_task.py --task-id "feat/<proyecto>/<id>
 python <PLUGIN>/scripts/py/new_lifecycle_task.py --task-id "feat/<proyecto>/<id>" --phase TODO   # sin ceremonia
 ```
 
-Envoltorios: `<PLUGIN>/scripts/ps1/aagy.ps1 new-lifecycle-task` y `<PLUGIN>/scripts/sh/aagy.sh new-lifecycle-task`. Las rutas salen de `.governance/docs-map.json`.
+Envoltorios: `<PLUGIN>/scripts/ps1/aecb.ps1 new-lifecycle-task` y `<PLUGIN>/scripts/sh/aecb.sh new-lifecycle-task`. Las rutas salen de `.governance/docs-map.json`.
 
 ## Qué hacer
 
@@ -42,4 +42,4 @@ Envoltorios: `<PLUGIN>/scripts/ps1/aagy.ps1 new-lifecycle-task` y `<PLUGIN>/scri
 
 ## Paridad
 
-Claude Code: la skill se espeja en `aagy-ecc` y las plantillas viajan en `templates/lifecycle/`. Mismo motor (`new_lifecycle_task.py`).
+Claude Code: la skill se espeja en `aecb-claude` y las plantillas viajan en `templates/lifecycle/`. Mismo motor (`new_lifecycle_task.py`).

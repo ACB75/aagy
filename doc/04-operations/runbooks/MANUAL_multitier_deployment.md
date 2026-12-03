@@ -1,6 +1,6 @@
 # Manual de Operación: Despliegue Automatizado por Etiquetas (`git-flow-helper.ps1`)
 
-> **Ecosistema**: AAGY (cualquier repo consumidor)  
+> **Ecosistema**: AECB (cualquier repo consumidor)  
 > **Ubicación Canónica**: `scripts/ps1/git-flow-helper.ps1` y `git-flow-helper.sh`  
 > **Gobernanza**: ADR-0006 (Trunk-Based Development & Multi-Tier Promotion)  
 
@@ -15,8 +15,8 @@ El repo consumidor implementa un modelo de desarrollo basado en tronco canónico
   - `SANDBOX`: etiqueta `vX.Y.Z-sandbox` desplegada en el host `hosts.sandbox`.
   - `LIVE`: etiqueta `vX.Y.Z` desplegada en el host `hosts.live`.
 
-Los hosts no viven en el plugin: se leen de la capa de entorno de `aagy_config`
-(`<AAGY_ENV_DIR>/aagy/env.json`) o de `AAGY_HOSTS_SANDBOX` / `AAGY_HOSTS_LIVE`.
+Los hosts no viven en el plugin: se leen de la capa de entorno de `aecb_config`
+(`<AECB_ENV_DIR>/aecb/env.json`) o de `AECB_HOSTS_SANDBOX` / `AECB_HOSTS_LIVE`.
 Si falta el del entorno pedido, `-Deploy` para y dice qué clave declarar.
 
 La acción `promote` de `git-flow-helper.ps1` automatiza el etiquetado, la publicación en GitHub y el despliegue físico desatendido con sondas de salud y rollback instantáneo.

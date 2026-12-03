@@ -15,12 +15,12 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 def _repo(tmp_path: Path, terms) -> Path:
     (tmp_path / ".git").mkdir()
     (tmp_path / ".governance").mkdir()
-    (tmp_path / ".governance" / "aagy.json").write_text(json.dumps({"consumer_refs": terms}), encoding="utf-8")
+    (tmp_path / ".governance" / "aecb.json").write_text(json.dumps({"consumer_refs": terms}), encoding="utf-8")
     return tmp_path
 
 
 def test_without_terms_it_skips(tmp_path, monkeypatch):
-    monkeypatch.delenv("AAGY_ENV_DIR", raising=False)
+    monkeypatch.delenv("AECB_ENV_DIR", raising=False)
     (tmp_path / ".git").mkdir()
     (tmp_path / "a.md").write_text("cualquier cosa", encoding="utf-8")
     assert cr.audit(tmp_path) == ((), [])
@@ -28,7 +28,7 @@ def test_without_terms_it_skips(tmp_path, monkeypatch):
 
 
 def test_finds_terms_case_insensitive_and_skips_declaring_file(tmp_path, monkeypatch):
-    monkeypatch.delenv("AAGY_ENV_DIR", raising=False)
+    monkeypatch.delenv("AECB_ENV_DIR", raising=False)
     repo = _repo(tmp_path, ["MiProyecto"])
     (repo / "skills").mkdir()
     (repo / "skills" / "x.md").write_text("linea\nusa miproyecto aquí\n", encoding="utf-8")
@@ -41,16 +41,16 @@ def test_finds_terms_case_insensitive_and_skips_declaring_file(tmp_path, monkeyp
 
 def test_env_layer_terms_are_added(tmp_path, monkeypatch):
     env_dir = tmp_path / "env"
-    (env_dir / "aagy").mkdir(parents=True)
-    (env_dir / "aagy" / "env.json").write_text(json.dumps({"consumer_refs": ["mi-host"]}), encoding="utf-8")
-    monkeypatch.setenv("AAGY_ENV_DIR", str(env_dir))
+    (env_dir / "aecb").mkdir(parents=True)
+    (env_dir / "aecb" / "env.json").write_text(json.dumps({"consumer_refs": ["mi-host"]}), encoding="utf-8")
+    monkeypatch.setenv("AECB_ENV_DIR", str(env_dir))
     (tmp_path / "repo").mkdir()
     repo = _repo(tmp_path / "repo", ["a"])
     assert cr.declared_terms(repo) == ("a", "mi-host")
 
 
 def test_parity_audit_flags_plugin_trees_only(tmp_path, monkeypatch):
-    monkeypatch.delenv("AAGY_ENV_DIR", raising=False)
+    monkeypatch.delenv("AECB_ENV_DIR", raising=False)
     repo = _repo(tmp_path, ["secreto"])
     (repo / "doc").mkdir()
     (repo / "doc" / "n.md").write_text("secreto", encoding="utf-8")
@@ -63,8 +63,8 @@ def test_parity_audit_flags_plugin_trees_only(tmp_path, monkeypatch):
 
 def test_this_repo_has_no_hits_and_does_not_version_the_term_list(monkeypatch):
     """DOC-17 / P-04: la lista concreta vive en env.json; el repo solo lleva los patrones genéricos."""
-    monkeypatch.delenv("AAGY_ENV_DIR", raising=False)
-    data = json.loads((REPO_ROOT / ".governance" / "aagy.json").read_text(encoding="utf-8"))
+    monkeypatch.delenv("AECB_ENV_DIR", raising=False)
+    data = json.loads((REPO_ROOT / ".governance" / "aecb.json").read_text(encoding="utf-8"))
     assert "consumer_refs" not in data
     _terms, hits = cr.audit(REPO_ROOT)
     assert hits == [], hits[:5]
@@ -78,8 +78,8 @@ def _generic(tmp_path: Path, rel: str, text: str) -> list:
 
 
 def test_generic_patterns_work_without_env_layer(tmp_path, monkeypatch):
-    """CA-05: el control sigue activo en CI, sin AAGY_ENV_DIR ni términos declarados."""
-    monkeypatch.delenv("AAGY_ENV_DIR", raising=False)
+    """CA-05: el control sigue activo en CI, sin AECB_ENV_DIR ni términos declarados."""
+    monkeypatch.delenv("AECB_ENV_DIR", raising=False)
     (tmp_path / ".git").mkdir()
     (tmp_path / "doc").mkdir()
     (tmp_path / "doc" / "s.md").write_text(

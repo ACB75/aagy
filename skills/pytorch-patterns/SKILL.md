@@ -2,7 +2,7 @@
 name: pytorch-patterns
 description: "PyTorch deep learning patterns and for building robust, efficient, and reproducible training pipelines, model architectures, and data..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # PyTorch Development Patterns
@@ -402,4 +402,4 @@ __Remember__: PyTorch code should be device-agnostic, reproducible, and memory-c
 
 ## Paridad
 
-Claude Code: el mismo skill `pytorch-patterns` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `pytorch-patterns` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

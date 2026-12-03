@@ -1,7 +1,7 @@
 # Manual: Un Worktree Fijo por Agente (`MANUAL_agent_worktrees.md`)
 
-> **Decisión**: [ADR-0006](../../02-adr/ADR_aagy_0006_agent_worktrees.md) | **Motor**: [`agent_worktree.py`](../../../scripts/py/agent_worktree.py)
-> **Claude Code**: `/aagy-worktree` | **Antigravity**: skill `agent-worktrees`
+> **Decisión**: [ADR-0006](../../02-adr/ADR_aecb_0006_agent_worktrees.md) | **Motor**: [`agent_worktree.py`](../../../scripts/py/agent_worktree.py)
+> **Claude Code**: `/aecb-worktree` | **Antigravity**: skill `agent-worktrees`
 
 ---
 
@@ -10,23 +10,23 @@
 | Carpeta | Quién | Estado en reposo |
 | :--- | :--- | :--- |
 | `<padre>\app` | La persona | `main` |
-| `<padre>\app-aagy` | Antigravity | desacoplado en `origin/main` |
-| `<padre>\app-aagy-ecc` | Claude Code | desacoplado en `origin/main` |
+| `<padre>\app-aecb` | Antigravity | desacoplado en `origin/main` |
+| `<padre>\app-aecb-claude` | Claude Code | desacoplado en `origin/main` |
 
-Lo mismo para `aagy` (`aagy-aagy`, `aagy-aagy-ecc`) y cualquier repo. Los tres
+Lo mismo para `aecb` (`aecb-aecb-agy`, `aecb-aecb-claude`) y cualquier repo. Los tres
 checkouts son el mismo clon: comparten ramas, `git fetch` y el estado del backlog.
 
 ## 2. Puesta en marcha (una vez por repo)
 
 ```powershell
 cd <padre>\app
-pwsh -File scripts/ps1/aagy.ps1 agent-worktree init
-pwsh -File scripts/ps1/aagy.ps1 agent-worktree status
+pwsh -File scripts/ps1/aecb.ps1 agent-worktree init
+pwsh -File scripts/ps1/aecb.ps1 agent-worktree status
 ```
 
 Antes, cierra o entrega (`backlog.py handoff`) las sesiones de agente que estén
-trabajando en el principal. Después abre `app-aagy` en Antigravity y
-`app-aagy-ecc` en Claude Code.
+trabajando en el principal. Después abre `app-aecb` en Antigravity y
+`app-aecb-claude` en Claude Code.
 
 ## 3. Ciclo de una tarea
 
@@ -44,8 +44,8 @@ El reciclado se lanza solo al final de `complete_task_pr.py --merge`, en el sigu
 `claim`/`done` y, en Claude Code, al iniciar sesión. A mano:
 
 ```powershell
-pwsh -File scripts/ps1/aagy.ps1 agent-worktree recycle --agent claude
-pwsh -File scripts/ps1/aagy.ps1 agent-worktree recycle --agent agy --hard-recreate
+pwsh -File scripts/ps1/aecb.ps1 agent-worktree recycle --agent claude
+pwsh -File scripts/ps1/aecb.ps1 agent-worktree recycle --agent agy --hard-recreate
 ```
 
 | Código | Significado |
@@ -75,7 +75,7 @@ pwsh -File scripts/ps1/aagy.ps1 agent-worktree recycle --agent agy --hard-recrea
 
 ## 5. Guarda
 
-Con el marcador `.git/aagy-worktrees.json` (lo crea `init`), los hooks PreToolUse deniegan:
+Con el marcador `.git/aecb-worktrees.json` (lo crea `init`), los hooks PreToolUse deniegan:
 
 - Escribir ficheros en el principal o en el worktree del otro agente.
 - Comandos que modifican (git que no sea de lectura, `rm`, `>`, `Set-Content`…) con `cwd`, `cd` o `git -C` hacia esas carpetas.

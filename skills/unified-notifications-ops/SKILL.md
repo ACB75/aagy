@@ -1,8 +1,8 @@
 ---
 name: unified-notifications-ops
-description: "Operate notifications as one AAGY-native workflow. Use when the real problem is alert routing, deduplication, escalation, or inbox collapse."
+description: "Operate notifications as one AECB-native workflow. Use when the real problem is alert routing, deduplication, escalation, or inbox collapse."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Unified Notifications Ops
@@ -25,7 +25,7 @@ The job is to turn scattered events into one operator surface with:
 - the user wants a unified notification lane across GitHub, Linear, local hooks, desktop alerts, chat, or email
 - CI failures, review requests, issue updates, and operator events are arriving in disconnected places
 - the current setup creates noise instead of action
-- the user wants to consolidate overlapping notification branches or backlog proposals into one AAGY-native lane
+- the user wants to consolidate overlapping notification branches or backlog proposals into one AECB-native lane
 - the workspace already has hooks, MCPs, or connected tools, but no coherent notification policy
 
 ## Preferred Surface
@@ -38,7 +38,7 @@ Start from what already exists:
 - desktop notification primitives
 - connected email/chat surfaces when they actually exist
 
-Prefer AAGY-native orchestration over telling the user to adopt a separate notification product.
+Prefer AECB-native orchestration over telling the user to adopt a separate notification product.
 
 ## Non-Negotiable Rules
 
@@ -87,7 +87,7 @@ List:
 - duplicate paths for the same event
 - silent failure cases where important things are not being surfaced
 
-Call out what AAGY already owns.
+Call out what AECB already owns.
 
 ### 2. Decide what deserves interruption
 
@@ -119,7 +119,7 @@ Prefer:
 - one primary channel
 - one fallback path
 
-### 4. Design the AAGY-native workflow
+### 4. Design the AECB-native workflow
 
 For each real notification need, define:
 
@@ -129,7 +129,7 @@ For each real notification need, define:
 - **channel**
 - **action**
 
-If AAGY already has the primitive, prefer:
+If AECB already has the primitive, prefer:
 
 - a skill for operator triage
 - a hook for automatic emission/enforcement
@@ -143,7 +143,7 @@ End with:
 - what to keep
 - what to suppress
 - what to merge
-- what AAGY should wrap next
+- what AECB should wrap next
 
 ## Output Format
 
@@ -170,7 +170,7 @@ CONSOLIDATION
 - merge
 - canonical summaries
 
-NEXT AAGY MOVE
+NEXT AECB MOVE
 - skill / hook / agent / MCP
 - exact workflow to build next
 ```
@@ -191,7 +191,7 @@ NEXT AAGY MOVE
 - "Our CI failures are noisy and people ignore them"
 - "I want one notification policy across Claude, OpenCode, and Codex surfaces"
 - "Figure out what should interrupt versus land in a digest"
-- "Collapse overlapping notification PR ideas into one canonical AAGY lane"
+- "Collapse overlapping notification PR ideas into one canonical AECB lane"
 
 ## Related Skills
 
@@ -203,4 +203,4 @@ NEXT AAGY MOVE
 
 ## Paridad
 
-Claude Code: el mismo skill `unified-notifications-ops` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `unified-notifications-ops` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

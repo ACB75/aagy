@@ -12,9 +12,9 @@ Todas las plantillas heredan [`TEMPLATE_BASE.md`](TEMPLATE_BASE.md). Llevan la m
 1. `0. Estado actual`
 2. `1. Contexto y objetivos`
 3. el cuerpo propio del tipo
-4. el marcador `<!-- aagy-extensions -->`
+4. el marcador `<!-- aecb-extensions -->`
 5. `Criterios de aceptación`
-6. `Paridad aagy ↔ aagy-ecc`
+6. `Paridad aecb-agy ↔ aecb-claude`
 7. `Preguntas abiertas`
 8. `Referencias`
 
@@ -49,9 +49,9 @@ Un repo consumidor añade sus propias secciones sin tocar el plugin. Las declara
 }
 ```
 
-Al instanciar una plantilla, `new_lifecycle_task.py` inserta esos ficheros en el marcador `<!-- aagy-extensions -->`. Las claves son `REQ`, `PLAN`, `DOCS`, `REVIEW`, `DAFO` y `DAFO_PLAN`, y `*` vale para todas. Las rutas que salen del repo se ignoran. [`extensions/EXAMPLE_impact_matrix.md`](extensions/EXAMPLE_impact_matrix.md) es un ejemplo genérico.
+Al instanciar una plantilla, `new_lifecycle_task.py` inserta esos ficheros en el marcador `<!-- aecb-extensions -->`. Las claves son `REQ`, `PLAN`, `DOCS`, `REVIEW`, `DAFO` y `DAFO_PLAN`, y `*` vale para todas. Las rutas que salen del repo se ignoran. [`extensions/EXAMPLE_impact_matrix.md`](extensions/EXAMPLE_impact_matrix.md) es un ejemplo genérico.
 
-Si el repo no tiene una plantilla, se usa la del plugin. En `aagy-ecc` las plantillas están en `templates/lifecycle/`, copiadas por `sync_aagy_ecc.py`.
+Si el repo no tiene una plantilla, se usa la del plugin. En `aecb-claude` las plantillas están en `templates/lifecycle/`, copiadas por `sync_harness.py`.
 
 ## 4. Uso
 

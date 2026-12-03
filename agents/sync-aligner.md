@@ -45,8 +45,8 @@ Sigue las secciones de abajo en orden: Prompt Defense Baseline, Operational Resp
    - Append an entry in `LOG.md` documenting recent architectural modifications.
    - Ensure `INDEX.md` indexes all newly created files under `<project>/doc/`.
 3. **Quality & Zero-Drift Verification**:
-   - Verify that mirrors and generated copies the project declares (for `aagy`, `sync-aagy-ecc --check`) report 0 drift.
-   - Verify that `aagy workspace-audit` passes all 4 phases (Hygiene, Token Budget, Docs Governance, SonarQube Rating A).
+   - Verify that mirrors and generated copies the project declares (for `aecb`, `sync-harness --check`) report 0 drift.
+   - Verify that `aecb workspace-audit` passes all 4 phases (Hygiene, Token Budget, Docs Governance, SonarQube Rating A).
 4. **Structured Commit Proposal**:
    Format the proposed commit message using:
 
@@ -68,4 +68,4 @@ Return a concise report with:
 
 ## Paridad
 
-Claude Code: el mismo subagente `sync-aligner` en el núcleo de `aagy-ecc`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo subagente `sync-aligner` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.

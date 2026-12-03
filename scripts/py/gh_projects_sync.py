@@ -6,13 +6,13 @@ Mantiene actualizados los tableros de proyecto y el tablero global de portfolio
 sin consumir minutos de GitHub Actions (presupuesto $0):
 - Autodescubre proyectos abiertos cuyo título contenga ``portfolio`` /
   ``mission control`` más el proyecto específico del repositorio actual (o los
-  números declarados en ``github.projects`` mediante ``aagy_config``).
+  números declarados en ``github.projects`` mediante ``aecb_config``).
 - Actualiza el campo ``Status`` al abrir/publicar PR (``in_review``), fusionar
   o cerrar (``done``) y asegura que toda issue abierta esté presente y sin
   estado ``Done``.
 
 Siempre fail-open cuando se invoca desde hooks o ``complete_task_pr.py``.
-Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-import aagy_config  # noqa: E402
+import aecb_config  # noqa: E402
 
 ENCODING = "utf-8"
 KEY_GH_PROJECTS = "github.projects"
@@ -123,7 +123,7 @@ def discover_projects(
     except (ValueError, AttributeError):
         return []
 
-    configured = _parse_configured_numbers(aagy_config.get(KEY_GH_PROJECTS, start=repo_root))
+    configured = _parse_configured_numbers(aecb_config.get(KEY_GH_PROJECTS, start=repo_root))
     repo_token = repo_name.lower()
     return [
         proj for proj in projects

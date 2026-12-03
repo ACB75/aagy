@@ -43,7 +43,7 @@ Do not use this skill as the primary source for:
 
 - React composition, hooks, or rendering patterns
 - backend architecture, API design, or database layering
-- domain-specific framework guidance when a narrower AAGY skill already exists
+- domain-specific framework guidance when a narrower AECB skill already exists
 
 ## Code Quality Principles
 
@@ -567,4 +567,4 @@ setTimeout(callback, DEBOUNCE_DELAY_MS)
 
 ## Paridad
 
-Claude Code: el mismo skill `coding-standards` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `coding-standards` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

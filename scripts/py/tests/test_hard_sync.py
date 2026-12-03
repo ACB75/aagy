@@ -101,7 +101,7 @@ def test_v1_manifest_without_files_still_reads(tmp_path):
 
 def test_sh_sync_hard_dry_run_and_parity_with_ps1(tmp_path):
     dest = tmp_path / "plug"
-    sh = (REPO_ROOT / "scripts" / "sh" / "aagy-sync.sh").as_posix()
+    sh = (REPO_ROOT / "scripts" / "sh" / "aecb-sync.sh").as_posix()
     bash = doctor_core.posix_shell("bash")  # en Windows, Git Bash y no el de WSL (#122, CA-04)
     if bash is None:
         pytest.skip("necesita bash POSIX (en Windows, Git Bash)")
@@ -111,11 +111,11 @@ def test_sh_sync_hard_dry_run_and_parity_with_ps1(tmp_path):
                          capture_output=True, text=True, check=False).stdout
     assert "[dry-run] [=]" in out and "0 a copiar, 0 a borrar" in out
     if shutil.which("pwsh") is None:
-        pytest.skip("paridad con aagy-sync.ps1: necesita pwsh (#122, CA-04)")
+        pytest.skip("paridad con aecb-sync.ps1: necesita pwsh (#122, CA-04)")
     home = tmp_path / "home"
-    ps1 = REPO_ROOT / "scripts" / "ps1" / "aagy-sync.ps1"
+    ps1 = REPO_ROOT / "scripts" / "ps1" / "aecb-sync.ps1"
     res = subprocess.run(["pwsh", "-NoProfile", "-File", str(ps1), "-Phase", "generic"],
                          capture_output=True, text=True, check=False, env={"HOME": str(home), "PATH": "/usr/local/bin:/usr/bin:/bin"})
     if res.returncode == 0:
-        ps1_files = set(im.read_manifest(home / ".gemini/config/plugins/aagy").files["generic"])
+        ps1_files = set(im.read_manifest(home / ".gemini/config/plugins/aecb-agy").files["generic"])
         assert {f for f in ps1_files if not f.startswith("hooks")} == {f for f in sh_files if not f.startswith("hooks")}

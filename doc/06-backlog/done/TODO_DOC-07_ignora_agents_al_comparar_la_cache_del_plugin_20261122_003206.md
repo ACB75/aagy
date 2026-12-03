@@ -13,7 +13,7 @@ completed_at: "2026-11-22 00:32:06"
 
 ### Detalle Original
 
-  <!-- aagy-task: id=doc-07-ignora-agents-al-comparar-la-cache-del-plugin issue=73 -->
+  <!-- aecb-task: id=doc-07-ignora-agents-al-comparar-la-cache-del-plugin issue=73 -->
 
 ## 2. Verificación y Criterios de Aceptación
 

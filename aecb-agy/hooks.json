@@ -1,0 +1,191 @@
+{
+  "aecb-pretool-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/hook_pretool.py\" --format agy --agent agy",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/hook_pretool.py\" --format agy --agent agy --guards worktree,private,manifest",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/hook_pretool.py\" --format agy --agent agy --guards worktree,private,manifest",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "read_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/hook_pretool.py\" --format agy --agent agy --guards private",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "view_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/hook_pretool.py\" --format agy --agent agy --guards private",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "grep_search",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/hook_pretool.py\" --format agy --agent agy --guards private",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "aecb-markdown-linter": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/hook_post_write.py\" --format agy",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/hook_post_write.py\" --format agy",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "aecb-self-improve": {
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/self_improve.py\" --capture-stop",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "aecb-shared-backlog": {
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/backlog.py\" --quiet checkpoint --agent agy --auto",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "aecb-notify": {
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/aecb_notify.py\" --event stop --format agy",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "aecb-session-start": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/agent_worktree.py\" --quiet recycle --agent agy --if-merged",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/aecb_ui.py\" --quiet repair",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "aecb-live-status": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/live_status.py\" --hook --event session_start --agent agy",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/live_status.py\" --hook --event stop --agent agy",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "aecb-local-telemetry": {
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/local_model_telemetry.py\" --flush --quiet",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

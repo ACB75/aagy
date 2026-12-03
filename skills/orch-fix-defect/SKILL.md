@@ -2,7 +2,7 @@
 name: orch-fix-defect
 description: "Orchestrate fixing a bug — reproduce it as a failing regression test, fix to green, review,. Use when existing behavior is broken or wrong."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # orch-fix-defect
@@ -49,4 +49,4 @@ orch-fix-defect: poller crashes on empty NWS response
 
 ## Paridad
 
-Claude Code: el mismo skill `orch-fix-defect` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `orch-fix-defect` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

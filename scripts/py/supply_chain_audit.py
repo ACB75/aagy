@@ -26,7 +26,7 @@ Uso::
 
     python supply_chain_audit.py [--repo <raíz>] [--sca] [--json]
 
-Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations

@@ -2,7 +2,7 @@
 name: java-coding-standards
 description: "Java 25 standards enforcing records, immutability, sealed types, pattern matching, and Optional return types only."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Java Coding Standards
@@ -388,4 +388,4 @@ class MarketServiceTest {
 
 ## Paridad
 
-Claude Code: el mismo skill `java-coding-standards` en el paquete `aagy-ecc-java-spring`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `java-coding-standards` en el paquete `aecb-claude-java-spring`, espejado desde la raíz por `sync_harness.py`.

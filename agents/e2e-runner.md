@@ -128,4 +128,4 @@ For detailed Playwright patterns, Page Object Model examples, configuration temp
 
 ## Paridad
 
-Claude Code: el mismo subagente `e2e-runner` en el paquete `aagy-ecc-angular`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo subagente `e2e-runner` en el paquete `aecb-claude-angular`, espejado desde la raíz por `sync_harness.py`.

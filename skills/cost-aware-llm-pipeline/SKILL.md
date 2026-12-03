@@ -2,7 +2,7 @@
 name: cost-aware-llm-pipeline
 description: "Cost optimization for LLM API usage — model ro. Use when LLM spend needs to come down, or when routing tasks across model tiers and budgets."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Cost-Aware LLM Pipeline
@@ -197,4 +197,4 @@ def process(text: str, config: Config, tracker: CostTracker) -> tuple[Result, Co
 
 ## Paridad
 
-Claude Code: el mismo skill `cost-aware-llm-pipeline` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `cost-aware-llm-pipeline` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

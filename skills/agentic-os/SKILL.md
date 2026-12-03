@@ -2,7 +2,7 @@
 name: agentic-os
 description: "Build persistent multi-agent operating systems on Claude Code. Covers kernel architecture, specialist agents, slash commands..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Agentic OS
@@ -393,4 +393,4 @@ Keep routing declarative in `CLAUDE.md` markdown tables. It is inspectable, edit
 
 ## Paridad
 
-Claude Code: el mismo skill `agentic-os` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `agentic-os` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

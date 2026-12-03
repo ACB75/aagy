@@ -13,8 +13,8 @@ completed_at: "2026-11-21 18:30:34"
 
 ### Detalle Original
 
-  <!-- aagy-task: id=gh-59 epic=flujo-github-issues-y-projects-v2 -->
-  GitHub Issue: <https://github.com/ACB75/aagy/issues/59> | Labels: enhancement, harness:both, area:infra | Milestone: v4.2.0
+  <!-- aecb-task: id=gh-59 epic=flujo-github-issues-y-projects-v2 -->
+  GitHub Issue: <https://github.com/ACB75/aecb/issues/59> | Labels: enhancement, harness:both, area:infra | Milestone: v4.2.0
 
 ## 2. Verificación y Criterios de Aceptación
 
@@ -26,7 +26,7 @@ Plantillas .github/ISSUE_TEMPLATE/ y pull_request_template.md verificadas con te
 
 ## 4. Metadatos de Integración y Commit
 
-- **Rama / PR**: `feat/aagy/gh-59-issue-pr-templates`
+- **Rama / PR**: `feat/aecb/gh-59-issue-pr-templates`
 - **Commit SHA**: `19058a8`
 - **Fecha**: `2026-11-21 18:30:34`
 - **Gobernanza**: Quality Gate A / markdownlint OK

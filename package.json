@@ -1,17 +1,17 @@
 {
-  "name": "aagy",
+  "name": "aecb",
   "version": "5.2.0",
-  "description": "Anything Antigravity (aagy) Master Ecosystem: Multi-distribution architecture hosting aagy and aagy-ecc",
+  "description": "Anything Everything Can Believe (aecb) Master Ecosystem: Multi-distribution architecture hosting aecb-agy and aecb-claude",
   "private": true,
   "license": "MIT",
   "scripts": {
-    "install:claude": "pwsh -NoProfile -File ./install.ps1 -Target aagy-ecc",
-    "install:aagy-ecc": "pwsh -NoProfile -File ./install.ps1 -Target aagy-ecc",
+    "install:claude": "pwsh -NoProfile -File ./install.ps1 -Target aecb-claude",
+    "install:aecb-claude": "pwsh -NoProfile -File ./install.ps1 -Target aecb-claude",
     "install:agy": "pwsh -NoProfile -File ./install.ps1 -Target agy",
     "audit": "python3 scripts/py/workspace_audit.py"
   },
   "workspaces": [
-    "aagy-ecc"
+    "aecb-claude"
   ],
   "engines": {
     "node": ">=18"

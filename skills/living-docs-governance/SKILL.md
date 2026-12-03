@@ -2,7 +2,7 @@
 name: living-docs-governance
 description: "Keep a long-lived project's documentation from rotting by assigning existing project docs clear constitution, map, status, and history..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Living Docs Governance
@@ -143,4 +143,4 @@ Useful sections to add only when missing:
 
 ## Paridad
 
-Claude Code: el mismo skill `living-docs-governance` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `living-docs-governance` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

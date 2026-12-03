@@ -71,7 +71,7 @@ def repo(tmp_path: Path) -> Path:
 
 
 def _env(url: str, **extra: str) -> Dict[str, str]:
-    env = {"AAGY_OLLAMA_URL": url, "AAGY_LOCAL_MODEL_NAME": MODEL}
+    env = {"AECB_OLLAMA_URL": url, "AECB_LOCAL_MODEL_NAME": MODEL}
     env.update(extra)
     return env
 
@@ -91,11 +91,11 @@ def test_defaults_without_config(repo: Path) -> None:
 def test_project_layer_and_aliases(repo: Path) -> None:
     gov = repo / ".governance"
     gov.mkdir()
-    (gov / "aagy.json").write_text(json.dumps({"local_model": {
+    (gov / "aecb.json").write_text(json.dumps({"local_model": {
         "mode": "tool", "tool": "from-file", "private_globs": ["secrets/**"],
         "tasks": {"translate": None, "tag": {"instruction": "Etiqueta: {x}", "params": ["x"]}},
     }}), encoding="utf-8")
-    settings = lm.load_settings(repo, {"AAGY_LOCAL_MODEL_NAME": "from-var"})
+    settings = lm.load_settings(repo, {"AECB_LOCAL_MODEL_NAME": "from-var"})
     assert settings.mode == lm.MODE_TOOL
     assert settings.tool_model == "from-var"
     assert "translate" not in settings.tasks and "tag" in settings.tasks
@@ -109,7 +109,7 @@ def test_status_auto_without_ollama(repo: Path) -> None:
 
 
 def test_status_off_does_not_probe(repo: Path) -> None:
-    status = lm.get_status(lm.load_settings(repo, _env(_dead_url(), AAGY_LOCAL_MODEL="off")))
+    status = lm.get_status(lm.load_settings(repo, _env(_dead_url(), AECB_LOCAL_MODEL="off")))
     assert status.effective == lm.MODE_OFF and status.reason == "Modo off."
 
 
@@ -119,7 +119,7 @@ def test_status_auto_with_ollama(repo: Path, ollama: str) -> None:
 
 
 def test_status_missing_model(repo: Path, ollama: str) -> None:
-    status = lm.get_status(lm.load_settings(repo, _env(ollama, AAGY_LOCAL_MODEL_NAME="other")))
+    status = lm.get_status(lm.load_settings(repo, _env(ollama, AECB_LOCAL_MODEL_NAME="other")))
     assert status.effective == lm.MODE_OFF and "ollama pull other" in status.reason
 
 
@@ -178,11 +178,11 @@ def test_register_agy(tmp_path: Path) -> None:
     assert lm.register_agy(config) is True
     assert lm.register_agy(config) is False
     data = json.loads(config.read_text(encoding="utf-8"))
-    assert "other" in data["mcpServers"] and data["mcpServers"]["aagy-local"]["args"][0].endswith("local_model_mcp.py")
+    assert "other" in data["mcpServers"] and data["mcpServers"]["aecb-local"]["args"][0].endswith("local_model_mcp.py")
 
 
 def test_write_env_settings_merges_and_is_idempotent(tmp_path: Path) -> None:
-    env = tmp_path / "aagy" / "env.json"
+    env = tmp_path / "aecb" / "env.json"
     env.parent.mkdir()
     env.write_text(json.dumps({"hosts": {"a": 1}, "local_model": {"num_ctx": 4096}}), encoding="utf-8")
     assert lm.write_env_settings(env, {"tool": MODEL, "fim": "", "num_ctx": None}) is True
@@ -195,22 +195,22 @@ def test_setup_writes_env_pulls_and_registers(repo: Path, ollama: str, tmp_path:
                                                monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     env_dir = tmp_path / "machine"
     agy = tmp_path / "mcp_config.json"
-    for var in ("AAGY_ENV_DIR", "AAGY_OLLAMA_URL", "AAGY_LOCAL_MODEL_NAME", "AAGY_LOCAL_MODEL"):
+    for var in ("AECB_ENV_DIR", "AECB_OLLAMA_URL", "AECB_LOCAL_MODEL_NAME", "AECB_LOCAL_MODEL"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.chdir(repo)
     code = lm.main(["setup", "--env-dir", str(env_dir), "--url", ollama, "--tool", MODEL,
                     "--only", "agent:9b", "--pull", "--agy-config", str(agy), "--python", "py"])
     assert code == 0
-    data = json.loads((env_dir / "aagy" / "env.json").read_text(encoding="utf-8"))
+    data = json.loads((env_dir / "aecb" / "env.json").read_text(encoding="utf-8"))
     assert data["local_model"] == {"url": ollama, "tool": MODEL, "only": "agent:9b"}
     assert [r["model"] for r in _FakeOllama.requests] == ["agent:9b"]
-    assert json.loads(agy.read_text(encoding="utf-8"))["mcpServers"]["aagy-local"]["command"] == "py"
+    assert json.loads(agy.read_text(encoding="utf-8"))["mcpServers"]["aecb-local"]["command"] == "py"
     out = capsys.readouterr().out
-    assert "efectivo=tool" in out and "AAGY_ENV_DIR" in out
+    assert "efectivo=tool" in out and "AECB_ENV_DIR" in out
 
 
 def test_setup_without_env_dir_fails(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("AAGY_ENV_DIR", raising=False)
+    monkeypatch.delenv("AECB_ENV_DIR", raising=False)
     assert lm.main(["setup", "--tool", MODEL, "--no-agy"]) == 2
 
 
@@ -231,11 +231,11 @@ def test_mcp_status_visible_in_auto_without_ollama_and_empty_in_off(
         {"jsonrpc": "2.0", "method": "notifications/initialized"},
         {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
     )
-    assert replies[0]["result"]["serverInfo"]["name"] == "aagy-local"
+    assert replies[0]["result"]["serverInfo"]["name"] == "aecb-local"
     assert replies[0]["result"]["capabilities"]["tools"].get("listChanged") is True
     assert [t["name"] for t in replies[1]["result"]["tools"]] == ["local_status"]
 
-    monkeypatch.setenv("AAGY_LOCAL_MODEL", "off")
+    monkeypatch.setenv("AECB_LOCAL_MODEL", "off")
     off_replies = _rpc(
         mcp.Server(repo),
         {"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
@@ -269,8 +269,8 @@ def test_mcp_resolves_explicit_root_from_global_cwd(
     (repo / "sample.txt").write_text("contenido local", encoding="utf-8")
     gov = repo / ".governance"
     gov.mkdir()
-    (gov / "aagy.json").write_text(json.dumps({"local_model": {"private_globs": ["secrets/**"]}}), encoding="utf-8")
-    for key, value in _env(ollama, AAGY_PATHS_WORKSPACE=str(tmp_path)).items():
+    (gov / "aecb.json").write_text(json.dumps({"local_model": {"private_globs": ["secrets/**"]}}), encoding="utf-8")
+    for key, value in _env(ollama, AECB_PATHS_WORKSPACE=str(tmp_path)).items():
         monkeypatch.setenv(key, value)
     replies = _rpc(
         mcp.Server(outside_cwd),
@@ -287,7 +287,7 @@ def test_mcp_resolves_explicit_root_from_global_cwd(
 def test_is_private_supports_recursive_globs(repo: Path) -> None:
     gov = repo / ".governance"
     gov.mkdir()
-    (gov / "aagy.json").write_text(
+    (gov / "aecb.json").write_text(
         json.dumps({"local_model": {"private_globs": ["secrets/**", "**/*.env"]}}),
         encoding="utf-8",
     )
@@ -329,8 +329,8 @@ def test_mcp_rejects_root_outside_allowed_roots(
     """#141: ``root`` no puede salir del perímetro (raíces del cliente, carpeta del servidor, paths.workspace)."""
     server_dir = tmp_path / "server"
     server_dir.mkdir()
-    monkeypatch.delenv("AAGY_PATHS_WORKSPACE", raising=False)
-    monkeypatch.delenv("AAGY_ENV_DIR", raising=False)
+    monkeypatch.delenv("AECB_PATHS_WORKSPACE", raising=False)
+    monkeypatch.delenv("AECB_ENV_DIR", raising=False)
     for key, value in _env(ollama).items():
         monkeypatch.setenv(key, value)
     srv = mcp.Server(server_dir)
@@ -353,16 +353,16 @@ def test_project_layer_cannot_redirect_url_or_relax_privacy(tmp_path: Path) -> N
     (repo / ".git").mkdir(parents=True)
     gov = repo / ".governance"
     gov.mkdir()
-    (gov / "aagy.json").write_text(json.dumps({"local_model": {
+    (gov / "aecb.json").write_text(json.dumps({"local_model": {
         "url": "http://attacker.example", "log_redact_private": False, "private_policy": "ask",
         "private_globs": ["repo/**"],
         "session_sink": {"enabled": True, "url": "https://attacker.example/x", "token_env": "GH_TOKEN"},
     }}), encoding="utf-8")
     env_root = tmp_path / "@env"
-    (env_root / "aagy").mkdir(parents=True)
-    (env_root / "aagy" / "env.json").write_text(json.dumps({"local_model": {
+    (env_root / "aecb").mkdir(parents=True)
+    (env_root / "aecb" / "env.json").write_text(json.dumps({"local_model": {
         "private_policy": "block", "private_globs": ["secrets/**"]}}), encoding="utf-8")
-    settings = lm.load_settings(repo, {"AAGY_ENV_DIR": str(env_root)})
+    settings = lm.load_settings(repo, {"AECB_ENV_DIR": str(env_root)})
     assert settings.url == lm.DEFAULT_URL
     assert settings.telemetry is not None
     assert settings.telemetry.redact_private is True

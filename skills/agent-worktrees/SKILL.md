@@ -1,8 +1,8 @@
 ---
 name: agent-worktrees
-description: "One fixed git worktree per agent (<repo>-aagy, <repo>-aagy-ecc), recycled after merge."
+description: "One fixed git worktree per agent (<repo>-aecb-agy, <repo>-aecb-claude), recycled after merge."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # agent-worktrees
@@ -13,10 +13,10 @@ principal es solo del usuario:
 | Carpeta | Quién |
 | :--- | :--- |
 | `<padre>/<repo>` | El usuario, en `main` |
-| `<padre>/<repo>-aagy` | Antigravity (`agy`) |
-| `<padre>/<repo>-aagy-ecc` | Claude Code (`claude`) |
+| `<padre>/<repo>-aecb-agy` | Antigravity (`agy`) |
+| `<padre>/<repo>-aecb-claude` | Claude Code (`claude`) |
 
-Script: `<PLUGIN>/scripts/py/agent_worktree.py` (+ `<PLUGIN>/scripts/ps1/aagy.ps1 agent-worktree`, `<PLUGIN>/scripts/sh/aagy.sh agent-worktree`).
+Script: `<PLUGIN>/scripts/py/agent_worktree.py` (+ `<PLUGIN>/scripts/ps1/aecb.ps1 agent-worktree`, `<PLUGIN>/scripts/sh/aecb.sh agent-worktree`).
 
 ## Cuándo usarlo
 
@@ -57,7 +57,7 @@ PR se fusionó más tarde, el reciclado ocurre en el siguiente `claim`.
 
 ## Paridad
 
-Claude Code: comando `/aagy-worktree`. Mismo script (`agent_worktree.py`). Antigravity no tiene hook de inicio: el reciclado ocurre en el siguiente `claim` (asimetría).
+Claude Code: comando `/aecb-worktree`. Mismo script (`agent_worktree.py`). Antigravity no tiene hook de inicio: el reciclado ocurre en el siguiente `claim` (asimetría).
 
 ## Relevo entre agentes
 

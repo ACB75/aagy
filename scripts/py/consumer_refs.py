@@ -13,15 +13,15 @@ falla si reaparece una referencia. Tiene dos capas (DOC-17):
    ``fixtures/``, que necesitan rutas de muestra.
 2. **Términos concretos** (nombres de proyectos, hosts, rutas de una máquina),
    que no se versionan: se declaran en ``consumer_refs`` de la capa de entorno
-   (``<AAGY_ENV_DIR>/aagy/env.json``) y, si un repo consumidor lo quiere, de su
-   capa de proyecto (``.governance/aagy.json``). Se unen las dos y se buscan como
+   (``<AECB_ENV_DIR>/aecb/env.json``) y, si un repo consumidor lo quiere, de su
+   capa de proyecto (``.governance/aecb.json``). Se unen las dos y se buscan como
    texto literal, sin distinguir mayúsculas. Se excluye el fichero que declara la lista.
 
 Uso::
 
     python consumer_refs.py [--repo <raíz>] [--json]
 
-Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ from typing import Iterable, Iterator, List, Optional, Pattern, Sequence, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import aagy_config  # noqa: E402
+import aecb_config  # noqa: E402
 
 ENCODING = "utf-8"
 KEY = "consumer_refs"
@@ -68,7 +68,7 @@ class Hit:
 
 def declared_terms(repo_root: Path) -> Tuple[str, ...]:
     """Unión de ``consumer_refs`` de las capas de proyecto y de entorno, sin vacíos ni duplicados."""
-    cfg = aagy_config.load(repo_root)
+    cfg = aecb_config.load(repo_root)
     terms: List[str] = []
     for layer in (cfg.project, cfg.env):
         value = layer.data.get(KEY)
@@ -148,7 +148,7 @@ def scan(repo_root: Path, terms: Sequence[str], exclude: Sequence[Path] = (), ge
 def audit(repo_root: Path) -> Tuple[Tuple[str, ...], List[Hit]]:
     """(términos declarados, apariciones de esos términos y de los patrones genéricos)."""
     terms = declared_terms(repo_root)
-    declaring = aagy_config.find_project_file(repo_root)
+    declaring = aecb_config.find_project_file(repo_root)
     return terms, scan(repo_root, terms, [declaring] if declaring else [], generic=True)
 
 
@@ -164,7 +164,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for hit in hits[:50]:
             print(f"[FAIL] {hit.path}:{hit.line}: '{hit.term}'")
         if not terms:
-            print(f"[consumer-refs] Solo patrones genéricos: sin '{KEY}' en la capa de entorno ni en {aagy_config.PROJECT_FILE.as_posix()}.")
+            print(f"[consumer-refs] Solo patrones genéricos: sin '{KEY}' en la capa de entorno ni en {aecb_config.PROJECT_FILE.as_posix()}.")
         print(f"[consumer-refs] {len(GENERIC_PATTERNS)} patrones genéricos, {len(terms)} términos, {len(hits)} apariciones")
     return 1 if hits else 0
 

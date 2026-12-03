@@ -213,8 +213,8 @@ def optimize_skills(root_dir: Path) -> int:
 MAX_DESCRIPTION = 200
 CATALOG_GLOBS = (
     "skills/*/SKILL.md", "agents/*.md",
-    "aagy-ecc/commands/*.md", "aagy-ecc/packs/*/commands/*.md",
-    "aagy-ecc/packs/*/skills/*/SKILL.md", "aagy-ecc/packs/*/agents/*.md",
+    "aecb-claude/commands/*.md", "aecb-claude/packs/*/commands/*.md",
+    "aecb-claude/packs/*/skills/*/SKILL.md", "aecb-claude/packs/*/agents/*.md",
 )
 _DESCRIPTION_RE = re.compile(r"^description:\s*(.+)$", re.MULTILINE)
 
@@ -250,12 +250,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     m_skills = optimize_skills(repo_root)
     print(f"Root: {m_agents} agents updated, {m_skills} skills updated.")
 
-    # Optimizar aagy si existe
-    aagy = repo_root / "aagy"
-    if aagy.is_dir():
-        m_agents_sub = optimize_agents(aagy)
-        m_skills_sub = optimize_skills(aagy)
-        print(f"aagy: {m_agents_sub} agents updated, {m_skills_sub} skills updated.")
+    # Optimizar aecb si existe
+    aecb = repo_root / "aecb"
+    if aecb.is_dir():
+        m_agents_sub = optimize_agents(aecb)
+        m_skills_sub = optimize_skills(aecb)
+        print(f"aecb: {m_agents_sub} agents updated, {m_skills_sub} skills updated.")
     return 0
 
 

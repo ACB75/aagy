@@ -3,7 +3,7 @@ name: agent-eval
 description: "Head-to-head comparison of coding agents (Claude Code, Aider, Codex, etc.) on custom tasks with pass rate, cost, time, and consistency..."
 license: MIT
 metadata:
-  origin: AAGY
+  origin: AECB
 tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 
@@ -153,4 +153,4 @@ judge:
 
 ## Paridad
 
-Claude Code: el mismo skill `agent-eval` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `agent-eval` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

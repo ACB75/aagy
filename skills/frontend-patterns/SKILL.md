@@ -2,7 +2,7 @@
 name: frontend-patterns
 description: "Component composition, state immutability, and rendering performance patterns. Defer to angular-developer in Angular."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Frontend Development Patterns
@@ -671,4 +671,4 @@ export function Modal({ isOpen, onClose, children }: ModalProps) {
 
 ## Paridad
 
-Claude Code: el mismo skill `frontend-patterns` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `frontend-patterns` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

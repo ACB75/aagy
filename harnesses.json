@@ -1,0 +1,55 @@
+{
+  "$comment": "Registro de harnesses de aecb. La raíz es genérica; cada harness vive en aecb-<id>/ y implementa las mismas capacidades que sus hermanos. Añadir un harness = una entrada aquí y su carpeta.",
+  "version": 1,
+  "capabilities": [
+    "session_start_rules",
+    "pre_tool_safety",
+    "post_write_lint",
+    "stop_self_improve",
+    "doctor",
+    "local_model",
+    "ui"
+  ],
+  "harnesses": {
+    "agy": {
+      "name": "Google Antigravity",
+      "dir": "aecb-agy",
+      "plugin_id": "aecb-agy",
+      "manifest": "plugin.json",
+      "hooks": "hooks.json",
+      "install_dir": "~/.gemini/config/plugins/aecb-agy",
+      "plugin_root_var": "AECB_PLUGIN_ROOT",
+      "mirror": false,
+      "implements": {
+        "session_start_rules": ["hook:SessionStart"],
+        "pre_tool_safety": ["hook:PreToolUse"],
+        "post_write_lint": ["hook:PostToolUse"],
+        "stop_self_improve": ["hook:Stop"],
+        "doctor": ["file:skills/aecb-doctor/SKILL.md"],
+        "local_model": ["file:skills/aecb-local/SKILL.md"],
+        "ui": ["file:skills/aecb-ui/SKILL.md"]
+      }
+    },
+    "claude": {
+      "name": "Claude Code",
+      "dir": "aecb-claude",
+      "plugin_id": "aecb-claude",
+      "marketplace": "aecb",
+      "manifest": ".claude-plugin/plugin.json",
+      "hooks": "hooks/hooks.json",
+      "plugin_root_var": "CLAUDE_PLUGIN_ROOT",
+      "mirror": true,
+      "pack_prefix": "aecb-claude-",
+      "implements": {
+        "session_start_rules": ["hook:SessionStart"],
+        "pre_tool_safety": ["hook:PreToolUse"],
+        "post_write_lint": ["hook:PostToolUse"],
+        "stop_self_improve": ["hook:Stop"],
+        "doctor": ["file:commands/aecb-claude-doctor.md"],
+        "local_model": ["file:commands/aecb-local.md", "file:.mcp.json"],
+        "ui": ["file:commands/aecb-ui.md"]
+      }
+    }
+  },
+  "asymmetries": {}
+}

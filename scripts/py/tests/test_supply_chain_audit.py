@@ -26,7 +26,7 @@ def _repo(tmp_path: Path, files: Dict[str, str], policy: Optional[Dict] = None) 
         target.write_text(text, encoding="utf-8")
     if policy is not None:
         (root / ".governance").mkdir(exist_ok=True)
-        (root / ".governance" / "aagy-security.json").write_text(json.dumps({"schema_version": 1, **policy}),
+        (root / ".governance" / "aecb-security.json").write_text(json.dumps({"schema_version": 1, **policy}),
                                                                   encoding="utf-8")
     return root
 
@@ -152,7 +152,7 @@ def test_exceptions_waive_and_invalid_exceptions_fail_in_enforce(tmp_path: Path)
 
 def test_mode_off_from_trusted_layer_skips(tmp_path: Path) -> None:
     root = _repo(tmp_path, {"Dockerfile": "FROM node:latest\n"})
-    _loaded, findings = sca.audit(root, environ={"AAGY_SECURITY_MODE": "off"}, which=_no_tools)
+    _loaded, findings = sca.audit(root, environ={"AECB_SECURITY_MODE": "off"}, which=_no_tools)
     assert findings == []
 
 

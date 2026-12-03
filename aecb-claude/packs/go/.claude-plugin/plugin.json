@@ -1,0 +1,12 @@
+{
+  "name": "aecb-claude-go",
+  "version": "5.2.0",
+  "description": "Paquete opcional de aecb-claude con las skills y subagentes del perfil 'go'. Requiere aecb-claude.",
+  "author": {
+    "name": "ACB75",
+    "url": "https://github.com/ACB75"
+  },
+  "homepage": "https://github.com/ACB75/aecb",
+  "repository": "https://github.com/ACB75/aecb",
+  "license": "MIT"
+}

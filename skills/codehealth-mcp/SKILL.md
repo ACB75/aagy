@@ -19,7 +19,7 @@ Structural maintainability feedback for AI-assisted coding. Complements style/li
 
 ## Security and boundaries
 
-**Opt-in (AAGY):** The `codescene` block in `mcp-configs/mcp-servers.json` is a template only. AAGY plugin installs do not auto-enable bundled MCP servers. Copy the entry into your config only if you want it. You can exclude it during AAGY install/sync with `AAGY_DISABLED_MCPS=codescene,...`.
+**Opt-in (AECB):** The `codescene` block in `mcp-configs/mcp-servers.json` is a template only. AECB plugin installs do not auto-enable bundled MCP servers. Copy the entry into your config only if you want it. You can exclude it during AECB install/sync with `AECB_DISABLED_MCPS=codescene,...`.
 
 **Credentials:** No bundled token. Set `CS_ACCESS_TOKEN` yourself (see [getting-a-personal-access-token.md](https://github.com/codescene-oss/codescene-mcp-server/blob/main/docs/getting-a-personal-access-token.md) in the upstream repo). Never commit tokens to the repo.
 
@@ -37,7 +37,7 @@ Structural maintainability feedback for AI-assisted coding. Complements style/li
 
 ## When to Activate
 
-Same triggers as **When to Use** above — this heading is what AAGY uses for skill auto-activation.
+Same triggers as **When to Use** above — this heading is what AECB uses for skill auto-activation.
 
 ## How It Works
 
@@ -150,9 +150,9 @@ Drive-by cleanup across the module
 # GOOD: review → small change → score → commit safeguard → analyze_change_set
 ```
 
-## Pairing with AAGY
+## Pairing with AECB
 
-| AAGY skill / flow | Code Health MCP role |
+| AECB skill / flow | Code Health MCP role |
 |------------------|----------------------|
 | `coding-standards` | Style/naming; Code Health = structure/complexity |
 | `plankton-code-quality` | Write-time lint/format; Code Health = pre/post edit structural gate |
@@ -160,7 +160,7 @@ Drive-by cleanup across the module
 | `security-review` | Security vs maintainability — use both when relevant |
 | `tdd-workflow` | Tests pass ≠ healthy design — check score after refactors |
 
-**Context tip:** AAGY recommends keeping MCP count low. Enable `codescene` when doing substantive edits; disable when not needed.
+**Context tip:** AECB recommends keeping MCP count low. Enable `codescene` when doing substantive edits; disable when not needed.
 
 ## Related Skills
 
@@ -173,4 +173,4 @@ Drive-by cleanup across the module
 
 ## Paridad
 
-Claude Code: el mismo skill `codehealth-mcp` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `codehealth-mcp` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

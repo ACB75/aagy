@@ -47,7 +47,7 @@ TODO_SAMPLE = """# Backlog
   * **01 - ROLE:** SRE.
 
 - [ ] **Migrar logs**
-  <!-- aagy-task: id=logs epic=observabilidad -->
+  <!-- aecb-task: id=logs epic=observabilidad -->
 
 - [x] **Tarea vieja**
 
@@ -117,7 +117,7 @@ def test_slugify_and_validate_id():
 def test_state_lives_in_git_common_dir(repo: Path):
     info = locate_repo(repo)
     assert info.is_git
-    assert info.state_dir == (repo / ".git" / "aagy-backlog").resolve()
+    assert info.state_dir == (repo / ".git" / "aecb-backlog").resolve()
 
 
 def test_claim_blocks_other_agent_and_next_skips(repo: Path):
@@ -154,7 +154,7 @@ def test_stale_claim_can_be_taken(repo: Path, monkeypatch: pytest.MonkeyPatch):
     entry = op_claim(ctx, "logs", "agy", None, False, False)
     assert entry["owner"] == "agy"
     assert entry["previous_owner"] == "claude"
-    monkeypatch.setenv("AAGY_BACKLOG_TTL_HOURS", "10")
+    monkeypatch.setenv("AECB_BACKLOG_TTL_HOURS", "10")
     state = load_state(ctx.repo)
     state["tasks"]["logs"]["updated"] = iso(utc_now() - timedelta(hours=5))
     save_state(ctx.repo, state)
@@ -397,7 +397,7 @@ def test_cli_flow_and_errors(repo: Path, capsys: pytest.CaptureFixture[str], mon
     assert "Reclamada: logs" in capsys.readouterr().out
     assert main(base + ["claim", "logs", "--agent", "agy"]) == 1
     assert "la tiene claude" in capsys.readouterr().err
-    monkeypatch.setenv("AAGY_AGENT", "claude")
+    monkeypatch.setenv("AECB_AGENT", "claude")
     assert main(base + ["handoff", "--note", "seguir con tests"]) == 0
     capsys.readouterr()
     assert main(base + ["list", "--brief"]) == 0
@@ -405,7 +405,7 @@ def test_cli_flow_and_errors(repo: Path, capsys: pytest.CaptureFixture[str], mon
     assert "handoff (claude)" in out
     assert main(base + ["epic", "sync"]) == 0
     assert "Épica observabilidad" in capsys.readouterr().out
-    monkeypatch.delenv("AAGY_AGENT")
+    monkeypatch.delenv("AECB_AGENT")
     assert main(base + ["next"]) == 1
     assert "--agent" in capsys.readouterr().err
 
@@ -437,9 +437,9 @@ def test_parse_backlog_extracts_issue_number():
     sample = (
         "# Backlog\n\n## 1. Backlog Activo\n\n"
         "- [ ] **Tarea con meta issue**\n"
-        "  <!-- aagy-task: id=t1 issue=42 -->\n\n"
+        "  <!-- aecb-task: id=t1 issue=42 -->\n\n"
         "- [ ] **Tarea con id gh-63 (GH #63)**\n"
-        "  <!-- aagy-task: id=gh-63 epic=flujo -->\n"
+        "  <!-- aecb-task: id=gh-63 epic=flujo -->\n"
     )
     parsed = parse_backlog(sample)
     by_id = {t.task_id: t for t in parsed.tasks}
@@ -456,12 +456,12 @@ def test_gh_sync_creates_closes_and_imports_issues(repo: Path, monkeypatch: pyte
         if args[:2] == ("issue", "list"):
             return json.dumps(
                 [
-                    {"number": 70, "title": "[feat]-[aagy]: issue remota abierta", "state": "OPEN", "url": "https://github.com/ACB75/aagy/issues/70"},
-                    {"number": 50, "title": "Tarea vieja", "state": "OPEN", "url": "https://github.com/ACB75/aagy/issues/50"},
+                    {"number": 70, "title": "[feat]-[aecb]: issue remota abierta", "state": "OPEN", "url": "https://github.com/ACB75/aecb/issues/70"},
+                    {"number": 50, "title": "Tarea vieja", "state": "OPEN", "url": "https://github.com/ACB75/aecb/issues/50"},
                 ]
             )
         if args[:2] == ("issue", "create"):
-            return "https://github.com/ACB75/aagy/issues/88"
+            return "https://github.com/ACB75/aecb/issues/88"
         if args[:2] == ("issue", "close"):
             return ""
         return ""
@@ -471,7 +471,7 @@ def test_gh_sync_creates_closes_and_imports_issues(repo: Path, monkeypatch: pyte
     # Vincular tarea-vieja ([x]) con issue 50 para verificar close_done
     todo_text = ctx.repo.todo_path.read_text(encoding="utf-8").replace(
         "- [x] **Tarea vieja**",
-        "- [x] **Tarea vieja**\n  <!-- aagy-task: id=tarea-vieja issue=50 -->",
+        "- [x] **Tarea vieja**\n  <!-- aecb-task: id=tarea-vieja issue=50 -->",
     )
     ctx.repo.todo_path.write_text(todo_text, encoding="utf-8")
 

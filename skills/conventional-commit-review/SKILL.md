@@ -2,7 +2,7 @@
 name: conventional-commit-review
 description: "Draft and review [type]-[projects]: <title> commits with body comments."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Conventional Commit & Message Review
@@ -24,7 +24,7 @@ Se carga sola cuando la tarea encaja con su `description`, o al pedirla por su n
 
 - **`[type]`**: Conventional Commit type: `feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `perf`, `build`, `ci`, `sec` (or `security`).
 - **`-`**: Mandatory delimiter between type and affected projects.
-- **`[projects]`**: One or more affected projects or modules, as declared in `projects` of the repo's `.governance/aagy.json` (any lowercase slug if it declares none), e.g. `[api]`, `[web]`, `[scripts]`, `[doc]` (or comma-separated `[api,web]` for cross-cutting changes).
+- **`[projects]`**: One or more affected projects or modules, as declared in `projects` of the repo's `.governance/aecb.json` (any lowercase slug if it declares none), e.g. `[api]`, `[web]`, `[scripts]`, `[doc]` (or comma-separated `[api,web]` for cross-cutting changes).
 - **`: <title>`**: Colon followed by a concise, imperative title in lowercase without a trailing period.
 
 ### 2. Mandatory Explanatory Body Comment (`msg comment`)
@@ -72,4 +72,4 @@ Fix cryptographic key decoding failure under RFC 7517 verification.
 
 ## Paridad
 
-Claude Code: el mismo skill `conventional-commit-review` en el núcleo de `aagy-ecc`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `conventional-commit-review` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.

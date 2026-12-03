@@ -24,7 +24,7 @@ python "<PLUGIN>/scripts/py/backlog.py" gh-sync --check
 
 1. Busca tareas `- [x]` en `TODO.md` y archívalas con el script.
 2. Comprueba que el archivo `TODO_<título>_<fecha>.md` existe en `todo_done` (`docs-map.json`).
-3. Comprueba que las tareas activas tienen `<!-- aagy-task: id=... -->` y que issues y TODO están alineados.
+3. Comprueba que las tareas activas tienen `<!-- aecb-task: id=... -->` y que issues y TODO están alineados.
 4. Resume qué se archivó y qué queda.
 
 ## Reglas
@@ -34,4 +34,4 @@ python "<PLUGIN>/scripts/py/backlog.py" gh-sync --check
 
 ## Paridad
 
-Claude Code: el mismo agente se espeja en `aagy-ecc/agents/`.
+Claude Code: el mismo agente se espeja en `aecb-claude/agents/`.

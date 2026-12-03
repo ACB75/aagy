@@ -2,7 +2,7 @@
 name: design-system
 description: "Generate a design system from an existing codebase or audit one for visual consistency: extract tokens (colors, typography, spacing..."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Design System — Generate & Audit Visual Systems
@@ -92,4 +92,4 @@ Identifies generic AI-generated design patterns:
 
 ## Paridad
 
-Claude Code: el mismo skill `design-system` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `design-system` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

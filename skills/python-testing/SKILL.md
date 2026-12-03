@@ -2,7 +2,7 @@
 name: python-testing
 description: "Pytest TDD workflow with unit/integration markers, fixtures, dependency overrides, and 80%+ coverage gates."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Python Testing Patterns
@@ -822,4 +822,4 @@ pytest --pdb
 
 ## Paridad
 
-Claude Code: el mismo skill `python-testing` en el paquete `aagy-ecc-python`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `python-testing` en el paquete `aecb-claude-python`, espejado desde la raíz por `sync_harness.py`.

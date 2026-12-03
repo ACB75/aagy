@@ -2,7 +2,7 @@
 name: springboot-security
 description: "Spring Security 6/Boot 4 with stateless JWT, SecurityFilterChain, RBAC, CORS, and boundary validation."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Spring Boot Security Review
@@ -287,4 +287,4 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
 ## Paridad
 
-Claude Code: el mismo skill `springboot-security` en el paquete `aagy-ecc-java-spring`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `springboot-security` en el paquete `aecb-claude-java-spring`, espejado desde la raíz por `sync_harness.py`.

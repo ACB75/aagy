@@ -3,7 +3,7 @@ name: latency-critical-systems
 description: "Low-latency hot-path optimization, p50/p95/p99 tracking, caching (Ignite), and non-blocking I/O."
 license: MIT
 metadata:
-  origin: AAGY
+  origin: AECB
 tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 
@@ -88,4 +88,4 @@ ready.
 
 ## Paridad
 
-Claude Code: el mismo skill `latency-critical-systems` en el paquete `aagy-ecc-go`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `latency-critical-systems` en el paquete `aecb-claude-go`, espejado desde la raíz por `sync_harness.py`.

@@ -11,7 +11,7 @@ Puntos de extensión: el repo consumidor declara en ``.governance/docs-map.json`
 
     {"template_extensions": {"REQ": ["ruta/seccion.md"], "*": ["ruta/comun.md"]}}
 
-y su contenido se inserta en el marcador ``<!-- aagy-extensions -->`` al instanciar
+y su contenido se inserta en el marcador ``<!-- aecb-extensions -->`` al instanciar
 la plantilla, sin tocar el plugin. ``*`` vale para todos los tipos.
 
 Si el repo no tiene una plantilla, se usa la que trae el plugin.
@@ -23,7 +23,7 @@ Uso::
 
     python doc_templates.py check [carpeta] [--repo <raíz>]
 
-Solo stdlib. Se espeja en aagy-ecc/scripts/py/ mediante sync_aagy_ecc.py.
+Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ from typing import Dict, Iterable, List, Optional, Sequence
 
 _HERE = Path(__file__).resolve().parent
 ENCODING = "utf-8"
-EXTENSION_MARKER = "<!-- aagy-extensions -->"
+EXTENSION_MARKER = "<!-- aecb-extensions -->"
 EXTENSIONS_KEY = "template_extensions"
 ALL_KINDS = "*"
 DOCS_MAP_REL = Path(".governance") / "docs-map.json"
@@ -50,7 +50,7 @@ WORK_ITEM_SECTIONS = ("Motivación", "Criterios de aceptación", "Paridad", "Art
 GITHUB_TEMPLATES = (".github/pull_request_template.md", ".github/ISSUE_TEMPLATE")
 _HEADING = re.compile(r"^## (?:\d+\.\s*)?(?P<title>.+?)\s*$", re.MULTILINE)
 
-# Plantillas que trae el plugin: en aagy viven en doc/; en aagy-ecc, en templates/lifecycle/.
+# Plantillas que trae el plugin: en aecb viven en doc/; en aecb-claude, en templates/lifecycle/.
 PLUGIN_TEMPLATE_DIRS = (
     _HERE.parent.parent / "doc" / "00-governance" / "templates",
     _HERE.parent.parent / "templates" / "lifecycle",

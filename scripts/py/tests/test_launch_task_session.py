@@ -16,7 +16,7 @@ _SCRIPTS_DIR = _REPO_ROOT / "scripts" / "py"
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
-import aagy_config as cfg  # noqa: E402
+import aecb_config as cfg  # noqa: E402
 import launch_task_session as lts  # noqa: E402
 
 
@@ -30,21 +30,21 @@ def test_resolve_user_model_priority_and_fallbacks(tmp_path: Path):
     repo = tmp_path / "repo"
     (repo / ".git").mkdir(parents=True)
     env_root = tmp_path / "@env"
-    _write_json(env_root / "aagy" / "env.json", {"session": {"default_model": "flash"}})
+    _write_json(env_root / "aecb" / "env.json", {"session": {"default_model": "flash"}})
 
     # 1. Capa entorno
     model, source = lts.resolve_user_model(start=repo, environ={cfg.ENV_DIR_VAR: str(env_root)})
     assert (model, source) == ("flash", cfg.LAYER_ENV)
 
     # 2. Capa proyecto gana a entorno
-    _write_json(repo / ".governance" / "aagy.json", {"session": {"default_model": "pro"}})
+    _write_json(repo / ".governance" / "aecb.json", {"session": {"default_model": "pro"}})
     model, source = lts.resolve_user_model(start=repo, environ={cfg.ENV_DIR_VAR: str(env_root)})
     assert (model, source) == ("pro", cfg.LAYER_PROJECT)
 
     # 3. Variable de entorno gana a proyecto
     model, source = lts.resolve_user_model(
         start=repo,
-        environ={cfg.ENV_DIR_VAR: str(env_root), "AAGY_SESSION_DEFAULT_MODEL": "flash_lite"},
+        environ={cfg.ENV_DIR_VAR: str(env_root), "AECB_SESSION_DEFAULT_MODEL": "flash_lite"},
     )
     assert (model, source) == ("flash_lite", cfg.LAYER_VAR)
 
@@ -79,7 +79,7 @@ def test_build_conversation_payload_includes_context_and_project():
     assert payload["model"] == "pro"
     assert payload["projectId"] == "proj-123"
     assert "task-12" in payload["title"]
-    assert "aagy-task" in payload["tags"]
+    assert "aecb-task" in payload["tags"]
     prompt_text = payload["prompt"][0]["text"]
     assert "task-12" in prompt_text
     assert "/tmp/projects/api" in prompt_text
@@ -129,7 +129,7 @@ def test_create_conversation_posts_expected_headers_and_body():
 def test_cli_dry_run_outputs_decision_and_payload(tmp_path: Path, capsys):
     repo = tmp_path / "repo"
     (repo / ".git").mkdir(parents=True)
-    _write_json(repo / ".governance" / "aagy.json", {"session": {"default_model": "pro"}})
+    _write_json(repo / ".governance" / "aecb.json", {"session": {"default_model": "pro"}})
     task_file = tmp_path / "task.json"
     _write_json(task_file, {"id": "t-1", "title": "Fix typo in docs"})
 

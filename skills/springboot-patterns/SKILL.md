@@ -2,7 +2,7 @@
 name: springboot-patterns
 description: "Spring Boot 4 architecture with thin controllers, services, JdbcClient/repositories, and records. Not for legacy XML."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Spring Boot Development Patterns
@@ -330,4 +330,4 @@ Use Spring’s `@Scheduled` or integrate with queues (e.g., Kafka, SQS, RabbitMQ
 
 ## Paridad
 
-Claude Code: el mismo skill `springboot-patterns` en el paquete `aagy-ecc-java-spring`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `springboot-patterns` en el paquete `aecb-claude-java-spring`, espejado desde la raíz por `sync_harness.py`.

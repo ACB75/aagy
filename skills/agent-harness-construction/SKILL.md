@@ -2,7 +2,7 @@
 name: agent-harness-construction
 description: "Design and optimize AI agent action spaces, tool de. Use when defining or revising an agent's tool set, action space, or observation format."
 metadata:
-  origin: AAGY
+  origin: AECB
 ---
 
 # Agent Harness Construction
@@ -91,4 +91,4 @@ Track:
 
 ## Paridad
 
-Claude Code: el mismo skill `agent-harness-construction` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `agent-harness-construction` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.

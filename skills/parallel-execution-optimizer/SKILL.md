@@ -3,7 +3,7 @@ name: parallel-execution-optimizer
 description: "Speed up a task by turning it into a dependency graph of parallel lanes with a lane matrix, batched reads and checks, write surfaces..."
 license: MIT
 metadata:
-  origin: AAGY
+  origin: AECB
 tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 
@@ -92,4 +92,4 @@ Parallel execution result:
 
 ## Paridad
 
-Claude Code: el mismo skill `parallel-execution-optimizer` en el paquete `aagy-ecc-extras`, espejado desde la raíz por `sync_aagy_ecc.py`.
+Claude Code: el mismo skill `parallel-execution-optimizer` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.
