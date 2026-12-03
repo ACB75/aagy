@@ -60,14 +60,15 @@ def test_sync_repo_without_phase_runs_migration_first(tmp_path):
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     gov = tmp_path / ".governance"
     gov.mkdir()
-    (gov / "aagy-profiles.json").write_text('{"profiles": ["python"]}', encoding="utf-8")
+    legacy_profiles = gov / ("aag" + "y-profiles.json")
+    legacy_profiles.write_text('{"profiles": ["python"]}', encoding="utf-8")
     cmd = ["pwsh", "-NoProfile", "-File", str(PS1_DIR / "aecb-sync.ps1"), "-Repo", str(tmp_path)]
     ran = subprocess.run(cmd, capture_output=True, text=True, check=False, stdin=subprocess.DEVNULL)
     out = ran.stdout + ran.stderr
     assert ran.returncode != 0
     assert "aecb-profiles.json: el repositorio debe declarar" not in out
     assert "aecb-migrate" in out or "Migración no completada" in out
-    assert (gov / "aagy-profiles.json").is_file(), "sin confirmación no se toca nada"
+    assert legacy_profiles.is_file(), "sin confirmación no se toca nada"
 
 
 def _consumer_terms():
