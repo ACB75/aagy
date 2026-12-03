@@ -63,6 +63,8 @@ MIRRORED_PY_MODULES: Tuple[str, ...] = (
     "local_model_only.py",
     "local_model_telemetry.py",
     "local_private_guard.py",
+    "mcp_registry.py",
+    "mcp_search.py",
     "instinct_manager.py",
     "security_audit.py",
     "security_policy.py",
