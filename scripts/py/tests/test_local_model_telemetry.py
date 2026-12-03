@@ -132,6 +132,45 @@ def test_record_call_redacts_private_content_and_preserves_analytics(repo: Path)
     assert entry["analytics"]["completion_tokens"] == 45
 
 
+def test_record_call_caps_prompts_per_session(repo: Path) -> None:
+    """H-08: la sesión del día no crece sin límite; los IDs siguen creciendo."""
+    cfg = lmt.TelemetryConfig(redact_private=True, max_sessions=10, max_prompts=3)
+    env = {"AAGY_LOCAL_SESSION_ID": "cap"}
+    for idx in range(5):
+        path = lmt.record_call(repo, cfg, _record(f"p{idx}"), env)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert [p["prompt"] for p in data["prompts"]] == ["p2", "p3", "p4"]
+    assert [p["id"] for p in data["prompts"]] == [3, 4, 5]
+    assert sorted(f.name for f in path.parent.iterdir()) == ["cap.json"]
+
+
+_TELEMETRY_WORKER = """
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import local_model_telemetry as lmt
+analytics = lmt.PromptAnalytics(1, 0, 1, 1, 1.0, False, True)
+rec = lmt.CallRecord("t", "m", "p", "r", False, "", analytics)
+cfg = lmt.TelemetryConfig(max_prompts=1000)
+for _ in range(int(sys.argv[3])):
+    assert lmt.record_call(Path(sys.argv[2]), cfg, rec, {"AAGY_LOCAL_SESSION_ID": "conc"}) is not None
+"""
+
+
+def test_record_call_is_safe_across_processes(repo: Path) -> None:
+    """CA-04: servidor MCP y hook Stop escriben a la vez sin perder prompts."""
+    import subprocess  # noqa: PLC0415
+
+    procs = [
+        subprocess.Popen([sys.executable, "-c", _TELEMETRY_WORKER, str(_SCRIPTS_DIR), str(repo), "15"])
+        for _ in range(4)
+    ]
+    assert all(p.wait(timeout=120) == 0 for p in procs)
+    data = json.loads((repo / ".git" / "aagy-local" / "sessions" / "conc.json").read_text(encoding="utf-8"))
+    assert len(data["prompts"]) == 60
+    assert sorted(p["id"] for p in data["prompts"]) == list(range(1, 61))
+
+
 def test_rotate_sessions_limits_files(repo: Path) -> None:
     cfg = lmt.TelemetryConfig(redact_private=True, max_sessions=2)
     for idx in range(4):

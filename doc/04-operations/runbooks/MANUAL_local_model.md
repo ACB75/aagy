@@ -66,6 +66,7 @@ Registro y *session sink* (`.git/aagy-local/sessions/<session_id>.json`):
     "private_policy": "ask",
     "log_redact_private": true,
     "session_log_max_files": 50,
+    "session_log_max_prompts": 200,
     "session_sink": {
       "enabled": false,
       "url": "http://127.0.0.1:8080/api/v1/sessions/import",
@@ -77,6 +78,7 @@ Registro y *session sink* (`.git/aagy-local/sessions/<session_id>.json`):
 }
 ```
 
+- Cada fichero de sesión guarda como mucho `session_log_max_prompts` prompts (200 por defecto; se conservan los más recientes) y se escribe bajo un lock entre procesos (`<sesión>.json.lock`, `file_lock.py`), porque el servidor MCP y el hook `Stop` escriben a la vez.
 - Con `log_redact_private: true` (por defecto), los prompts/respuestas procedentes de `private_globs` se redactan como `[REDACTED: private_glob]` conservando las métricas `analytics`.
 - El *session sink* envía `POST` fail-open (`{"sessionId", "title", "source", "rawJson"}`) tras cada `local_run` y como respaldo en el hook `Stop` (`local_model_telemetry.py --flush --quiet`).
 

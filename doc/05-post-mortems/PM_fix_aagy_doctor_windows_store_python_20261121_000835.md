@@ -11,7 +11,7 @@
 
 - **Identificador de Rama / Incidente**: `fix/aagy/doctor-windows-store-python`
 - **Fecha y Hora de Cierre (UTC)**: `2026-11-21T00:08:35Z`
-- **Ingeniero Responsable / Autor**: `ACB75`
+- **Ingeniero Responsable / Autor**: `mantenedor`
 - **Entorno Afectado**: `LOCAL / DEV`
 - **Severidad Preliminar**: `SEV-2 (Degradación Parcial)`
 - **Impacto en Error Budget (SLO)**: `Agotamiento < 0.1% del presupuesto mensual`
@@ -104,6 +104,6 @@ Breve resumen descriptivo del fallo observado, cómo fue detectado por las sonda
 
 | Tipo | Acción Concreta | Responsable | Prioridad | Estado |
 | :--- | :--- | :--- | :--- | :--- |
-| **Mitigación** | Corrección aplicada en rama `fix/aagy/doctor-windows-store-python` | `ACB75` | P0 | Resuelto |
+| **Mitigación** | Corrección aplicada en rama `fix/aagy/doctor-windows-store-python` | `mantenedor` | P0 | Resuelto |
 | **Prevención** | Test de regresión automatizado añadido | Equipo Dev | P1 | Planificado |
 | **Monitoreo** | Ajuste de métricas SLI y alertas tempranas | Equipo SRE | P1 | Planificado |

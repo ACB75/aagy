@@ -50,7 +50,6 @@ from live_status_render import (  # noqa: E402
     MARKER_CATALOG_START,
     MARKER_TELEMETRY_END,
     MARKER_TELEMETRY_START,
-    ORIGIN_SESSION_ID,
     render_live_telemetry_page,
     update_status_markdown,
 )
@@ -158,7 +157,7 @@ def check_status_doc(repo_root: Path) -> List[str]:
     for marker in (MARKER_CATALOG_START, MARKER_CATALOG_END, MARKER_TELEMETRY_START, MARKER_TELEMETRY_END):
         if marker not in text:
             problems.append(f"Falta marcador '{marker}' en {status_path.name}.")
-    for token in ("ADR-0001", "ADR-0004", ORIGIN_SESSION_ID):
+    for token in ("ADR-0001", "ADR-0004"):
         if token not in text:
             problems.append(f"Falta trazabilidad '{token}' en {status_path.name}.")
     cat = collect_catalog(repo_root)

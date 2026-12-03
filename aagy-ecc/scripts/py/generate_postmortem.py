@@ -7,6 +7,7 @@ Cumple con SonarQube Quality Gate A (S3776 <= 15, S1192 sin duplicados).
 
 import argparse
 import datetime
+import os
 import re
 import subprocess
 import sys
@@ -23,6 +24,8 @@ from docs_map import resolve_doc_path  # noqa: E402
 
 DEFAULT_TEMPLATE = Path("doc/post-mortem/TEMPLATE_POSTMORTEM.md")
 DEFAULT_OUTPUT_DIR = Path("doc/post-mortem")
+ENV_AUTHOR_ROLE = "AAGY_AUTHOR_ROLE"
+DEFAULT_AUTHOR_ROLE = "mantenedor"
 
 
 @dataclass(frozen=True)
@@ -70,7 +73,8 @@ def _run_git_command(args: List[str]) -> str:
 def extract_git_metadata(branch_name: Optional[str] = None) -> PostMortemMetadata:
     """Extrae información de Git sobre la rama y autor activos."""
     branch = branch_name or _run_git_command(["branch", "--show-current"]) or "fix/unknown"
-    author = _run_git_command(["config", "user.name"]) or "Automation Engineer"
+    # DOC-17: el post-mortem se versiona; no se publica el nombre de git del usuario, sino su rol.
+    author = os.environ.get(ENV_AUTHOR_ROLE, "").strip() or DEFAULT_AUTHOR_ROLE
 
     # Obtener resumen de diff y archivos modificados
     diff_stat = _run_git_command(["diff", "main...HEAD", "--stat"])
