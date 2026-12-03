@@ -50,9 +50,14 @@ CCUSAGE = "ccusage"
 SCOPES = ("user", "project", "local")
 HARNESSES = ("claude", "agy")
 AGY_AGENT_FLAG = "--agent agy"
-USAGE_REPORTS = ("daily", "monthly", "session", "blocks")
-AGY_REPORTS = ("daily", "monthly", "session")
-AGY_DATE_FORMATS = {"daily": "%Y-%m-%d", "monthly": "%Y-%m"}
+REPORT_DAILY = "daily"
+REPORT_MONTHLY = "monthly"
+REPORT_SESSION = "session"
+SETTINGS_JSON = "settings.json"
+ARG_HARNESS = "--harness"
+USAGE_REPORTS = (REPORT_DAILY, REPORT_MONTHLY, REPORT_SESSION, "blocks")
+AGY_REPORTS = (REPORT_DAILY, REPORT_MONTHLY, REPORT_SESSION)
+AGY_DATE_FORMATS = {REPORT_DAILY: "%Y-%m-%d", REPORT_MONTHLY: "%Y-%m"}
 CCUSAGE_HINT = "ccusage no está en el PATH. Es gratuito (MIT): npm install -g ccusage (o bun/pnpm). aagy no lo descarga."
 EXTENSIONS_REL = Path(".vscode") / "extensions.json"
 
@@ -84,14 +89,14 @@ def settings_path(scope: str, start: Optional[Path] = None, environ: Optional[Ma
     env = os.environ if environ is None else environ
     if scope == "user":
         base = env.get("CLAUDE_CONFIG_DIR") or str(Path.home() / ".claude")
-        return Path(base).expanduser() / "settings.json"
-    name = "settings.local.json" if scope == "local" else "settings.json"
+        return Path(base).expanduser() / SETTINGS_JSON
+    name = "settings.local.json" if scope == "local" else SETTINGS_JSON
     return repo_root(start) / ".claude" / name
 
 
 def agy_settings_path(home: Optional[Path] = None) -> Path:
     """settings.json del CLI de Antigravity (allí vive su ``statusLine``)."""
-    return (home or Path.home()) / ".gemini" / "antigravity-cli" / "settings.json"
+    return (home or Path.home()) / ".gemini" / "antigravity-cli" / SETTINGS_JSON
 
 
 def _quoted(path: str) -> str:
@@ -219,10 +224,14 @@ def _scope_paths(start: Optional[Path] = None) -> List[Path]:
     return [*(settings_path(scope, start) for scope in SCOPES), agy_settings_path()]
 
 
+def _harness(args: argparse.Namespace) -> str:
+    return getattr(args, "harness", HARNESSES[0])
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     ui = aagy_statusline.load_ui()
     cfg = aagy_config.load()
-    agy = getattr(args, "harness", HARNESSES[0]) == HARNESSES[1]
+    agy = _harness(args) == HARNESSES[1]
     if agy:
         cli = "instalada" if is_ours(_safe_entry(agy_settings_path())) else "no instalada"
         print(f"{PREFIX} statusline (CLI de Antigravity): {cli} · en el editor, aagy_statusline.py --plain --agent agy")
@@ -248,7 +257,7 @@ def _safe_entry(path: Path) -> Any:
 
 
 def cmd_statusline(args: argparse.Namespace) -> int:
-    harness = getattr(args, "harness", HARNESSES[0])
+    harness = _harness(args)
     path = agy_settings_path() if harness == HARNESSES[1] else settings_path(args.scope)
     changed = statusline_on(path, args.force, harness=harness) if args.state == "on" else statusline_off(path)
     verb = "instalada" if args.state == "on" else "quitada"
@@ -283,14 +292,14 @@ def agy_usage_rows(report: str, transcripts: Sequence[Path]) -> List[Tuple[str, 
     totals: Dict[str, List[int]] = {}
     for path in transcripts:
         tokens = _token_monitor().analyze_transcript(path).estimated_tokens
-        if report == "session":
+        if report == REPORT_SESSION:
             key = path.parents[2].name
         else:
             key = datetime.fromtimestamp(path.stat().st_mtime).strftime(AGY_DATE_FORMATS[report])
         row = totals.setdefault(key, [0, 0])
         row[0] += 1
         row[1] += tokens
-    if report == "session":
+    if report == REPORT_SESSION:
         return [(key, n, tok) for key, (n, tok) in totals.items()]
     return [(key, n, tok) for key, (n, tok) in sorted(totals.items(), reverse=True)]
 
@@ -305,7 +314,7 @@ def cmd_usage_agy(report: str, home: Optional[Path] = None) -> int:
         print(f"{PREFIX} No hay transcripts de Antigravity en ~/.gemini/antigravity/brain/.")
         return 0
     rows = agy_usage_rows(report, transcripts)
-    label = "sesión" if report == "session" else ("día" if report == "daily" else "mes")
+    label = "sesión" if report == REPORT_SESSION else ("día" if report == REPORT_DAILY else "mes")
     print(f"  {label:<38} {'sesiones':>8} {'tokens (est.)':>14}")
     for key, sessions, tokens in rows:
         print(f"  {key:<38} {sessions:>8} {tokens:>14,}")
@@ -316,7 +325,7 @@ def cmd_usage_agy(report: str, home: Optional[Path] = None) -> int:
 
 
 def cmd_usage(args: argparse.Namespace) -> int:
-    if getattr(args, "harness", HARNESSES[0]) == HARNESSES[1]:
+    if _harness(args) == HARNESSES[1]:
         return cmd_usage_agy(args.report)
     exe = shutil.which(CCUSAGE)
     if exe is None:
@@ -343,20 +352,20 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument("--quiet", action="store_true")
     sub = parser.add_subparsers(dest="command")
     p_st = sub.add_parser("status")
-    p_st.add_argument("--harness", choices=HARNESSES, default=HARNESSES[0])
+    p_st.add_argument(ARG_HARNESS, choices=HARNESSES, default=HARNESSES[0])
     p_sl = sub.add_parser("statusline")
     p_sl.add_argument("state", choices=("on", "off"))
     p_sl.add_argument("--scope", choices=SCOPES, default="user")
     p_sl.add_argument("--force", action="store_true")
-    p_sl.add_argument("--harness", choices=HARNESSES, default=HARNESSES[0])
+    p_sl.add_argument(ARG_HARNESS, choices=HARNESSES, default=HARNESSES[0])
     sub.add_parser("repair")
     p_nt = sub.add_parser("notify")
     p_nt.add_argument("state", choices=(aagy_notify.NOTIFY_AUTO, aagy_notify.NOTIFY_ON, aagy_notify.NOTIFY_OFF))
     p_cu = sub.add_parser(CCUSAGE)
     p_cu.add_argument("state", choices=("on", "off"))
     p_us = sub.add_parser("usage")
-    p_us.add_argument("report", nargs="?", choices=USAGE_REPORTS, default="daily")
-    p_us.add_argument("--harness", choices=HARNESSES, default=HARNESSES[0])
+    p_us.add_argument("report", nargs="?", choices=USAGE_REPORTS, default=REPORT_DAILY)
+    p_us.add_argument(ARG_HARNESS, choices=HARNESSES, default=HARNESSES[0])
     p_vs = sub.add_parser("vscode")
     p_vs.add_argument("--apply", action="store_true")
     return parser.parse_args(argv)

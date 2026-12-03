@@ -35,7 +35,8 @@ ACTIVE_ISSUE_REL = ".governance/active-issue.json"
 ENCODING_UTF8 = "utf-8"
 K_SUB_ISSUE = "sub_issue"
 
-VALID_PHASES: Tuple[str, ...] = ("ALL", "IDEAS", "REQ", "PLAN", "TODO", "DOCS", "REVIEW", "DAFO", "DAFO_PLAN")
+PHASE_DAFO_PLAN = "DAFO_PLAN"
+VALID_PHASES: Tuple[str, ...] = ("ALL", "IDEAS", "REQ", "PLAN", "TODO", "DOCS", "REVIEW", "DAFO", PHASE_DAFO_PLAN)
 BRANCH_TYPES: Tuple[str, ...] = ("feat", "fix", "refactor", "infra", "chore", "docs", "test")
 
 PHASE_TEMPLATES: List[Tuple[str, str]] = [
@@ -44,7 +45,7 @@ PHASE_TEMPLATES: List[Tuple[str, str]] = [
     ("DOCS", "03_DOCUMENTACION_Y_RELEASE_NOTES.md"),
     ("REVIEW", "04_PROPUESTA_COMMITS_PR.md"),
     ("DAFO", "TEMPLATE_DAFO_PROYECTO.md"),
-    ("DAFO_PLAN", "TEMPLATE_DAFO_PLAN.md"),
+    (PHASE_DAFO_PLAN, "TEMPLATE_DAFO_PLAN.md"),
 ]
 
 PHASE_SLICES: Dict[str, Tuple[str, ...]] = {
@@ -54,7 +55,7 @@ PHASE_SLICES: Dict[str, Tuple[str, ...]] = {
     "DOCS": ("DOCS", "REVIEW"),
     "REVIEW": ("REVIEW",),
     "DAFO": ("DAFO",),
-    "DAFO_PLAN": ("DAFO_PLAN",),
+    PHASE_DAFO_PLAN: (PHASE_DAFO_PLAN,),
 }
 
 _ISSUE_TITLE_RE = re.compile(r"^\[(?P<type>[a-z]+)\]-\[(?P<projects>[^\]]+)\]:\s*(?P<desc>.+)$", re.IGNORECASE)

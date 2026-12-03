@@ -143,7 +143,7 @@ def _update_agent_frontmatter(agent_name: str, fm: str) -> str:
     else:
         fm += f"\nmodel: {target_model}"
 
-    desc_match = re.search(r"^description:\s*(.+)$", fm, re.MULTILINE)
+    desc_match = _DESCRIPTION_RE.search(fm)
     if desc_match:
         curr_desc = desc_match.group(1).strip()
         new_desc = condense_agent_description(agent_name, curr_desc)
@@ -191,7 +191,7 @@ def optimize_skills(root_dir: Path) -> int:
             continue
 
         fm = fm_match.group(1)
-        desc_match = re.search(r"^description:\s*(.+)$", fm, re.MULTILINE)
+        desc_match = _DESCRIPTION_RE.search(fm)
         if not desc_match:
             continue
 
