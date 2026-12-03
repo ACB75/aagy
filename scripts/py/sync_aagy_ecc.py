@@ -57,6 +57,9 @@ MIRRORED_PY_MODULES: Tuple[str, ...] = (
     "local_private_guard.py",
     "instinct_manager.py",
     "security_audit.py",
+    "security_policy.py",
+    "security_governance.py",
+    "supply_chain_audit.py",
     "workspace_audit.py",
     "docs_map.py",
     "doc_templates.py",
@@ -105,6 +108,9 @@ LIFECYCLE_TEMPLATES: Tuple[str, ...] = (
     "TEMPLATE_DAFO_PROYECTO.md",
     "TEMPLATE_DAFO_PLAN.md",
     "extensions/EXAMPLE_impact_matrix.md",
+    "security/README.md",
+    "security/EXCEPTIONS.md",
+    "security/evidences/README.md",
 )
 
 MIRRORED_FILES: Tuple[Tuple[str, str], ...] = tuple(

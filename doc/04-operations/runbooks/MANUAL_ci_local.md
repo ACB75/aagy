@@ -39,6 +39,24 @@ puede declarar sus propios pasos en `.governance/aagy.json`:
 
 Saltar el hook una vez: `GIT_HOOKS_BYPASS=1 git push`.
 
+## 3.1. Política de seguridad y cadena de suministro
+
+El paso `supply_chain` ejecuta [`supply_chain_audit.py`](../../../scripts/py/supply_chain_audit.py)
+(lockfiles, registros, Actions por SHA, imágenes, MCP, herramientas SCA y `EXCEPTIONS.md`).
+Los scripts de seguridad se buscan en el repo y, si no están, en el plugin, así que el
+gate también corre en un repo consumidor.
+
+- La política es `.governance/aagy-security.json` (plantilla en
+  `doc/00-governance/templates/security/`). Regla **solo endurecer**: el repo puede subir
+  `mode` o añadir controles, nunca relajarlos. Relajar solo desde la clave `security` de
+  `env.json` o `AAGY_SECURITY_MODE`.
+- Con `mode: enforce` y `fail_closed_on_missing: true`, una herramienta de
+  `required_tools` que no esté instalada da `FAIL`, no `SKIP`.
+- Sin red o con timeout de una herramienta SCA, el paso queda `DEGRADED` (salida 75): no
+  es un `OK` ni bloquea.
+- `python scripts/py/security_governance.py check` (o `DOC-18` en los doctores) valida la
+  política y las excepciones.
+
 ## 4. Actions opcionales
 
 ```text
