@@ -932,7 +932,7 @@ def sync_gh_done(cwd: Path, issue_number: Optional[int], agent: str, note: Optio
 
 
 def _fetch_gh_issues(cwd: Path) -> List[Dict[str, Any]]:
-    raw = run_gh(cwd, "issue", "list", "--state", "all", "--limit", "500", "--json", "number,title,state,url")
+    raw = run_gh(cwd, "issue", "list", "--state", "all", "--limit", "500", "--json", "number,title,state,url,body")
     if not raw:
         return []
     try:
@@ -942,8 +942,26 @@ def _fetch_gh_issues(cwd: Path) -> List[Dict[str, Any]]:
     return data if isinstance(data, list) else []
 
 
-def issue_body_for(task: Task, todo_name: str) -> str:
+def _todo_rel_path(repo: Repo) -> str:
+    try:
+        return repo.todo_path.resolve().relative_to(repo.root.resolve()).as_posix()
+    except ValueError:
+        return repo.todo_path.name
+
+
+def issue_body_for(
+    task: Task,
+    todo_name: str,
+    *,
+    todo_text: Optional[str] = None,
+    todo_rel: Optional[str] = None,
+    link_ctx: Any = None,
+) -> str:
     """Cuerpo de issue con las secciones comunes de issues, PR y TODO (#93)."""
+    if todo_text is not None:
+        import backlog_issue_body as bib  # noqa: PLC0415
+
+        return bib.build_issue_body(task.task_id, todo_rel or todo_name, todo_text, task.line_no, link_ctx)
     return (
         f"## 1. Motivación\n\nTarea `{task.task_id}` de `{todo_name}`.\n\n"
         "## 2. Criterios de aceptación\n\n- [ ] `python scripts/py/ci_local.py run` en verde.\n\n"
@@ -987,8 +1005,15 @@ def op_gh_check(ctx: Context) -> Dict[str, List[str]]:
     return parity_diff(parse_backlog(text), gh_issues, epic_text)
 
 
-def _create_gh_issue_for_task(ctx: Context, task: Task) -> Optional[int]:
-    body = issue_body_for(task, ctx.repo.todo_path.name)
+def _create_gh_issue_for_task(ctx: Context, task: Task, link_ctx: Any = None) -> Optional[int]:
+    todo_text = ctx.repo.todo_path.read_text(encoding=ENCODING) if ctx.repo.todo_path.exists() else None
+    body = issue_body_for(
+        task,
+        ctx.repo.todo_path.name,
+        todo_text=todo_text,
+        todo_rel=_todo_rel_path(ctx.repo),
+        link_ctx=link_ctx,
+    )
     out = run_gh(ctx.cwd, "issue", "create", "--title", task.title, "--body", body, "--label", "enhancement,harness:both")
     if not out:
         return None
@@ -1017,17 +1042,44 @@ def _sync_close_done(ctx: Context, by_num: Dict[int, Dict[str, Any]]) -> List[in
     return closed
 
 
-def _sync_create_missing(ctx: Context) -> List[int]:
+def _sync_create_missing(ctx: Context, link_ctx: Any = None) -> List[int]:
     created: List[int] = []
     while True:
         unlinked = next((t for t in ctx.backlog().tasks if not t.done_mark and not t.issue), None)
         if unlinked is None:
             break
-        issue_num = _create_gh_issue_for_task(ctx, unlinked)
+        issue_num = _create_gh_issue_for_task(ctx, unlinked, link_ctx=link_ctx)
         if issue_num is None:
             break
         created.append(issue_num)
     return created
+
+
+def _sync_update_placeholder_bodies(
+    ctx: Context,
+    by_num: Dict[int, Dict[str, Any]],
+    link_ctx: Any,
+) -> List[int]:
+    """Actualiza issues abiertas cuyo cuerpo aún conserva el placeholder `<rutas>`."""
+    import backlog_issue_body as bib  # noqa: PLC0415
+
+    if not ctx.repo.todo_path.exists():
+        return []
+    todo_text = ctx.repo.todo_path.read_text(encoding=ENCODING)
+    todo_rel = _todo_rel_path(ctx.repo)
+    updated: List[int] = []
+    for task in parse_backlog(todo_text).tasks:
+        if task.done_mark or not task.issue:
+            continue
+        remote = by_num.get(task.issue)
+        if not remote or str(remote.get("state", "")).upper() != "OPEN":
+            continue
+        if not bib.has_placeholder_artifacts(str(remote.get("body") or "")):
+            continue
+        body = issue_body_for(task, ctx.repo.todo_path.name, todo_text=todo_text, todo_rel=todo_rel, link_ctx=link_ctx)
+        if run_gh(ctx.cwd, "issue", "edit", str(task.issue), "--body", body) is not None:
+            updated.append(task.issue)
+    return updated
 
 
 def _sync_import_open(
@@ -1063,15 +1115,20 @@ def op_gh_sync(
     close_done: bool = False,
     import_open: bool = False,
     epic: Optional[str] = None,
+    sync_bodies: bool = True,
 ) -> Dict[str, Any]:
     """Sincroniza bidireccionalmente tareas de TODO.md con GitHub Issues (#N)."""
+    import backlog_issue_body as bib  # noqa: PLC0415
+
     gh_issues = _fetch_gh_issues(ctx.cwd)
     by_num = {int(item["number"]): item for item in gh_issues if item.get("number")}
+    link_ctx = bib.resolve_repo_link_context(ctx.repo.root) if (create_missing or sync_bodies) else None
     closed = _sync_close_done(ctx, by_num) if close_done else []
-    created = _sync_create_missing(ctx) if create_missing else []
+    created = _sync_create_missing(ctx, link_ctx=link_ctx) if create_missing else []
+    updated = _sync_update_placeholder_bodies(ctx, by_num, link_ctx) if sync_bodies else []
     imported = _sync_import_open(ctx, gh_issues, epic) if import_open else []
     linked = [t.issue for t in ctx.backlog().tasks if t.issue]
-    return {"linked": linked, "created": created, "closed": closed, "imported": imported}
+    return {"linked": linked, "created": created, "updated": updated, "closed": closed, "imported": imported}
 
 
 def _insert_in_epic(text: str, backlog: Backlog, epic_id: str, block: str) -> str:
@@ -1204,6 +1261,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--create-missing", action="store_true", help="Crea GitHub Issues para tareas pendientes sin issue.")
     p.add_argument("--close-done", action="store_true", help="Cierra issues completadas y marca [x] issues cerradas.")
     p.add_argument("--import-open", action="store_true", help="Importa GitHub Issues abiertas hacia TODO.md.")
+    p.add_argument("--no-sync-bodies", action="store_true", help="No actualizar issues abiertas con placeholder <rutas>.")
     p.add_argument("--epic", default=None, help="Épica destino al importar issues abiertas.")
     p.add_argument("--check", action="store_true", help="Solo informa de las diferencias issues ↔ TODO.md (exit 1 si hay).")
 
@@ -1267,10 +1325,17 @@ def _dispatch_simple(args: argparse.Namespace, ctx: Context) -> Tuple[Any, List[
             raise BacklogError("Issues y TODO.md no están alineados:\n  " + "\n  ".join(lines))
         return diff, ["GH Sync check: issues y TODO.md alineados."]
     if cmd == CMD_GH_SYNC:
-        res = op_gh_sync(ctx, args.create_missing, args.close_done, args.import_open, args.epic)
+        res = op_gh_sync(
+            ctx,
+            args.create_missing,
+            args.close_done,
+            args.import_open,
+            args.epic,
+            sync_bodies=not getattr(args, "no_sync_bodies", False),
+        )
         msg = (
             f"GH Sync: vinculadas={len(res['linked'])}, creadas={len(res['created'])}, "
-            f"cerradas={len(res['closed'])}, importadas={len(res['imported'])}"
+            f"actualizadas={len(res['updated'])}, cerradas={len(res['closed'])}, importadas={len(res['imported'])}"
         )
         return res, [msg]
     if cmd == CMD_SESSION_CONTEXT:
