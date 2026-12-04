@@ -99,8 +99,11 @@ def test_list_servers_by_role(tools) -> None:
 
 
 def test_search_refreshes_only_visible_and_reports_unavailable(tools) -> None:
-    proxy, pool, _ = tools
+    proxy, pool, audit = tools
     payload = proxy.call(pt.SEARCH_TOOLS, {"query": "incidencia"}, "dev")
+    row = _audit(audit)[-1]
+    assert row["hits"] == [f"{h['server']}.{h['tool']}" for h in payload["results"]][:5]
+    assert "incidencia" not in audit.read_text(encoding="utf-8")
     assert payload["untrusted"] is True
     assert payload["unavailable"] == ["broken"]
     assert "ops" not in pool.listed

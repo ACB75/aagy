@@ -640,17 +640,27 @@ def check_legacy(project_dir: Optional[Path], home: Optional[Path] = None, check
                   *aecb_migrate.summary(steps)[:8], fix=fix)
 
 
-def check_llm(project_dir: Optional[Path], registered: Callable[[Path], str], check_id: str = "DOC-16") -> CheckResult:
+def check_llm(project_dir: Optional[Path], registered: Callable[[Path], str], harness_version: str = "",
+              check_id: str = "DOC-16") -> CheckResult:
     """DOC-16 de los dos doctores: delega en ``aecb_llm.py doctor`` del addon opcional; sin él, SKIP."""
     import aecb_llm_locate as locate  # noqa: PLC0415 - solo al ejecutar DOC-16
 
+    remote = locate.remote_url()
     addon = locate.find()
     if addon is None:
-        return result(check_id, STATUS_SKIP, "El addon opcional aecb-llm no está instalado.")
-    data = locate.run_cli(addon, ["doctor", "--registered", registered(addon)], cwd=project_dir)
+        where = f" Conector remoto registrado: {remote}." if remote else ""
+        return result(check_id, STATUS_SKIP, "El addon opcional aecb-llm no está instalado." + where)
+    args = ["doctor", "--registered", "yes" if remote else registered(addon)]
+    data = locate.run_cli(addon, args + (["--remote-url", remote] if remote else []), cwd=project_dir)
     if data is None:
         return result(check_id, STATUS_WARN, f"aecb-llm en {addon} no respondió al diagnóstico.")
     status = str(data.get("status") or "")
     if status not in (STATUS_PASS, STATUS_WARN, STATUS_FAIL, STATUS_SKIP):
         status = STATUS_WARN
-    return result(check_id, status, str(data.get("message") or ""), *(str(e) for e in data.get("evidence") or []))
+    message = str(data.get("message") or "")
+    evidence = [str(e) for e in data.get("evidence") or []] + [f"aecb-llm {data.get('version') or '?'}"]
+    needed, have = parse_version(str(data.get("harness_min") or "")), parse_version(harness_version)
+    if needed and have and have < needed and status != STATUS_FAIL:
+        status = STATUS_WARN
+        message = f"aecb-llm necesita los plugins de harness >= {'.'.join(map(str, needed))} (instalado {harness_version})."
+    return result(check_id, status, message, *evidence)

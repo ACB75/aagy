@@ -175,9 +175,10 @@ class ProxyTools:
             payload, outcome = {K_ERROR: f"{NOT_AVAILABLE}: {server}.{tool}"}, OUTCOME_DENIED
         except (PoolError, RegistryError, CacheError, ValueError) as exc:
             payload, outcome = {K_ERROR: str(exc), K_UNTRUSTED: True}, OUTCOME_ERROR
+        hits = [f"{r.get(K_SERVER)}.{r.get(K_TOOL)}" for r in payload.get("results") or [] if isinstance(r, Mapping)]
         self.audit.record(AuditEvent(meta_tool=name, role=role, outcome=outcome, server=server, tool=tool,
                                      duration_ms=int((time.monotonic() - start) * 1000),
-                                     confirmation=confirmation))
+                                     confirmation=confirmation, hits=hits[:5]))
         self.pool.close_idle()
         return payload
 

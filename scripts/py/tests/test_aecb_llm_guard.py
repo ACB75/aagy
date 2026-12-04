@@ -224,7 +224,7 @@ def test_check_llm_maps_cli_result(repo: Path, tmp_path: Path, monkeypatch: pyte
 
     monkeypatch.setattr(locate, "run_cli", fake)
     first = core.check_llm(repo, lambda _a: "yes")
-    assert first.status == core.STATUS_PASS and first.evidence == ("e1",)
+    assert first.status == core.STATUS_PASS and first.evidence == ("e1", "aecb-llm ?")
     assert seen[0] == ["doctor", "--registered", "yes"]
     assert core.check_llm(repo, lambda _a: "no").status == core.STATUS_WARN
     assert core.check_llm(repo, lambda _a: "no").status == core.STATUS_WARN
@@ -236,3 +236,30 @@ def test_statusline_llm_segment_only_with_addon(repo: Path, tmp_path: Path, monk
     assert statusline.llm_mode(repo) == "auto"
     _govern(repo, {"mode": "tool"})
     assert statusline.llm_mode(repo) == "tool"
+
+
+def test_check_llm_version_remote_and_absent(repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    config = tmp_path / "home" / ".claude.json"
+    config.parent.mkdir(parents=True, exist_ok=True)
+    config.write_text(json.dumps({"mcpServers": {"aecb-llm": {"type": "http", "url": "https://n.example/mcp"}}}),
+                      encoding="utf-8")
+    absent = core.check_llm(repo, lambda _a: "no")
+    assert absent.status == core.STATUS_SKIP and "https://n.example/mcp" in absent.message
+    monkeypatch.setattr(locate, "find", lambda *_a, **_k: tmp_path)
+    seen = []
+    reply = {"status": "PASS", "message": "ok", "version": "0.1.0", "harness_min": "6.0.0"}
+    monkeypatch.setattr(locate, "run_cli", lambda _r, args, cwd=None, **_k: seen.append(args) or reply)
+    old = core.check_llm(repo, lambda _a: "no", harness_version="5.2.0")
+    assert old.status == core.STATUS_WARN and ">= 6.0.0" in old.message
+    assert seen[0] == ["doctor", "--registered", "yes", "--remote-url", "https://n.example/mcp"]
+    assert core.check_llm(repo, lambda _a: "no", harness_version="6.0.0").status == core.STATUS_PASS
+
+
+def test_locate_remote_url_prefers_agy_server_url(tmp_path: Path) -> None:
+    home = tmp_path
+    agy = home / ".gemini" / "antigravity" / "mcp_config.json"
+    agy.parent.mkdir(parents=True)
+    agy.write_text(json.dumps({"mcpServers": {"aecb-llm": {"serverUrl": "https://a/mcp"}}}), encoding="utf-8")
+    assert locate.remote_url({"HOME": str(home)}) == "https://a/mcp"
+    assert locate.registered_agy_path({"HOME": str(home)}) is None
+    assert locate.remote_url({"HOME": str(tmp_path / "nadie")}) == ""
