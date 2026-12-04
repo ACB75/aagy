@@ -10,7 +10,7 @@ Un solo servidor que registran los dos harness (paridad por construcción):
 
 El esquema de ``tools/list`` queda fijo toda la sesión: sin ``tools/list_changed``.
 Transporte ``stdio`` (JSON-RPC 2.0, un mensaje por línea), solo stdlib.
-El modo remoto (``http``) llega con #186 sobre el mismo ``Server``.
+Con ``llm.server.transport=http`` sirve el mismo ``Server`` por HTTP (``aecb_llm_server_http.py``).
 """
 
 from __future__ import annotations
@@ -82,6 +82,10 @@ class Server:
         self._toolsets = toolsets
         self.role = role
         self.client_can_elicit = False
+
+    def with_role(self, role: str) -> "Server":
+        """Mismo conjunto de herramientas con otro rol (modo http: el rol lo fija el token)."""
+        return Server(self._toolsets, role or self.role)
 
     def tool_definitions(self) -> List[Dict[str, Any]]:
         return [definition for definitions, _ in self._toolsets for definition in definitions]
@@ -199,9 +203,30 @@ def core_tools(root: Optional[Path] = None, environ: Optional[Mapping[str, str]]
     return aecb_llm_tools.definitions(), aecb_llm_tools.CoreTools(root, environ, allow_paths)
 
 
+def serve_http(environ: Optional[Mapping[str, str]] = None, root: Optional[Path] = None) -> Any:
+    """Servidor HTTP (RF-16) listo para ``serve_forever``: núcleo sin ``paths`` más el proxy si lo hay."""
+    import aecb_llm_server_http as remote  # noqa: PLC0415 - solo en modo http
+
+    env = os.environ if environ is None else environ
+    conf = remote.load_config(env)
+    base = build_server(root, environ, core_tools(root, environ, allow_paths=False))
+    return remote.build_http_server(conf, env, base.with_role, remote.Metrics.for_root(root))
+
+
 def main() -> int:  # pragma: no cover - punto de entrada
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding=aecb_llm_env.ENCODING)
+    import aecb_llm_server_http as remote  # noqa: PLC0415
+
+    if remote.load_config().transport == remote.TRANSPORT_HTTP:
+        try:
+            server = serve_http()
+        except ValueError as exc:
+            sys.stderr.write(f"[aecb-llm] modo http no arranca: {exc}\n")
+            return 2
+        sys.stderr.write(f"[aecb-llm] escuchando en {server.server_address[0]}:{server.server_address[1]}\n")
+        server.serve_forever()
+        return 0
     serve(sys.stdin, sys.stdout, build_server(core=core_tools()))
     return 0
 

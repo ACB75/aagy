@@ -43,6 +43,9 @@ existe. Ejecuta desde la carpeta del repo en el que trabajas.
    local o `allow_private_remote`). Con destino remoto se rechazan sin enviar nada.
 5. Proxy MCP opcional: solo aparece (`list_servers`, `search_tools`, `describe_tool`, `call_tool`) si la
    capa de entorno declara un registry. Las herramientas destructivas piden confirmación de la persona.
+6. Modo remoto: con `llm.server.transport=http` en la capa de entorno, el mismo servidor escucha por HTTP
+   (`127.0.0.1` por defecto, Bearer obligatorio, sin `paths`). El cliente lo registra en su `.mcp.json` con
+   `{"type": "http", "url": "https://<host>/mcp", "headers": {"Authorization": "Bearer ${AECB_LLM_REMOTE_TOKEN}"}}`.
 
 ## Paridad
 
