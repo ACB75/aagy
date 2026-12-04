@@ -8,13 +8,17 @@
                    como plugin (marketplace local). Con -Destination copia además la plantilla
                    de proyecto (CLAUDE.md + .claude/).
       - aecb-claude : Alias explícito de 'claude'.
+      - aecb-llm : Addon opcional (servidor MCP llm_status/llm_run) para Claude Code y Antigravity:
+                   copia a ~/.gemini/config/plugins/aecb-llm, lo registra en mcp_config.json e
+                   instala el plugin aecb-llm@aecb-llm en Claude Code.
 .PARAMETER Target
-    agy | claude | aecb-claude
+    agy | claude | aecb-claude | aecb-llm
 .PARAMETER Profile
     minimal (por defecto: Nivel 1 Global con 16 core skills universales) |
     full    (despliegue del catálogo completo optimizado a <=140c)
 .PARAMETER Destination
     agy: directorio de destino (por defecto ~/.gemini/config/plugins/aecb-agy).
+    aecb-llm: directorio de Antigravity para el addon (por defecto ~/.gemini/config/plugins/aecb-llm).
     claude / aecb-claude: proyecto opcional donde copiar la plantilla CLAUDE.md + .claude/.
 .PARAMETER NoPlugin
     claude / aecb-claude: solo sincroniza (y copia la plantilla), sin instalar el plugin en Claude Code.
@@ -22,9 +26,10 @@
     pwsh -File install.ps1 -Target agy -Profile minimal
     pwsh -File install.ps1 -Target aecb-claude
     pwsh -File install.ps1 -Target aecb-claude -Destination <ruta-del-repo>
+    pwsh -File install.ps1 -Target aecb-llm
 #>
 param(
-    [ValidateSet("claude", "aecb-claude", "agy")]
+    [ValidateSet("claude", "aecb-claude", "agy", "aecb-llm")]
     [string]$Target = "agy",
 
     [ValidateSet("minimal", "full")]
@@ -106,14 +111,37 @@ switch ($Target) {
         $syncScript = Join-Path $ScriptRoot "scripts\ps1\aecb-sync.ps1"
         $phase = if ($Profile -eq "full") { "all" } else { "generic" }
         pwsh -NoProfile -File $syncScript -Phase $phase -Clean
-        if (-not $NoRegisterMcp) {
-            $localScript = Join-Path $Destination "scripts\py\local_model.py"
-            if (Test-Path $localScript) {
-                python $localScript register-agy
-                if ($LASTEXITCODE -ne 0) { Write-Warning "No se pudo registrar aecb-local en mcp_config.json." }
-            }
-        }
         Write-Host "[✓] Plugin aecb instalado en Antigravity bajo perfil '$Profile'." -ForegroundColor Green
+    }
+    "aecb-llm" {
+        # Addon opcional: un servidor MCP (llm_status, llm_run) para los dos harness.
+        $llmSource = Join-Path $ScriptRoot "aecb-llm"
+        python (Join-Path $ScriptRoot "scripts\py\sync_harness.py") --repo-root $ScriptRoot
+        if ($LASTEXITCODE -ne 0) { throw "Falló la sincronización de la copia de aecb-llm." }
+        if (-not $Destination) {
+            $Destination = Join-Path $env:USERPROFILE ".gemini\config\plugins\aecb-llm"
+        }
+        Write-Host "[+] Antigravity: copiando aecb-llm a $Destination" -ForegroundColor Green
+        New-Item -ItemType Directory -Force -Path $Destination | Out-Null
+        Copy-Item -Path (Join-Path $llmSource "*") -Destination $Destination -Recurse -Force
+        Get-ChildItem -Path $Destination -Recurse -Directory -Include "__pycache__", "tests" -ErrorAction SilentlyContinue |
+            Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+        if (-not $NoRegisterMcp) {
+            python (Join-Path $Destination "scripts\py\aecb_llm.py") register-agy
+            if ($LASTEXITCODE -ne 0) { Write-Warning "No se pudo registrar aecb-llm en mcp_config.json." }
+        }
+        if ($NoPlugin) {
+            Write-Host "[i] -NoPlugin: se omite la instalación del plugin en Claude Code." -ForegroundColor Yellow
+        } elseif (Get-Command claude -ErrorAction SilentlyContinue) {
+            Write-Host "[+] Claude Code: registrando el marketplace aecb-llm e instalando el plugin..." -ForegroundColor Green
+            claude plugin marketplace add $llmSource
+            claude plugin install aecb-llm@aecb-llm
+        } else {
+            Write-Host "[!] No se encontró el CLI 'claude'. Instala el plugin manualmente con:" -ForegroundColor Yellow
+            Write-Host "    claude plugin marketplace add `"$llmSource`"" -ForegroundColor Yellow
+            Write-Host "    claude plugin install aecb-llm@aecb-llm" -ForegroundColor Yellow
+        }
+        Write-Host "[✓] aecb-llm listo. Configúralo con: python $Destination\scripts\py\aecb_llm.py setup --url <url /v1> --tool <modelo>" -ForegroundColor Green
     }
 }
 

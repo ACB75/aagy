@@ -97,7 +97,7 @@ DOC_CATALOG: Tuple[CheckSpec, ...] = (
     CheckSpec("DOC-13", "Proyecto", SCOPE_PROJECT),
     CheckSpec("DOC-14", "Repo", SCOPE_REPO, min_timeout_s=REPO_CHECK_TIMEOUT_S),
     CheckSpec("DOC-15", "Worktrees de agente", SCOPE_REPO),
-    CheckSpec("DOC-16", "Modelo local", SCOPE_PROJECT),
+    CheckSpec("DOC-16", "Conector LLM (aecb-llm)", SCOPE_PROJECT),
     CheckSpec("DOC-17", "Configuración externa", SCOPE_PROJECT),
     CheckSpec("DOC-18", "Política de seguridad", SCOPE_PROJECT),
     CheckSpec("DOC-19", "Restos de la instalación anterior", SCOPE_PROJECT),
@@ -638,3 +638,19 @@ def check_legacy(project_dir: Optional[Path], home: Optional[Path] = None, check
     fix = FixAction("Migrar la instalación anterior (plan de aecb_migrate.py)", tuple(argv))
     return result(check_id, STATUS_FAIL, f"{len(steps)} restos de la instalación anterior: aecb no los lee.",
                   *aecb_migrate.summary(steps)[:8], fix=fix)
+
+
+def check_llm(project_dir: Optional[Path], registered: Callable[[Path], str], check_id: str = "DOC-16") -> CheckResult:
+    """DOC-16 de los dos doctores: delega en ``aecb_llm.py doctor`` del addon opcional; sin él, SKIP."""
+    import aecb_llm_locate as locate  # noqa: PLC0415 - solo al ejecutar DOC-16
+
+    addon = locate.find()
+    if addon is None:
+        return result(check_id, STATUS_SKIP, "El addon opcional aecb-llm no está instalado.")
+    data = locate.run_cli(addon, ["doctor", "--registered", registered(addon)], cwd=project_dir)
+    if data is None:
+        return result(check_id, STATUS_WARN, f"aecb-llm en {addon} no respondió al diagnóstico.")
+    status = str(data.get("status") or "")
+    if status not in (STATUS_PASS, STATUS_WARN, STATUS_FAIL, STATUS_SKIP):
+        status = STATUS_WARN
+    return result(check_id, status, str(data.get("message") or ""), *(str(e) for e in data.get("evidence") or []))

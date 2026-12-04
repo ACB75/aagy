@@ -72,7 +72,7 @@ def test_render_full_json(repo: Path) -> None:
                            "current_usage": {"input_tokens": 1000, "cache_read_input_tokens": 49000}},
     }
     line = sl.render(data, _ui())
-    assert line.split(sl.SEP) == ["Opus", "feat/aecb/demo", "ctx 50k/200k 25%", "$0.42", "local:auto", "#116 ui-statusline"]
+    assert line.split(sl.SEP) == ["Opus", "feat/aecb/demo", "ctx 50k/200k 25%", "$0.42", "llm:auto", "#116 ui-statusline"]
 
 
 def test_context_from_transcript(tmp_path: Path) -> None:
@@ -120,7 +120,7 @@ def test_plain_mode_for_agy(repo: Path, monkeypatch: pytest.MonkeyPatch, capsys:
     monkeypatch.setattr(sl, "agy_context", lambda transcript=None: {})
     assert sl.main(["--plain", "--agent", "agy"]) == 0
     out = capsys.readouterr().out.strip()
-    assert out == "feat/aecb/demo | local:auto | #116 ui-statusline"
+    assert out == "feat/aecb/demo | llm:auto | #116 ui-statusline"
     assert "\033[" not in out
 
 

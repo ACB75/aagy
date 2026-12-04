@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Anything Everything Can Believe (aecb-agy / aecb-claude) Multi-Distribution Installer (Linux / WSL / macOS)
-# Targets: agy | claude | aecb-claude
+# Targets: agy | claude | aecb-claude | aecb-llm (addon opcional: Claude Code y Antigravity)
 # Finales de línea estrictamente POSIX LF (\n).
 # ==============================================================================
 
@@ -73,16 +73,38 @@ case "${TARGET}" in
       cp -f "${SCRIPT_DIR}/aecb-agy/plugin.json" "${DEST}/"
       cp -f "${SCRIPT_DIR}/rules/AGENTS.md" "${DEST}/rules/"
     fi
-    if [ "${AECB_NO_REGISTER_MCP:-0}" != "1" ] && [ -f "${DEST}/scripts/py/local_model.py" ]; then
-      PY="$(command -v python3 || command -v python || true)"
-      if [ -n "${PY}" ]; then
-        "${PY}" "${DEST}/scripts/py/local_model.py" register-agy || true
-      fi
-    fi
     echo "[✓] Unified aecb plugin installed successfully."
     ;;
+  aecb-llm)
+    # Addon opcional: un servidor MCP (llm_status, llm_run) para los dos harness.
+    LLM_SRC="${SCRIPT_DIR}/aecb-llm"
+    PY="$(command -v python3 || command -v python || true)"
+    if [ -n "${PY}" ]; then
+      "${PY}" "${SCRIPT_DIR}/scripts/py/sync_harness.py" --repo-root "${SCRIPT_DIR}"
+    fi
+    LLM_DEST="${DESTINATION:-${HOME}/.gemini/config/plugins/aecb-llm}"
+    echo "[+] Antigravity: copying aecb-llm to ${LLM_DEST}"
+    mkdir -p "${LLM_DEST}"
+    cp -rf "${LLM_SRC}/." "${LLM_DEST}/"
+    find "${LLM_DEST}" -type d \( -name "__pycache__" -o -name "tests" \) -prune -exec rm -rf {} +
+    if [ "${AECB_NO_REGISTER_MCP:-0}" != "1" ] && [ -n "${PY}" ]; then
+      "${PY}" "${LLM_DEST}/scripts/py/aecb_llm.py" register-agy || true
+    fi
+    if [ "${AECB_NO_PLUGIN:-0}" = "1" ]; then
+      echo "[i] AECB_NO_PLUGIN=1: skipping Claude Code plugin install."
+    elif command -v claude >/dev/null 2>&1; then
+      echo "[+] Claude Code: registering the aecb-llm marketplace and installing the plugin..."
+      claude plugin marketplace add "${LLM_SRC}"
+      claude plugin install aecb-llm@aecb-llm
+    else
+      echo "[!] 'claude' CLI not found. Install manually with:"
+      echo "    claude plugin marketplace add \"${LLM_SRC}\""
+      echo "    claude plugin install aecb-llm@aecb-llm"
+    fi
+    echo "[✓] aecb-llm ready. Configure it with: ${PY:-python3} ${LLM_DEST}/scripts/py/aecb_llm.py setup --url <url /v1> --tool <model>"
+    ;;
   *)
-    echo "Error: Unknown target '${TARGET}'. Use 'agy', 'claude' or 'aecb-claude'." >&2
+    echo "Error: Unknown target '${TARGET}'. Use 'agy', 'claude', 'aecb-claude' or 'aecb-llm'." >&2
     exit 1
     ;;
 esac

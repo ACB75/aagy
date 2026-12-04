@@ -173,19 +173,5 @@
         ]
       }
     ]
-  },
-  "aecb-local-telemetry": {
-    "Stop": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/local_model_telemetry.py\" --flush --quiet",
-            "timeout": 5
-          }
-        ]
-      }
-    ]
   }
 }

@@ -13,12 +13,18 @@ Reglas de destino y de salida de aecb-llm (aecb_llm_policy.py, RF-04 a RF-07).
 from __future__ import annotations
 
 from dataclasses import dataclass
-import ipaddress
+from pathlib import Path
+import sys
 from typing import Any, Dict
-import urllib.parse
 
-DEST_LOCAL = "local"
-DEST_REMOTE = "remote"
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+import aecb_private as private  # noqa: E402
+
+DEST_LOCAL = private.DEST_LOCAL
+DEST_REMOTE = private.DEST_REMOTE
 FORMAT_TEXT = "text"
 FORMAT_JSON = "json"
 DEFAULT_MAX_OUTPUT_CHARS = 8000
@@ -30,20 +36,8 @@ UNTRUSTED_NOTICE = (
 )
 
 
-def destination(url: str) -> str:
-    """``local`` si el host es ``localhost`` o una IP de bucle local; ``remote`` en otro caso."""
-    host = (urllib.parse.urlsplit((url or "").strip()).hostname or "").lower()
-    if host == "localhost":
-        return DEST_LOCAL
-    try:
-        return DEST_LOCAL if ipaddress.ip_address(host).is_loopback else DEST_REMOTE
-    except ValueError:
-        return DEST_REMOTE
-
-
-def private_allowed(dest: str, allow_private_remote: bool) -> bool:
-    """Si se pueden enviar ficheros privados a ese destino."""
-    return dest == DEST_LOCAL or bool(allow_private_remote)
+destination = private.destination
+private_allowed = private.private_allowed
 
 
 @dataclass(frozen=True)

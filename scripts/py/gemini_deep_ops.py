@@ -106,7 +106,7 @@ def analyze_log(
     report = _heuristic_log_analysis(content)
     if mock:
         return report
-    # Presupuesto 0 $: el resumen lo hace el modelo local (aecb-local) si está disponible; la API de Gemini no se usa.
+    # Presupuesto 0 $: el resumen lo hace el addon aecb-llm si está instalado; la API de Gemini no se usa.
     local = _local_summary(log_path)
     if not local:
         return report
@@ -115,17 +115,17 @@ def analyze_log(
 
 
 def _local_summary(log_path: Path) -> str:
-    """Resumen con local_run(summarize, paths) si el modelo local está en modo tool; "" si no."""
+    """Resumen con ``llm_run(summarize, paths)`` del addon aecb-llm si está instalado y activo; "" si no."""
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-        import local_model  # noqa: PLC0415
+        import aecb_llm_locate as locate  # noqa: PLC0415
 
-        settings = local_model.load_settings(log_path.parent)
-        if local_model.get_status(settings).effective != local_model.MODE_TOOL:
+        addon = locate.find()
+        if addon is None:
             return ""
-        result = local_model.run_task(settings, {"task": "summarize", "paths": [str(log_path.resolve())]},
-                                      log_path.resolve().parent)
-        return str(result.get("result", "")) if "error" not in result else ""
+        folder = log_path.resolve().parent
+        result = locate.run_cli(addon, ["run", "summarize", "--path", str(log_path.resolve())], cwd=folder)
+        return str(result.get("result", "")) if result and "error" not in result else ""
     except Exception:  # noqa: BLE001 - el resumen local es opcional
         return ""
 

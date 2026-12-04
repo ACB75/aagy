@@ -3,7 +3,7 @@
 Lock entre procesos y escritura atómica comunes (file_lock.py).
 
 Una sola implementación para todo el estado persistente del plugin (backlog,
-telemetría de aecb-local y self_improve), en lugar de una por script:
+telemetría y self_improve), en lugar de una por script:
 
 - ``file_lock(path)``: lock exclusivo por fichero creado con ``O_EXCL``, portable a
   Windows y Linux. Guarda el PID del dueño; un lock viejo solo se rompe si su

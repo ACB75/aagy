@@ -53,7 +53,7 @@ flowchart TD
 | Pieza | Qué contiene | Cómo llega al harness |
 | :--- | :--- | :--- |
 | **Raíz** | [`rules/AGENTS.md`](rules/AGENTS.md), perfil `generic` (15 skills y 12 subagentes) y, en Tier 2, todo el catálogo de skills y subagentes por perfil de stack; motores Python en `scripts/py/`. | No se instala por sí sola. |
-| **[`aecb-agy`](aecb-agy/)** | Adaptador de Antigravity: [`plugin.json`](aecb-agy/plugin.json), [`hooks.json`](aecb-agy/hooks.json) (`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`) y sus skills propias (`aecb-doctor`, `aecb-local`, `aecb-ui`). | `aecb-sync` compone adaptador + raíz en la carpeta de Antigravity. |
+| **[`aecb-agy`](aecb-agy/)** | Adaptador de Antigravity: [`plugin.json`](aecb-agy/plugin.json), [`hooks.json`](aecb-agy/hooks.json) (`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`) y sus skills propias (`aecb-doctor`, `aecb-ui`). | `aecb-sync` compone adaptador + raíz en la carpeta de Antigravity. |
 | **[`aecb-claude`](aecb-claude/README.md)** | Adaptador de Claude Code (`.claude-plugin/`, `hooks/`, `commands/`, [`project-template/`](aecb-claude/project-template/CLAUDE.md)) y el espejo generado de skills, agentes, reglas y motores ([`sync_harness.py`](scripts/py/sync_harness.py)). | Marketplace local `aecb`; paquetes opcionales `aecb-claude-<perfil>`. |
 
 Descripciones ≤ 200 caracteres; topes comprobados en CI ([`MANUAL_scripts_and_token_optimization.md`](doc/04-operations/runbooks/MANUAL_scripts_and_token_optimization.md)).
@@ -141,7 +141,7 @@ La documentación sigue el estándar **`/doc` v2** gobernado por [`.governance/d
 - 🚦 **[`doc/STATUS.md`](doc/STATUS.md)**: Estado operativo actual, métricas de presupuesto de tokens y SonarQube Quality Gate `A`.
 - 📜 **[`doc/LOG.md`](doc/LOG.md)**: Registro histórico *append-only* de hitos y decisiones arquitectónicas.
 - 📏 **[`doc/00-governance/DOC_STANDARDS.md`](doc/00-governance/DOC_STANDARDS.md)**: Norma `/doc` v2, convención `<folder>/dgrms/` (`.mmd`, `.puml`, `.bpmn`) y reglas `markdownlint`.
-- 🦙 **[`doc/00-governance/LOCAL_LLM_GOVERNANCE.md`](doc/00-governance/LOCAL_LLM_GOVERNANCE.md)**: Gobernanza de LLM locales (Ollama, MCP `aecb-local`, privacidad `private_globs`, sesiones `.json` y *session sink* HTTP fail-open).
+- 🦙 **[`doc/00-governance/LOCAL_LLM_GOVERNANCE.md`](doc/00-governance/LOCAL_LLM_GOVERNANCE.md)**: Gobernanza de LLM locales (Ollama, addon opcional [`aecb-llm`](aecb-llm/) con MCP `aecb-llm`, privacidad `private_globs`, sesiones `.json` y *session sink* HTTP fail-open).
 - 🛠️ **[`doc/00-governance/MANUAL_WORKFLOW.md`](doc/00-governance/MANUAL_WORKFLOW.md)**: Guía de paridad manual 1-a-1 CLI $\leftrightarrow$ Plugin y puntos de entrada flexibles (`IDEAS` $\rightarrow$ `REQ` $\rightarrow$ `PLAN` $\rightarrow$ `TODO`).
 - 🏗️ **[`doc/01-architecture/`](doc/01-architecture/GUIA_ARQUITECTURA_HARNESS_Y_ENTORNO_AGY.md)**: Arquitectura del harness Antigravity y manual de paridad [`MANUAL_aecb_claude_parity_and_migration.md`](doc/01-architecture/MANUAL_aecb_claude_parity_and_migration.md).
 - 🏛️ **[`doc/02-adr/README.md`](doc/02-adr/README.md)**: Índice de Architecture Decision Records (`ADR-0001`..`ADR-0003`).

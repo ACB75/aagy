@@ -57,12 +57,9 @@ MIRRORED_PY_MODULES: Tuple[str, ...] = (
     "aecb_ui.py",
     "aecb_ccusage.py",
     "ci_local.py",
-    "local_model.py",
-    "local_model_mcp.py",
-    "local_model_ops.py",
-    "local_model_only.py",
-    "local_model_telemetry.py",
-    "local_private_guard.py",
+    "aecb_private.py",
+    "aecb_llm_locate.py",
+    "aecb_llm_private_guard.py",
     "instinct_manager.py",
     "security_audit.py",
     "security_policy.py",
@@ -132,7 +129,7 @@ MIRRORED_FILES: Tuple[Tuple[str, str], ...] = tuple(
 # Addons con código propio que necesitan módulos genéricos de la raíz (sin depender de
 # los plugins de harness): se copian a <addon>/scripts/py/ y --check vigila la deriva.
 ADDON_MIRRORS: Dict[str, Tuple[str, ...]] = {
-    "aecb-llm": ("aecb_config.py",),
+    "aecb-llm": ("aecb_config.py", "aecb_private.py"),
 }
 
 CORE_PROFILE = "generic"
@@ -144,6 +141,7 @@ DIR_AGENTS = "agents"
 PACK_PREFIX = "aecb-claude-"  # por defecto; cada harness declara el suyo en harnesses.json
 FILE_PLUGIN_MANIFEST = ".claude-plugin/plugin.json"
 FILE_MARKETPLACE = ".claude-plugin/marketplace.json"
+PY_DIR = Path("scripts", "py")
 PROFILES_SCRIPT = Path("scripts", "sh", "aecb-sync.sh")
 _PROFILE_BLOCK = re.compile(r"^\s*([a-z0-9-]+)\)\s*\n\s*SKILLS=\(([^)]*)\)\s*\n\s*AGENTS=\(([^)]*)\)", re.MULTILINE)
 MANIFEST_SHARED_KEYS = ("author", "homepage", "repository", "license")
@@ -395,8 +393,8 @@ def addon_compare(repo_root: Path) -> SyncReport:
         if not (repo_root / addon).is_dir():
             continue
         for name in names:
-            dst = repo_root / addon / "scripts" / "py" / name
-            src = repo_root / "scripts" / "py" / name
+            dst = repo_root / addon / PY_DIR / name
+            src = repo_root / PY_DIR / name
             if not dst.is_file():
                 missing.append(f"{addon}/scripts/py/{name}")
             elif _normalized_bytes(dst) != _normalized_bytes(src):
@@ -411,7 +409,7 @@ def addon_sync(repo_root: Path) -> SyncReport:
     for rel in before.missing + before.changed:
         dst = repo_root / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(repo_root / "scripts" / "py" / Path(rel).name, dst)
+        shutil.copyfile(repo_root / PY_DIR / Path(rel).name, dst)
     return SyncReport(STATUS_IN_SYNC if before.in_sync else STATUS_SYNCED, before.missing, before.changed, ())
 
 

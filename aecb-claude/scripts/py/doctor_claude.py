@@ -567,26 +567,15 @@ def check_security_policy(ctx) -> core.CheckResult:
     return core.result("DOC-18", status, message, *evidence)
 
 
-def _ecc_local_registered(ctx: EccContext) -> Optional[bool]:
-    if not ctx.installed:
-        return None
-    mcp = ctx.install_path / ".mcp.json"
-    if not mcp.is_file() or "aecb-local" not in core.read_text(mcp):
-        return False
-    return (ctx.install_path / "scripts" / "py" / "local_model_mcp.py").is_file()
+def _claude_llm_registered(addon: Path) -> str:
+    """``yes`` si el addon trae su ``.mcp.json`` con el servidor ``aecb-llm``."""
+    mcp = addon / ".mcp.json"
+    return "yes" if mcp.is_file() and '"aecb-llm"' in core.read_text(mcp) else "no"
 
 
-def check_local_model(ctx) -> core.CheckResult:
-    """DOC-16: modelo local (Ollama), modelos descargados, registro del servidor MCP y bench."""
-    try:
-        import local_model_ops  # noqa: PLC0415 - mismo directorio que el doctor
-    except ImportError:
-        return core.result("DOC-16", core.STATUS_SKIP, "local_model.py no está instalado junto al doctor.")
-    status, message, evidence, missing = local_model_ops.doctor_findings(ctx.project_dir, _ecc_local_registered(ctx))
-    fix = None
-    if missing:
-        fix = core.FixAction(f"Descargar {missing[0]} en Ollama", tuple(local_model_ops.pull_argv(missing[0])))
-    return core.result("DOC-16", status, message, *evidence, fix=fix)
+def check_llm(ctx) -> core.CheckResult:
+    """DOC-16: addon aecb-llm (endpoint, modelos, registro del servidor MCP y bench). Sin él, SKIP."""
+    return core.check_llm(ctx.project_dir, _claude_llm_registered)
 
 
 
@@ -611,7 +600,7 @@ REGISTRY: Dict[str, core.CheckFunc] = {
     "DOC-13": check_project,
     "DOC-14": check_repo,
     "DOC-15": check_agent_worktrees,
-    "DOC-16": check_local_model,
+    "DOC-16": check_llm,
     "DOC-17": check_external_config,
     "DOC-18": check_security_policy,
     "DOC-19": check_legacy,

@@ -10,6 +10,7 @@ Uso::
     python aecb_llm.py only --harness claude|agy
     python aecb_llm.py bench [--models a,b]
     python aecb_llm.py usage
+    python aecb_llm.py doctor [--registered yes|no|unknown]   # DOC-16 en JSON
     python aecb_llm.py register-agy [--config <mcp_config.json>]
     python aecb_llm.py setup --url <url /v1> --tool <m> [--token-env AECB_...]
 
@@ -276,6 +277,14 @@ def _cmd_only(args: argparse.Namespace, settings: core.Settings) -> int:
     return only.run_claude(settings, [a for a in args.extra if a != "--"])
 
 
+def _cmd_doctor(args: argparse.Namespace, _settings: core.Settings) -> int:
+    registered = {"yes": True, "no": False}.get(args.registered)
+    status, message, evidence, missing = doctor_findings(None, registered)
+    print(json.dumps({"status": status, "message": message, "evidence": evidence, "missing": missing},
+                     ensure_ascii=False))
+    return 0
+
+
 def _cmd_usage(_args: argparse.Namespace, _settings: core.Settings) -> int:
     summary = telemetry.sessions_summary()
     print(f"{TAG} sesiones .json: {summary['sessions']} ({summary['prompts']} prompts). {summary['dir']}")
@@ -321,6 +330,8 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     only.add_argument("extra", nargs=argparse.REMAINDER)
     sub.add_parser("bench").add_argument("--models", default="")
     sub.add_parser("usage")
+    doctor = sub.add_parser("doctor", help="DOC-16 en JSON para los doctores de los harness.")
+    doctor.add_argument("--registered", choices=("yes", "no", "unknown"), default="unknown")
     reg = sub.add_parser("register-agy")
     reg.add_argument("--config", type=Path, default=None)
     reg.add_argument("--python", default=sys.executable or "python")
@@ -339,7 +350,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
 
 HANDLERS: Dict[str, Callable[[argparse.Namespace, core.Settings], int]] = {
     "status": _cmd_status, "run": _cmd_run, "bench": _cmd_bench, "only": _cmd_only,
-    "usage": _cmd_usage, "register-agy": _cmd_register, "setup": _cmd_setup,
+    "usage": _cmd_usage, "doctor": _cmd_doctor, "register-agy": _cmd_register, "setup": _cmd_setup,
 }
 
 

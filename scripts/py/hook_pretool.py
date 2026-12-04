@@ -9,7 +9,7 @@ guardas que antes eran hooks separados (#141, P-03; #139):
 2. ``supply``: ejecución remota, TLS desactivado, hooks saltados e índices
    inseguros, según la política de seguridad (hook_supply_guard.py).
 3. ``worktree``: escrituras fuera del worktree del agente (agent_worktree_guard.py).
-4. ``private``: lecturas de ficheros privados del modelo local (local_private_guard.py).
+4. ``private``: lecturas de ficheros privados del modelo local (aecb_llm_private_guard.py).
 5. ``manifest``: manifiestos, workflows, contenedores y configuración MCP o del
    agente antes de escribirlos (hook_manifest_guard.py).
 
@@ -87,7 +87,7 @@ def _worktree(payload: Dict[str, Any], _raw: str, fmt: str, agent: str) -> Optio
 
 
 def _private(payload: Dict[str, Any], _raw: str, fmt: str, _agent: str) -> Optional[Decision]:
-    import local_private_guard as private  # noqa: PLC0415
+    import aecb_llm_private_guard as private  # noqa: PLC0415
 
     out = private.handle(payload, fmt)
     if fmt == FMT_AGY:

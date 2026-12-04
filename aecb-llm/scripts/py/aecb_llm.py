@@ -44,6 +44,7 @@ import aecb_llm_http as http  # noqa: E402
 import aecb_llm_policy as policy  # noqa: E402
 import aecb_llm_tasks as tasks  # noqa: E402
 import aecb_llm_telemetry as telemetry  # noqa: E402
+import aecb_private as private  # noqa: E402
 
 SERVER_NAME = "aecb-llm"
 KEY_ROOT = "llm"
@@ -59,8 +60,8 @@ DEFAULT_URL = "http://localhost:11434/v1"
 DEFAULT_TIMEOUT_S = 120
 DEFAULT_REASONING_EFFORT = "none"
 PROBE_TIMEOUT_S = 0.8
-POLICY_ASK = "ask"
-POLICY_BLOCK = "block"
+POLICY_ASK = private.POLICY_ASK
+POLICY_BLOCK = private.POLICY_BLOCK
 JSON_RETRY_SUFFIX = " Responde únicamente con un objeto JSON válido, sin texto adicional."
 K_ERROR = "error"
 K_DURATION = "duration_ms"
@@ -137,22 +138,8 @@ def _as_number(value: Any, default: int) -> int:
     return number if number > 0 else default
 
 
-def _all_values(cfg: aecb_config.Config, key: str) -> List[Any]:
-    return [value for value, _layer in cfg.values(f"{KEY_ROOT}.{key}")]
-
-
-def merged_private_globs(cfg: aecb_config.Config) -> Tuple[str, ...]:
-    """Unión de ``private_globs`` de todas las capas: ninguna quita lo que otra protege."""
-    globs: List[str] = []
-    for value in _all_values(cfg, "private_globs"):
-        if isinstance(value, list):
-            globs.extend(str(g) for g in value if str(g).strip())
-    return tuple(dict.fromkeys(globs))
-
-
-def strictest_policy(cfg: aecb_config.Config) -> str:
-    values = [str(v or "").strip().lower() for v in _all_values(cfg, "private_policy")]
-    return POLICY_BLOCK if POLICY_BLOCK in values else POLICY_ASK
+merged_private_globs = private.merged_globs
+strictest_policy = private.strictest_policy
 
 
 def _env_error(cfg: aecb_config.Config) -> str:
