@@ -4,7 +4,7 @@
     Gestor modular de sincronización de Anything Everything Can Believe (aecb) (Two-Tier Architecture / ADR-0001).
 .DESCRIPTION
     Sincroniza módulos, skills o agentes desde la raíz del repositorio
-    hacia el plugin global ~/.gemini/config/plugins/aecb-agy (Nivel 1: Transversal)
+    hacia el plugin global ~/.gemini/config/plugins/antigravity (Nivel 1: Transversal)
     o hacia un proyecto específico (.agents/) (Nivel 2: Específico de Dominio).
 .PARAMETER Phase
     Fase preconfigurada según la arquitectura en dos niveles:
@@ -54,7 +54,7 @@ Set-StrictMode -Version Latest
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot = (Resolve-Path (Join-Path $ScriptDir "..\..")).Path
-$DestDir = Join-Path $HOME ".gemini\config\plugins\aecb-agy"
+$DestDir = Join-Path $HOME ".gemini\config\plugins\antigravity"
 # La copia nueva se prepara en un temporal; Complete-Install la aplica en $DestDir (install_manifest.py apply).
 $GlobalPluginDir = $DestDir
 
@@ -205,26 +205,26 @@ if (Test-Path $rulesSrc) {
     Copy-Item -Path (Join-Path $rulesSrc "*.md") -Destination "$GlobalPluginDir\rules\" -Force
     Write-Host "[+] Reglas globales sincronizadas -> $GlobalPluginDir\rules\" -ForegroundColor Cyan
 }
-$pluginJsonSrc = Join-Path $RepoRoot "aecb-agy\plugin.json"
+$pluginJsonSrc = Join-Path $RepoRoot "antigravity\plugin.json"
 if (Test-Path $pluginJsonSrc) {
     Copy-Item -Path $pluginJsonSrc -Destination "$GlobalPluginDir\plugin.json" -Force
 }
-$hooksJsonSrc = Join-Path $RepoRoot "aecb-agy\hooks.json"
+$hooksJsonSrc = Join-Path $RepoRoot "antigravity\hooks.json"
 if (Test-Path $hooksJsonSrc) {
-    # Los hooks llaman a los .py del plugin con ruta absoluta (como ${CLAUDE_PLUGIN_ROOT} en aecb-claude).
+    # Los hooks llaman a los .py del plugin con ruta absoluta (como ${CLAUDE_PLUGIN_ROOT} en claude).
     $pluginRootFwd = $DestDir -replace '\\', '/'
     $hooksText = (Get-Content -Raw -Encoding utf8 $hooksJsonSrc).Replace('${AECB_PLUGIN_ROOT}', $pluginRootFwd)
     [System.IO.File]::WriteAllText((Join-Path $GlobalPluginDir "hooks.json"), $hooksText, [System.Text.UTF8Encoding]::new($false))
 }
 
-# Skills propias del adaptador de Antigravity (aecb-agy\skills): van siempre, sea cual sea el perfil.
-$adapterSkills = Join-Path $RepoRoot "aecb-agy\skills"
+# Skills propias del adaptador de Antigravity (antigravity\skills): van siempre, sea cual sea el perfil.
+$adapterSkills = Join-Path $RepoRoot "antigravity\skills"
 if (Test-Path $adapterSkills) {
     foreach ($dir in Get-ChildItem $adapterSkills -Directory) {
         $dst = Join-Path "$destRoot\skills" $dir.Name
         if (Test-Path $dst) { Remove-Item -Path $dst -Recurse -Force }
         Copy-Item -Path $dir.FullName -Destination $dst -Recurse -Force
-        Write-Host "[+] Skill del adaptador aecb-agy: $($dir.Name)" -ForegroundColor Green
+        Write-Host "[+] Skill del adaptador antigravity: $($dir.Name)" -ForegroundColor Green
     }
 }
 

@@ -1,7 +1,7 @@
 ---
 name: Chore / Refactor (chore, refactor, infra, docs)
 about: Refactorización, mantenimiento, optimización de tokens o documentación
-title: "[refactor]-[aecb,aecb-claude]: "
+title: "[refactor]-[aecb,claude]: "
 labels:
   - harness:both
 ---
@@ -18,7 +18,7 @@ Qué se simplifica, optimiza o automatiza, sin romper contratos.
 
 - [ ] `python scripts/py/ci_local.py run` en verde.
 
-## 3. Paridad aecb-agy ↔ aecb-claude
+## 3. Paridad antigravity ↔ claude
 
 - [ ] `sync_harness.py --check` en `[SYNCED]` y `audit_plugin_parity.py` en `[PASS]`.
 

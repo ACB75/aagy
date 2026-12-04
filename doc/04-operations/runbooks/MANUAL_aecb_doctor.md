@@ -11,8 +11,8 @@ El punto de entrada [`aecb_doctor.py`](../../../scripts/py/aecb_doctor.py) elige
 
 | Harness | Punto de entrada | Implementación |
 | :--- | :--- | :--- |
-| Antigravity / Gemini (`agy`) | Skill [`aecb-doctor`](../../../aecb-agy/skills/aecb-doctor/SKILL.md) | [`scripts/py/doctor_agy.py`](../../../scripts/py/doctor_agy.py) |
-| Claude Code (`claude`) | Comando [`/aecb-doctor`](../../../aecb-claude/commands/aecb-doctor.md) | [`aecb-claude/scripts/py/doctor_claude.py`](../../../aecb-claude/scripts/py/doctor_claude.py) |
+| Antigravity / Gemini (`agy`) | Skill [`aecb-doctor`](../../../antigravity/skills/aecb-doctor/SKILL.md) | [`scripts/py/doctor_agy.py`](../../../scripts/py/doctor_agy.py) |
+| Claude Code (`claude`) | Comando [`/aecb-doctor`](../../../claude/commands/aecb-doctor.md) | [`claude/scripts/py/doctor_claude.py`](../../../claude/scripts/py/doctor_claude.py) |
 
 Sin `--harness`, revisa el harness en el que se ejecuta (Claude Code si hay `CLAUDE_PLUGIN_ROOT` o `CLAUDECODE`;
 si no, Antigravity). `--harness <id>` revisa ese harness y `--harness all` todos los de
@@ -61,12 +61,12 @@ Dentro de Claude Code basta con `/aecb-doctor` (o `/aecb-doctor --fix`).
 | ID | Check | `--harness agy` | `--harness claude` |
 | :- | :--- | :--- | :--- |
 | `DOC-01` | Runtime del harness | `antigravity` en el PATH (`SKIP` si no está) | `claude --version` |
-| `DOC-02` | Plugin instalado | Existe `~/.gemini/config/plugins/aecb-agy` | Marketplace registrado, plugin instalado y habilitado |
-| `DOC-03` | Manifiestos | `plugin.json` con `name: aecb-agy` | `plugin.json` y `marketplace.json` coherentes |
+| `DOC-02` | Plugin instalado | Existe `~/.gemini/config/plugins/antigravity` | Marketplace registrado, plugin instalado y habilitado |
+| `DOC-03` | Manifiestos | `plugin.json` con `name: antigravity` | `plugin.json` y `marketplace.json` coherentes |
 | `DOC-04` | Versión y manifiesto | `.aecb-install.json`, versión igual al repo y ficheros sin editar, borrar ni huérfanos | Lo mismo sobre la copia en caché |
 | `DOC-05` | Reglas Tier 1 | `rules/AGENTS.md` ≤ 24 KB / ≤ 16.000 tokens e igual al repo | Las reglas que inyecta `SessionStart` |
-| `DOC-06` | Skills y agentes | Frontmatter y recuento frente a la fase instalada | Frontmatter y recuento frente a `aecb-claude/` |
-| `DOC-07` | Deriva frente al repo | Contenido instalado frente al repo | Copia en caché frente a `aecb-claude/` |
+| `DOC-06` | Skills y agentes | Frontmatter y recuento frente a la fase instalada | Frontmatter y recuento frente a `claude/` |
+| `DOC-07` | Deriva frente al repo | Contenido instalado frente al repo | Copia en caché frente a `claude/` |
 | `DOC-08` | Puntos de entrada | Skill `aecb-doctor` instalada | Comandos con `description`, sin colisiones con otros plugins |
 | `DOC-09` | Destinos de los hooks | Intérpretes y scripts de `hooks.json` | Destinos `${CLAUDE_PLUGIN_ROOT}/...` |
 | `DOC-10` | Intérpretes | Python ≥ 3.10 y `pwsh` ≥ 7 | `bash` y un Python real ≥ 3.10 (no el alias de la Store) |
@@ -74,7 +74,7 @@ Dentro de Claude Code basta con `/aecb-doctor` (o `/aecb-doctor --fix`).
 | `DOC-12` | Datos y legado | `.data` escribible, sin plugins `ecc` ni huérfanos | Directorio de datos escribible, sin plugins `ecc` |
 | `DOC-13` | Proyecto | `.agents/` del proyecto | `CLAUDE.md` / `.claude/` frente a `project-template/` |
 | `DOC-14` | Repo | Paridad y git hooks | Espejo `IN_SYNC` y paridad |
-| `DOC-15` | Worktrees de agente | `<repo>-aecb-agy` y `<repo>-aecb-claude` presentes, sin `main` en checkout (si el repo los usa) | Igual |
+| `DOC-15` | Worktrees de agente | `<repo>-antigravity` y `<repo>-claude` presentes, sin `main` en checkout (si el repo los usa) | Igual |
 | `DOC-16` | Modelo local | Ollama y modelos de `env.json` (`aecb_llm.py`) | Igual |
 | `DOC-17` | Configuración externa | Capas `AECB_*` / `.governance/aecb.json` / `env.json` válidas | Igual |
 | `DOC-18` | Política de seguridad | `.governance/aecb-security.json` válido | Igual |
@@ -91,15 +91,15 @@ Cada check tiene un límite de 5 s (`--timeout`). `DOC-14` recorre el repo enter
 
 Los instaladores lo escriben con [`install_manifest.py`](../../../scripts/py/install_manifest.py):
 
-- `aecb-sync.ps1` / `aecb-sync.sh` en `~/.gemini/config/plugins/aecb-agy` (fase instalada).
-- `install.ps1 -Target aecb-claude` / `install.sh aecb-claude` en `aecb-claude/` antes de `claude plugin install`, para que viaje a la caché (ignorado por Git).
+- `aecb-sync.ps1` / `aecb-sync.sh` en `~/.gemini/config/plugins/antigravity` (fase instalada).
+- `install.ps1 -Target claude` / `install.sh claude` en `claude/` antes de `claude plugin install`, para que viaje a la caché (ignorado por Git).
 
 Campos: `harness`, `profile`, `version`, `commit`, `installed_at`, `source_repo`, `schema` (2), `files`
 (perfil → {ruta: sha256} de cada fichero instalado) y `orphans` (ficheros que el perfil ya no trae y se
 conservaron). Si falta, `DOC-04` sale WARN y el doctor asume la fase `generic`. Escribirlo nunca aborta una
 instalación. Un manifiesto de esquema 1 (sin `files`) se sigue leyendo.
 
-`DOC-04` avisa si un fichero de la lista se editó a mano, se borró o quedó huérfano. En aecb-claude los
+`DOC-04` avisa si un fichero de la lista se editó a mano, se borró o quedó huérfano. En claude los
 `packs/` no cuentan: son plugins aparte.
 
 ---
@@ -129,8 +129,8 @@ El doctor usa `source_repo` para encontrar el repo de origen y comparar versione
 - **`DOC-09` en Antigravity**: el `hooks.json` raíz llama a `scripts/ps1/*.ps1` y `scripts/py/self_improve.py` con rutas
   relativas, que no se copian al plugin global. Solo funcionan en workspaces que contengan esos scripts. Se marca WARN
   porque no es un requisito que funcionen fuera del repo.
-- **`aecb-agy/skills/aecb-doctor`** no se espeja en aecb-claude (`MIRROR_EXCLUDED` en `sync_harness.py`): por eso la raíz tiene una
-  skill más que aecb-claude.
+- **`antigravity/skills/aecb-doctor`** no se espeja en claude (`MIRROR_EXCLUDED` en `sync_harness.py`): por eso la raíz tiene una
+  skill más que claude.
 - **Formato interno de Claude Code**: `DOC-02` lee `~/.claude/plugins/installed_plugins.json` (v1 y v2),
   `known_marketplaces.json` y `settings.json`. Si el formato cambia, sale WARN, nunca FAIL por un error de lectura.
 
@@ -138,7 +138,7 @@ El doctor usa `source_repo` para encontrar el repo de origen y comparar versione
 
 ## 7. Actualizar desde `4.4.0` (caché con hooks rotos)
 
-**Síntoma**: en una sesión de Claude Code con `aecb-claude` `4.4.0` en caché, **todos** los comandos salen bloqueados.
+**Síntoma**: en una sesión de Claude Code con `claude` `4.4.0` en caché, **todos** los comandos salen bloqueados.
 
 **Causa**: los hooks de esa versión apuntan a `scripts/hooks/safety_check.py` y `scripts/hooks/worktree_guard.py`,
 que ya no existen. Python sale con código `2` cuando no encuentra el script (`can't open file`), y Claude Code
@@ -147,14 +147,14 @@ lee un `2` de un hook `PreToolUse` como «bloquear». Por eso la sesión no pued
 **Solución**: reinstalar desde una terminal **fuera** de Claude Code (PowerShell, `cmd` o Git Bash):
 
 ```powershell
-claude plugin uninstall aecb-claude@aecb
-pwsh -NoProfile -File install.ps1 -Target aecb-claude      # o: sh install.sh aecb-claude
+claude plugin uninstall claude@aecb
+pwsh -NoProfile -File install.ps1 -Target claude      # o: sh install.sh claude
 ```
 
 `claude plugin update` no basta: no refresca la caché de un plugin de marketplace local. Después, abre una sesión
 nueva y ejecuta `/aecb-doctor`.
 
-**Prevención**: `audit_plugin_parity.py` falla si un script referenciado en `aecb-claude/hooks/hooks.json` o en el
+**Prevención**: `audit_plugin_parity.py` falla si un script referenciado en `claude/hooks/hooks.json` o en el
 `hooks.json` raíz no existe, así que un renombrado no llega a `main` con los hooks rotos. Lo que no evita es que una
 caché antigua siga apuntando a nombres viejos. Desde #156, `PreToolUse` pasa por un único despachador con nombre
 estable (`hook_pretool.py`, P-03 del REQ de parcheo): los guardas que se renombren por dentro ya no rompen la caché.

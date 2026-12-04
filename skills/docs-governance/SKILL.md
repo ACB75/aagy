@@ -101,4 +101,4 @@ request, invoke that specialized skill without routing through this one.
 
 ## Paridad
 
-Claude Code: el mismo skill `docs-governance` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `docs-governance` en el núcleo de `claude`, espejado desde la raíz por `sync_harness.py`.

@@ -46,7 +46,7 @@ def test_validate_aecb_commit():
 
 - Formalizar regla transversal de SRE en AGENTS.md, rules/AGENTS.md y .gemini/GEMINI.md.
 - Crear skill sre-reliability/SKILL.md y agente sre-engineer.md con presupuesto de tokens acotado.
-- Sincronizar plugin global en ~/.gemini/config/plugins/aecb-agy/.
+- Sincronizar plugin global en ~/.gemini/config/plugins/antigravity/.
 - Verificado con audit-workspace.ps1 (6/6 fases OK).
 """
     result = validate_commit_message(aecb_msg)

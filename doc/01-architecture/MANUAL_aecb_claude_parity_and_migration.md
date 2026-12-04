@@ -1,7 +1,7 @@
-# Manual de Arquitectura y Paridad Multi-Harness: Anything Everything Can Believe (`aecb`) y Claude Code (`aecb-claude`)
+# Manual de Arquitectura y Paridad Multi-Harness: Anything Everything Can Believe (`aecb`) y Claude Code (`claude`)
 
 > **Referencia Canónica**: `doc/01-architecture/MANUAL_aecb_claude_parity_and_migration.md`  
-> **Ámbito**: Orquestación y Gobernanza Dual `aecb` (Google Antigravity & Gemini) $\leftrightarrow$ `aecb-claude` (Anthropic Claude Code)  
+> **Ámbito**: Orquestación y Gobernanza Dual `aecb` (Google Antigravity & Gemini) $\leftrightarrow$ `claude` (Anthropic Claude Code)  
 
 ---
 
@@ -12,7 +12,7 @@ El ecosistema **Anything Everything Can Believe (`aecb`)** implementa una arquit
 1. **`aecb` (Raíz del Repositorio)**:
    - Diseñado específicamente para **Google Antigravity** y **Gemini CLI**.
    - Integra catálogo de habilidades en dos niveles (Two-Tier Architecture), agentes canónicos (`argon`, `hydrogen`, `carbon`, `neon`), compuertas de calidad SonarQube Rating A y telemetría de tokens.
-2. **`aecb-claude` (`aecb-claude/`)**:
+2. **`claude` (`claude/`)**:
    - Subplugin dedicado para **Anthropic Claude Code**.
    - Provee artefactos nativos como `CLAUDE.md`, `.claude/commands/`, hooks bash/python de ciclo de vida y configuración de plugins Claude.
 
@@ -20,12 +20,12 @@ El ecosistema **Anything Everything Can Believe (`aecb`)** implementa una arquit
 flowchart LR
     subgraph Repo["Repositorio Unificado /aecb"]
         AECB["aecb<br/>(Google Antigravity & Gemini)"]
-        AECB["aecb-claude/<br/>(Anthropic Claude Code)"]
+        AECB["claude/<br/>(Anthropic Claude Code)"]
     end
 
     subgraph Harnesses["Harnesses de Ejecución"]
-        AGY_Harness["Google Antigravity IDE / CLI<br/>(~/.gemini/config/plugins/aecb-agy)"]
-        Claude_Harness["Claude Code CLI<br/>(claude plugin install ./aecb-claude)"]
+        AGY_Harness["Google Antigravity IDE / CLI<br/>(~/.gemini/config/plugins/antigravity)"]
+        Claude_Harness["Claude Code CLI<br/>(claude plugin install ./claude)"]
     end
 
     subgraph Parity["Compuerta de Paridad"]
@@ -79,20 +79,20 @@ bash scripts/sh/aecb.sh audit-plugin-parity --check-only
 # Instalar / sincronizar plugin para Google Antigravity (aecb)
 pwsh -File install.ps1 -Target agy -Profile minimal
 
-# Sincronizar el espejo e instalar aecb-claude como plugin de Claude Code
-pwsh -File install.ps1 -Target aecb-claude
+# Sincronizar el espejo e instalar claude como plugin de Claude Code
+pwsh -File install.ps1 -Target claude
 
 # Además, copiar la plantilla CLAUDE.md + .claude/ en un proyecto
-pwsh -File install.ps1 -Target aecb-claude -Destination C:\Ruta\A\Proyecto
+pwsh -File install.ps1 -Target claude -Destination C:\Ruta\A\Proyecto
 ```
 
 ### 3.1. Qué verifica la auditoría de paridad
 
 [`audit_plugin_parity.py`](../../scripts/py/audit_plugin_parity.py) falla (`exit 1`) si:
 
-- `aecb-claude/skills/`, `aecb-claude/agents/`, `aecb-claude/rules/AGENTS.md` o `aecb-claude/scripts/py/` difieren de la raíz (comparación por contenido vía [`sync_harness.py`](../../scripts/py/sync_harness.py)).
-- Algún script referenciado con `${CLAUDE_PLUGIN_ROOT}` en `aecb-claude/hooks/hooks.json` no existe dentro del plugin.
-- El nombre o la versión de `aecb-claude/.claude-plugin/plugin.json` no coinciden con `aecb-claude` y con la versión de `plugin.json` raíz, o `marketplace.json` no publica `aecb-claude`.
+- `claude/skills/`, `claude/agents/`, `claude/rules/AGENTS.md` o `claude/scripts/py/` difieren de la raíz (comparación por contenido vía [`sync_harness.py`](../../scripts/py/sync_harness.py)).
+- Algún script referenciado con `${CLAUDE_PLUGIN_ROOT}` en `claude/hooks/hooks.json` no existe dentro del plugin.
+- El nombre o la versión de `claude/.claude-plugin/plugin.json` no coinciden con `claude` y con la versión de `plugin.json` raíz, o `marketplace.json` no publica `claude`.
 
 Tras editar skills, agentes, reglas o motores Python en la raíz:
 
@@ -108,7 +108,7 @@ Los dos plugins usan los mismos motores Python (`scripts/py/hook_pretool.py`, qu
 `hook_safety.py`, la guarda de worktree y `local_private_guard.py`; `hook_post_write.py`, `self_improve.py`,
 `backlog.py`, `live_status.py`) con
 `--format claude` o `--format agy`; los hooks llaman directamente al `.py`, sin envoltorios. En `aecb`, `hooks.json` usa `${AECB_PLUGIN_ROOT}` y el instalador lo sustituye por
-la carpeta del plugin, como `${CLAUDE_PLUGIN_ROOT}` en `aecb-claude`.
+la carpeta del plugin, como `${CLAUDE_PLUGIN_ROOT}` en `claude`.
 
 Antigravity tiene `SessionStart`, `PreToolUse`, `PostToolUse`, `PreInvocation`, `PostInvocation` y `Stop`
 ([Hooks](https://antigravity.google/docs/hooks/)). No tiene `PreCompact`, `SessionEnd` ni `Notification`. Así se cubren:

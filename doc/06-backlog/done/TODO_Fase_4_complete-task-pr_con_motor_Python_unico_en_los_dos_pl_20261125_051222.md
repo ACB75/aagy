@@ -25,7 +25,7 @@ complete_task_pr.py motor único (espejado), envoltorios ps1/sh finos, sin auto-
 
 ## 4. Metadatos de Integración y Commit
 
-- **Rama / PR**: `feat/aecb-claude/phase4-python`
+- **Rama / PR**: `feat/claude/phase4-python`
 - **Commit SHA**: `056863e`
 - **Fecha**: `2026-11-25 05:12:22`
 - **Gobernanza**: Quality Gate A / markdownlint OK

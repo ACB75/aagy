@@ -22,7 +22,7 @@ completed_at: "2026-11-21 18:36:01"
 
 ## 3. Entregables y Notas de Cierre
 
-Implementado soporte --issue/-Issue en new-lifecycle-task (.py/.ps1/.sh) y espejado en aecb-claude.
+Implementado soporte --issue/-Issue en new-lifecycle-task (.py/.ps1/.sh) y espejado en claude.
 
 ## 4. Metadatos de Integración y Commit
 

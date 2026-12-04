@@ -177,4 +177,4 @@ Hooks catch issues immediately; this skill provides comprehensive review.
 
 ## Paridad
 
-Claude Code: el mismo skill `verification-loop` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `verification-loop` en el núcleo de `claude`, espejado desde la raíz por `sync_harness.py`.

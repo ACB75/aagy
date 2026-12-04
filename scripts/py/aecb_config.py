@@ -31,7 +31,7 @@ Uso desde PowerShell o bash::
     python aecb_config.py show
     python aecb_config.py check
 
-Python 3 stdlib pura. Se espeja en aecb-claude/scripts/py/ mediante
+Python 3 stdlib pura. Se espeja en claude/scripts/py/ mediante
 sync_harness.py; se edita aquí, nunca en el espejo.
 """
 

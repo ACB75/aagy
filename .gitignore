@@ -112,8 +112,8 @@ assets/images/security/badrudi-exploit.mp4
 
 .aider*
 
-# Manifiesto de instalación local de aecb-claude (lo genera install.ps1 / install.sh)
-aecb-claude/.aecb-install.json
+# Manifiesto de instalación local de claude (lo genera install.ps1 / install.sh)
+claude/.aecb-install.json
 
 # Local runtime observations / project-level instincts
 .agents/

@@ -11,9 +11,9 @@
 | :--- | :--- | :--- |
 | `<padre>\app` | La persona | `main` |
 | `<padre>\app-aecb` | Antigravity | desacoplado en `origin/main` |
-| `<padre>\app-aecb-claude` | Claude Code | desacoplado en `origin/main` |
+| `<padre>\app-claude` | Claude Code | desacoplado en `origin/main` |
 
-Lo mismo para `aecb` (`aecb-aecb-agy`, `aecb-aecb-claude`) y cualquier repo. Los tres
+Lo mismo para `aecb` (`aecb-antigravity`, `aecb-claude`) y cualquier repo. Los tres
 checkouts son el mismo clon: comparten ramas, `git fetch` y el estado del backlog.
 
 ## 2. Puesta en marcha (una vez por repo)
@@ -26,7 +26,7 @@ pwsh -File scripts/ps1/aecb.ps1 agent-worktree status
 
 Antes, cierra o entrega (`backlog.py handoff`) las sesiones de agente que estén
 trabajando en el principal. Después abre `app-aecb` en Antigravity y
-`app-aecb-claude` en Claude Code.
+`app-claude` en Claude Code.
 
 ## 3. Ciclo de una tarea
 

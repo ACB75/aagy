@@ -34,4 +34,4 @@ Recibe el id de la tarea y la fase. Los documentos están en la carpeta de plane
 
 ## Paridad
 
-Claude Code: el mismo agente se espeja en `aecb-claude/agents/`.
+Claude Code: el mismo agente se espeja en `claude/agents/`.

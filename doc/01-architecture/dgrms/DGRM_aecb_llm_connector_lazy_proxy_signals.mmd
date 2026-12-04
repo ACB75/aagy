@@ -1,10 +1,10 @@
 flowchart LR
   subgraph Hoy["Por defecto: proxy apagado"]
-    A1["Claude Code / Antigravity"] -->|"2 tools: llm_status, llm_run"| L1["aecb-llm"]
+    A1["Claude Code / Antigravity"] -->|"2 tools: llm_status, llm_run"| L1["llm"]
     A1 -->|"MCPs del proyecto, carga nativa bajo demanda"| X1["Otros MCP"]
   end
   subgraph Luego["Con señal: proxy activado desde la capa de entorno"]
-    A2["Clientes"] -->|"+ 4 meta-tools: list_servers, search_tools, describe_tool, call_tool"| P2["aecb-llm con módulo proxy"]
+    A2["Clientes"] -->|"+ 4 meta-tools: list_servers, search_tools, describe_tool, call_tool"| P2["llm con módulo proxy"]
     P2 --> R2["mcp-registry.json: roles, allowed/denied_tools, secretos como VAR"]
     P2 -->|"conexión perezosa (pool)"| S2["Otros MCP"]
     P2 --> AU["mcp-audit.jsonl sin argumentos"]

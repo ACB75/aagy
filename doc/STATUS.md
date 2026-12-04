@@ -19,8 +19,8 @@ activas: el presupuesto es 0 $ ([`MANUAL_ci_local.md`](04-operations/runbooks/MA
 | `sonar` | Reglas locales tipo SonarQube (`S1192`, `S3776`, `S108`...) | ✅ |
 | `security` | Secretos e inyecciones de comandos | ✅ |
 | `templates` | Documentos generados desde la plantilla base | ✅ |
-| `mirror` | `aecb-claude` sin deriva respecto a la raíz (`sync_harness.py --check`) | ✅ |
-| `parity` | Paridad `aecb` ↔ `aecb-claude`: skills, agentes, hooks y esqueleto común (`audit_plugin_parity.py`) | ✅ |
+| `mirror` | `claude` sin deriva respecto a la raíz (`sync_harness.py --check`) | ✅ |
+| `parity` | Paridad `aecb` ↔ `claude`: skills, agentes, hooks y esqueleto común (`audit_plugin_parity.py`) | ✅ |
 
 ---
 
@@ -28,7 +28,7 @@ activas: el presupuesto es 0 $ ([`MANUAL_ci_local.md`](04-operations/runbooks/MA
 
 | Tope | Valor | Dónde se comprueba |
 | :--- | :--- | :--- |
-| Índice de reglas que inyecta `SessionStart` (aecb-claude) | ≤ 2 KB | `test_token_caps.py` |
+| Índice de reglas que inyecta `SessionStart` (claude) | ≤ 2 KB | `test_token_caps.py` |
 | `description` de skills, agentes y comandos | ≤ 200 caracteres | `optimize_catalog_tokens.py --check` |
 | Mensaje de un hook | una línea, ≤ 160 caracteres | `test_token_caps.py` |
 
@@ -40,13 +40,13 @@ Detalle en [`MANUAL_scripts_and_token_optimization.md`](04-operations/runbooks/M
 ## 3. Catálogo
 
 <!-- aecb-live-catalog:start -->
-> Última sincronización de catálogo: `2026-12-04T01:59:06Z` | `aecb` `6.0.0` ↔ `aecb-claude` `6.0.0`
+> Última sincronización de catálogo: `2026-12-04T01:59:06Z` | `aecb` `6.0.0` ↔ `claude` `6.0.0`
 
-| Pieza | `aecb` (Antigravity) | `aecb-claude` (Claude Code) |
+| Pieza | `aecb` (Antigravity) | `claude` (Claude Code) |
 | :--- | :--- | :--- |
 | Skills | 164 en `skills/` | 15 en núcleo (`generic`); packs opcionales: `angular`, `extras`, `go`, `java-spring`, `network-infra`, `python`, `shared` |
 | Subagentes | 47 en `agents/` | 12 en núcleo (`generic`); resto distribuido en `packs/` |
-| Comandos slash | Equivalentes por skill (sin `commands/`) | 27 en `aecb-claude/commands/` |
+| Comandos slash | Equivalentes por skill (sin `commands/`) | 27 en `claude/commands/` |
 | Reglas Tier 1 | `rules/AGENTS.md` (8,214 bytes, ~2,162 tokens) | Inyección condensada en `SessionStart` (≤ 2 KB) |
 | Hooks activos | `PostToolUse`, `PreToolUse`, `SessionStart`, `Stop` | `Notification`, `PostToolUse`, `PreCompact`, `PreToolUse`, `SessionEnd`, `SessionStart`, `Stop` |
 <!-- aecb-live-catalog:end -->
@@ -61,14 +61,15 @@ Origen documentado (2026-10-24: `affaan-m/ecc` → `ecc-agy` → `aecb`):
 | Hito / ADR | Fecha | Evolución arquitectónica desde Two-Tier |
 | :--- | :---: | :--- |
 | [**ADR-0001**](02-adr/ADR_aecb_0001_two_tier_global_plugin_and_project_scaffolding.md) | 2026-10-24 | **Two-Tier original**: Nivel 1 plugin global (`rules/AGENTS.md` + core) y Nivel 2 scaffolding `.agents/` por proyecto. |
-| [**ADR-0002**](02-adr/ADR_aecb_0002_multi_harness_architecture_and_agent_runtime_design.md) | 2026-11-01 | **Multi-Harness**: distribución simétrica `aecb` (Antigravity) ↔ `aecb-claude` (Claude Code) con espejo único. |
+| [**ADR-0002**](02-adr/ADR_aecb_0002_multi_harness_architecture_and_agent_runtime_design.md) | 2026-11-01 | **Multi-Harness**: distribución simétrica `aecb` (Antigravity) ↔ `claude` (Claude Code) con espejo único. |
 | [**ADR-0003**](02-adr/ADR_aecb_0003_doc_structure_v2_and_manual_parity.md) | 2026-11-20 | **Gobernanza `/doc` v2**: `.governance/docs-map.json`, esqueleto común y paridad manual CLI 1-a-1. |
 | [**ADR-0004**](02-adr/ADR_aecb_0004_stack_profiles_declared_by_consumer_repo.md) | 2026-11-21 | **Supera Nivel 2 de ADR-0001**: perfiles de stack declarados por el repo consumidor; plugin 100 % agnóstico. |
 | [**ADR-0005**](02-adr/ADR_aecb_0005_shared_backlog_multi_harness.md) | 2026-11-21 | **Backlog compartido**: `TODO.md` + estado en `.git/aecb-backlog/` y relevo entre agentes. |
-| [**ADR-0006**](02-adr/ADR_aecb_0006_agent_worktrees.md) | 2026-11-22 | **Worktrees fijos**: `<repo>-aecb-agy` y `<repo>-aecb-claude` con guarda PreToolUse y reciclado post-merge. |
-| `v5.0.0`–`v5.2.0` | 2026-11-25 | Motor único de hooks, LLM local (hoy addon `aecb-llm`), telemetría [`session_token_monitor`](04-operations/runbooks/MANUAL_session_token_telemetry.md) y [`aecb_ui`](04-operations/runbooks/MANUAL_ui.md). |
+| [**ADR-0006**](02-adr/ADR_aecb_0006_agent_worktrees.md) | 2026-11-22 | **Worktrees fijos**: `<repo>-antigravity` y `<repo>-claude` con guarda PreToolUse y reciclado post-merge. |
+| `v5.0.0`–`v5.2.0` | 2026-11-25 | Motor único de hooks, LLM local (hoy addon `llm`), telemetría [`session_token_monitor`](04-operations/runbooks/MANUAL_session_token_telemetry.md) y [`aecb_ui`](04-operations/runbooks/MANUAL_ui.md). |
 | [**ADR-0007**](02-adr/ADR_aecb_0007_rename_and_harness_registry.md) · `v6.0.0` | 2026-12-03 | **Rename a `aecb`**: raíz genérica, `aecb-<harness>` por harness, registro `harnesses.json`, `/aecb-doctor --harness` y migración `aecb_migrate.py`. |
-| [**ADR-0008**](02-adr/ADR_aecb_0008_aecb_llm_connector.md) | 2026-12-04 | **Conector LLM `aecb-llm`**: addon opcional con endpoint `/v1`, conector local y remoto y proxy MCP apagado por defecto. |
+| [**ADR-0008**](02-adr/ADR_aecb_0008_aecb_llm_connector.md) | 2026-12-04 | **Conector LLM `llm`**: addon opcional con endpoint `/v1`, conector local y remoto y proxy MCP apagado por defecto. |
+| `v6.0.0` (`#198`–`#200`) | 2026-12-04 | **Autonomía y coste**: auto-escaneo de stack (`stack_detect.py`), automejora orientada a coste/rendimiento y modos de operación `auto`/`manual`. |
 <!-- aecb-live-traceability:end -->
 
 ---

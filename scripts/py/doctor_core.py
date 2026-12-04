@@ -11,7 +11,7 @@ Cada doctor registra exactamente una implementación por ID del catálogo:
 si falta o sobra alguno, el runner falla. Así los dos doctors son
 independientes pero no pueden divergir en qué comprueban (paridad 1:1).
 
-Python 3 stdlib pura. Se espeja en aecb-claude/scripts/py/ mediante
+Python 3 stdlib pura. Se espeja en claude/scripts/py/ mediante
 sync_harness.py; se edita aquí, nunca en el espejo.
 """
 
@@ -97,7 +97,7 @@ DOC_CATALOG: Tuple[CheckSpec, ...] = (
     CheckSpec("DOC-13", "Proyecto", SCOPE_PROJECT),
     CheckSpec("DOC-14", "Repo", SCOPE_REPO, min_timeout_s=REPO_CHECK_TIMEOUT_S),
     CheckSpec("DOC-15", "Worktrees de agente", SCOPE_REPO),
-    CheckSpec("DOC-16", "Conector LLM (aecb-llm)", SCOPE_PROJECT),
+    CheckSpec("DOC-16", "Conector LLM (llm)", SCOPE_PROJECT),
     CheckSpec("DOC-17", "Configuración externa", SCOPE_PROJECT),
     CheckSpec("DOC-18", "Política de seguridad", SCOPE_PROJECT),
     CheckSpec("DOC-19", "Restos de la instalación anterior", SCOPE_PROJECT),
@@ -561,10 +561,10 @@ def writable_dir(path: Path) -> bool:
 
 
 def find_repo_root(start: Path) -> Optional[Path]:
-    """Sube desde start hasta encontrar el repo aecb (harnesses.json raíz + aecb-agy/ y aecb-claude/)."""
+    """Sube desde start hasta encontrar el repo aecb (harnesses.json raíz + antigravity/ y claude/)."""
     for directory in (start, *start.parents):
         registry = load_json_dict(directory / "harnesses.json")
-        if registry and (directory / "aecb-agy").is_dir() and (directory / "aecb-claude").is_dir():
+        if registry and (directory / "antigravity").is_dir() and (directory / "claude").is_dir():
             return directory
     return None
 
@@ -649,18 +649,18 @@ def check_llm(project_dir: Optional[Path], registered: Callable[[Path], str], ha
     addon = locate.find()
     if addon is None:
         where = f" Conector remoto registrado: {remote}." if remote else ""
-        return result(check_id, STATUS_SKIP, "El addon opcional aecb-llm no está instalado." + where)
+        return result(check_id, STATUS_SKIP, "El addon opcional llm no está instalado." + where)
     args = ["doctor", "--registered", "yes" if remote else registered(addon)]
     data = locate.run_cli(addon, args + (["--remote-url", remote] if remote else []), cwd=project_dir)
     if data is None:
-        return result(check_id, STATUS_WARN, f"aecb-llm en {addon} no respondió al diagnóstico.")
+        return result(check_id, STATUS_WARN, f"llm en {addon} no respondió al diagnóstico.")
     status = str(data.get("status") or "")
     if status not in (STATUS_PASS, STATUS_WARN, STATUS_FAIL, STATUS_SKIP):
         status = STATUS_WARN
     message = str(data.get("message") or "")
-    evidence = [str(e) for e in data.get("evidence") or []] + [f"aecb-llm {data.get('version') or '?'}"]
+    evidence = [str(e) for e in data.get("evidence") or []] + [f"llm {data.get('version') or '?'}"]
     needed, have = parse_version(str(data.get("harness_min") or "")), parse_version(harness_version)
     if needed and have and have < needed and status != STATUS_FAIL:
         status = STATUS_WARN
-        message = f"aecb-llm necesita los plugins de harness >= {'.'.join(map(str, needed))} (instalado {harness_version})."
+        message = f"llm necesita los plugins de harness >= {'.'.join(map(str, needed))} (instalado {harness_version})."
     return result(check_id, status, message, *evidence)

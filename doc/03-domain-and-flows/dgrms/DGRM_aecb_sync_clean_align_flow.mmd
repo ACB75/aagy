@@ -19,7 +19,7 @@ flowchart TD
     Documentacion --> P3["3. Alineación y Verificación"]
 
     subgraph Verificacion["Fase 3: Auditoría y Verificación"]
-        P3 --> V1["aecb sync-harness --check (0 deriva en aecb-claude)"]
+        P3 --> V1["aecb sync-harness --check (0 deriva en claude)"]
         V1 --> V2["aecb workspace-audit (Higiene, Tokens, Docs, SonarQube)"]
         V2 --> V3["Pruebas Unitarias (go test, pytest)"]
     end

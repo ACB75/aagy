@@ -3,7 +3,7 @@
 /aecb-doctor: un solo doctor para todos los harnesses de aecb (aecb_doctor.py).
 
 Cada harness tiene su implementación (``doctor_<id>.py``: ``doctor_agy.py`` en la
-raíz, ``doctor_claude.py`` en aecb-claude) sobre el mismo catálogo DOC-* de
+raíz, ``doctor_claude.py`` en claude) sobre el mismo catálogo DOC-* de
 doctor_core.py. Este punto de entrada elige cuál ejecutar:
 
 - sin ``--harness``: el harness en el que se ejecuta (Claude Code si hay
@@ -19,7 +19,7 @@ Uso::
 
     python aecb_doctor.py [--harness agy|claude|all] [argumentos del doctor]
 
-Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
+Solo stdlib. Se espeja en claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations

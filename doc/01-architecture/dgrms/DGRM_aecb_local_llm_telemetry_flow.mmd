@@ -9,15 +9,15 @@ flowchart TD
     end
 
     subgraph Harnesses["Plugins de harness (sin dependencia del addon)"]
-        Agy["Antigravity (aecb-agy hooks.json)"]
-        Claude["Claude Code (aecb-claude hooks.json)"]
+        Agy["Antigravity (antigravity hooks.json)"]
+        Claude["Claude Code (claude hooks.json)"]
     end
 
     Agy -->|"PreToolUse: read_file, view_file, edit_file, write_file"| Guard["aecb_llm_private_guard.py\nprivate_policy: ask | block\nconsejo segun destino"]
     Claude -->|"PreToolUse: Read, Edit, MultiEdit, Write, NotebookEdit"| Guard
     Guard -->|"force_ask / ask / deny"| Harnesses
 
-    Agy -->|"MCP stdio o http"| Mcp["aecb-llm: aecb_llm_mcp.py\nroot / roots/list"]
+    Agy -->|"MCP stdio o http"| Mcp["llm: aecb_llm_mcp.py\nroot / roots/list"]
     Claude -->|"MCP stdio o http"| Mcp
     Resolver --> Mcp
 
@@ -29,8 +29,8 @@ flowchart TD
     Endpoint -->|"content + usage"| Core
 
     Core --> Telemetry["aecb_llm_telemetry.py\nRedaccion [REDACTED: private_glob]\ndestination + URL sin credenciales"]
-    Telemetry -->|"Escritura atomica + rotacion"| SessionJson[".git/aecb-llm/sessions/<session_id>.json"]
-    Telemetry -->|"Append sin contenido"| UsageJsonl[".git/aecb-llm/usage.jsonl"]
+    Telemetry -->|"Escritura atomica + rotacion"| SessionJson[".git/llm/sessions/<session_id>.json"]
+    Telemetry -->|"Append sin contenido"| UsageJsonl[".git/llm/usage.jsonl"]
 
     Telemetry -->|"POST fail-open (timeout 2-5s, token_env)"| Sink["Session Sink HTTP externo\n(SessionImportRequest)"]
     Claude -->|"Hook Stop del addon (respaldo)"| Telemetry

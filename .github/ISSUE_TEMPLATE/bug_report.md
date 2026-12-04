@@ -1,7 +1,7 @@
 ---
 name: Bug Report (fix)
-about: Reportar un fallo o una regresión en aecb-agy / aecb-claude
-title: "[fix]-[aecb,aecb-claude]: "
+about: Reportar un fallo o una regresión en antigravity / claude
+title: "[fix]-[aecb,claude]: "
 labels:
   - bug
   - harness:both
@@ -14,14 +14,14 @@ labels:
 ## 1. Motivación
 
 - **Síntoma**: error, mensaje y código de salida.
-- **Pasos para reproducir**: comando o hook, harness (`aecb-agy`, `aecb-claude` o ambos) y sistema operativo.
+- **Pasos para reproducir**: comando o hook, harness (`antigravity`, `claude` o ambos) y sistema operativo.
 - **Esperado**: resultado correcto.
 
 ## 2. Criterios de aceptación
 
 - [ ] Test de regresión que falla sin la corrección y pasa con ella.
 
-## 3. Paridad aecb-agy ↔ aecb-claude
+## 3. Paridad antigravity ↔ claude
 
 - [ ] Comprobado en el otro plugin.
 

@@ -37,7 +37,7 @@
 
 - [ ] **CA-01**: la PR cumple la plantilla y se fusiona según `workflow.mode` (una persona en `manual`; `complete-task-pr` con el gate en verde en `auto`).
 
-## 5. Paridad aecb-agy ↔ aecb-claude
+## 5. Paridad antigravity ↔ claude
 
 `complete-task-pr` en los dos plugins; asimetrías si las hay.
 

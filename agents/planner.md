@@ -239,4 +239,4 @@ Each phase should be mergeable independently. Avoid plans that require all phase
 
 ## Paridad
 
-Claude Code: el mismo subagente `planner` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo subagente `planner` en el núcleo de `claude`, espejado desde la raíz por `sync_harness.py`.

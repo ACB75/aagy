@@ -61,7 +61,7 @@ flowchart TD
 
 ### Nivel 1: Core Global (`aecb`)
 
-- Instalado una sola vez en el sistema (`~/.gemini/config/plugins/aecb-agy/`).
+- Instalado una sola vez en el sistema (`~/.gemini/config/plugins/antigravity/`).
 - Aplica a todas las sesiones de Antigravity.
 - Define únicamente estándares universales de excelencia técnica:
   - Google 5-Pillar Alignment.

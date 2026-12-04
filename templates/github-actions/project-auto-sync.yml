@@ -48,7 +48,7 @@ jobs:
           if [[ "$LOWER_TITLE" =~ -\[[^\]]*(docs|doc)[^\]]*\]: ]]; then
             LABELS+=("area:docs")
           fi
-          if [[ "$LOWER_TITLE" =~ -\[[^\]]*(aecb|aecb-claude|scripts|github)[^\]]*\]: ]]; then
+          if [[ "$LOWER_TITLE" =~ -\[[^\]]*(aecb|claude|scripts|github)[^\]]*\]: ]]; then
             LABELS+=("harness:both")
           fi
 

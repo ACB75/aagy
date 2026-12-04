@@ -23,13 +23,13 @@
 
 ## 2026-12-04: Auto-escaneo de stack del repositorio (#173)
 
-1. **[`stack_detect.py`](../scripts/py/stack_detect.py)** (espejado en `aecb-claude`): detección determinista por nombres de fichero hasta dos carpetas, sin leer contenido ni escribir.
+1. **[`stack_detect.py`](../scripts/py/stack_detect.py)** (espejado en `claude`): detección determinista por nombres de fichero hasta dos carpetas, sin leer contenido ni escribir.
 2. **`aecb-sync -Repo <repo> -Auto`** / **`--repo <repo> --auto`** y `repo_profiles.py install --auto|detect`: sin `.governance/aecb-profiles.json` instala los perfiles detectados (el lock guarda `source`); la declaración siempre manda.
 3. **`SessionStart`** en Claude Code (contexto) y Antigravity (salida del hook): una línea de aviso si hay stack sin perfiles declarados ni instalados. Nunca instala por su cuenta ([ADR-0004](02-adr/ADR_aecb_0004_stack_profiles_declared_by_consumer_repo.md), punto 5).
 
-## 2026-12-04: Conector LLM genérico como addon opcional `aecb-llm` (#172, #176–#181, #185, #186)
+## 2026-12-04: Conector LLM genérico como addon opcional `llm` (#172, #176–#181, #185, #186)
 
-1. **Decisión** ([ADR-0008](02-adr/ADR_aecb_0008_aecb_llm_connector.md)): opción C. Addon opcional `aecb-llm/` con un solo servidor MCP para Claude Code y Antigravity, núcleo solo `/v1` contra un endpoint autenticado, conector local (`stdio`) o remoto (HTTP *stateless*) y proxy MCP apagado salvo registry en la capa de entorno.
+1. **Decisión** ([ADR-0008](02-adr/ADR_aecb_0008_aecb_llm_connector.md)): opción C. Addon opcional `llm/` con un solo servidor MCP para Claude Code y Antigravity, núcleo solo `/v1` contra un endpoint autenticado, conector local (`stdio`) o remoto (HTTP *stateless*) y proxy MCP apagado salvo registry en la capa de entorno.
 2. **Harnesses**: sin dependencia del addon; lo localizan con `aecb_llm_locate.py` y lo ejecutan como proceso aparte. La guarda de privados (`aecb_private.py`) decide según el destino.
 3. **Migración** desde el conector anterior con `aecb_migrate.py` (avisa antes de actuar, `--restore` deshace). DOC-16 comprueba versión del addon y nodo remoto; `usage --json` da las métricas de cambio de fase.
 4. **Documentación**: [`MANUAL_aecb_llm.md`](04-operations/runbooks/MANUAL_aecb_llm.md) (contrato del gateway, modo remoto, proxy, modelo compartido con la cola de Ollama), [`LLM_GOVERNANCE.md`](00-governance/LLM_GOVERNANCE.md) 2.0.0 y diagramas del estado actual.
@@ -39,13 +39,13 @@
 ## 2026-12-03: Ranura `local_model.code` y tareas de codificación básica `code_*` con prompts en `aecb-local`
 
 1. **`local_model.py` y `local_model_mcp.py`**: añadida ranura agnóstica `local_model.code` (`AECB_LOCAL_CODE_MODEL`), `strict_code_model`, parámetro opcional `model_role` (`auto|tool|code`) con cadena de fallback `code -> only -> tool`, entrada opcional sin `paths`/`text` para tareas generativas y 4 tareas de codificación básica (`code_gen`, `code_refactor`, `code_test`, `code_prompt`) con `params.prompt`.
-2. **Paridad, gobernanza y tests**: añadida suite [`test_local_model_code.py`](../scripts/py/tests/test_local_model_code.py), espejado completo en `aecb-claude/` y actualizados `LLM_GOVERNANCE.md`, `rules/AGENTS.md` y `skills/aecb-local/SKILL.md`.
+2. **Paridad, gobernanza y tests**: añadida suite `test_local_model_code.py` (hoy consolidada en `llm`), espejado completo en `claude/` y actualizados `LLM_GOVERNANCE.md`, `rules/AGENTS.md` y `skills/aecb-local/SKILL.md`.
 
 ---
 
 ## 2026-12-02: Manifiestos, auditoría documental y hooks alineados (#143)
 
-1. **Manifiestos**: `package.json` raíz en `5.2.0` y `aecb-claude/package.json` sin el `main` que apuntaba a un `CLAUDE.md` inexistente.
+1. **Manifiestos**: `package.json` raíz en `5.2.0` y `claude/package.json` sin el `main` que apuntaba a un `CLAUDE.md` inexistente.
 2. **Hooks**: `hooks.json` (Antigravity) mantiene `python` a secas (asimetría declarada y comprobada en [`audit_plugin_parity.py`](../scripts/py/audit_plugin_parity.py) hasta validarla en #122) e sube a 30 s el timeout del linter; los `PreToolUse` siguen en 5 s y el reciclado de worktrees se queda en 30 s, el máximo que admite `security_audit.py`.
 3. **`audit-docs.py --scope full` en verde**: ignora `.claude/worktrees/`, no toma los nombres de rama por rutas, `ADR-0006` indexado y 7 enlaces rotos reparados.
 4. **Post-mortems**: los 4 que seguían siendo la plantilla pasan a [`05-post-mortems/archive/`](05-post-mortems/archive/README.md) y `workspace_audit.py` avisa de los nuevos sin rellenar. Las operaciones de la máquina de desarrollo van a [`MANUAL_local_maintenance.md`](04-operations/runbooks/MANUAL_local_maintenance.md).
@@ -54,7 +54,7 @@
 
 ## 2026-12-02: Fugas DOC-17 y estado persistente con lock común (#142)
 
-1. **Lock común [`file_lock.py`](../scripts/py/file_lock.py)** (extraído de `backlog.state_lock`, espejado en `aecb-claude`): lock entre procesos con `O_EXCL` que solo rompe un lock viejo si su dueño ya no vive, y escritura atómica con `NamedTemporaryFile` + `os.replace`. Lo usan `backlog.py`, `local_model_telemetry.py` y `self_improve.py`.
+1. **Lock común [`file_lock.py`](../scripts/py/file_lock.py)** (extraído de `backlog.state_lock`, espejado en `claude`): lock entre procesos con `O_EXCL` que solo rompe un lock viejo si su dueño ya no vive, y escritura atómica con `NamedTemporaryFile` + `os.replace`. Lo usan `backlog.py`, `local_model_telemetry.py` y `self_improve.py`.
 2. **Estado persistente**: `backlog.py done` actualiza estado, `[x]` (relocalizado por ID de tarea) y archivado bajo el mismo lock; la telemetría de `aecb-local` escribe bajo lock y acota los prompts por sesión (`session_log_max_prompts`, 200); `observations.jsonl` se recorta bajo lock y `discovered_candidates.json` se escribe de forma atómica.
 3. **DOC-17**: `consumer_refs.py` lleva patrones genéricos versionados (rutas de usuario, UUIDs en `doc/`, dominios privados) y la lista concreta sale de `.governance/aecb.json` hacia `env.json`; `doc/STATUS.md` ya no publica IDs de sesión (`live_status` los sustituye por ordinales); el nombre del usuario pasa a "mantenedor" en ADR, planes y post-mortems, y `generate_postmortem.py` firma con el rol (`AECB_AUTHOR_ROLE`) en lugar de `git user.name`.
 
@@ -80,7 +80,7 @@
 ## 2026-11-29: Sistema DAFO, `gh_projects_sync.py`, `launch_task_session.py` y limpieza documental
 
 1. **Sistema DAFO transversal**: incorporadas [`TEMPLATE_DAFO_PROYECTO.md`](00-governance/templates/TEMPLATE_DAFO_PROYECTO.md), [`TEMPLATE_DAFO_PLAN.md`](00-governance/templates/TEMPLATE_DAFO_PLAN.md), sección `Análisis DAFO` en [`02_PLAN_ACCION_ARQUITECTURA.md`](00-governance/templates/02_PLAN_ACCION_ARQUITECTURA.md), fases `--phase DAFO|DAFO_PLAN` en [`new_lifecycle_task.py`](../scripts/py/new_lifecycle_task.py) y matriz inicial [`DAFO.md`](00-governance/DAFO.md).
-2. **Sincronización local de GitHub Projects v2 (`$0`)**: creado [`gh_projects_sync.py`](../scripts/py/gh_projects_sync.py) (espejado en `aecb-claude`) e integrado en [`complete_task_pr.py`](../scripts/py/complete_task_pr.py) para mover ítems a `In Review` al abrir PR y a `Done` al fusionar, más reconciliación masiva (`--all`) y limpieza de referencias heredadas en `project-auto-sync.yml`.
+2. **Sincronización local de GitHub Projects v2 (`$0`)**: creado [`gh_projects_sync.py`](../scripts/py/gh_projects_sync.py) (espejado en `claude`) e integrado en [`complete_task_pr.py`](../scripts/py/complete_task_pr.py) para mover ítems a `In Review` al abrir PR y a `Done` al fusionar, más reconciliación masiva (`--all`) y limpieza de referencias heredadas en `project-auto-sync.yml`.
 3. **Sesiones y saneamiento**: integrado [`launch_task_session.py`](../scripts/py/launch_task_session.py), purgados worktrees legacy, corregida fuga `consumer_refs` en `test_launch_task_session.py` y actualizados `INDEX.md`, `STATUS.md`, `rules/AGENTS.md` y `engineering-lifecycle/SKILL.md`.
 
 ---
@@ -95,10 +95,10 @@
 
 ## 2026-11-25: Telemetría viva de sesiones, catálogo y trazabilidad Two-Tier (Opción B)
 
-1. **`live_status.py` y `live_status_render.py`**: nuevo motor Python stdlib (espejado en `aecb-claude/scripts/py/`) conectado a los hooks `SessionStart` y `Stop` de ambos plugins (`hooks.json` y `aecb-claude/hooks/hooks.json`).
-2. **Estado vivo sin ruido en Git**: los hooks refrescan `.agents/LIVE_TELEMETRY.md` (gitignored, caché incremental por hash SHA-256 + `mtime/size`) dentro del worktree del agente (`<repo>-aecb-agy` / `<repo>-aecb-claude`) con telemetría de Antigravity (`session_token_monitor` / `aecb_ui`) y Claude Code (`aecb_statusline`), sanitizando `consumer_refs`.
+1. **`live_status.py` y `live_status_render.py`**: nuevo motor Python stdlib (espejado en `claude/scripts/py/`) conectado a los hooks `SessionStart` y `Stop` de ambos plugins (`hooks.json` y `claude/hooks/hooks.json`).
+2. **Estado vivo sin ruido en Git**: los hooks refrescan `.agents/LIVE_TELEMETRY.md` (gitignored, caché incremental por hash SHA-256 + `mtime/size`) dentro del worktree del agente (`<repo>-antigravity` / `<repo>-claude`) con telemetría de Antigravity (`session_token_monitor` / `aecb_ui`) y Claude Code (`aecb_statusline`), sanitizando `consumer_refs`.
 3. **`doc/STATUS.md`**: `live_status.py sync` mantiene actualizados el catálogo dinámico, las métricas de tokens, la instantánea de sesiones y la trazabilidad arquitectónica desde Two-Tier (`ADR-0001` → `ADR-0004` → `v5.2.0`).
-4. **Aislamiento de sesión por tarea (`1 tarea TODO / issue = 1 sesión nueva en su <repo>`)**: formalizada de forma agnóstica (`DOC-17`) en `rules/AGENTS.md`, `skills/shared-backlog/SKILL.md`, `skills/todo-lifecycle/SKILL.md`, `aecb-claude/commands/aecb-todo.md` y sus espejos en `aecb-claude`.
+4. **Aislamiento de sesión por tarea (`1 tarea TODO / issue = 1 sesión nueva en su <repo>`)**: formalizada de forma agnóstica (`DOC-17`) en `rules/AGENTS.md`, `skills/shared-backlog/SKILL.md`, `skills/todo-lifecycle/SKILL.md`, `claude/commands/aecb-todo.md` y sus espejos en `claude`.
 
 ---
 
@@ -108,14 +108,14 @@
    máquina (`AECB_ENV_DIR` o `--env-dir`) sin tocar el resto, avisa de los modelos que faltan en Ollama y los
    descarga con `--pull`, y registra `aecb-local` en Antigravity con el Python actual. Disponible en `/aecb-local`
    y en la skill `aecb-local`. El plugin sigue sin nombres de modelo.
-2. **Backlog**: la reinstalación de aecb-claude y los doctores quedan apuntados en la tarea de #122, sin ejecutar.
+2. **Backlog**: la reinstalación de claude y los doctores quedan apuntados en la tarea de #122, sin ejecutar.
 
 ---
 
 ## 2026-11-25: 5.1.1 El servidor MCP del modelo local vuelve al plugin
 
 1. **Revierte 5.1.0 (#131)**: el servidor `aecb-local` es código genérico y depende de `local_model.py`, así que
-   vuelve al plugin (`aecb-claude/.mcp.json` y `local_model.py register-agy`). La configuración del equipo
+   vuelve al plugin (`claude/.mcp.json` y `local_model.py register-agy`). La configuración del equipo
    (modelos, URL, `local_model.mode`) sigue en la capa de entorno; con `auto` y sin Ollama no expone herramientas.
 
 ---
@@ -130,7 +130,7 @@ Versión mayor: se retiran los envoltorios `.ps1`/`.sh` y los comandos cambian d
 1. **Configuración externa y plugin agnóstico (#103)**: capas de `aecb_config` (proyecto, entorno, variables)
    y DOC-17 (#99). Ni datos de proyectos consumidores ni de máquinas: `consumer_refs` falla en CI si reaparecen
    (#121). Sincronización dura con manifiesto de hashes y `--hard` (#125). Un solo lanzador `aecb <comando>`
-   en lugar de 26 envoltorios, y el paquete `aecb-claude-shared` para lo común a varios stacks (#126). Topes de
+   en lugar de 26 envoltorios, y el paquete `claude-shared` para lo común a varios stacks (#126). Topes de
    tokens comprobados en CI (#127).
 2. **Modelo local con Ollama (#80)**: servidor MCP `aecb-local` e interruptores `auto/off/tool/only` (#110),
    guarda de ficheros privados, DOC-16 y bench (#111), modo solo local y autocompletado (#112).
@@ -151,9 +151,9 @@ Versión mayor: se retiran los envoltorios `.ps1`/`.sh` y los comandos cambian d
 
 ### Hitos y Decisiones Materiales
 
-1. **Worktrees por agente**: [`agent_worktree.py`](../scripts/py/agent_worktree.py) (+ `agent-worktree.ps1`/`.sh`) crea `<repo>-aecb-agy` (Antigravity) y `<repo>-aecb-claude` (Claude Code) junto al checkout principal, que queda para el mantenedor. `recycle` limpia el worktree tras el merge, copia los `.env`, regenera `node_modules`/`.venv` y actualiza el principal con `--ff-only` si está limpio; nunca borra trabajo sin guardar.
+1. **Worktrees por agente**: [`agent_worktree.py`](../scripts/py/agent_worktree.py) (+ `agent-worktree.ps1`/`.sh`) crea `<repo>-antigravity` (Antigravity) y `<repo>-claude` (Claude Code) junto al checkout principal, que queda para el mantenedor. `recycle` limpia el worktree tras el merge, copia los `.env`, regenera `node_modules`/`.venv` y actualiza el principal con `--ff-only` si está limpio; nunca borra trabajo sin guardar.
 2. **Guarda**: hooks PreToolUse en ambos harnesses (`worktree_guard.py`, `agent-worktree.ps1 guard`) impiden escribir fuera del worktree propio y el worktree nativo de Claude Code.
-3. **Integración**: `complete-task-pr.ps1` recicla en lugar de `git checkout -f main` cuando corre en un worktree de agente; `backlog.py` crea la rama en el worktree del agente, suelta la rama en `handoff` y recicla en `claim`/`done`; la rama por defecto usa el nombre del checkout principal. `SessionStart` de `aecb-claude` recicla y avisa si la sesión está fuera de su worktree.
+3. **Integración**: `complete-task-pr.ps1` recicla en lugar de `git checkout -f main` cuando corre en un worktree de agente; `backlog.py` crea la rama en el worktree del agente, suelta la rama en `handoff` y recicla en `claim`/`done`; la rama por defecto usa el nombre del checkout principal. `SessionStart` de `claude` recicla y avisa si la sesión está fuera de su worktree.
 4. **Superficie y gobernanza**: `/aecb-worktree`, skill `agent-worktrees` (perfil `generic`), check `DOC-15` en los dos doctors, regla Tier 1 en `rules/AGENTS.md` §2, [ADR-0006](02-adr/ADR_aecb_0006_agent_worktrees.md) y [`MANUAL_agent_worktrees.md`](04-operations/runbooks/MANUAL_agent_worktrees.md).
 
 ---
@@ -163,17 +163,17 @@ Versión mayor: se retiran los envoltorios `.ps1`/`.sh` y los comandos cambian d
 ### Hitos y Decisiones Materiales
 
 1. **Backlog común**: [`backlog.py`](../scripts/py/backlog.py) (+ `backlog.ps1`/`backlog.sh`) gestiona `TODO.md` para los dos agentes: `claim` exclusivo con caducidad de 4 h, `checkpoint`, `handoff` con nota `quick/HANDOFF_<id>.md`, `review`/`block`/`release`/`done` y épicas (`epic add|sync|close`). El estado vivo está en `.git/aecb-backlog/state.json`, común a todos los worktrees; `claim --worktree` permite trabajar a la vez en tareas distintas.
-2. **Claude Code**: comandos `/aecb-todo`, `/epic-decompose`, `/epic-claim`, `/epic-sync`, `/epic-close`; hooks de checkpoint en `Stop`/`PreCompact`, relevo en `SessionEnd` y resumen del backlog en `SessionStart`. `aecb-claude` incluye ahora `backlog.py`, `archive_todo.py`, `sync_ideas_todo.py` y `new_lifecycle_task.py`.
-3. **Antigravity**: skill `shared-backlog` (perfil `generic`, también en el núcleo de `aecb-claude`) y checkpoint en el hook `Stop`.
+2. **Claude Code**: comandos `/aecb-todo`, `/epic-decompose`, `/epic-claim`, `/epic-sync`, `/epic-close`; hooks de checkpoint en `Stop`/`PreCompact`, relevo en `SessionEnd` y resumen del backlog en `SessionStart`. `claude` incluye ahora `backlog.py`, `archive_todo.py`, `sync_ideas_todo.py` y `new_lifecycle_task.py`.
+3. **Antigravity**: skill `shared-backlog` (perfil `generic`, también en el núcleo de `claude`) y checkpoint en el hook `Stop`.
 4. **Gobernanza**: regla nueva en `rules/AGENTS.md` §2.3; `dev-team` y `story-lifecycle` apuntan al backlog compartido en lugar de GitHub Issues. Requisitos y plan en `doc/06-backlog/plans/`, decisión en [ADR-0005](02-adr/ADR_aecb_0005_shared_backlog_multi_harness.md), manual en [`MANUAL_shared_backlog.md`](04-operations/runbooks/MANUAL_shared_backlog.md).
 
 ---
 
-## 2026-11-21: aecb-claude 4.2.1 Corrige las Herramientas de Cuatro Subagentes
+## 2026-11-21: claude 4.2.1 Corrige las Herramientas de Cuatro Subagentes
 
 ### Hitos y Decisiones Materiales
 
-1. **Herramientas de Claude Code**: `lifecycle-coordinator`, `sync-aligner`, `tdd-guide` y `todo-archiver` declaraban herramientas con nombres de Antigravity (`read_file`, `run_command`, `view_file`…) que Claude Code no reconoce, así que se quedaban sin herramientas; ahora usan `Read`, `Write`, `Edit`, `Bash`, `Grep` y `Glob` en `agents/` y en la copia de `aecb-claude/agents/`.
+1. **Herramientas de Claude Code**: `lifecycle-coordinator`, `sync-aligner`, `tdd-guide` y `todo-archiver` declaraban herramientas con nombres de Antigravity (`read_file`, `run_command`, `view_file`…) que Claude Code no reconoce, así que se quedaban sin herramientas; ahora usan `Read`, `Write`, `Edit`, `Bash`, `Grep` y `Glob` en `agents/` y en la copia de `claude/agents/`.
 
 ---
 
@@ -182,16 +182,16 @@ Versión mayor: se retiran los envoltorios `.ps1`/`.sh` y los comandos cambian d
 ### Hitos y Decisiones Materiales
 
 1. **Causa**: Claude Code creaba ramas con su propio esquema (`claude/project-thread-*`) porque el repo no tenía `CLAUDE.md` (solo `AGENTS.md`, que lee Antigravity) y el índice del hook `SessionStart` reducía la regla *Mandatory Branch Naming* a su etiqueta. `complete-task-pr` rechazaba esas ramas y el CI de los PR #50 y #52 fallaba.
-2. **Reglas**: nuevo [`CLAUDE.md`](../CLAUDE.md) que importa `AGENTS.md` y explica cómo publicar desde una rama asignada por el entorno (`git push -u origin HEAD:<tipo>/<proyecto>/<nombre>`). `AGENTS.md`, la plantilla de proyecto de `aecb-claude` y la skill `git-workflow` (que usaba `feature/*`) recogen el formato `<tipo>/<proyecto>/<nombre>`. El índice de `SessionStart` mantiene completo el texto de la regla de ramas.
-3. **Guardarraíl simétrico**: [`validate_branch.py`](../scripts/py/validate_branch.py) añade `--git-command`, que detecta las ramas que crea, renombra o publica un comando (`checkout -b`, `switch -c`, `branch`, `branch -m`, `push`; ignora borrados y tags). Lo usan el hook PreToolUse de `aecb` (`safety-check.ps1`) y el de `aecb-claude` (`safety_check.py`, con `validate_branch.py` espejado), que deniegan nombres fuera de convención.
+2. **Reglas**: nuevo [`CLAUDE.md`](../CLAUDE.md) que importa `AGENTS.md` y explica cómo publicar desde una rama asignada por el entorno (`git push -u origin HEAD:<tipo>/<proyecto>/<nombre>`). `AGENTS.md`, la plantilla de proyecto de `claude` y la skill `git-workflow` (que usaba `feature/*`) recogen el formato `<tipo>/<proyecto>/<nombre>`. El índice de `SessionStart` mantiene completo el texto de la regla de ramas.
+3. **Guardarraíl simétrico**: [`validate_branch.py`](../scripts/py/validate_branch.py) añade `--git-command`, que detecta las ramas que crea, renombra o publica un comando (`checkout -b`, `switch -c`, `branch`, `branch -m`, `push`; ignora borrados y tags). Lo usan el hook PreToolUse de `aecb` (`safety-check.ps1`) y el de `claude` (`safety_check.py`, con `validate_branch.py` espejado), que deniegan nombres fuera de convención.
 
 ---
 
-## 2026-11-21: aecb-claude 4.2.0 en Paquetes por Perfil para Reducir Tokens
+## 2026-11-21: claude 4.2.0 en Paquetes por Perfil para Reducir Tokens
 
 ### Hitos y Decisiones Materiales
 
-1. **Núcleo ligero**: [`sync_harness.py`](../scripts/py/sync_harness.py) solo copia al plugin `aecb-claude` el perfil `generic` (22 skills, 12 agentes); cada perfil de stack se publica como plugin opcional `aecb-claude-<perfil>` en `aecb-claude/packs/` y lo que no está en ningún perfil va a `aecb-claude-extras`. Antes el núcleo cargaba 169 skills, 49 agentes y 47 comandos en cada sesión (~8-10k tokens).
+1. **Núcleo ligero**: [`sync_harness.py`](../scripts/py/sync_harness.py) solo copia al plugin `claude` el perfil `generic` (22 skills, 12 agentes); cada perfil de stack se publica como plugin opcional `claude-<perfil>` en `claude/packs/` y lo que no está en ningún perfil va a `claude-extras`. Antes el núcleo cargaba 169 skills, 49 agentes y 47 comandos en cada sesión (~8-10k tokens).
 2. **Comandos repartidos**: los comandos que dependen de skills o agentes de un paquete viajan con él; se elimina el alias `/prp-pr` y `/code-review` pasa a `extras` (Claude Code ya trae uno).
 3. **Reglas Tier 1**: el hook `SessionStart` inyecta un índice de `rules/AGENTS.md` (~2,3 KB en vez de 10 KB, que Claude Code recortaba) con la ruta del texto completo, y ya no se dispara en `resume`.
 4. **Desacople**: se elimina `agents/sdk-synchronizer.md` (específico de `app`, que mantiene su propia copia) y `lifecycle-coordinator` deja de nombrar `app`.
@@ -212,39 +212,39 @@ Versión mayor: se retiran los envoltorios `.ps1`/`.sh` y los comandos cambian d
 
 ### Hitos y Decisiones Materiales
 
-1. **Dos doctors con paridad 1:1**: [`aecb_doctor.py`](../scripts/py/aecb_doctor.py) (Antigravity) y [`doctor_claude.py`](../aecb-claude/scripts/py/doctor_claude.py) (Claude Code) implementan el catálogo común `DOC-01..14` de [`doctor_core.py`](../scripts/py/doctor_core.py). [`audit_plugin_parity.py`](../scripts/py/audit_plugin_parity.py) falla si sus IDs divergen.
+1. **Dos doctors con paridad 1:1**: [`aecb_doctor.py`](../scripts/py/aecb_doctor.py) (Antigravity) y [`doctor_claude.py`](../claude/scripts/py/doctor_claude.py) (Claude Code) implementan el catálogo común `DOC-01..14` de [`doctor_core.py`](../scripts/py/doctor_core.py). [`audit_plugin_parity.py`](../scripts/py/audit_plugin_parity.py) falla si sus IDs divergen.
 2. **Solo lectura por defecto**: `--fix` muestra el plan y aplica cada arreglo tras confirmarlo (`--yes` para no preguntar). Salida humana o `--json`; exit `0`/`1`/`2`.
 3. **Manifiesto de instalación**: los instaladores escriben `.aecb-install.json` (harness, fase, versión, commit, repo de origen) con [`install_manifest.py`](../scripts/py/install_manifest.py).
-4. **Puntos de entrada**: skill [`aecb-doctor`](../aecb-agy/skills/aecb-doctor/SKILL.md) (añadida a la fase `generic` y excluida del espejo de aecb-claude) y comando [`/aecb-doctor`](../aecb-claude/commands/aecb-doctor.md). Wrappers en `scripts/ps1/` y `scripts/sh/`. Requisitos y plan en `doc/06-backlog/plans/`; manual en [`MANUAL_aecb_doctor.md`](04-operations/runbooks/MANUAL_aecb_doctor.md).
+4. **Puntos de entrada**: skill [`aecb-doctor`](../antigravity/skills/aecb-doctor/SKILL.md) (añadida a la fase `generic` y excluida del espejo de claude) y comando [`/aecb-doctor`](../claude/commands/aecb-doctor.md). Wrappers en `scripts/ps1/` y `scripts/sh/`. Requisitos y plan en `doc/06-backlog/plans/`; manual en [`MANUAL_aecb_doctor.md`](04-operations/runbooks/MANUAL_aecb_doctor.md).
 
 ---
 
-## 2026-11-20: Paridad Real `aecb-claude` para Claude Code (Espejo, Hooks Python y Auditoría Estricta)
+## 2026-11-20: Paridad Real `claude` para Claude Code (Espejo, Hooks Python y Auditoría Estricta)
 
 ### Hitos y Decisiones Materiales
 
-1. **Espejo generado dentro del plugin**: Claude Code solo carga archivos de la carpeta del plugin, así que [`sync_harness.py`](../scripts/py/sync_harness.py) copia `skills/` (169), `agents/` (49), `rules/AGENTS.md` y los motores Python de self-improve en `aecb-claude/`. Wrappers `scripts/ps1/sync-harness.ps1` y `scripts/sh/sync-harness.sh`.
+1. **Espejo generado dentro del plugin**: Claude Code solo carga archivos de la carpeta del plugin, así que [`sync_harness.py`](../scripts/py/sync_harness.py) copia `skills/` (169), `agents/` (49), `rules/AGENTS.md` y los motores Python de self-improve en `claude/`. Wrappers `scripts/ps1/sync-harness.ps1` y `scripts/sh/sync-harness.sh`.
 2. **Hooks reescritos**: el `hooks.json` heredado llamaba a ~25 scripts Node inexistentes. Sustituido por hooks Python stdlib equivalentes a los de `aecb`: `SessionStart` (inyecta `rules/AGENTS.md`), `PreToolUse` safety gate, `PostToolUse` markdownlint y `Stop` self-improve.
-3. **Limpieza**: retirados restos de otros harnesses (`hermes`, `codex`, `qoder`, `cursor`, `memory-persistence`, `agent.yaml`, `SOUL.md`, `.claude/` generado) y 50 comandos que dependían de scripts, skills o subagentes inexistentes. `CLAUDE.md` pasa a [`project-template/`](../aecb-claude/project-template/CLAUDE.md).
-4. **Auditoría de paridad estricta**: [`audit_plugin_parity.py`](../scripts/py/audit_plugin_parity.py) ya no cuenta las skills de la raíz cuando falta `aecb-claude/skills/`; ahora detecta deriva de contenido, scripts de hooks ausentes, versión y marketplace.
-5. **Frontmatter**: corregidas 5 skills con `description` YAML inválido (`module-regression`, `change-impact`, `context-and-decisions`, `prompt-caching-strategy`, `recursive-decision-ledger`). Versión `4.1.0` alineada en `plugin.json` raíz y `aecb-claude`.
+3. **Limpieza**: retirados restos de otros harnesses (`hermes`, `codex`, `qoder`, `cursor`, `memory-persistence`, `agent.yaml`, `SOUL.md`, `.claude/` generado) y 50 comandos que dependían de scripts, skills o subagentes inexistentes. `CLAUDE.md` pasa a [`project-template/`](../claude/project-template/CLAUDE.md).
+4. **Auditoría de paridad estricta**: [`audit_plugin_parity.py`](../scripts/py/audit_plugin_parity.py) ya no cuenta las skills de la raíz cuando falta `claude/skills/`; ahora detecta deriva de contenido, scripts de hooks ausentes, versión y marketplace.
+5. **Frontmatter**: corregidas 5 skills con `description` YAML inválido (`module-regression`, `change-impact`, `context-and-decisions`, `prompt-caching-strategy`, `recursive-decision-ledger`). Versión `4.1.0` alineada en `plugin.json` raíz y `claude`.
 
 ---
 
-## 2026-11-20: Cierre Maestro — Migración a `/aecb` (`Anything Everything Can Believe`), Nuevo `README.md`, Sincronización `aecb-claude` y Reinstalación Limpia (`Tarea 5.1`)
+## 2026-11-20: Cierre Maestro — Migración a `/aecb` (`Anything Everything Can Believe`), Nuevo `README.md`, Sincronización `claude` y Reinstalación Limpia (`Tarea 5.1`)
 
 ### Hitos y Decisiones Materiales
 
-1. **Nuevo `README.md` Raíz y Sincronización `aecb-claude/`**:
-   - Regenerado [`README.md`](../README.md) de raíz reflejando la arquitectura definitiva (`aecb` + `aecb-claude/`, `/doc` v2 con `.governance/docs-map.json`, `scripts/{py,ps1,sh}/tests/`, motor `self_improve.py`, instalación manual `install.ps1` / `install.sh` y paridad CLI 1-a-1).
-   - Sincronizados [`aecb-claude/README.md`](../aecb-claude/README.md) y [`aecb-claude/project-template/CLAUDE.md`](../aecb-claude/project-template/CLAUDE.md) con paridad verificada al 100% mediante [`audit_plugin_parity.py`](../scripts/py/audit_plugin_parity.py).
+1. **Nuevo `README.md` Raíz y Sincronización `claude/`**:
+   - Regenerado [`README.md`](../README.md) de raíz reflejando la arquitectura definitiva (`aecb` + `claude/`, `/doc` v2 con `.governance/docs-map.json`, `scripts/{py,ps1,sh}/tests/`, motor `self_improve.py`, instalación manual `install.ps1` / `install.sh` y paridad CLI 1-a-1).
+   - Sincronizados [`claude/README.md`](../claude/README.md) y [`claude/project-template/CLAUDE.md`](../claude/project-template/CLAUDE.md) con paridad verificada al 100% mediante [`audit_plugin_parity.py`](../scripts/py/audit_plugin_parity.py).
 2. **Cutover a `<padre>\aecb` Conservando Historial Git y Reinstalación Limpia del Plugin**:
    - Construido y sincronizado `<padre>\aecb` conservando el historial Git íntegro y el remoto renombrado `https://github.com/ACB75/aecb.git`.
-   - Reinstalado limpiamente el plugin global en `~/.gemini/config/plugins/aecb-agy` mediante `install.ps1 -Target agy -Profile minimal` y superadas todas las compuertas (`pytest` 154/154, `audit-workspace.ps1 -Clean`, `audit-plugin-parity.ps1`, `map-docs.ps1`, `audit-docs.py`, `lint-markdown.ps1 -CheckOnly`, SonarQube Rating A).
+   - Reinstalado limpiamente el plugin global en `~/.gemini/config/plugins/antigravity` mediante `install.ps1 -Target agy -Profile minimal` y superadas todas las compuertas (`pytest` 154/154, `audit-workspace.ps1 -Clean`, `audit-plugin-parity.ps1`, `map-docs.ps1`, `audit-docs.py`, `lint-markdown.ps1 -CheckOnly`, SonarQube Rating A).
 
 ---
 
-## 2026-11-20: Limpieza de Raíz, Consolidación Final de `scripts/`, Compactación de `rules/AGENTS.md` (< 12 KB) y Paridad `aecb-claude` (`Tarea 0.4`)
+## 2026-11-20: Limpieza de Raíz, Consolidación Final de `scripts/`, Compactación de `rules/AGENTS.md` (< 12 KB) y Paridad `claude` (`Tarea 0.4`)
 
 ### Hitos y Decisiones Materiales
 
@@ -254,9 +254,9 @@ Versión mayor: se retiran los envoltorios `.ps1`/`.sh` y los comandos cambian d
    - Trasladados `aecb-sync.ps1` y `aecb-sync.sh` a [`scripts/ps1/aecb-sync.ps1`](../scripts/ps1/aecb-sync.ps1) y [`scripts/sh/aecb-sync.sh`](../scripts/sh/aecb-sync.sh), manteniendo en raíz [`install.ps1`](../install.ps1) e [`install.sh`](../install.sh).
 2. **Compactación de `rules/AGENTS.md` (< 12 KB), `AGENTS.md` Raíz y Retiro de Copia Duplicada `aecb`**:
    - Fusionada `rules/pr-automerge-lifecycle.md` dentro de [`rules/AGENTS.md`](../rules/AGENTS.md) y compactado el archivo único a `< 12 KB` (~7.8 KB / ~2.050 tokens) delegando tutoriales a skills *lazy-loaded*.
-   - Reducido [`AGENTS.md`](../AGENTS.md) de raíz a 14 líneas (~1 KB) preservando el marcador de Prompt Caching y retirada la copia duplicada `~/.gemini/config/plugins/aecb-agy` dejando únicamente `~/.gemini/config/plugins/aecb-agy`.
-3. **Renombrado y Paridad Total `aecb-claude/`**:
-   - Renombrado `aecb/` a `aecb-claude/`, actualizados [`package.json`](../package.json) (`workspaces: ["aecb-claude"]`), [`aecb-claude/package.json`](../aecb-claude/package.json), [`aecb-claude/.claude-plugin/plugin.json`](../aecb-claude/.claude-plugin/plugin.json) y [`audit_plugin_parity.py`](../scripts/py/audit_plugin_parity.py).
+   - Reducido [`AGENTS.md`](../AGENTS.md) de raíz a 14 líneas (~1 KB) preservando el marcador de Prompt Caching y retirada la copia duplicada `~/.gemini/config/plugins/antigravity` dejando únicamente `~/.gemini/config/plugins/antigravity`.
+3. **Renombrado y Paridad Total `claude/`**:
+   - Renombrado `aecb/` a `claude/`, actualizados [`package.json`](../package.json) (`workspaces: ["claude"]`), [`claude/package.json`](../claude/package.json), [`claude/.claude-plugin/plugin.json`](../claude/.claude-plugin/plugin.json) y [`audit_plugin_parity.py`](../scripts/py/audit_plugin_parity.py).
 
 ---
 
@@ -266,8 +266,8 @@ Versión mayor: se retiran los envoltorios `.ps1`/`.sh` y los comandos cambian d
 
 1. **Motor Unificado y Agnóstico (`scripts/py/self_improve.py` + `instinct_manager.py`)**:
    - Unificación de `auto-evolve.ps1`/`.sh`, `instinct_manager.py` y `agent-self-evaluation` en [`scripts/py/self_improve.py`](../scripts/py/self_improve.py) eliminando todo acoplamiento hardcodeado a `app` (`RF-05`).
-   - Captura híbrida zero-overhead (`RF-01`): hook pasivo `Stop` en [`hooks.json`](../hooks.json) (`< 500 ms`, timeout `5s`, `0` tokens en prompt, retorno `{}` con aislamiento de fallos) y CLI manual (`--discover`, `--review`, `--promote`, `--capture-stop`, `--evaluate`).
-   - Persistencia a doble nivel (`RF-02`): `<repo>/.agents/instincts/` (nivel proyecto) y `$PLUGIN_DATA/instincts/` (resuelto vía `AGY_PLUGIN_DATA`, `CLAUDE_PLUGIN_DATA` o `~/.gemini/config/plugins/aecb-agy/.data`).
+   - Captura híbrida zero-overhead (`RF-01`): hook pasivo `Stop` en [`antigravity/hooks.json`](../antigravity/hooks.json) (`< 500 ms`, timeout `5s`, `0` tokens en prompt, retorno `{}` con aislamiento de fallos) y CLI manual (`--discover`, `--review`, `--promote`, `--capture-stop`, `--evaluate`).
+   - Persistencia a doble nivel (`RF-02`): `<repo>/.agents/instincts/` (nivel proyecto) y `$PLUGIN_DATA/instincts/` (resuelto vía `AGY_PLUGIN_DATA`, `CLAUDE_PLUGIN_DATA` o `~/.gemini/config/plugins/antigravity/.data`).
 2. **Sanitización AgentShield, Redacción de Secretos y Promoción por 4 Compuertas (`RF-03` & `RF-04`)**:
    - Redacción automática de credenciales (`Bearer`, `API_KEY`, `password`, GitHub/AWS/Google keys $\rightarrow$ `[REDACTED]`) y bloqueo de vectores de *prompt injection* antes de persistir o promover.
    - Promoción controlada por 4 compuertas (AgentShield, Hard Gate de presupuesto de [`workspace_audit.py`](../scripts/py/workspace_audit.py), *smoke-test* en directorio efímero y confirmación explícita `--confirm`).
@@ -420,7 +420,7 @@ Versión mayor: se retiran los envoltorios `.ps1`/`.sh` y los comandos cambian d
 ### Hitos y Decisiones Materiales
 
 1. **Gestor de Promoción On-Demand (`skill_promotion.py`)**:
-   - Copia dinámica de skills especializadas de `skills/<name>` a `~/.gemini/config/plugins/aecb-agy/skills/<name>`.
+   - Copia dinámica de skills especializadas de `skills/<name>` a `~/.gemini/config/plugins/antigravity/skills/<name>`.
    - Validación estricta de frontmatter (`description` $\le 140$ caracteres).
    - Protección de skills core de Tier 1 frente a sobreescritura o eliminación accidental.
    - Registro transaccional en `.active_promotions.json`.
@@ -475,7 +475,7 @@ Versión mayor: se retiran los envoltorios `.ps1`/`.sh` y los comandos cambian d
 1. **Reestructuración Binaria de `AGENTS.md` y `rules/AGENTS.md`**:
    - Separación formal en Bloque Estático Invariable (Google 5-Pillar, SRE, Security, Quality, Multi-Stack Standards, Microservice SDK Parity) y Bloque Contextual / Dinámico (Lifecycle 4-fases, Commit PR automation, TODO lifecycle, Archival, Token Exhaustion).
    - Inclusión de marcador canónico `<!-- GEMINI CONTEXT CACHING: STATIC PREFIX INVARIANT -->`.
-   - Sincronización exacta con el plugin global `~/.gemini/config/plugins/aecb-agy/rules/AGENTS.md`.
+   - Sincronización exacta con el plugin global `~/.gemini/config/plugins/antigravity/rules/AGENTS.md`.
 2. **Documentación Técnica**:
    - Creado [`doc/manual/MANUAL_gemini_prompt_caching.md`](04-operations/setup-guides/MANUAL_gemini_prompt_caching.md) detallando el mecanismo de coincidencia de prefijos determinista y directrices para desarrolladores.
 3. **Calidad y Verificación**:
@@ -489,7 +489,7 @@ Versión mayor: se retiran los envoltorios `.ps1`/`.sh` y los comandos cambian d
 ### Hitos y Decisiones Materiales
 
 1. **Hooks Nativos Deterministas (`hooks.json`)**:
-   - Incorporado [`hooks.json`](../hooks.json) para intercepción de seguridad en `PreToolUse` (safety guard de comandos de riesgo vía `safety-check.ps1` / `.sh`) y formateo automático de Markdown en `PostToolUse` (`hook-post-write.ps1` / `.sh`).
+   - Incorporado [`antigravity/hooks.json`](../antigravity/hooks.json) para intercepción de seguridad en `PreToolUse` (safety guard de comandos de riesgo vía `safety-check.ps1` / `.sh`) y formateo automático de Markdown en `PostToolUse` (`hook-post-write.ps1` / `.sh`).
 2. **Suite de Seguridad AgentShield (`security_audit.py`)**:
    - Auditoría estática de sintaxis, timeouts ($\le 30\text{ s}$) y comandos de riesgo en `hooks.json`.
    - Detección de secretos en texto plano en `mcp_config.json` exigiendo `${ENV_VAR}`.
@@ -530,7 +530,7 @@ Versión mayor: se retiran los envoltorios `.ps1`/`.sh` y los comandos cambian d
    - Techo seguro de reglas agregadas: $\le 16.000$ tokens (frente al defaultRulesBudget de 20.000 tokens de Antigravity).
    - Auditoría de configuración MCP: detección de servidores pesados (`gemini-mcp`) exigiendo `"disabled": true` para garantizar 0 tokens en reposo.
    - Presupuesto eager en plugins activos: $\le 3.000$ tokens en reposo para Tier 1.
-   - Integración automática del plugin global `~/.gemini/config/plugins/aecb-agy` en la auditoría.
+   - Integración automática del plugin global `~/.gemini/config/plugins/antigravity` en la auditoría.
 2. **Validación y Tests Unitarios (TDD)**:
    - Añadidos tests unitarios exhaustivos en [`test_workspace_audit.py`](../scripts/py/tests/test_workspace_audit.py) cubriendo archivos sobredimensionados, exceso de tokens de reglas, detección de MCPs pesados activos vs desactivados y desbordamiento eager.
    - Cobertura completa con 69/69 tests pasando al 100%.
@@ -563,7 +563,7 @@ Versión mayor: se retiran los envoltorios `.ps1`/`.sh` y los comandos cambian d
 ### Hitos y Decisiones Materiales
 
 1. **Arquitectura Two-Tier y Reducción del 98.25% de Tokens** (PR #9, PR #10 | Commit `352c079`):
-   - Adopción de la arquitectura Two-Tier: Tier 1 Global Plugin (`~/.gemini/config/plugins/aecb-agy`) con 21 skills nucleares transversales consumiendo ~701 tokens (reducido de 40.000 tokens iniciales).
+   - Adopción de la arquitectura Two-Tier: Tier 1 Global Plugin (`~/.gemini/config/plugins/antigravity`) con 21 skills nucleares transversales consumiendo ~701 tokens (reducido de 40.000 tokens iniciales).
    - Barrido y purgado del repositorio: eliminación de 147 skills y 27 agentes redundantes o no relacionados con los stacks autorizados (Java 25/Spring Boot 4, Angular 21/TS, Go/Microservices, Python/FastAPI, PyTorch/RecSys y automatización de oficina).
    - Normalización de 169 skills en Tier 2 con frontmatter $\le 140$ caracteres y 48 subagentes con $\le 120$ caracteres.
 

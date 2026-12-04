@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
-Localiza el addon opcional ``aecb-llm`` sin importarlo (aecb_llm_locate.py, RF-15, CA-15).
+Localiza el addon opcional ``llm`` sin importarlo (aecb_llm_locate.py, RF-15, CA-15).
 
-Los plugins de harness funcionan sin ``aecb-llm``: el doctor, la barra de estado y
+Los plugins de harness funcionan sin ``llm``: el doctor, la barra de estado y
 ``gemini_deep_ops`` lo buscan aquí y, si está, lo ejecutan como proceso aparte
 (``aecb_llm.py <subcomando>``). Nunca se importa su código en el proceso del harness.
 
 Orden de búsqueda (el primero con ``scripts/py/aecb_llm_mcp.py`` gana):
 
 1. ``AECB_LLM_ROOT``.
-2. Carpeta hermana: ``aecb-llm`` junto al repo o junto al plugin instalado.
-3. Registro de Antigravity (``mcp_config.json``, servidor ``aecb-llm``).
-4. Instalación de Antigravity (``~/.gemini/config/plugins/aecb-llm``).
-5. Caché de plugins de Claude Code (``~/.claude/plugins/cache/*/aecb-llm/*``).
+2. Carpeta hermana: ``llm`` junto al repo o junto al plugin instalado.
+3. Registro de Antigravity (``mcp_config.json``, servidor ``llm``).
+4. Instalación de Antigravity (``~/.gemini/config/plugins/llm``).
+5. Caché de plugins de Claude Code (``~/.claude/plugins/cache/*/llm/*``).
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ import subprocess  # nosec B404 - lanza aecb_llm.py sin shell
 import sys
 from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence
 
-ADDON = "aecb-llm"
+ADDON = "llm"
 ROOT_VAR = "AECB_LLM_ROOT"
 SERVER_SCRIPT = Path("scripts") / "py" / "aecb_llm_mcp.py"
 CLI_SCRIPT = Path("scripts") / "py" / "aecb_llm.py"
@@ -47,7 +47,7 @@ def _home(environ: Mapping[str, str]) -> Path:
 
 
 def _entry(config: Path) -> Dict[str, Any]:
-    """Registro ``aecb-llm`` de un fichero de configuración MCP, o ``{}``."""
+    """Registro ``llm`` de un fichero de configuración MCP, o ``{}``."""
     try:
         data = json.loads(config.read_text(encoding=ENCODING) or "{}")
     except (OSError, ValueError):
@@ -103,7 +103,7 @@ def candidates(environ: Optional[Mapping[str, str]] = None, here: Optional[Path]
 
 
 def find(environ: Optional[Mapping[str, str]] = None, here: Optional[Path] = None) -> Optional[Path]:
-    """Carpeta del addon ``aecb-llm`` instalado o en el repo; ``None`` si no está."""
+    """Carpeta del addon ``llm`` instalado o en el repo; ``None`` si no está."""
     return next((c.resolve() for c in candidates(environ, here) if is_addon(c)), None)
 
 

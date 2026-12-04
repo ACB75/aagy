@@ -39,7 +39,7 @@ Qué documentos describen hoy lo que cambia y cuáles quedan desfasados.
 
 - [ ] **CA-01**: ningún documento cita scripts, rutas o flujos que no existan.
 
-## 5. Paridad aecb-agy ↔ aecb-claude
+## 5. Paridad antigravity ↔ claude
 
 Documentos que existen en un plugin y deben existir en el otro.
 

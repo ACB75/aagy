@@ -100,9 +100,9 @@ def test_confirmed_migration_is_complete_and_idempotent(home: Path, repo: Path, 
 
     plugins = home / ".gemini" / "config" / "plugins"
     assert not (plugins / "aagy").exists()
-    assert (plugins / "aecb-agy" / "rules" / "AGENTS.md").read_text(encoding="utf-8") == "editado a mano"
-    assert (plugins / "aecb-agy" / ".data" / "instincts" / "i.json").is_file()
-    assert not (plugins / "aecb-agy" / "skills").exists()  # lo del plugin lo pone la instalación nueva
+    assert (plugins / "antigravity" / "rules" / "AGENTS.md").read_text(encoding="utf-8") == "editado a mano"
+    assert (plugins / "antigravity" / ".data" / "instincts" / "i.json").is_file()
+    assert not (plugins / "antigravity" / "skills").exists()  # lo del plugin lo pone la instalación nueva
     assert ["claude", "plugin", "uninstall", "aagy-ecc@aagy-ecc"] in calls
     assert ["claude", "plugin", "marketplace", "remove", "aagy-ecc"] in calls
     assert "aagy-local" not in json.loads((home / ".gemini" / "antigravity" / "mcp_config.json").read_text())["mcpServers"]
@@ -114,7 +114,7 @@ def test_confirmed_migration_is_complete_and_idempotent(home: Path, repo: Path, 
     assert "AAGY_ENV_DIR" in (home / ".bashrc.bak").read_text()
     assert (cfg / "aecb" / "env.json").is_file() and not (cfg / "aagy").exists()
 
-    assert json.loads((repo / ".governance" / "aecb.json").read_text()) == {"projects": ["aecb", "aecb-claude"]}
+    assert json.loads((repo / ".governance" / "aecb.json").read_text()) == {"projects": ["aecb", "claude"]}
     assert (repo / ".governance" / "aecb-profiles.json").is_file()
     assert (repo / ".agents" / ".aecb-profiles.lock.json").is_file()
     assert "BEGIN aecb-profiles" in (repo / ".agents" / ".gitignore").read_text()

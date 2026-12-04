@@ -13,7 +13,7 @@ telemetría y self_improve), en lugar de una por script:
   (``NamedTemporaryFile``) y lo publica con ``os.replace``. Nunca deja el destino
   a medio escribir y dos escritores no comparten temporal.
 
-Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
+Solo stdlib. Se espeja en claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations

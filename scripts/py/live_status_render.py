@@ -3,10 +3,10 @@
 Modelos inmutables, sanitización y renderizado Markdown para live_status.py.
 
 Mantiene las estructuras de telemetría de sesiones (Antigravity / Claude Code),
-catálogo vivo (aecb-agy <-> aecb-claude) y trazabilidad arquitectónica Two-Tier
+catálogo vivo (antigravity <-> claude) y trazabilidad arquitectónica Two-Tier
 (ADR-0001 -> ADR-0004) separadas del I/O y dentro del umbral SonarQube A.
 
-Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
+Solo stdlib. Se espeja en claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -123,7 +123,7 @@ def sanitize_workspace_label(folder_name: str, forbidden_terms: Sequence[str]) -
         clean = _norm(term).strip()
         if clean and clean in lowered:
             return WORKSPACE_EXTERNAL
-    if lowered.endswith(("-projects-aecb", "-aecb-agy", "-aecb-claude")) or lowered == WORKSPACE_AECB:
+    if lowered.endswith(("-projects-aecb", "-antigravity", "-claude")) or lowered == WORKSPACE_AECB:
         return WORKSPACE_AECB
     return WORKSPACE_EXTERNAL
 
@@ -142,20 +142,20 @@ def sanitize_text(text: str, forbidden_terms: Iterable[str]) -> str:
 
 
 def render_catalog_block(snap: LiveSnapshot) -> str:
-    """Bloque vivo del catálogo aecb-agy <-> aecb-claude calculado desde disco."""
+    """Bloque vivo del catálogo antigravity <-> claude calculado desde disco."""
     cat = snap.catalog
     packs_label = ", ".join(f"`{p}`" for p in cat.ecc_packs) if cat.ecc_packs else NONE_LABEL
     agy_hooks = ", ".join(f"`{e}`" for e in cat.agy_hook_events) or NONE_LABEL
     ecc_hooks = ", ".join(f"`{e}`" for e in cat.ecc_hook_events) or NONE_LABEL
     lines = [
         MARKER_CATALOG_START,
-        f"> Última sincronización de catálogo: `{snap.generated_at}` | `aecb` `{snap.version}` ↔ `aecb-claude` `{snap.ecc_version}`",
+        f"> Última sincronización de catálogo: `{snap.generated_at}` | `aecb` `{snap.version}` ↔ `claude` `{snap.ecc_version}`",
         "",
-        "| Pieza | `aecb` (Antigravity) | `aecb-claude` (Claude Code) |",
+        "| Pieza | `aecb` (Antigravity) | `claude` (Claude Code) |",
         "| :--- | :--- | :--- |",
         f"| Skills | {cat.agy_skills} en `skills/` | {cat.ecc_skills} en núcleo (`generic`); packs opcionales: {packs_label} |",
         f"| Subagentes | {cat.agy_agents} en `agents/` | {cat.ecc_agents} en núcleo (`generic`); resto distribuido en `packs/` |",
-        "| Comandos slash | Equivalentes por skill (sin `commands/`) | " + f"{cat.ecc_commands} en `aecb-claude/commands/` |",
+        "| Comandos slash | Equivalentes por skill (sin `commands/`) | " + f"{cat.ecc_commands} en `claude/commands/` |",
         f"| Reglas Tier 1 | `rules/AGENTS.md` ({cat.rules_bytes:,} bytes, ~{cat.rules_tokens:,} tokens) | Inyección condensada en `SessionStart` (≤ 2 KB) |",
         f"| Hooks activos | {agy_hooks} | {ecc_hooks} |",
         MARKER_CATALOG_END,
@@ -172,14 +172,14 @@ def render_traceability_block() -> str:
         "| Hito / ADR | Fecha | Evolución arquitectónica desde Two-Tier |",
         "| :--- | :---: | :--- |",
         "| [**ADR-0001**](02-adr/ADR_aecb_0001_two_tier_global_plugin_and_project_scaffolding.md) | 2026-10-24 | **Two-Tier original**: Nivel 1 plugin global (`rules/AGENTS.md` + core) y Nivel 2 scaffolding `.agents/` por proyecto. |",
-        "| [**ADR-0002**](02-adr/ADR_aecb_0002_multi_harness_architecture_and_agent_runtime_design.md) | 2026-11-01 | **Multi-Harness**: distribución simétrica `aecb` (Antigravity) ↔ `aecb-claude` (Claude Code) con espejo único. |",
+        "| [**ADR-0002**](02-adr/ADR_aecb_0002_multi_harness_architecture_and_agent_runtime_design.md) | 2026-11-01 | **Multi-Harness**: distribución simétrica `aecb` (Antigravity) ↔ `claude` (Claude Code) con espejo único. |",
         "| [**ADR-0003**](02-adr/ADR_aecb_0003_doc_structure_v2_and_manual_parity.md) | 2026-11-20 | **Gobernanza `/doc` v2**: `.governance/docs-map.json`, esqueleto común y paridad manual CLI 1-a-1. |",
         "| [**ADR-0004**](02-adr/ADR_aecb_0004_stack_profiles_declared_by_consumer_repo.md) | 2026-11-21 | **Supera Nivel 2 de ADR-0001**: perfiles de stack declarados por el repo consumidor; plugin 100 % agnóstico. |",
         "| [**ADR-0005**](02-adr/ADR_aecb_0005_shared_backlog_multi_harness.md) | 2026-11-21 | **Backlog compartido**: `TODO.md` + estado en `.git/aecb-backlog/` y relevo entre agentes. |",
-        "| [**ADR-0006**](02-adr/ADR_aecb_0006_agent_worktrees.md) | 2026-11-22 | **Worktrees fijos**: `<repo>-aecb-agy` y `<repo>-aecb-claude` con guarda PreToolUse y reciclado post-merge. |",
-        "| `v5.0.0`–`v5.2.0` | 2026-11-25 | Motor único de hooks, LLM local (hoy addon `aecb-llm`), telemetría [`session_token_monitor`](04-operations/runbooks/MANUAL_session_token_telemetry.md) y [`aecb_ui`](04-operations/runbooks/MANUAL_ui.md). |",
+        "| [**ADR-0006**](02-adr/ADR_aecb_0006_agent_worktrees.md) | 2026-11-22 | **Worktrees fijos**: `<repo>-antigravity` y `<repo>-claude` con guarda PreToolUse y reciclado post-merge. |",
+        "| `v5.0.0`–`v5.2.0` | 2026-11-25 | Motor único de hooks, LLM local (hoy addon `llm`), telemetría [`session_token_monitor`](04-operations/runbooks/MANUAL_session_token_telemetry.md) y [`aecb_ui`](04-operations/runbooks/MANUAL_ui.md). |",
         "| [**ADR-0007**](02-adr/ADR_aecb_0007_rename_and_harness_registry.md) · `v6.0.0` | 2026-12-03 | **Rename a `aecb`**: raíz genérica, `aecb-<harness>` por harness, registro `harnesses.json`, `/aecb-doctor --harness` y migración `aecb_migrate.py`. |",
-        "| [**ADR-0008**](02-adr/ADR_aecb_0008_aecb_llm_connector.md) | 2026-12-04 | **Conector LLM `aecb-llm`**: addon opcional con endpoint `/v1`, conector local y remoto y proxy MCP apagado por defecto. |",
+        "| [**ADR-0008**](02-adr/ADR_aecb_0008_aecb_llm_connector.md) | 2026-12-04 | **Conector LLM `llm`**: addon opcional con endpoint `/v1`, conector local y remoto y proxy MCP apagado por defecto. |",
         MARKER_TRACE_END,
     ]
     return "\n".join(lines)
@@ -252,9 +252,9 @@ def render_live_telemetry_page(snap: LiveSnapshot, forbidden_terms: Sequence[str
     lines = [
         "# Telemetría Viva y Memoria de Sesiones | `aecb`",
         "",
-        f"> **Versión**: `{snap.version}` (`aecb-claude` `{snap.ecc_version}`) | **Backlog activo**: {snap.backlog.open_tasks} abiertas, {snap.backlog.active_claims} reclamadas",
+        f"> **Versión**: `{snap.version}` (`claude` `{snap.ecc_version}`) | **Backlog activo**: {snap.backlog.open_tasks} abiertas, {snap.backlog.active_claims} reclamadas",
         "",
-        "## 1. Catálogo en vivo (`aecb` ↔ `aecb-claude`)",
+        "## 1. Catálogo en vivo (`aecb` ↔ `claude`)",
         "",
         render_catalog_block(snap),
         "",

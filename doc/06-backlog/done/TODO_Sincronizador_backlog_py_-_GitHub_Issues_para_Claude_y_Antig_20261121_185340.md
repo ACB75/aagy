@@ -22,7 +22,7 @@ completed_at: "2026-11-21 18:53:40"
 
 ## 3. Entregables y Notas de Cierre
 
-Soporte bidireccional gh-sync y --gh en backlog.py + espejo aecb-claude
+Soporte bidireccional gh-sync y --gh en backlog.py + espejo claude
 
 ## 4. Metadatos de Integración y Commit
 

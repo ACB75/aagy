@@ -12,7 +12,7 @@ script escribe una sola línea con los segmentos de ``ui.segments``:
 - ``context``: tokens de contexto usados y %, con color según
   ``ui.context_warn_pct`` (60) y ``ui.context_crit_pct`` (80).
 - ``cost``: coste de la sesión que da Claude Code.
-- ``llm``: modo pedido del addon aecb-llm (``auto/off/tool/only``), solo si está instalado y sin red.
+- ``llm``: modo pedido del addon llm (``auto/off/tool/only``), solo si está instalado y sin red.
 - ``task``: tarea y épica reclamadas por el agente en el backlog compartido.
 - ``usage``: coste de hoy según ``ccusage`` (solo con ``ui.ccusage=true``; caché
   de 5 min que se refresca en segundo plano, nunca bloquea).
@@ -22,7 +22,7 @@ nada. ``--plain`` da el estado sin JSON ni colores (Antigravity, skill aecb-ui);
 con ``--agent agy`` el contexto es la estimación de session_token_monitor.
 
 Uso: ``aecb_statusline.py`` (JSON por stdin) o ``--plain --agent agy``. La caché
-de ccusage la lleva aecb_ccusage.py. Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
+de ccusage la lleva aecb_ccusage.py. Solo stdlib. Se espeja en claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -234,7 +234,7 @@ def _task_epic(backlog: Any, repo_root: Path, task_id: str) -> Optional[str]:
 
 
 def llm_mode(start: Path, environ: Optional[Mapping[str, str]] = None) -> Optional[str]:
-    """``llm.mode`` (``auto`` por defecto) si el addon aecb-llm está instalado; ``None`` si no."""
+    """``llm.mode`` (``auto`` por defecto) si el addon llm está instalado; ``None`` si no."""
     try:
         import aecb_config  # noqa: WPS433
         import aecb_llm_locate as locate  # noqa: WPS433

@@ -36,7 +36,7 @@ Opus | feat/aecb/ui-statusline-notify | ctx 120k/200k 60% | $0.42 | local:auto |
 - **Contexto**: verde, amarillo desde `ui.context_warn_pct` (60) y rojo con la pista `/compact` desde
   `ui.context_crit_pct` (80). Es el mismo criterio que la skill `context-budget`, visible siempre.
 - **Coste**: el que calcula Claude Code para la sesión (con suscripción es orientativo).
-- **llm**: modo pedido del addon `aecb-llm` (`auto/off/tool/only`, ver [MANUAL_aecb_llm.md](MANUAL_aecb_llm.md)); no sondea Ollama.
+- **llm**: modo pedido del addon `llm` (`auto/off/tool/only`, ver [MANUAL_aecb_llm.md](MANUAL_aecb_llm.md)); no sondea Ollama.
 - **Épica y tarea**: la que el agente tiene reclamada con `backlog.py claim` ([MANUAL_shared_backlog.md](MANUAL_shared_backlog.md)).
 - El comando solo toca la `statusLine` de aecb. Si ya tienes otra, pide `--force`.
 - Al actualizar el plugin cambia su carpeta; el hook `SessionStart` (`aecb_ui.py repair`) corrige la ruta.
@@ -91,7 +91,7 @@ eventos ni el transcript traen marcas de tiempo.
 La status line del CLI sí da el estado: `agent_state` (`idle`, `working`, `tool_use`...) y
 `tool_confirmation_pending`. `aecb_notify.agy_observe` lo aprovecha:
 
-- Guarda en `<tmp>/aecb-agy-turn-<conversationId>.json` cuándo el agente sale de `idle`. Esa es la marca de inicio
+- Guarda en `<tmp>/antigravity-turn-<conversationId>.json` cuándo el agente sale de `idle`. Esa es la marca de inicio
   del turno, y `Stop` la usa para respetar `ui.notify_min_s`, como en Claude Code.
 - Cuando `tool_confirmation_pending` pasa a `true`, avisa «Antigravity espera tu confirmación». Es el equivalente
   de `Notification`.
@@ -126,7 +126,7 @@ python scripts/py/aecb_ui.py usage daily --harness agy     # también monthly o 
 1. Instala **Claude Code** (`anthropic.claude-code`) desde el panel de extensiones. Antigravity es un fork de
    VS Code que usa Open VSX; si no aparece allí, abre el terminal integrado, ejecuta `claude` y luego `/ide`:
    la CLI ofrece instalar la extensión en el editor en el que corre.
-2. La extensión y la CLI comparten `~/.claude/settings.json`: los hooks, comandos y skills de `aecb-claude` funcionan
+2. La extensión y la CLI comparten `~/.claude/settings.json`: los hooks, comandos y skills de `claude` funcionan
    igual en el panel y en el terminal.
 3. La status line es de la CLI: se ve cuando usas `claude` en el terminal integrado. En el panel gráfico de la
    extensión puede no mostrarse; para tenerla siempre, usa el terminal (o la opción de la extensión que abre
@@ -159,7 +159,7 @@ la invocación de Python de los dos `hooks.json`. Marca cada CA en el issue con 
 ### 8.1. Antes de empezar: Python real, no el alias de la Store
 
 En Windows 11, `python` puede ser el alias de `%LOCALAPPDATA%\Microsoft\WindowsApps\python.exe`. Si no hay un
-Python instalado detrás, no ejecuta nada: abre la Store o sale con 9009. Los hooks de `aecb-claude` resuelven
+Python instalado detrás, no ejecuta nada: abre la Store o sale con 9009. Los hooks de `claude` resuelven
 `command -v python` antes que `python3`, y los de Antigravity llaman a `python`, así que con ese alias **los hooks
 no corren y no avisan**: el safety gate queda apagado sin que se note.
 
@@ -211,8 +211,8 @@ entiende rutas de Windows. `DOC-10` de `/aecb-doctor` hace la misma comprobació
 Desde una terminal **fuera** de Claude Code (una sesión con hooks rotos no puede ejecutar nada):
 
 ```powershell
-claude plugin uninstall aecb-claude@aecb
-pwsh -NoProfile -File install.ps1 -Target aecb-claude
+claude plugin uninstall claude@aecb
+pwsh -NoProfile -File install.ps1 -Target claude
 ```
 
 `claude plugin update` no refresca la caché de un plugin de marketplace local aunque cambien los ficheros: hace
@@ -221,7 +221,7 @@ falta desinstalar e instalar.
 ### 8.4. Hooks de Antigravity con `python` (#143)
 
 El `hooks.json` raíz llama a `python "${AECB_PLUGIN_ROOT}/scripts/py/<hook>.py"`, sin la alternativa `python3` de
-`aecb-claude` (asimetría P-07 del REQ de parcheo). Hay que comprobar que Antigravity en Windows los ejecuta:
+`claude` (asimetría P-07 del REQ de parcheo). Hay que comprobar que Antigravity en Windows los ejecuta:
 
 1. Haz la comprobación de la sección 8.1 en la misma cuenta con la que corre Antigravity.
 2. Pide al agente de Antigravity que ejecute `git checkout -b prueba-sin-formato`. El hook `PreToolUse`

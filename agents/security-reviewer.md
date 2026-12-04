@@ -130,4 +130,4 @@ For detailed vulnerability patterns, code examples, report templates, and PR rev
 
 ## Paridad
 
-Claude Code: el mismo subagente `security-reviewer` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo subagente `security-reviewer` en el núcleo de `claude`, espejado desde la raíz por `sync_harness.py`.

@@ -36,4 +36,4 @@ Envoltorios: `<PLUGIN>/scripts/ps1/aecb.ps1 gemini-deep-ops` y `<PLUGIN>/scripts
 
 ## Paridad
 
-Claude Code: la skill viaja en el paquete `extras` de `aecb-claude`. Mismo script.
+Claude Code: la skill viaja en el paquete `extras` de `claude`. Mismo script.

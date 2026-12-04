@@ -23,7 +23,7 @@ Uso::
 
     python doc_templates.py check [carpeta] [--repo <raíz>]
 
-Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
+Solo stdlib. Se espeja en claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -50,7 +50,7 @@ WORK_ITEM_SECTIONS = ("Motivación", "Criterios de aceptación", "Paridad", "Art
 GITHUB_TEMPLATES = (".github/pull_request_template.md", ".github/ISSUE_TEMPLATE")
 _HEADING = re.compile(r"^## (?:\d+\.\s*)?(?P<title>.+?)\s*$", re.MULTILINE)
 
-# Plantillas que trae el plugin: en aecb viven en doc/; en aecb-claude, en templates/lifecycle/.
+# Plantillas que trae el plugin: en aecb viven en doc/; en claude, en templates/lifecycle/.
 PLUGIN_TEMPLATE_DIRS = (
     _HERE.parent.parent / "doc" / "00-governance" / "templates",
     _HERE.parent.parent / "templates" / "lifecycle",

@@ -1,7 +1,7 @@
 # Runbook Operativo: Motor Unificado de Autodescubrimiento y Automejora (`self_improve.py`)
 
 > **Alcance**: `aecb` (*Anything Everything Can Believe*) y paridad `aecb` (*Claude Code*)  
-> **Módulos Canónicos**: [`scripts/py/self_improve.py`](../../../scripts/py/self_improve.py), [`scripts/py/instinct_manager.py`](../../../scripts/py/instinct_manager.py), [`hooks.json`](../../../hooks.json), [`skills/agent-self-evaluation/SKILL.md`](../../../skills/agent-self-evaluation/SKILL.md)
+> **Módulos Canónicos**: [`scripts/py/self_improve.py`](../../../scripts/py/self_improve.py), [`scripts/py/instinct_manager.py`](../../../scripts/py/instinct_manager.py), [`antigravity/hooks.json`](../../../antigravity/hooks.json), [`skills/agent-self-evaluation/SKILL.md`](../../../skills/agent-self-evaluation/SKILL.md)
 
 ---
 
@@ -14,7 +14,7 @@ El sistema unifica `auto-evolve`, `instinct_manager` y `agent-self-evaluation` e
    - **Manual CLI**: Invocable desde terminal mediante `aecb self-improve` / `aecb self-improve` / `self_improve.py`.
 2. **Persistencia a Doble Nivel (`RF-02`)**:
    - **Nivel Proyecto (`project`)**: `<repo>/.agents/instincts/` (archivos `<id>.md` y `observations.jsonl`). `observations.jsonl` se escribe bajo lock entre procesos (`file_lock.py`) y, al pasar de 512 KB, se recorta a las observaciones más recientes; `discovered_candidates.json` se escribe de forma atómica.
-   - **Nivel Global Plugin (`global`)**: `$PLUGIN_DATA/instincts/` (resuelto por `--plugin-data`, `AGY_PLUGIN_DATA`, `CLAUDE_PLUGIN_DATA` o `~/.gemini/config/plugins/aecb-agy/.data/instincts/`).
+   - **Nivel Global Plugin (`global`)**: `$PLUGIN_DATA/instincts/` (resuelto por `--plugin-data`, `AGY_PLUGIN_DATA`, `CLAUDE_PLUGIN_DATA` o `~/.gemini/config/plugins/antigravity/.data/instincts/`).
 3. **Sanitización AgentShield y Redacción de Secretos (`RF-03`)**:
    - Filtra tokens `Bearer`, `API_KEY`, `password`, claves GitHub (`ghp_`), AWS (`AKIA`) y Google (`AIza`) reemplazándolas por `[REDACTED]` antes de escribir en disco.
    - Bloquea vectores de *prompt injection* (`ignore previous instructions`, `bypass access control`, `exfiltrate`, `rm -rf /`) rechazando la observación o promoción.

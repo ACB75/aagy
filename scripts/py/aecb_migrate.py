@@ -22,10 +22,10 @@ Uso::
     python aecb_migrate.py [--repo <repo consumidor>] [--dry-run] [--yes] [--json] [--restore]
 
 El paso ``llm`` (``aecb_migrate_llm.py``) pasa la configuración del modelo local de
-los harness al addon ``aecb-llm`` y deja copia para ``--restore``.
+los harness al addon ``llm`` y deja copia para ``--restore``.
 
 Lo usan install.ps1 / install.sh, ``aecb-sync --repo`` y el check DOC-19 del doctor.
-Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
+Solo stdlib. Se espeja en claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -70,15 +70,15 @@ WIN_ENV_KEY = "Environment"
 # Reglas de texto para ficheros de configuración pequeños (de más específica a más general).
 TEXT_RULES: Tuple[Tuple["re.Pattern[str]", str], ...] = (
     (re.compile(r"Anything Antigravity"), "Anything Everything Can Believe"),
-    (re.compile(r"(\.gemini[/\\]+config[/\\]+plugins[/\\]+)aagy\b(?!-)"), r"\1aecb-agy"),
-    (re.compile(r"aagy-ecc@aagy-ecc"), "aecb-claude@aecb"),
+    (re.compile(r"(\.gemini[/\\]+config[/\\]+plugins[/\\]+)aagy\b(?!-)"), r"\1antigravity"),
+    (re.compile(r"aagy-ecc@aagy-ecc"), "claude@aecb"),
     (re.compile(r"aagy_ecc_doctor"), "doctor_claude"),
     (re.compile(r"aagy-ecc-doctor"), "aecb-doctor"),
     (re.compile(r"\baagy_doctor\.py"), "aecb_doctor.py"),
     (re.compile(r"sync_aagy_ecc"), "sync_harness"),
     (re.compile(r"aagy_ecc"), "aecb_claude"),
     (re.compile(r"AAGY_ECC"), "AECB_CLAUDE"),
-    (re.compile(r"aagy-ecc"), "aecb-claude"),
+    (re.compile(r"aagy-ecc"), "claude"),
     (re.compile(r"aagy"), "aecb"),
     (re.compile(r"AAGY"), "AECB"),
     (re.compile(r"Aagy"), "Aecb"),
@@ -215,7 +215,7 @@ def _hand_edited(old_dir: Path) -> List[str]:
 
 def _agy_plugin_steps(env: Env) -> List[Step]:
     plugins = env.home / ".gemini" / "config" / KEY_PLUGINS
-    old_dir, new_dir = plugins / OLD, plugins / "aecb-agy"
+    old_dir, new_dir = plugins / OLD, plugins / "antigravity"
     if not old_dir.is_dir():
         return []
     keep = _hand_edited(old_dir)
@@ -247,7 +247,7 @@ def _agy_mcp_steps(env: Env) -> List[Step]:
         fresh = _read_json(config) or {}
         fresh.get(KEY_MCP, {}).pop(OLD_MCP, None)
         _write_json(config, fresh)
-        return f"'{OLD_MCP}' dado de baja en {config}; el instalador de aecb-llm registra 'aecb-llm'."
+        return f"'{OLD_MCP}' dado de baja en {config}; el instalador de llm registra 'llm'."
 
     return [Step("M-3", "Servidor MCP anterior (Antigravity)", f"{config}: se quita '{OLD_MCP}'.", apply)]
 
@@ -514,7 +514,7 @@ def _llm_context(env: Env) -> "aecb_migrate_llm.Context":
 
 
 def _llm_steps(env: Env) -> List[Step]:
-    """Del modelo local de los harness al addon aecb-llm (RF-09)."""
+    """Del modelo local de los harness al addon llm (RF-09)."""
     ctx = _llm_context(env)
     common = _git_common_dir(env.repo) if env.repo is not None else None
     steps: List[Step] = []

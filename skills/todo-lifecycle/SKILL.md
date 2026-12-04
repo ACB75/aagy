@@ -40,4 +40,4 @@ Envoltorios: `<PLUGIN>/scripts/ps1/aecb.ps1 archive-todo` y `<PLUGIN>/scripts/sh
 
 ## Paridad
 
-Claude Code: la skill se espeja en `aecb-claude`; `/aecb-todo` usa el mismo backlog. Mismos scripts.
+Claude Code: la skill se espeja en `claude`; `/aecb-todo` usa el mismo backlog. Mismos scripts.

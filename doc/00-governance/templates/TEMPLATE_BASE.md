@@ -30,7 +30,7 @@ Secciones propias del tipo de documento.
 
 - [ ] **CA-01**: Dado `<contexto>`, cuando `<acción>`, entonces `<resultado verificable>`.
 
-## 4. Paridad aecb-agy ↔ aecb-claude
+## 4. Paridad antigravity ↔ claude
 
 Cómo se comporta en los dos plugins. Si un harness no lo permite, declara la asimetría.
 

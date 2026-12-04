@@ -1,4 +1,4 @@
-# Fase 1: Toma de Requisitos — Parcheo de seguridad y estabilidad (`aecb` / `aecb-claude`)
+# Fase 1: Toma de Requisitos — Parcheo de seguridad y estabilidad (`aecb` / `claude`)
 
 > **Referencia de Gobernanza**: Fase 1 del Workflow de Ingeniería AECB
 > **ID de Tarea**: `fix/aecb/security-stability-patch` (issues #141, #142, #143; ajustes a #139 y #122)
@@ -25,7 +25,7 @@
 | H-10 | Fugas DOC-17 que quedan: UUIDs de sesión en `doc/STATUS.md:86-93`, el nombre del usuario en ADR 0006 y en 4 planes, y la propia lista `consumer_refs` versionada. `.aecb-install.json` **ya está resuelto**. | varios | #142 | Media |
 | H-11 | Manifiestos: `package.json` en 4.0.0, `"main": "CLAUDE.md"` inexistente, README que cita scripts que no existen y `CLAUDE.md` que cita la sección 1.3 de `rules/AGENTS.md`, que no existe. | varios | #143 | Baja |
 | H-12 | `audit-docs.py --scope full`: 9 fallos (7 enlaces rotos, ADR 0006 sin indexar y un falso positivo con el nombre de rama de `AGENTS.md`). El fallo con la clave `projects` **no se reproduce**. | `audit-docs.py` | #143 | Baja |
-| H-13 | Un hook que apunta a un script inexistente bloquea todas las sesiones (caché 4.4.0). Nada comprueba que los scripts referenciados existan. | `hooks.json`, `aecb-claude/hooks/hooks.json` | #122/#143 | Alta (estabilidad) |
+| H-13 | Un hook que apunta a un script inexistente bloquea todas las sesiones (caché 4.4.0). Nada comprueba que los scripts referenciados existan. | `hooks.json`, `claude/hooks/hooks.json` | #122/#143 | Alta (estabilidad) |
 | H-14 | Coste por llamada de cada hook Python: ~47-73 ms en Linux. Un `Bash` ya lanza 2 procesos (~120 ms), y con #141 y #139 serían hasta 4 (2-4 veces más en Windows). | medición 2026-12-02 | #139 | Media (rendimiento) |
 
 **Causa raíz común de H-01, H-02, H-03 y del riesgo de `aecb-security.json` en #139**: la capa de proyecto (repo consumidor, potencialmente no confiable) puede **relajar** controles y redirigir datos.
@@ -66,7 +66,7 @@
 - **RF-11** `consumer_refs`: patrones genéricos versionados en el plugin (rutas de usuario, UUIDs en `doc/`, dominios privados) más nombres concretos solo en `env.json` (P-04).
 - **RF-12** Saneado DOC-17: UUIDs de `STATUS.md` y nombre del usuario en ADR y planes sustituidos por el rol genérico acordado (P-05).
 - **RF-13** Manifiestos, README, `CLAUDE.md`, índice de ADR y enlaces rotos corregidos. Se corrige también el falso positivo de `audit-docs.py` con los nombres de rama y se ignora `.claude/worktrees/`.
-- **RF-14** `audit_plugin_parity.py` comprueba que cada script referenciado en `hooks.json`, `aecb-claude/hooks/hooks.json` y los README existe (evita que se repita H-13).
+- **RF-14** `audit_plugin_parity.py` comprueba que cada script referenciado en `hooks.json`, `claude/hooks/hooks.json` y los README existe (evita que se repita H-13).
 - **RF-15** Invocación de Python en los hooks de agy según P-07. Timeouts: se unifican hacia arriba solo donde haga falta, y los `PreToolUse` siguen en 5 s.
 
 ## 4. Requisitos No Funcionales (RNF)

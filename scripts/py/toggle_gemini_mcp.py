@@ -120,7 +120,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
         if not aecb_config.paid_allowed():
             logger.error("[BUDGET] gemini-mcp usa la API de Gemini (de pago al pasar el nivel gratuito). Con presupuesto 0 $ "
-                         "no se activa: usa el addon aecb-llm (llm_run) o define AECB_BUDGET>0.")
+                         "no se activa: usa el addon llm (llm_run) o define AECB_BUDGET>0.")
             return 2
         success = toggle(config_file, enable=True)
         return 0 if success else 1

@@ -5,10 +5,10 @@ Guarda de ficheros privados (aecb_llm_private_guard.py), hook PreToolUse (CA-15)
 Si el agente va a leer un fichero que casa con ``llm.private_globs`` (cualquier
 capa de ``aecb_config``), ya sea con una herramienta de fichero, con ``Grep`` /
 ``grep_search`` sobre una carpeta que lo contiene o con un comando de shell que
-lo nombra (#141), avisa de que es privado. Si el addon ``aecb-llm`` está
+lo nombra (#141), avisa de que es privado. Si el addon ``llm`` está
 instalado y su destino admite privados, propone ``llm_run`` con ``paths``.
 
-Funciona sin ``aecb-llm``: solo usa ``aecb_config``, ``aecb_private`` y
+Funciona sin ``llm``: solo usa ``aecb_config``, ``aecb_private`` y
 ``aecb_llm_locate``, sin red ni importar código del addon.
 
 - Claude Code (``--format claude``): decisión ``ask``; el usuario confirma o no.
@@ -16,7 +16,7 @@ Funciona sin ``aecb-llm``: solo usa ``aecb_config``, ``aecb_private`` y
   haya un "Always Allow" guardado (un fichero privado no debe pasar por un permiso viejo).
 
 Sin ``private_globs`` no hace nada. Ante cualquier error deja pasar (fail-open).
-Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
+Se espeja en claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ FMT_CLAUDE = "claude"
 FMT_AGY = "agy"
 CONFIRM_SUFFIX = " ¿Lo lee el agente en la nube de todos modos?"
 BLOCK_SUFFIX = " Acceso bloqueado por llm.private_policy=block."
-TAG = "[aecb-llm]"
+TAG = "[llm]"
 CLAUDE_READ_TOOLS = frozenset({"Read", "NotebookRead", "NotebookEdit", "Edit", "MultiEdit", "Write"})
 CLAUDE_SEARCH_TOOLS = frozenset({"Grep"})
 CLAUDE_SHELL_TOOLS = frozenset({"Bash", "PowerShell"})
@@ -161,15 +161,15 @@ def reason_for(target: str, cwd: Path, environ: Optional[Dict[str, str]] = None)
 
 
 def advice(cfg: Any, environ: Optional[Mapping[str, str]] = None) -> str:
-    """Qué hacer con el fichero según haya ``aecb-llm`` y adónde apunte ``llm.url``."""
+    """Qué hacer con el fichero según haya ``llm`` y adónde apunte ``llm.url``."""
     if locate.find(environ) is None:
-        return "no lo pegues en el contexto; con el addon aecb-llm y un modelo local podrías delegarlo con llm_run"
+        return "no lo pegues en el contexto; con el addon llm y un modelo local podrías delegarlo con llm_run"
     dest = private.destination(str(cfg.get("llm.url") or DEFAULT_URL))
     if not private.private_allowed(dest, private.flag(cfg.get("llm.allow_private_remote"))):
-        return ("el endpoint de aecb-llm es remoto y llm.allow_private_remote no está activo, "
+        return ("el endpoint de llm es remoto y llm.allow_private_remote no está activo, "
                 "así que tampoco se puede delegar")
     where = "no salga del equipo" if dest == private.DEST_LOCAL else "no pase por el contexto del agente"
-    return f"usa llm_run(task, paths=[...]) del servidor aecb-llm para que el contenido {where}"
+    return f"usa llm_run(task, paths=[...]) del servidor llm para que el contenido {where}"
 
 
 def reason_for_targets(targets: Targets, cwd: Path, environ: Optional[Dict[str, str]] = None

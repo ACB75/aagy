@@ -5,7 +5,7 @@
 ## 1. Motivación
 
 - **Qué cambia y por qué**:
-- **Áreas**: `[aecb]`, `[aecb-claude]`, `[scripts]`, `[doc]`
+- **Áreas**: `[aecb]`, `[claude]`, `[scripts]`, `[doc]`
 
 ## 2. Issues
 
@@ -17,7 +17,7 @@
 - [ ] Doctores sin `FAIL`: `python scripts/py/aecb_doctor.py --harness all`.
 - [ ] Los criterios de la issue tienen un test que los cubre.
 
-## 4. Paridad aecb-agy ↔ aecb-claude
+## 4. Paridad antigravity ↔ claude
 
 - [ ] `python scripts/py/sync_harness.py --check` en `[SYNCED]` y `python scripts/py/audit_plugin_parity.py` en `[PASS]`.
 - [ ] Asimetrías declaradas (si un harness no lo permite).

@@ -16,7 +16,7 @@
 - **Severidad Preliminar**: `SEV-2 (Degradación Parcial)`
 - **Impacto en Error Budget (SLO)**: `Agotamiento < 0.1% del presupuesto mensual`
 - **Resumen de Cambios (Git Diff)**:
-  `aecb-claude/project-template/CLAUDE.md | 49 ++++++-------------------------------
+  `claude/project-template/CLAUDE.md | 49 ++++++-------------------------------
  scripts/ps1/aecb-sync.ps1           |  6 ++---
  scripts/py/sync_harness.py         |  1 +
  scripts/sh/aecb-sync.sh             |  6 ++---

@@ -1,10 +1,10 @@
 ---
-title: "**Diagnóstico DOC-16/DOC-17, telemetría y auditoría sin PII de aecb-llm**"
+title: "**Diagnóstico DOC-16/DOC-17, telemetría y auditoría sin PII de llm**"
 status: COMPLETED
 completed_at: "2026-12-04 01:55:00"
 ---
 
-# TODO: **Diagnóstico DOC-16/DOC-17, telemetría y auditoría sin PII de aecb-llm**
+# TODO: **Diagnóstico DOC-16/DOC-17, telemetría y auditoría sin PII de llm**
 
 ## 1. Descripción de la Tarea
 
@@ -13,7 +13,7 @@ completed_at: "2026-12-04 01:55:00"
 
 ### Detalle Original
 
-  <!-- aecb-task: id=aecb-llm-diagnostics epic=plugin-aislado-aecb-llm-conector-llm-generico issue=180 deps=185 -->
+  <!-- aecb-task: id=llm-diagnostics epic=plugin-aislado-llm-conector-llm-generico issue=180 deps=185 -->
 
 ## 2. Verificación y Criterios de Aceptación
 
@@ -21,7 +21,7 @@ completed_at: "2026-12-04 01:55:00"
 
 ## 4. Metadatos de Integración y Commit
 
-- **Rama / PR**: `feat/aecb-llm/aecb-llm-diagnostics`
+- **Rama / PR**: `feat/llm/llm-diagnostics`
 - **Commit SHA**: `5f19694`
 - **Fecha**: `2026-12-04 01:55:00`
 - **Gobernanza**: Quality Gate A / markdownlint OK

@@ -106,4 +106,4 @@ Stores baselines in `.aecb/benchmarks/` as JSON. Git-tracked so the team shares 
 
 ## Paridad
 
-Claude Code: el mismo skill `benchmark` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `benchmark` en el paquete `claude-extras`, espejado desde la raíz por `sync_harness.py`.

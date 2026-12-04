@@ -17,7 +17,7 @@
 - **Impacto en Error Budget (SLO)**: `Agotamiento < 0.1% del presupuesto mensual`
 - **Resumen de Cambios (Git Diff)**:
   `README.md                   |  2 +-
- aecb-claude/CLAUDE.md          |  2 +-
+ claude/CLAUDE.md          |  2 +-
  doc/06-backlog/TODO.md      | 29 +++++++++++------------------
  doc/STATUS.md               |  2 +-
  scripts/ps1/auto-evolve.ps1 |  2 +-

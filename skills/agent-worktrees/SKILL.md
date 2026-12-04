@@ -1,6 +1,6 @@
 ---
 name: agent-worktrees
-description: "One fixed git worktree per agent (<repo>-aecb-agy, <repo>-aecb-claude), recycled after merge."
+description: "One fixed git worktree per agent (<repo>-antigravity, <repo>-claude), recycled after merge."
 metadata:
   origin: AECB
 ---
@@ -13,8 +13,8 @@ principal es solo del usuario:
 | Carpeta | Quién |
 | :--- | :--- |
 | `<padre>/<repo>` | El usuario, en `main` |
-| `<padre>/<repo>-aecb-agy` | Antigravity (`agy`) |
-| `<padre>/<repo>-aecb-claude` | Claude Code (`claude`) |
+| `<padre>/<repo>-antigravity` | Antigravity (`agy`) |
+| `<padre>/<repo>-claude` | Claude Code (`claude`) |
 
 Script: `<PLUGIN>/scripts/py/agent_worktree.py` (+ `<PLUGIN>/scripts/ps1/aecb.ps1 agent-worktree`, `<PLUGIN>/scripts/sh/aecb.sh agent-worktree`).
 

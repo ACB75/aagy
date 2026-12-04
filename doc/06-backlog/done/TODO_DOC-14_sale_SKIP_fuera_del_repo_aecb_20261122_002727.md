@@ -26,7 +26,7 @@ pytest: tests nuevos de DOC-14 en ambos doctors; 346 passed (5 pwsh preexistente
 
 ## 4. Metadatos de Integración y Commit
 
-- **Rama / PR**: `fix/aecb-claude/doctor-doc14-skip`
+- **Rama / PR**: `fix/claude/doctor-doc14-skip`
 - **Commit SHA**: `7db1c18`
 - **Fecha**: `2026-11-22 00:27:27`
 - **Gobernanza**: Quality Gate A / markdownlint OK

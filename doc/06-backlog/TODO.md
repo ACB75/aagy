@@ -13,7 +13,7 @@
 
 ## Épica: Rename del proyecto a `aecb` (raíz genérica + `aecb-<harness>`) (cerrada 2026-12-03 por claude)
 
-> El proyecto pasa a llamarse `aecb` (*Anything Everything Can Believe*). La raíz es genérica y cada harness tiene su implementación en `aecb-<harness>/` (`aecb-agy`, `aecb-claude`), declarada en `harnesses.json`. Rename completo, sin compatibilidad con los nombres anteriores.
+> El proyecto pasa a llamarse `aecb` (*Anything Everything Can Believe*). La raíz es genérica y cada harness tiene su implementación en `aecb-<harness>/` (`antigravity`, `claude`), declarada en `harnesses.json`. Rename completo, sin compatibilidad con los nombres anteriores.
 
 ## Épica: UI de Claude Code y Antigravity (#116) (cerrada 2026-12-03 por claude)
 
@@ -29,6 +29,6 @@
 
 ## Épica: Flujo GitHub Issues y Projects v2 (cerrada 2026-11-21 por agy)
 
-## Épica: Plugin aislado aecb-llm: conector LLM genérico (cerrada 2026-12-04 por claude)
+## Épica: Plugin aislado llm: conector LLM genérico (cerrada 2026-12-04 por claude)
 
-> Plugin opcional aecb-llm (opción C) con un solo servidor MCP para los dos harness: núcleo /v1 compatible con OpenAI, conector local y remoto, y proxy MCP opcional apagado por defecto. REQ: doc/06-backlog/plans/REQ_aecb_generic_llm_connector.md
+> Plugin opcional llm (opción C) con un solo servidor MCP para los dos harness: núcleo /v1 compatible con OpenAI, conector local y remoto, y proxy MCP opcional apagado por defecto. REQ: doc/06-backlog/plans/REQ_aecb_generic_llm_connector.md

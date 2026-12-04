@@ -2,7 +2,7 @@
 """
 Base común de los worktrees por agente (agent_worktree.py, agent_worktree_guard.py,
 agent_worktree_provision.py): constantes, ejecución de git, disposición del clon
-(principal + `<repo>-aecb-agy` + `<repo>-aecb-claude`), configuración y bloqueo.
+(principal + `<repo>-antigravity` + `<repo>-claude`), configuración y bloqueo.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from typing import Any, Dict, Iterator, List, Optional, Sequence
 
 logger = logging.getLogger("agent-worktree")
 
-AGENT_SUFFIXES: Dict[str, str] = {"agy": "-aecb-agy", "claude": "-aecb-claude"}
+AGENT_SUFFIXES: Dict[str, str] = {"agy": "-antigravity", "claude": "-claude"}
 AGENT_LABELS: Dict[str, str] = {"agy": "Antigravity", "claude": "Claude Code"}
 ROLE_MAIN = "main"
 ROLE_OTHER = "other"

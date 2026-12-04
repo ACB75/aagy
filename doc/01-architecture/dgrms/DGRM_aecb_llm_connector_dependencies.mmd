@@ -1,12 +1,12 @@
 flowchart LR
-  subgraph H["Plugins de harness (sin dependencia de aecb-llm)"]
-    CC["aecb-claude<br/>/aecb-doctor, statusline, PreToolUse"]
-    AG["aecb-agy<br/>doctor, gemini_deep_ops, PreToolUse"]
+  subgraph H["Plugins de harness (sin dependencia de llm)"]
+    CC["claude<br/>/aecb-doctor, statusline, PreToolUse"]
+    AG["antigravity<br/>doctor, gemini_deep_ops, PreToolUse"]
     LOC["aecb_llm_locate.py<br/>busca el addon"]
     GRD["aecb_llm_private_guard.py<br/>sin red, sin addon"]
     PRV["aecb_private.py"]
   end
-  subgraph P["aecb-llm (addon opcional, Python stdlib)"]
+  subgraph P["llm (addon opcional, Python stdlib)"]
     MCP["aecb_llm_mcp.py<br/>servidor MCP stdio"]
     HTTP["aecb_llm_server_http.py<br/>HTTP stateless (opcional)"]
     CORE["aecb_llm.py<br/>núcleo"]

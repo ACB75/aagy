@@ -19,7 +19,7 @@ Uso desde un hook git::
 
     python security_events.py bypass --source pre-commit
 
-Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
+Solo stdlib. Se espeja en claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations

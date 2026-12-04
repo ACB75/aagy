@@ -16,11 +16,11 @@ lo genérico con lo propio de Antigravity en la raíz.
 ## Decision
 
 1. **Nombre único `aecb`** (*Anything Everything Can Believe*). El rename es completo: ficheros, rutas, variables
-   (`AECB_*`), MCP (`aecb-local`), marketplace (`aecb`), plugins (`aecb-agy`, `aecb-claude@aecb`, `aecb-claude-<perfil>`)
+   (`AECB_*`), MCP (`aecb-local`), marketplace (`aecb`), plugins (`antigravity`, `claude@aecb`, `claude-<perfil>`)
    y documentación histórica. No hay capa de compatibilidad.
 2. **Raíz genérica, no instalable**: reglas, skills, agentes, motores Python, documentación y gobernanza.
-   **`aecb-<harness>`** contiene solo lo propio de cada harness: `aecb-agy/` (manifiesto, `hooks.json`, skills de
-   adaptador) y `aecb-claude/` (espejo generado + comandos y hooks de Claude Code).
+   **`aecb-<harness>`** contiene solo lo propio de cada harness: `antigravity/` (manifiesto, `hooks.json`, skills de
+   adaptador) y `claude/` (espejo generado + comandos y hooks de Claude Code).
 3. **Registro [`harnesses.json`](../../harnesses.json)** con
    [`harness_registry.py`](../../scripts/py/harness_registry.py): carpeta, si se espeja, prefijo de packs, marketplace,
    capacidades con evidencia (`hook:<Evento>` o `file:<ruta>`) y asimetrías aceptadas.

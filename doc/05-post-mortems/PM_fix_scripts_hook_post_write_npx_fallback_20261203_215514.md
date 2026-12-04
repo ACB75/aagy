@@ -52,7 +52,7 @@ Sin culpables: el objetivo es reforzar sistemas, guardrails y procesos.
 
 - [ ] **CA-01**: el test de regresión falla sin la corrección y pasa con ella.
 
-## 6. Paridad aecb-agy ↔ aecb-claude
+## 6. Paridad antigravity ↔ claude
 
 Si el fallo afecta a un plugin, comprobar el otro.
 

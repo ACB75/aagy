@@ -92,4 +92,4 @@ Identifies generic AI-generated design patterns:
 
 ## Paridad
 
-Claude Code: el mismo skill `design-system` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `design-system` en el paquete `claude-extras`, espejado desde la raíz por `sync_harness.py`.
