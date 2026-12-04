@@ -7,8 +7,8 @@ Esta sección centraliza los contratos estructurales y de interfaz CLI del arné
 | Contrato | Archivo Fuente | Validador / Consumidor |
 | :--- | :--- | :--- |
 | **Mapa Documental v2 y Fallback** | [`.governance/docs-map.json`](../../../.governance/docs-map.json) | [`scripts/py/docs_map.py`](../../../scripts/py/docs_map.py) y [`map_docs.py`](../../../scripts/py/map_docs.py) |
-| **Manifiesto del Plugin AGY** | [`plugin.json`](../../../plugin.json) | [`audit_plugin_parity.py`](../../../scripts/py/audit_plugin_parity.py) |
-| **Hooks Nativos de Sesión** | [`hooks.json`](../../../hooks.json) | [`security_audit.py`](../../../scripts/py/security_audit.py) |
+| **Manifiesto del Plugin AGY** | [`aecb-agy/plugin.json`](../../../aecb-agy/plugin.json) | [`audit_plugin_parity.py`](../../../scripts/py/audit_plugin_parity.py) |
+| **Hooks Nativos de Sesión** | [`aecb-agy/hooks.json`](../../../aecb-agy/hooks.json) | [`security_audit.py`](../../../scripts/py/security_audit.py) |
 | **Reglas Markdown (DavidAnson)** | [`.markdownlint.json`](../../../.markdownlint.json) | [`lint-markdown.ps1`](../../../scripts/ps1/lint-markdown.ps1) / `.sh` |
 | **Conector LLM `aecb-llm` (contrato `/v1`, telemetría)** | [`LLM_GOVERNANCE.md`](../../00-governance/LLM_GOVERNANCE.md) | [`aecb_llm.py`](../../../aecb-llm/scripts/py/aecb_llm.py) y [`aecb_llm_telemetry.py`](../../../aecb-llm/scripts/py/aecb_llm_telemetry.py) |
 

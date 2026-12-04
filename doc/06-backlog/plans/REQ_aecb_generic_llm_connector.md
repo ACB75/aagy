@@ -17,13 +17,13 @@ Leído en `main` @ `8308db1`. Diagramas del estado actual (con los nombres de ho
 
 | Pieza | Dónde | Hoy | Problema |
 | :--- | :--- | :--- | :--- |
-| Servidor MCP `aecb-local` | [`local_model_mcp.py`](../../../scripts/py/local_model_mcp.py) | 2 herramientas (`local_status`, `local_run`); catálogo de 9 tareas como datos; relee la config en cada llamada | Sin anotaciones MCP (`readOnlyHint`); el nombre `local` deja de ser cierto si el destino es un gateway |
-| Núcleo y llamada al modelo | [`local_model.py`](../../../scripts/py/local_model.py) | Solo API nativa de Ollama (`/api/tags`, `/api/chat`, `/api/pull`) contra una única `local_model.url` | No habla con llama.cpp, vLLM, LM Studio ni gateways; 930 líneas (por encima del umbral de 800 de SonarQube A) |
+| Servidor MCP `aecb-local` | `local_model_mcp.py` | 2 herramientas (`local_status`, `local_run`); catálogo de 9 tareas como datos; relee la config en cada llamada | Sin anotaciones MCP (`readOnlyHint`); el nombre `local` deja de ser cierto si el destino es un gateway |
+| Núcleo y llamada al modelo | `local_model.py` | Solo API nativa de Ollama (`/api/tags`, `/api/chat`, `/api/pull`) contra una única `local_model.url` | No habla con llama.cpp, vLLM, LM Studio ni gateways; 930 líneas (por encima del umbral de 800 de SonarQube A) |
 | Autenticación hacia el modelo | `local_model._http_json` | Solo cabecera `Content-Type` | Un endpoint protegido rechaza la llamada |
 | Salida de `local_run` | `local_model.run_task` | Recorta la entrada (`max_chars`) | La respuesta no tiene límite de tamaño ni se marca como dato no confiable |
-| Privacidad | [`local_private_guard.py`](../../../scripts/py/local_private_guard.py) | Los ficheros de `private_globs` se desvían a `local_run` con `paths` | Supone que el modelo está en la máquina; con un gateway remoto el contenido privado saldría de ella |
-| Telemetría | [`local_model_telemetry.py`](../../../scripts/py/local_model_telemetry.py) | `usage.jsonl` sin contenido, `sessions/<id>.json` redactado, *session sink* con `token_env` | `urlopen` sigue redirecciones con la cabecera `Authorization` |
-| Modo solo local | [`local_model_only.py`](../../../scripts/py/local_model_only.py) | Claude Code con `ANTHROPIC_BASE_URL` = Ollama; Antigravity con el SDK contra `<url>/v1` | Ligado a Ollama |
+| Privacidad | `local_private_guard.py` | Los ficheros de `private_globs` se desvían a `local_run` con `paths` | Supone que el modelo está en la máquina; con un gateway remoto el contenido privado saldría de ella |
+| Telemetría | `local_model_telemetry.py` | `usage.jsonl` sin contenido, `sessions/<id>.json` redactado, *session sink* con `token_env` | `urlopen` sigue redirecciones con la cabecera `Authorization` |
+| Modo solo local | `local_model_only.py` | Claude Code con `ANTHROPIC_BASE_URL` = Ollama; Antigravity con el SDK contra `<url>/v1` | Ligado a Ollama |
 | Nombres | 81 ficheros (código, hooks, `harnesses.json`, reglas, skills, docs) | `aecb-local`, `local_*`, `local_model.*`, `AECB_LOCAL_*`, `AECB_OLLAMA_URL`, `.git/aecb-local/` | Nombre ligado a "local" y a Ollama |
 
 ## 1. Contexto y objetivos

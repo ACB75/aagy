@@ -91,7 +91,7 @@
 
 ## 7. Post-Mortems SRE 5W (`doc/05-post-mortems/`)
 
-- 🦙 **[`PM_fix_aecb_llm_env_fallback_20261125_220641.md`](05-post-mortems/PM_fix_aecb_llm_env_fallback_20261125_220641.md)**: Incidente de propagación de `AECB_ENV_DIR` (fallback `HKCU\Environment`) en `aecb_llm.py` y `aecb_statusline.py`.
+- 🩺 **[`PM_fix_aecb_sync_repo_default_install_20261203_215415.md`](05-post-mortems/PM_fix_aecb_sync_repo_default_install_20261203_215415.md)**: Instalación por defecto en `aecb-sync --repo` (y otros post-mortems activos en `doc/05-post-mortems/`).
 - 🗄️ **[`doc/05-post-mortems/archive/`](05-post-mortems/archive/README.md)**: post-mortems generados que quedaron como plantilla sin rellenar (4).
 - 📄 **Plantilla Canónica**: [`doc/00-governance/templates/TEMPLATE_POSTMORTEM.md`](00-governance/templates/TEMPLATE_POSTMORTEM.md).
 

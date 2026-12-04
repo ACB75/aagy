@@ -39,7 +39,7 @@
 ## 2026-12-03: Ranura `local_model.code` y tareas de codificación básica `code_*` con prompts en `aecb-local`
 
 1. **`local_model.py` y `local_model_mcp.py`**: añadida ranura agnóstica `local_model.code` (`AECB_LOCAL_CODE_MODEL`), `strict_code_model`, parámetro opcional `model_role` (`auto|tool|code`) con cadena de fallback `code -> only -> tool`, entrada opcional sin `paths`/`text` para tareas generativas y 4 tareas de codificación básica (`code_gen`, `code_refactor`, `code_test`, `code_prompt`) con `params.prompt`.
-2. **Paridad, gobernanza y tests**: añadida suite [`test_local_model_code.py`](../scripts/py/tests/test_local_model_code.py), espejado completo en `aecb-claude/` y actualizados `LLM_GOVERNANCE.md`, `rules/AGENTS.md` y `skills/aecb-local/SKILL.md`.
+2. **Paridad, gobernanza y tests**: añadida suite `test_local_model_code.py` (hoy consolidada en `aecb-llm`), espejado completo en `aecb-claude/` y actualizados `LLM_GOVERNANCE.md`, `rules/AGENTS.md` y `skills/aecb-local/SKILL.md`.
 
 ---
 
@@ -266,7 +266,7 @@ Versión mayor: se retiran los envoltorios `.ps1`/`.sh` y los comandos cambian d
 
 1. **Motor Unificado y Agnóstico (`scripts/py/self_improve.py` + `instinct_manager.py`)**:
    - Unificación de `auto-evolve.ps1`/`.sh`, `instinct_manager.py` y `agent-self-evaluation` en [`scripts/py/self_improve.py`](../scripts/py/self_improve.py) eliminando todo acoplamiento hardcodeado a `app` (`RF-05`).
-   - Captura híbrida zero-overhead (`RF-01`): hook pasivo `Stop` en [`hooks.json`](../hooks.json) (`< 500 ms`, timeout `5s`, `0` tokens en prompt, retorno `{}` con aislamiento de fallos) y CLI manual (`--discover`, `--review`, `--promote`, `--capture-stop`, `--evaluate`).
+   - Captura híbrida zero-overhead (`RF-01`): hook pasivo `Stop` en [`aecb-agy/hooks.json`](../aecb-agy/hooks.json) (`< 500 ms`, timeout `5s`, `0` tokens en prompt, retorno `{}` con aislamiento de fallos) y CLI manual (`--discover`, `--review`, `--promote`, `--capture-stop`, `--evaluate`).
    - Persistencia a doble nivel (`RF-02`): `<repo>/.agents/instincts/` (nivel proyecto) y `$PLUGIN_DATA/instincts/` (resuelto vía `AGY_PLUGIN_DATA`, `CLAUDE_PLUGIN_DATA` o `~/.gemini/config/plugins/aecb-agy/.data`).
 2. **Sanitización AgentShield, Redacción de Secretos y Promoción por 4 Compuertas (`RF-03` & `RF-04`)**:
    - Redacción automática de credenciales (`Bearer`, `API_KEY`, `password`, GitHub/AWS/Google keys $\rightarrow$ `[REDACTED]`) y bloqueo de vectores de *prompt injection* antes de persistir o promover.
@@ -489,7 +489,7 @@ Versión mayor: se retiran los envoltorios `.ps1`/`.sh` y los comandos cambian d
 ### Hitos y Decisiones Materiales
 
 1. **Hooks Nativos Deterministas (`hooks.json`)**:
-   - Incorporado [`hooks.json`](../hooks.json) para intercepción de seguridad en `PreToolUse` (safety guard de comandos de riesgo vía `safety-check.ps1` / `.sh`) y formateo automático de Markdown en `PostToolUse` (`hook-post-write.ps1` / `.sh`).
+   - Incorporado [`aecb-agy/hooks.json`](../aecb-agy/hooks.json) para intercepción de seguridad en `PreToolUse` (safety guard de comandos de riesgo vía `safety-check.ps1` / `.sh`) y formateo automático de Markdown en `PostToolUse` (`hook-post-write.ps1` / `.sh`).
 2. **Suite de Seguridad AgentShield (`security_audit.py`)**:
    - Auditoría estática de sintaxis, timeouts ($\le 30\text{ s}$) y comandos de riesgo en `hooks.json`.
    - Detección de secretos en texto plano en `mcp_config.json` exigiendo `${ENV_VAR}`.
