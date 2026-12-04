@@ -82,7 +82,7 @@ python scripts/py/ci_local.py actions off   # quita solo las copiadas por aecb
 - Con `AECB_BUDGET` sin definir o `0` (`budget` en las capas de `aecb_config`), `aecb-sync`
   no las instala y `toggle_gemini_mcp.py --enable` se niega.
 - `gemini_deep_ops.py` no usa la API de Gemini: análisis heurístico más el resumen del
-  modelo local (`local_run`) si está disponible.
+  modelo local (`llm_run`) si está disponible.
 
 ## 6. Sin referencias a proyectos consumidores
 

@@ -51,6 +51,7 @@ MIRRORED_PY_MODULES: Tuple[str, ...] = (
     "harness_registry.py",
     "aecb_doctor.py",
     "aecb_migrate.py",
+    "aecb_migrate_llm.py",
     "aecb_config.py",
     "aecb_statusline.py",
     "aecb_notify.py",

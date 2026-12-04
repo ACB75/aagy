@@ -18,7 +18,7 @@
 ## 2. Gobernanza, Estándares y Guías Manuales (`doc/00-governance/`)
 
 - 📏 **[`doc/00-governance/DOC_STANDARDS.md`](00-governance/DOC_STANDARDS.md)**: Especificación canónica de `/doc` v2, `<folder>/dgrms/` (`.puml`, `.bpmn`, `.mmd`) y compuertas de validación.
-- 🦙 **[`doc/00-governance/LOCAL_LLM_GOVERNANCE.md`](00-governance/LOCAL_LLM_GOVERNANCE.md)**: Gobernanza normativa de modelos locales, privacidad (`private_globs`), telemetría `.json` y *session sink* agnóstico.
+- 🦙 **[`doc/00-governance/LLM_GOVERNANCE.md`](00-governance/LLM_GOVERNANCE.md)**: Gobernanza normativa de modelos locales, privacidad (`private_globs`), telemetría `.json` y *session sink* agnóstico.
 - 🛠️ **[`doc/00-governance/MANUAL_WORKFLOW.md`](00-governance/MANUAL_WORKFLOW.md)**: Guía de paridad 1-a-1 Manual CLI $\leftrightarrow$ Plugin y puntos de entrada flexibles (`IDEAS` $\rightarrow$ `REQ` $\rightarrow$ `PLAN` $\rightarrow$ `TODO`).
 - 🛡️ **[`doc/00-governance/references/the-security-guide.md`](00-governance/references/the-security-guide.md)**: Guía de bastionado de seguridad, secretos y límites en entornos asistidos por agentes.
 - 🏛️ **[`doc/00-governance/references/google-modern-stack.md`](00-governance/references/google-modern-stack.md)**: Alineación con los 5 Pilares de Ingeniería de Google.
@@ -38,9 +38,9 @@
   - **[`DGRM_aecb_agy_environment_architecture.mmd`](01-architecture/dgrms/DGRM_aecb_agy_environment_architecture.mmd)**: Capas de descubrimiento, disclosure progresivo y wakeup reactivo.
   - **[`DGRM_aecb_harness_dual_claude_vs_agy.mmd`](01-architecture/dgrms/DGRM_aecb_harness_dual_claude_vs_agy.mmd)**: Comparativa Claude Code CLI vs Google Antigravity.
   - **[`DGRM_aecb_actors.mmd`](01-architecture/dgrms/DGRM_aecb_actors.mmd)**: Mapa de actores y límites del ecosistema.
-  - **[`DGRM_aecb_local_llm_telemetry_flow.mmd`](01-architecture/dgrms/DGRM_aecb_local_llm_telemetry_flow.mmd)**: Flujo de configuración, guarda `private_globs`, MCP `aecb-local`, sesiones `.json` y *session sink* HTTP.
-  - **[`DGRM_aecb_llm_connector_dependencies.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_dependencies.mmd)**: Dependencias del conector LLM (estado actual, `aecb-local`): harnesses, módulos, configuración, Ollama y estado.
-  - **[`DGRM_aecb_llm_connector_local_run_sequence.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_local_run_sequence.mmd)**: Secuencia de una llamada `local_run` de extremo a extremo.
+  - **[`DGRM_aecb_local_llm_telemetry_flow.mmd`](01-architecture/dgrms/DGRM_aecb_local_llm_telemetry_flow.mmd)**: Flujo de configuración, guarda `private_globs`, MCP `aecb-llm`, sesiones `.json` y *session sink* HTTP.
+  - **[`DGRM_aecb_llm_connector_dependencies.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_dependencies.mmd)**: Dependencias del conector LLM (estado actual, `aecb-llm`): harnesses, módulos, configuración, Ollama y estado.
+  - **[`DGRM_aecb_llm_connector_llm_run_sequence.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_llm_run_sequence.mmd)**: Secuencia de una llamada `llm_run` de extremo a extremo.
   - **[`DGRM_aecb_llm_connector_modes.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_modes.mmd)**: Modos `auto`, `off`, `tool` y `only`, y el modo efectivo.
   - **[`DGRM_aecb_llm_connector_config_layers.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_config_layers.mmd)**: Resolución de la configuración del conector en tres capas.
   - **[`DGRM_aecb_llm_connector_target_c.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_target_c.mmd)**: Arquitectura objetivo `aecb-llm` (opción C): plugin aislado, conector local y remoto, proxy MCP opcional.
@@ -90,7 +90,7 @@
 
 ## 7. Post-Mortems SRE 5W (`doc/05-post-mortems/`)
 
-- 🦙 **[`PM_fix_aecb_local_model_env_fallback_20261125_220641.md`](05-post-mortems/PM_fix_aecb_local_model_env_fallback_20261125_220641.md)**: Incidente de propagación de `AECB_ENV_DIR` (fallback `HKCU\Environment`) en `local_model.py` y `aecb_statusline.py`.
+- 🦙 **[`PM_fix_aecb_llm_env_fallback_20261125_220641.md`](05-post-mortems/PM_fix_aecb_llm_env_fallback_20261125_220641.md)**: Incidente de propagación de `AECB_ENV_DIR` (fallback `HKCU\Environment`) en `aecb_llm.py` y `aecb_statusline.py`.
 - 🗄️ **[`doc/05-post-mortems/archive/`](05-post-mortems/archive/README.md)**: post-mortems generados que quedaron como plantilla sin rellenar (4).
 - 📄 **Plantilla Canónica**: [`doc/00-governance/templates/TEMPLATE_POSTMORTEM.md`](00-governance/templates/TEMPLATE_POSTMORTEM.md).
 
@@ -103,8 +103,8 @@
 - 🗂️ **[`doc/06-backlog/plans/`](06-backlog/plans/README.md)**: Requisitos y planes de las épicas abiertas; se borran al cerrarlas.
 - ⚡ **[`doc/06-backlog/quick/README.md`](06-backlog/quick/README.md)**: Notas ligeras para entradas directas vía `--phase TODO` y notas de relevo `HANDOFF_<id>.md`.
 - 🤝 **[`MANUAL_shared_backlog.md`](04-operations/runbooks/MANUAL_shared_backlog.md)**: Backlog compartido entre Claude Code y Antigravity (`backlog.py`).
-- 🦙 **[`MANUAL_local_model.md`](04-operations/runbooks/MANUAL_local_model.md)**: Modelo local con Ollama (`local_model.py`, servidor MCP `aecb-local`, modo solo local y autocompletado).
+- 🦙 **[`MANUAL_aecb_llm.md`](04-operations/runbooks/MANUAL_aecb_llm.md)**: Modelo local con Ollama (`aecb_llm.py`, servidor MCP `aecb-llm`, modo solo local y autocompletado).
 - 💶 **[`MANUAL_ci_local.md`](04-operations/runbooks/MANUAL_ci_local.md)**: CI local en `pre-push`, Actions opcionales apagadas y presupuesto 0 $ (`ci_local.py`).
-- 🧰 **[`MANUAL_local_maintenance.md`](04-operations/runbooks/MANUAL_local_maintenance.md)**: Checklist de la máquina de desarrollo fuera de los PR (podar los worktrees temporales de Claude Code, instalar git hooks, `local_model.py bench`).
+- 🧰 **[`MANUAL_local_maintenance.md`](04-operations/runbooks/MANUAL_local_maintenance.md)**: Checklist de la máquina de desarrollo fuera de los PR (podar los worktrees temporales de Claude Code, instalar git hooks, `aecb_llm.py bench`).
 - 🖥️ **[`MANUAL_ui.md`](04-operations/runbooks/MANUAL_ui.md)**: UI de Claude Code y Antigravity (status line, avisos de escritorio, `ccusage` opcional y extensiones de VS Code).
 - 🗄️ **[`doc/06-backlog/done/`](06-backlog/done/TODO_Ejecutar_optimizacion_maxima_de_tokens_purgar_archivos_no_us_20261120_215458.md)**: Histórico inmutable de tareas completadas y archivadas.

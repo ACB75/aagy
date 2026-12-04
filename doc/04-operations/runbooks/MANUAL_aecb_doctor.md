@@ -75,7 +75,7 @@ Dentro de Claude Code basta con `/aecb-doctor` (o `/aecb-doctor --fix`).
 | `DOC-13` | Proyecto | `.agents/` del proyecto | `CLAUDE.md` / `.claude/` frente a `project-template/` |
 | `DOC-14` | Repo | Paridad y git hooks | Espejo `IN_SYNC` y paridad |
 | `DOC-15` | Worktrees de agente | `<repo>-aecb-agy` y `<repo>-aecb-claude` presentes, sin `main` en checkout (si el repo los usa) | Igual |
-| `DOC-16` | Modelo local | Ollama y modelos de `env.json` (`local_model.py`) | Igual |
+| `DOC-16` | Modelo local | Ollama y modelos de `env.json` (`aecb_llm.py`) | Igual |
 | `DOC-17` | Configuración externa | Capas `AECB_*` / `.governance/aecb.json` / `env.json` válidas | Igual |
 | `DOC-18` | Política de seguridad | `.governance/aecb-security.json` válido | Igual |
 | `DOC-19` | Restos de la instalación anterior | Plan de [`aecb_migrate.py`](../../../scripts/py/aecb_migrate.py) vacío en el home y el proyecto; `--fix` lo aplica tras confirmar | Igual |

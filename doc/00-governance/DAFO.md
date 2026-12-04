@@ -9,7 +9,7 @@
 
 ## 0. Estado actual
 
-`aecb` opera como plugin agnóstico de ingeniería multi-harness (`Antigravity` ↔ `aecb-claude` en `Claude Code`), con reglas acotadas por presupuesto de tokens, worktrees fijos por agente (`agent_worktree.py`), backlog compartido (`backlog.py`), servidor MCP local con Ollama (`aecb-local`) y CI local bajo presupuesto `$0` (`ci_local.py`).
+`aecb` opera como plugin agnóstico de ingeniería multi-harness (`Antigravity` ↔ `aecb-claude` en `Claude Code`), con reglas acotadas por presupuesto de tokens, worktrees fijos por agente (`agent_worktree.py`), backlog compartido (`backlog.py`), servidor MCP local con Ollama (`aecb-llm`) y CI local bajo presupuesto `$0` (`ci_local.py`).
 
 ## 1. Contexto y objetivos
 
@@ -25,10 +25,10 @@
 | **Fortalezas (Interno +)** | `F-01` | Paridad automatizada con fuente única Python y verificación en `sync_harness.py --check` | `Alto` | `scripts/py/sync_harness.py` |
 | **Fortalezas (Interno +)** | `F-02` | Separación estricta de configuración en 3 capas sin secretos ni costes por defecto (`$0`) | `Alto` | `scripts/py/aecb_config.py` |
 | **Fortalezas (Interno +)** | `F-03` | Aislamiento por worktree y backlog compartido con locking atómico y telemetría local | `Medio` | `scripts/py/agent_worktree.py`, `scripts/py/backlog.py` |
-| **Debilidades (Interno -)** | `D-01` | Escapes puntuales en guardrails de hooks (`local_private_guard.py`, `hook_safety.py`) y confinamiento MCP | `Alto` | `doc/06-backlog/TODO.md` (`#141`) |
+| **Debilidades (Interno -)** | `D-01` | Escapes puntuales en guardrails de hooks (`aecb_llm_private_guard.py`, `hook_safety.py`) y confinamiento MCP | `Alto` | `doc/06-backlog/TODO.md` (`#141`) |
 | **Debilidades (Interno -)** | `D-02` | Fugas residuales `DOC-17` en docs/tests y escritura sin lock en telemetría JSON/JSONL | `Alto` | `doc/06-backlog/TODO.md` (`#142`) |
 | **Debilidades (Interno -)** | `D-03` | Desajuste menor en manifiestos (`package.json`) y scripts legacy en `audit-docs.py` | `Medio` | `doc/06-backlog/TODO.md` (`#143`) |
-| **Oportunidades (Externo +)** | `O-01` | Descarga de tareas mecánicas y privadas a modelos locales Ollama vía `aecb-local` | `Alto` | `doc/00-governance/LOCAL_LLM_GOVERNANCE.md` |
+| **Oportunidades (Externo +)** | `O-01` | Descarga de tareas mecánicas y privadas a modelos locales Ollama vía `aecb-llm` | `Alto` | `doc/00-governance/LLM_GOVERNANCE.md` |
 | **Oportunidades (Externo +)** | `O-02` | Estandarización estratégica con plantillas DAFO y perfiles `stack` bajo demanda (`aecb-sync`) | `Medio` | `doc/00-governance/templates/` |
 | **Amenazas (Externo -)** | `A-01` | Saturación de ventana de contexto y consumo excesivo de tokens en sesiones largas | `Alto` | `rules/AGENTS.md` |
 | **Amenazas (Externo -)** | `A-02` | Deriva silenciosa entre harnesses al evolucionar hooks, skills o manifiestos | `Medio` | `scripts/py/audit_plugin_parity.py` |
@@ -85,4 +85,4 @@ Documento de gobernanza propio del repositorio `aecb`; las plantillas base y su 
 
 ## 9. Referencias
 
-- `doc/STATUS.md`, `doc/06-backlog/TODO.md`, `doc/00-governance/LOCAL_LLM_GOVERNANCE.md`
+- `doc/STATUS.md`, `doc/06-backlog/TODO.md`, `doc/00-governance/LLM_GOVERNANCE.md`

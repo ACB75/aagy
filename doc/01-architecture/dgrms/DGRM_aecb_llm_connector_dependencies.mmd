@@ -1,15 +1,15 @@
 flowchart LR
   subgraph H["Harnesses"]
-    CC["Claude Code<br/>.mcp.json + hooks.json<br/>/aecb-local, /model-route"]
-    AG["Antigravity<br/>mcp_config.json + hooks.json<br/>skill aecb-local"]
+    CC["Claude Code<br/>.mcp.json + hooks.json<br/>/aecb-llm, /model-route"]
+    AG["Antigravity<br/>mcp_config.json + hooks.json<br/>skill aecb-llm"]
   end
-  subgraph P["aecb-local (Python stdlib)"]
-    MCP["local_model_mcp.py<br/>servidor MCP stdio"]
-    CORE["local_model.py<br/>núcleo + CLI"]
-    ONLY["local_model_only.py<br/>lanzador solo local"]
-    OPS["local_model_ops.py<br/>bench + DOC-16"]
-    TEL["local_model_telemetry.py"]
-    GRD["local_private_guard.py<br/>vía hook_pretool.py"]
+  subgraph P["aecb-llm (Python stdlib)"]
+    MCP["aecb_llm_mcp.py<br/>servidor MCP stdio"]
+    CORE["aecb_llm.py<br/>núcleo + CLI"]
+    ONLY["aecb_llm_only.py<br/>lanzador solo local"]
+    OPS["aecb_llm_ops.py<br/>bench + DOC-16"]
+    TEL["aecb_llm_telemetry.py"]
+    GRD["aecb_llm_private_guard.py<br/>vía hook_pretool.py"]
     CFG["aecb_config.py<br/>3 capas"]
     LCK["file_lock.py"]
     SSR["session_start_rules.py"]
@@ -28,7 +28,7 @@ flowchart LR
     CNT["Continue (Tab FIM)"]
     SNK["Session sink HTTP"]
   end
-  subgraph S["Estado en .git/aecb-local/"]
+  subgraph S["Estado en .git/aecb-llm/"]
     USG["usage.jsonl"]
     SES["sessions/ID.json"]
   end

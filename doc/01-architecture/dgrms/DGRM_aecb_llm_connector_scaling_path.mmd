@@ -1,6 +1,6 @@
 flowchart TB
   subgraph E0["Etapa 0: hoy"]
-    P0["aecb-local"] -->|"API nativa /api/chat"| O0["Ollama en la misma máquina"]
+    P0["aecb-llm"] -->|"API nativa /api/chat"| O0["Ollama en la misma máquina"]
   end
   subgraph E1["Etapa 1: aecb-llm en una máquina"]
     P1["aecb-llm"] -->|"API OpenAI /v1"| O1["Ollama en la misma máquina"]

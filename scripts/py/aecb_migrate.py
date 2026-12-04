@@ -19,7 +19,10 @@ Flujo: detectar → plan → mostrar el plan → pedir confirmación → aplicar
 
 Uso::
 
-    python aecb_migrate.py [--repo <repo consumidor>] [--dry-run] [--yes] [--json]
+    python aecb_migrate.py [--repo <repo consumidor>] [--dry-run] [--yes] [--json] [--restore]
+
+El paso ``llm`` (``aecb_migrate_llm.py``) pasa la configuración del modelo local de
+los harness al addon ``aecb-llm`` y deja copia para ``--restore``.
 
 Lo usan install.ps1 / install.sh, ``aecb-sync --repo`` y el check DOC-19 del doctor.
 Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
@@ -38,6 +41,12 @@ import shutil
 import subprocess
 import sys
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
+
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+import aecb_migrate_llm  # noqa: E402
 
 ENCODING = "utf-8"
 EXIT_OK = 0
@@ -352,7 +361,7 @@ def _profile_steps(env: Env) -> List[Step]:
     return steps
 
 
-def _windows_user_env() -> Dict[str, str]:
+def _windows_user_env(prefix: str = OLD_ENV_PREFIX) -> Dict[str, str]:
     import winreg  # noqa: PLC0415 (solo Windows)
     found: Dict[str, str] = {}
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, WIN_ENV_KEY) as key:
@@ -362,19 +371,26 @@ def _windows_user_env() -> Dict[str, str]:
                 name, value, _kind = winreg.EnumValue(key, index)
             except OSError:
                 break
-            if name.upper().startswith(OLD_ENV_PREFIX):
+            if name.upper().startswith(prefix):
                 found[name] = str(value)
             index += 1
     return found
 
 
 def _windows_set_user_env(old: Dict[str, str]) -> None:
+    _windows_apply({NEW_ENV_PREFIX + name[len(OLD_ENV_PREFIX):]: value for name, value in old.items()}, old)
+
+
+def _windows_apply(to_set: Dict[str, str], to_delete: Dict[str, str]) -> None:
+    """Fija ``to_set`` y borra ``to_delete`` en las variables de usuario (avisa a las ventanas abiertas)."""
     import ctypes  # noqa: PLC0415
     import winreg  # noqa: PLC0415
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, WIN_ENV_KEY, 0, winreg.KEY_SET_VALUE) as key:
-        for name, value in old.items():
-            winreg.SetValueEx(key, NEW_ENV_PREFIX + name[len(OLD_ENV_PREFIX):], 0, winreg.REG_EXPAND_SZ, value)
-            winreg.DeleteValue(key, name)
+        for name, value in to_set.items():
+            winreg.SetValueEx(key, name, 0, winreg.REG_EXPAND_SZ, value)
+        for name in to_delete:
+            if name not in to_set:
+                winreg.DeleteValue(key, name)
     ctypes.windll.user32.SendMessageTimeoutW(0xFFFF, 0x001A, 0, WIN_ENV_KEY, 0x0002, 5000, None)
 
 
@@ -490,6 +506,30 @@ def _repo_text_steps(repo: Path, pending_renames: Sequence[Tuple[str, str]]) -> 
     return steps
 
 
+# --------------------------------------------------------------------------- paso llm (aecb_migrate_llm.py)
+
+
+def _llm_context(env: Env) -> "aecb_migrate_llm.Context":
+    return aecb_migrate_llm.Context(env.home, env.repo, env.environ, Step)
+
+
+def _llm_steps(env: Env) -> List[Step]:
+    """Del modelo local de los harness al addon aecb-llm (RF-09)."""
+    ctx = _llm_context(env)
+    common = _git_common_dir(env.repo) if env.repo is not None else None
+    steps: List[Step] = []
+    steps += aecb_migrate_llm.config_steps(ctx) + aecb_migrate_llm.profile_steps(ctx, SHELL_PROFILES)
+    if env.is_windows:
+        steps += aecb_migrate_llm.windows_env_steps(ctx, lambda: _windows_user_env("AECB_"), _windows_apply)
+    steps += aecb_migrate_llm.claude_settings_steps(ctx) + aecb_migrate_llm.mcp_steps(ctx)
+    steps += aecb_migrate_llm.state_steps(ctx, common, merge_move)
+    if steps:
+        import aecb_llm_locate  # noqa: PLC0415 - solo si hay algo que migrar
+
+        steps = aecb_migrate_llm.install_step(ctx, True, aecb_llm_locate.find(env.environ) is not None) + steps
+    return steps
+
+
 # --------------------------------------------------------------------------- plan
 
 
@@ -508,6 +548,7 @@ def plan(env: Env) -> List[Step]:
     if env.repo is not None:
         renames = [(o, n) for o, n in REPO_RENAMES if (env.repo / o).exists()]
         steps += _repo_rename_steps(env.repo) + _repo_backlog_steps(env.repo) + _repo_text_steps(env.repo, renames)
+    steps += _llm_steps(env)
     return steps
 
 
@@ -558,6 +599,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument("--dry-run", action="store_true", help="Solo muestra el plan.")
     parser.add_argument("--yes", action="store_true", help="Consentimiento explícito sin preguntar (ejecución no interactiva).")
     parser.add_argument("--json", action="store_true", help="Plan en JSON (no aplica nada).")
+    parser.add_argument("--restore", action="store_true", help="Deshace la última migración del conector (paso llm).")
     return parser.parse_args(argv)
 
 
@@ -565,6 +607,12 @@ def main(argv: Optional[Sequence[str]] = None, env: Optional[Env] = None,
          ask: Callable[[], bool] = confirm, interactive: Optional[bool] = None) -> int:
     args = parse_args(argv)
     env = env or default_env(args.repo.resolve() if args.repo else None)
+    if args.restore:
+        done = aecb_migrate_llm.restore(env.home, _windows_apply if env.is_windows else None)
+        for line in done:
+            print(f"[OK] {line}")
+        print("[aecb-migrate] " + ("Migración del conector deshecha." if done else "No hay migración del conector que deshacer."))
+        return EXIT_OK
     steps = plan(env)
     if args.json:
         print(json.dumps([s.to_dict() for s in steps], indent=2, ensure_ascii=False))

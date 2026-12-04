@@ -4,7 +4,7 @@ flowchart TD
   N["3. AECB_ENV_DIR/aecb/env.json<br/>url, tool, code, only, fim, sink"] --> R
   D["4. Valores por defecto"] --> R
   J -. "url y sink ignorados (ENV_ONLY_KEYS)" .-> X["DOC-17 avisa"]
-  R --> LS["local_model.load_settings"]
+  R --> LS["llm.load_settings"]
   LS --> ST["Settings: mode, url, modelos,<br/>tasks, private_globs, policy, telemetry"]
   ST --> MCP["servidor MCP<br/>(relee en cada llamada)"]
   ST --> G["guarda de privados"]

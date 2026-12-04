@@ -16,9 +16,9 @@ if str(_SCRIPTS_DIR) not in sys.path:
 import harness_registry as reg  # noqa: E402
 
 
-def test_real_registry_declares_llm_addon_and_no_local_model() -> None:
+def test_real_registry_declares_llm_addon_and_no_local_capability() -> None:
     registry = reg.load(_REPO_ROOT)
-    assert "local_model" not in registry.capabilities
+    assert not any(c.startswith("local") for c in registry.capabilities)
     addon = registry.addons["llm"]
     assert addon.plugin_id == "aecb-llm" and set(addon.manifests) == set(registry.harnesses)
     assert reg.check_addon(_REPO_ROOT, registry, addon) == []

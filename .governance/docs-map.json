@@ -11,7 +11,7 @@
     "doc_root": "doc",
     "governance": "doc/00-governance",
     "dafo": "doc/00-governance/DAFO.md",
-    "local_llm_governance": "doc/00-governance/LOCAL_LLM_GOVERNANCE.md",
+    "local_llm_governance": "doc/00-governance/LLM_GOVERNANCE.md",
     "references": "doc/00-governance/references",
     "templates": "doc/00-governance/templates",
     "dafo_project_template": "doc/00-governance/templates/TEMPLATE_DAFO_PROYECTO.md",
