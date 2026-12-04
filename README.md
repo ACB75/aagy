@@ -78,6 +78,8 @@ pwsh -NoProfile -File install.ps1 -Target aecb-claude -Destination C:\Ruta\A\MiP
 # 4. Instalar en un repo consumidor los perfiles de stack que declara en .governance/aecb-profiles.json
 #    (network-infra, java-spring, angular, go, python; ADR-0004)
 pwsh -NoProfile -File scripts/ps1/aecb-sync.ps1 -Repo C:\Ruta\A\MiRepo
+#    Sin declaración: -Auto instala los perfiles que detecta por sus ficheros (stack_detect.py)
+pwsh -NoProfile -File scripts/ps1/aecb-sync.ps1 -Repo C:\Ruta\A\MiRepo -Auto
 ```
 
 ### Linux / WSL / macOS (POSIX LF `\n`)
@@ -91,6 +93,7 @@ pwsh -NoProfile -File scripts/ps1/aecb-sync.ps1 -Repo C:\Ruta\A\MiRepo
 
 # 3. Instalar en un repo consumidor sus perfiles de stack (ADR-0004)
 bash scripts/sh/aecb-sync.sh --repo /ruta/a/mi-repo
+bash scripts/sh/aecb-sync.sh --repo /ruta/a/mi-repo --auto   # sin declaración: perfiles detectados
 ```
 
 ---

@@ -20,6 +20,9 @@
     Ruta a un repositorio consumidor. Instala en <Repo>\.agents\ los perfiles declarados por el propio repo
     en <Repo>\.governance\aecb-profiles.json (delegando en scripts/py/repo_profiles.py). Sin -Repo se
     actualiza el plugin global aecb. El plugin nunca conoce nombres de proyectos consumidores.
+.PARAMETER Auto
+    Con -Repo y sin <Repo>\.governance\aecb-profiles.json, instala los perfiles que detecta por los ficheros
+    del repo (pom.xml, go.mod, angular.json...). La declaración siempre manda; no escribe en .governance.
 .PARAMETER Clean
     Si se especifica, limpia previamente las carpetas skills/ y agents/ del destino antes de sincronizar.
 .PARAMETER Hard
@@ -32,11 +35,14 @@
     pwsh -File scripts/ps1/aecb-sync.ps1 -Phase generic -Clean
 .EXAMPLE
     pwsh -File scripts/ps1/aecb-sync.ps1 -Repo C:\Ruta\A\MiRepo
+.EXAMPLE
+    pwsh -File scripts/ps1/aecb-sync.ps1 -Repo C:\Ruta\A\MiRepo -Auto
 #>
 param(
     [ValidateSet("generic", "network-infra", "java-spring", "angular", "go", "python", "all", "status")]
     [string]$Phase = "status",
     [string]$Repo = "",
+    [switch]$Auto,
     [switch]$Clean,
     [switch]$Hard,
     [switch]$Force,
@@ -157,7 +163,9 @@ if ($Repo) {
         & $py.Source (Join-Path $RepoRoot "scripts\py\aecb_migrate.py") --repo $Repo
         if ($LASTEXITCODE -ne 0) { throw "Migración no completada ($LASTEXITCODE): repite python scripts/py/aecb_migrate.py --repo $Repo" }
     }
-    & $py.Source $repoProfiles $action --repo $Repo
+    $profileArgs = @($action)
+    if ($Auto -and $action -eq "install") { $profileArgs += "--auto" }
+    & $py.Source $repoProfiles @profileArgs --repo $Repo
     exit $LASTEXITCODE
 }
 

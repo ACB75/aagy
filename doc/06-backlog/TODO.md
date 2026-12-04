@@ -23,13 +23,6 @@
 
 > Evolución del plugin agnóstico para auto-detectar el stack del repo, optimizar tareas según historial de sesiones (coste/rendimiento) y soportar modo `auto` vs `manual`.
 
-- [ ] **Auto-escaneo de stack del repositorio en el plugin (`aecb-sync --auto` / `SessionStart`)**
-  <!-- aecb-task: id=auto-repo-scan epic=plugin-autonomo-y-modos issue=173 -->
-  - **Motivación**: Que al incorporar el plugin en cualquier repo sin configuración previa, detecte automáticamente el stack (`pom.xml`/`build.gradle`, `angular.json`, `go.mod`, `pyproject.toml`, `Dockerfile`/K8s, etc.) y active solo las skills y agentes necesarios.
-  - **Criterios de aceptación**: Detección determinista en `repo_profiles.py`, respeto a `.governance/aecb-profiles.json` cuando exista, 0 escritura no autorizada en el repo, tests unitarios en verde.
-  - **Paridad**: Mismo motor Python compartido en `aecb` y `aecb-claude`.
-  - **Artefactos**: `scripts/py/repo_profiles.py`, `scripts/py/tests/test_repo_profiles.py`, `doc/02-adr/`.
-
 - [ ] **Automejora y autodescubrimiento orientado a balance coste/rendimiento desde historial de sesiones**
   <!-- aecb-task: id=self-improve-cost-perf epic=plugin-autonomo-y-modos issue=174 -->
   - **Motivación**: Analizar el historial de sesiones y observaciones para proponer e implementar nuevas skills, agentes o hooks optimizando el balance coste (tokens en catálogo/contexto) vs rendimiento (ahorro de tiempo/pasos repetidos).

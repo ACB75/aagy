@@ -107,3 +107,44 @@ def test_real_profiles_are_stack_named_and_agnostic() -> None:
         assert rp.expected_catalog(_REPO_ROOT, profile) is not None, profile
     cases = re.findall(r"^  ([a-z|-]+)\)$", text, re.MULTILINE)
     assert all(set(c.split("|")) <= STACK_CASES for c in cases), cases
+
+
+# --- auto-escaneo (#173) ---------------------------------------------------------
+
+
+def test_auto_installs_detected_profiles_without_writing_governance(tmp_path: Path, aecb: Path) -> None:
+    repo = tmp_path / "consumer"
+    repo.mkdir()
+    (repo / "go.mod").write_text("module x\n", encoding="utf-8")
+    selection, _ = rp.install(repo, aecb, auto=True)
+    assert selection.profiles == ("go",) and selection.skills == ("golang",)
+    assert not (repo / ".governance").exists()
+    lock = json.loads((repo / ".agents" / rp.LOCK_FILE).read_text(encoding="utf-8"))
+    assert lock["source"] == rp.SOURCE_DETECTED
+
+
+def test_auto_respects_declared_profiles(tmp_path: Path, aecb: Path) -> None:
+    repo = _repo(tmp_path, ["python"])
+    (repo / "go.mod").write_text("module x\n", encoding="utf-8")
+    selection, _ = rp.install(repo, aecb, auto=True)
+    assert selection.profiles == ("python",)
+    lock = json.loads((repo / ".agents" / rp.LOCK_FILE).read_text(encoding="utf-8"))
+    assert lock["source"] == rp.SOURCE_DECLARED
+
+
+def test_auto_without_stack_installs_nothing(tmp_path: Path, aecb: Path, capsys: pytest.CaptureFixture) -> None:
+    repo = tmp_path / "vacio"
+    repo.mkdir()
+    assert rp.main(["install", "--auto", "--repo", str(repo), "--aecb-root", str(aecb)]) == 0
+    assert "ningún stack" in capsys.readouterr().out
+    assert not (repo / ".agents").exists()
+
+
+def test_detect_action_prints_json_and_writes_nothing(tmp_path: Path, aecb: Path, capsys: pytest.CaptureFixture) -> None:
+    repo = tmp_path / "consumer"
+    repo.mkdir()
+    (repo / "pyproject.toml").write_text("", encoding="utf-8")
+    assert rp.main(["detect", "--repo", str(repo), "--aecb-root", str(aecb)]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["detected"] == ["python"] and data["declared"] is None
+    assert sorted(p.name for p in repo.iterdir()) == ["pyproject.toml"]
