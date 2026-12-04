@@ -238,7 +238,7 @@ def _agy_mcp_steps(env: Env) -> List[Step]:
         fresh = _read_json(config) or {}
         fresh.get(KEY_MCP, {}).pop(OLD_MCP, None)
         _write_json(config, fresh)
-        return f"'{OLD_MCP}' dado de baja en {config}; el instalador registra 'aecb-local'."
+        return f"'{OLD_MCP}' dado de baja en {config}; el instalador de aecb-llm registra 'aecb-llm'."
 
     return [Step("M-3", "Servidor MCP anterior (Antigravity)", f"{config}: se quita '{OLD_MCP}'.", apply)]
 

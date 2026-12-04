@@ -84,11 +84,6 @@
             "type": "command",
             "command": "P=$(command -v python || command -v python3); \"$P\" \"${CLAUDE_PLUGIN_ROOT}/scripts/py/live_status.py\" --hook --event stop --agent claude",
             "timeout": 5
-          },
-          {
-            "type": "command",
-            "command": "P=$(command -v python || command -v python3); \"$P\" \"${CLAUDE_PLUGIN_ROOT}/scripts/py/local_model_telemetry.py\" --flush --quiet",
-            "timeout": 5
           }
         ]
       }

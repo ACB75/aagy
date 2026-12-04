@@ -1,5 +1,5 @@
 {
-  "$comment": "Registro de harnesses de aecb. La raíz es genérica; cada harness vive en aecb-<id>/ y implementa las mismas capacidades que sus hermanos. Añadir un harness = una entrada aquí y su carpeta.",
+  "$comment": "Registro de harnesses de aecb. La raíz es genérica; cada harness vive en aecb-<id>/ y implementa las mismas capacidades que sus hermanos. Añadir un harness = una entrada aquí y su carpeta. Los addons (plugins opcionales, p. ej. aecb-llm) traen una variante por harness y los harness funcionan sin ellos.",
   "version": 1,
   "capabilities": [
     "session_start_rules",
@@ -7,7 +7,6 @@
     "post_write_lint",
     "stop_self_improve",
     "doctor",
-    "local_model",
     "ui"
   ],
   "harnesses": {
@@ -26,7 +25,6 @@
         "post_write_lint": ["hook:PostToolUse"],
         "stop_self_improve": ["hook:Stop"],
         "doctor": ["file:skills/aecb-doctor/SKILL.md"],
-        "local_model": ["file:skills/aecb-local/SKILL.md"],
         "ui": ["file:skills/aecb-ui/SKILL.md"]
       }
     },
@@ -46,9 +44,21 @@
         "post_write_lint": ["hook:PostToolUse"],
         "stop_self_improve": ["hook:Stop"],
         "doctor": ["file:commands/aecb-doctor.md"],
-        "local_model": ["file:commands/aecb-local.md", "file:.mcp.json"],
         "ui": ["file:commands/aecb-ui.md"]
       }
+    }
+  },
+  "addons": {
+    "llm": {
+      "name": "Conector LLM opcional (aecb-llm)",
+      "dir": "aecb-llm",
+      "plugin_id": "aecb-llm",
+      "manifests": {"agy": "plugin.json", "claude": ".claude-plugin/plugin.json"},
+      "hooks": {"agy": "hooks.json", "claude": "hooks/hooks.json"},
+      "mcp_server": "aecb-llm",
+      "server_script": "scripts/py/aecb_llm_mcp.py",
+      "mcp_configs": {"claude": ".mcp.json"},
+      "install_dirs": {"agy": "~/.gemini/config/plugins/aecb-llm"}
     }
   },
   "asymmetries": {}

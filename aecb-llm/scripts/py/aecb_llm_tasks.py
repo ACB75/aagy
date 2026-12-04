@@ -12,10 +12,15 @@ Catálogo de tareas y lectura de entradas de ``llm_run`` (aecb_llm_tasks.py, RF-
 
 from __future__ import annotations
 
-import fnmatch
 from pathlib import Path
-import re
+import sys
 from typing import Any, Dict, List, Mapping, Sequence, Tuple
+
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+import aecb_private as private  # noqa: E402
 
 ENCODING = "utf-8"
 DEFAULT_MAX_CHARS = 24000
@@ -108,12 +113,7 @@ def build_instruction(spec: Mapping[str, Any], params: Mapping[str, Any]) -> str
         raise TaskError(f"Instrucción de tarea mal formada: {exc}") from None
 
 
-def within(path: Path, root: Path) -> bool:
-    try:
-        path.relative_to(root)
-    except ValueError:
-        return False
-    return True
+within = private.within
 
 
 def read_paths(paths: Sequence[str], root: Path, max_chars: int) -> Tuple[str, bool]:
@@ -153,38 +153,9 @@ def source(args: Mapping[str, Any], root: Path, max_chars: int, allow_empty: boo
     return raw[:max_chars], len(raw) > max_chars
 
 
-def _glob_to_regex(pattern: str) -> "re.Pattern[str]":
-    norm = pattern.replace("\\", "/").lstrip("/")
-    parts: List[str] = ["^"]
-    idx = 0
-    while idx < len(norm):
-        if norm[idx:idx + 3] == "**/":
-            parts.append("(?:.+/)?")
-            idx += 3
-        elif norm[idx:idx + 2] == "**":
-            parts.append(".*")
-            idx += 2
-        elif norm[idx] == "*":
-            parts.append("[^/]*")
-            idx += 1
-        elif norm[idx] == "?":
-            parts.append("[^/]")
-            idx += 1
-        else:
-            parts.append(re.escape(norm[idx]))
-            idx += 1
-    parts.append("$")
-    return re.compile("".join(parts))
-
-
 def is_private(path: str, globs: Sequence[str], root: Path) -> bool:
     """True si ``path`` casa con algún patrón de ``private_globs`` (relativo al proyecto)."""
-    if not globs:
-        return False
-    candidate = Path(path)
-    resolved = candidate.resolve() if candidate.is_absolute() else (root / candidate).resolve()
-    rel = resolved.relative_to(root).as_posix() if within(resolved, root) else resolved.as_posix()
-    return any(_glob_to_regex(p).match(rel) or fnmatch.fnmatch(rel, p) for p in globs)
+    return private.is_private(path, globs, root)
 
 
 def any_private(paths: Any, globs: Sequence[str], root: Path) -> bool:

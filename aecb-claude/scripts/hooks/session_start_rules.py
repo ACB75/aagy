@@ -38,10 +38,10 @@ BRANCH_NOTE = (
 )
 
 
-ONLY_MODE_VAR = "AECB_LOCAL_MODEL"
+ONLY_MODE_VAR = "AECB_LLM_MODE"
 ONLY_MODE = "only"
 ONLY_NOTICE = (
-    "MODO SOLO LOCAL (AECB_LOCAL_MODEL=only): esta sesión usa un modelo local, sin modelo en la nube. "
+    "MODO SOLO ENDPOINT (AECB_LLM_MODE=only, addon aecb-llm): esta sesión usa el modelo del endpoint, sin modelo en la nube. "
     "Reglas mínimas: ramas <tipo>/<proyecto>/<nombre>; nunca escribas secretos; tests antes de dar algo por hecho; "
     "no hagas merge ni push sin que el usuario lo pida; si la tarea te supera, dilo y para."
 )
@@ -106,29 +106,6 @@ def worktree_notice(cwd: Optional[str]) -> str:
         return ""
 
 
-def local_model_notice(cwd: Optional[str]) -> str:
-    """Aviso compacto (<=160c) si AECB_ENV_DIR está roto o mode=tool falla."""
-    py_dir = str(plugin_root() / "scripts" / "py")
-    try:
-        if py_dir not in sys.path:
-            sys.path.insert(0, str(py_dir))
-        import local_model as lm  # noqa: PLC0415
-
-        start = Path(cwd) if cwd else Path.cwd()
-        settings = lm.load_settings(start)
-        msg = ""
-        if settings.env_error:
-            msg = f"[aecb-local] {settings.env_error}"
-        elif settings.mode == lm.MODE_TOOL:
-            status = lm.get_status(settings)
-            if status.effective != lm.MODE_TOOL and status.reason:
-                msg = f"[aecb-local] mode=tool sin disponibilidad: {status.reason}"
-        flat = " ".join(msg.split())
-        return flat if len(flat) <= 160 else flat[:157].rstrip() + "..."
-    except Exception:  # noqa: BLE001 - un hook de arranque nunca debe romper la sesión
-        return ""
-
-
 def build_response(rules_file: Optional[Path] = None, extra: str = "") -> Dict[str, Any]:
     """Devuelve el JSON de SessionStart con las reglas (o su índice) y el backlog, o {} si no hay nada."""
     target = rules_file or (plugin_root() / RULES_REL)
@@ -170,7 +147,7 @@ def main() -> int:
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": notice}}))
         return 0
     extra = "\n\n".join(
-        p for p in (worktree_notice(payload.get("cwd")), local_model_notice(payload.get("cwd")), backlog_brief(payload.get("cwd"))) if p
+        p for p in (worktree_notice(payload.get("cwd")), backlog_brief(payload.get("cwd"))) if p
     )
     response = build_response(extra=extra)
     if response:

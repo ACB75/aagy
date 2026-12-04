@@ -48,3 +48,5 @@ Ejecuta desde la carpeta del repo en el que trabajas.
 ## Paridad
 
 Claude Code: comando `/aecb-llm` del mismo addon. Mismo script y mismo servidor MCP.
+
+Plantilla de autocompletado para Continue (Tab): `templates/continue-config.yaml`, con `<modelo-fim>` = `llm.fim`.

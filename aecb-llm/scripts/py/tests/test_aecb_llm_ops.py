@@ -300,3 +300,33 @@ def test_telemetry_cli_summary_and_flush(tmp_path: Path, capsys) -> None:
     assert telemetry.main(["--root", str(repo)]) == 0
     assert json.loads(capsys.readouterr().out)["prompts"] == 0
     assert telemetry.main(["--flush", "--root", str(repo), "--quiet"]) == 0
+
+
+def test_cli_doctor_json(tmp_path: Path, monkeypatch, capsys) -> None:
+    repo, environ = make_repo(tmp_path, None, {"llm": {"mode": "off"}})
+    monkeypatch.chdir(repo)
+    for key, value in environ.items():
+        monkeypatch.setenv(key, value)
+    assert ops.main(["doctor", "--registered", "no"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["status"] == ops.STATUS_SKIP and data["missing"] == []
+
+
+def test_hooks_notice_and_events(tmp_path: Path, fake, monkeypatch, capsys) -> None:
+    import aecb_llm_hooks as hooks
+
+    _, url = fake
+    repo, environ = make_repo(tmp_path / "ok", None, {"llm": {"mode": "tool", "url": url, "tool": MODEL}})
+    assert hooks.notice(repo, environ) == ""
+    repo, environ = make_repo(tmp_path / "dead", None, {"llm": {"mode": "tool", "url": "http://127.0.0.1:9/v1"}})
+    text = hooks.notice(repo, environ)
+    assert text.startswith(hooks.TAG) and len(text) <= hooks.MAX_NOTICE
+    broken = {**environ, "AECB_ENV_DIR": str(tmp_path / "nope")}
+    assert hooks.notice(repo, broken).startswith(hooks.TAG)
+    for key, value in environ.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setattr(sys, "stdin", type("S", (), {"read": staticmethod(lambda: json.dumps({"cwd": str(repo)})),
+                                                     "isatty": staticmethod(lambda: False)})())
+    assert hooks.main(["session-start"]) == 0
+    assert "additionalContext" in capsys.readouterr().out
+    assert hooks.main(["stop"]) == 0

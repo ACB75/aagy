@@ -47,11 +47,13 @@ ALIASES: Dict[str, Tuple[str, ...]] = {
 
 OWN_ALIASES: Dict[str, Tuple[str, ...]] = {SECTION_WHEN: ("Cuándo usarla",)}
 
+SKILL_GLOB = "*/SKILL.md"
+
 # Workflows propios de aecb: deben cumplir el esqueleto exacto (en español y en orden).
 OWN_WORKFLOWS = frozenset({
-    "aecb-agy/skills/aecb-doctor", "aecb-agy/skills/aecb-local", "skills/agent-worktrees", "skills/shared-backlog",
+    "aecb-agy/skills/aecb-doctor", "aecb-llm/skills/aecb-llm", "skills/agent-worktrees", "skills/shared-backlog",
     "skills/engineering-lifecycle", "skills/todo-lifecycle", "skills/gemini-deep-ops",
-    "commands/aecb-doctor", "commands/aecb-local", "commands/aecb-todo", "commands/aecb-worktree",
+    "commands/aecb-doctor", "aecb-llm/commands/aecb-llm", "commands/aecb-todo", "commands/aecb-worktree",
     "commands/epic-claim", "commands/epic-close", "commands/epic-decompose", "commands/epic-sync",
     "agents/lifecycle-coordinator", "agents/todo-archiver",
 })
@@ -106,14 +108,18 @@ def check_text(text: str, own: bool) -> List[str]:
 
 def workflow_files(repo_root: Path) -> Iterator[Tuple[str, Path]]:
     """(clave, ruta) de las skills, agentes y comandos fuente (no los espejos de aecb-claude)."""
-    for path in sorted((repo_root / "skills").glob("*/SKILL.md")):
+    for path in sorted((repo_root / "skills").glob(SKILL_GLOB)):
         yield f"skills/{path.parent.name}", path
-    for path in sorted((repo_root / "aecb-agy" / "skills").glob("*/SKILL.md")):
+    for path in sorted((repo_root / "aecb-agy" / "skills").glob(SKILL_GLOB)):
         yield f"aecb-agy/skills/{path.parent.name}", path
     for path in sorted((repo_root / "agents").glob("*.md")):
         yield f"agents/{path.stem}", path
     for path in sorted((repo_root / "aecb-claude" / "commands").glob("*.md")):
         yield f"commands/{path.stem}", path
+    for path in sorted((repo_root / "aecb-llm" / "skills").glob(SKILL_GLOB)):
+        yield f"aecb-llm/skills/{path.parent.name}", path
+    for path in sorted((repo_root / "aecb-llm" / "commands").glob("*.md")):
+        yield f"aecb-llm/commands/{path.stem}", path
 
 
 def audit(repo_root: Path) -> List[Finding]:

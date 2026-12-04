@@ -11,6 +11,11 @@ es añadir una entrada y su carpeta; el núcleo no cambia.
 Evidencias de ``implements`` (relativas a la carpeta del harness):
 ``hook:<Evento>`` (el fichero de hooks declara ese evento) y ``file:<ruta>``.
 
+``addons``: plugins opcionales que no son un harness (p. ej. ``aecb-llm``). Cada
+uno trae un manifiesto por harness (paridad), la misma versión en todos y, si
+expone un servidor MCP, el script y su registro en cada ``mcp_configs``.
+Los plugins de harness funcionan sin ellos.
+
 Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
 """
 
@@ -48,10 +53,27 @@ class Harness:
 
 
 @dataclass(frozen=True)
+class Addon:
+    """Plugin opcional con una variante por harness (manifiesto, hooks y registro MCP)."""
+    id: str
+    dir: str
+    plugin_id: str
+    manifests: Dict[str, str]
+    hooks: Dict[str, str] = field(default_factory=dict)
+    mcp_server: str = ""
+    server_script: str = ""
+    mcp_configs: Dict[str, str] = field(default_factory=dict)
+
+    def root(self, repo_root: Path) -> Path:
+        return repo_root / self.dir
+
+
+@dataclass(frozen=True)
 class Registry:
     capabilities: Tuple[str, ...]
     harnesses: Dict[str, Harness]
     asymmetries: Dict[str, Dict[str, str]]
+    addons: Dict[str, Addon] = field(default_factory=dict)
 
     def mirrored(self) -> List[Harness]:
         return [h for h in self.harnesses.values() if h.mirror]
@@ -80,6 +102,23 @@ def _harness(harness_id: str, data: Dict[str, object]) -> Harness:
     )
 
 
+def _str_map(value: object) -> Dict[str, str]:
+    return {str(k): str(v) for k, v in dict(value or {}).items()}  # type: ignore[call-overload]
+
+
+def _addon(addon_id: str, data: Dict[str, object]) -> Addon:
+    return Addon(
+        id=addon_id,
+        dir=str(data["dir"]),
+        plugin_id=str(data.get("plugin_id", data["dir"])),
+        manifests=_str_map(data.get("manifests")),
+        hooks=_str_map(data.get("hooks")),
+        mcp_server=str(data.get("mcp_server", "")),
+        server_script=str(data.get("server_script", "")),
+        mcp_configs=_str_map(data.get("mcp_configs")),
+    )
+
+
 def load(repo_root: Path) -> Registry:
     """Lee harnesses.json; ValueError si falta o es inválido."""
     path = repo_root / REGISTRY_FILE
@@ -94,6 +133,7 @@ def load(repo_root: Path) -> Registry:
         capabilities=tuple(str(c) for c in data.get("capabilities") or ()),
         harnesses=harnesses,
         asymmetries={str(k): dict(v) for k, v in dict(data.get("asymmetries") or {}).items()},
+        addons={str(k): _addon(str(k), v) for k, v in dict(data.get("addons") or {}).items()},
     )
 
 
@@ -158,13 +198,70 @@ def check_harness(repo_root: Path, registry: Registry, harness: Harness) -> List
     return problems + _capability_problems(repo_root, registry, harness, events)
 
 
+def _read_json(path: Path) -> Optional[Dict[str, object]]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _addon_manifest_problems(repo_root: Path, registry: Registry, addon: Addon) -> List[str]:
+    tag = f"[addon {addon.id}]"
+    problems: List[str] = []
+    versions: Dict[str, str] = {}
+    for harness_id in registry.harnesses:
+        rel = addon.manifests.get(harness_id)
+        if not rel:
+            problems.append(f"{tag} falta el manifiesto para el harness '{harness_id}' (paridad).")
+            continue
+        manifest = _read_json(addon.root(repo_root) / rel)
+        if manifest is None:
+            problems.append(f"{tag} falta o es inválido '{addon.dir}/{rel}'.")
+            continue
+        if manifest.get("name") != addon.plugin_id:
+            problems.append(f"{tag} '{rel}' tiene name='{manifest.get('name')}', se esperaba '{addon.plugin_id}'.")
+        versions[rel] = str(manifest.get("version", ""))
+    if len(set(versions.values())) > 1:
+        problems.append(f"{tag} versiones distintas entre manifiestos: {versions}.")
+    return problems
+
+
+def _addon_mcp_problems(repo_root: Path, addon: Addon) -> List[str]:
+    tag = f"[addon {addon.id}]"
+    if not addon.mcp_server:
+        return []
+    problems: List[str] = []
+    if not (addon.root(repo_root) / addon.server_script).is_file():
+        problems.append(f"{tag} falta el servidor MCP '{addon.dir}/{addon.server_script}'.")
+    for harness_id, rel in addon.mcp_configs.items():
+        servers = (_read_json(addon.root(repo_root) / rel) or {}).get("mcpServers")
+        entry = servers.get(addon.mcp_server) if isinstance(servers, dict) else None
+        if not isinstance(entry, dict) or not any(addon.server_script in str(a) for a in entry.get("args") or []):
+            problems.append(f"{tag} '{rel}' ({harness_id}) no registra '{addon.mcp_server}' con {addon.server_script}.")
+    for harness_id, rel in addon.hooks.items():
+        if not hook_events(addon.root(repo_root) / rel):
+            problems.append(f"{tag} '{addon.dir}/{rel}' ({harness_id}) no declara hooks.")
+    return problems
+
+
+def check_addon(repo_root: Path, registry: Registry, addon: Addon) -> List[str]:
+    """Discrepancias de un addon: carpeta, un manifiesto por harness, misma versión y registro MCP."""
+    if not addon.root(repo_root).is_dir():
+        return [f"[addon {addon.id}] falta la carpeta '{addon.dir}/'."]
+    return _addon_manifest_problems(repo_root, registry, addon) + _addon_mcp_problems(repo_root, addon)
+
+
 def check(repo_root: Path, registry: Optional[Registry] = None, only: Optional[str] = None) -> List[str]:
-    """Discrepancias de un harness (o de todos los del registro)."""
+    """Discrepancias de un harness (o de todos los del registro y sus addons)."""
     registry = registry or load(repo_root)
     targets = [registry.get(only)] if only else list(registry.harnesses.values())
     problems: List[str] = []
     for harness in targets:
         problems.extend(check_harness(repo_root, registry, harness))
+    if not only:
+        for addon in registry.addons.values():
+            problems.extend(check_addon(repo_root, registry, addon))
     return problems
 
 

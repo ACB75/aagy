@@ -12,7 +12,7 @@ script escribe una sola línea con los segmentos de ``ui.segments``:
 - ``context``: tokens de contexto usados y %, con color según
   ``ui.context_warn_pct`` (60) y ``ui.context_crit_pct`` (80).
 - ``cost``: coste de la sesión que da Claude Code.
-- ``local``: modo pedido del modelo local (``auto/off/tool/only``), sin red.
+- ``llm``: modo pedido del addon aecb-llm (``auto/off/tool/only``), solo si está instalado y sin red.
 - ``task``: tarea y épica reclamadas por el agente en el backlog compartido.
 - ``usage``: coste de hoy según ``ccusage`` (solo con ``ui.ccusage=true``; caché
   de 5 min que se refresca en segundo plano, nunca bloquea).
@@ -50,8 +50,8 @@ SEG_CONTEXT = "context"
 KEY_CONTEXT_WINDOW = "context_window"
 AGENT_AGY = "agy"
 KEY_WINDOW_SIZE = "context_window_size"
-DEFAULT_SEGMENTS = ("model", "branch", SEG_CONTEXT, "cost", "local", "task", "usage")
-PLAIN_SEGMENTS = ("branch", SEG_CONTEXT, "local", "task")
+DEFAULT_SEGMENTS = ("model", "branch", SEG_CONTEXT, "cost", "llm", "task", "usage")
+PLAIN_SEGMENTS = ("branch", SEG_CONTEXT, "llm", "task")
 DEFAULT_WARN_PCT = 60
 DEFAULT_CRIT_PCT = 80
 DEFAULT_CONTEXT_SIZE = 200_000
@@ -233,10 +233,15 @@ def _task_epic(backlog: Any, repo_root: Path, task_id: str) -> Optional[str]:
     return f"#{match.group(1)}" if match else task.epic
 
 
-def local_mode(start: Path) -> Optional[str]:
+def llm_mode(start: Path, environ: Optional[Mapping[str, str]] = None) -> Optional[str]:
+    """``llm.mode`` (``auto`` por defecto) si el addon aecb-llm está instalado; ``None`` si no."""
     try:
-        import local_model  # noqa: WPS433
-        return local_model.load_settings(start).mode
+        import aecb_config  # noqa: WPS433
+        import aecb_llm_locate as locate  # noqa: WPS433
+
+        if locate.find(environ) is None:
+            return None
+        return str(aecb_config.load(start, environ).get("llm.mode") or "auto").strip().lower()
     except Exception:  # noqa: BLE001 (sin configuración legible: sin segmento)
         return None
 
@@ -284,9 +289,9 @@ def _seg_cost(ctx: _Ctx) -> Optional[str]:
     return f"${float(cost):.2f}" if isinstance(cost, (int, float)) and cost > 0 else None
 
 
-def _seg_local(ctx: _Ctx) -> Optional[str]:
-    mode = local_mode(ctx.folder)
-    return f"local:{mode}" if mode else None
+def _seg_llm(ctx: _Ctx) -> Optional[str]:
+    mode = llm_mode(ctx.folder)
+    return f"llm:{mode}" if mode else None
 
 
 SEGMENTS = {
@@ -294,7 +299,7 @@ SEGMENTS = {
     "branch": lambda ctx: ctx.branch,
     SEG_CONTEXT: lambda ctx: segment_context(ctx.data, ctx.ui),
     "cost": _seg_cost,
-    "local": _seg_local,
+    "llm": _seg_llm,
     "task": lambda ctx: active_task(ctx.common, ctx.folder, ctx.agent),
     "usage": lambda ctx: segment_usage(ctx.ui),
 }

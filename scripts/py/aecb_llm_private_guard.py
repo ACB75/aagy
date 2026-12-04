@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """
-Guarda de ficheros privados (local_private_guard.py), hook PreToolUse.
+Guarda de ficheros privados (aecb_llm_private_guard.py), hook PreToolUse (CA-15).
 
-Si el agente va a leer un fichero que casa con ``local_model.private_globs``
-(``.governance/aecb.json``), ya sea con una herramienta de fichero, con ``Grep``
-/ ``grep_search`` sobre una carpeta que lo contiene o con un comando de shell que
-lo nombra (#141), avisa de que es privado y propone ``local_run`` con
-``paths`` del servidor ``aecb-local``, para que el contenido no salga del equipo.
+Si el agente va a leer un fichero que casa con ``llm.private_globs`` (cualquier
+capa de ``aecb_config``), ya sea con una herramienta de fichero, con ``Grep`` /
+``grep_search`` sobre una carpeta que lo contiene o con un comando de shell que
+lo nombra (#141), avisa de que es privado. Si el addon ``aecb-llm`` está
+instalado y su destino admite privados, propone ``llm_run`` con ``paths``.
+
+Funciona sin ``aecb-llm``: solo usa ``aecb_config``, ``aecb_private`` y
+``aecb_llm_locate``, sin red ni importar código del addon.
 
 - Claude Code (``--format claude``): decisión ``ask``; el usuario confirma o no.
 - Antigravity (``--format agy``): decisión ``force_ask``, que pregunta siempre aunque
@@ -26,16 +29,23 @@ from pathlib import Path
 import re
 import shlex
 import sys
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
+import aecb_config  # noqa: E402
+import aecb_llm_locate as locate  # noqa: E402
+import aecb_private as private  # noqa: E402
+
+DEFAULT_URL = "http://localhost:11434/v1"
+
 FMT_CLAUDE = "claude"
 FMT_AGY = "agy"
 CONFIRM_SUFFIX = " ¿Lo lee el agente en la nube de todos modos?"
-BLOCK_SUFFIX = " Acceso bloqueado por local_model.private_policy=block."
+BLOCK_SUFFIX = " Acceso bloqueado por llm.private_policy=block."
+TAG = "[aecb-llm]"
 CLAUDE_READ_TOOLS = frozenset({"Read", "NotebookRead", "NotebookEdit", "Edit", "MultiEdit", "Write"})
 CLAUDE_SEARCH_TOOLS = frozenset({"Grep"})
 CLAUDE_SHELL_TOOLS = frozenset({"Bash", "PowerShell"})
@@ -117,38 +127,30 @@ def _static_prefix(pattern: str) -> str:
     return "/".join(p for p in parts if p)
 
 
-def _within(path: Path, root: Path) -> bool:
-    try:
-        path.relative_to(root)
-        return True
-    except ValueError:
-        return False
-
-
-def _walk_has_private(folder: Path, settings: Any, cwd: Path, lm: Any) -> bool:
+def _walk_has_private(folder: Path, globs: Sequence[str], cwd: Path) -> bool:
     seen = 0
     for current, dirs, files in os.walk(folder):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
         for name in files:
             seen += 1
-            if lm.is_private(str(Path(current) / name), settings, cwd):
+            if private.is_private(str(Path(current) / name), globs, cwd):
                 return True
             if seen >= WALK_LIMIT:
                 return False
     return False
 
 
-def search_reaches_private(raw: str, settings: Any, cwd: Path, lm: Any) -> bool:
+def search_reaches_private(raw: str, globs: Sequence[str], cwd: Path) -> bool:
     """True si buscar contenido en ``raw`` (carpeta) puede devolver texto de un fichero privado."""
     folder = (cwd / raw).resolve() if not Path(raw).is_absolute() else Path(raw).resolve()
     if not folder.is_dir():
         return False
-    for pattern in settings.private_globs:
+    for pattern in globs:
         prefix = _static_prefix(pattern)
         if not prefix:
-            return _walk_has_private(folder, settings, cwd, lm)
+            return _walk_has_private(folder, globs, cwd)
         private_root = (cwd / prefix).resolve()
-        if _within(folder, private_root) or (_within(private_root, folder) and private_root.exists()):
+        if private.within(folder, private_root) or (private.within(private_root, folder) and private_root.exists()):
             return True
     return False
 
@@ -158,21 +160,32 @@ def reason_for(target: str, cwd: Path, environ: Optional[Dict[str, str]] = None)
     return reason_for_targets(Targets(files=[target]), cwd, environ)
 
 
-def reason_for_targets(targets: Targets, cwd: Path, environ: Optional[Dict[str, str]] = None) -> Tuple[Optional[str], str]:
-    import local_model as lm  # noqa: PLC0415 - carga perezosa: el hook no paga la importación si no hay payload
+def advice(cfg: Any, environ: Optional[Mapping[str, str]] = None) -> str:
+    """Qué hacer con el fichero según haya ``aecb-llm`` y adónde apunte ``llm.url``."""
+    if locate.find(environ) is None:
+        return "no lo pegues en el contexto; con el addon aecb-llm y un modelo local podrías delegarlo con llm_run"
+    dest = private.destination(str(cfg.get("llm.url") or DEFAULT_URL))
+    if not private.private_allowed(dest, private.flag(cfg.get("llm.allow_private_remote"))):
+        return ("el endpoint de aecb-llm es remoto y llm.allow_private_remote no está activo, "
+                "así que tampoco se puede delegar")
+    where = "no salga del equipo" if dest == private.DEST_LOCAL else "no pase por el contexto del agente"
+    return f"usa llm_run(task, paths=[...]) del servidor aecb-llm para que el contenido {where}"
 
-    settings = lm.load_settings(cwd, environ)
-    if not settings.private_globs:
-        return None, lm.POLICY_ASK
-    hit = next((f for f in targets.files if lm.is_private(f, settings, cwd)), None)
+
+def reason_for_targets(targets: Targets, cwd: Path, environ: Optional[Dict[str, str]] = None
+                       ) -> Tuple[Optional[str], str]:
+    cfg = aecb_config.load(cwd, environ)
+    globs = private.merged_globs(cfg)
+    if not globs:
+        return None, private.POLICY_ASK
+    root = cwd.resolve()
+    hit = next((f for f in targets.files if private.is_private(f, globs, root)), None)
     if hit is None:
-        hit = next((d for d in targets.search_dirs if search_reaches_private(d, settings, cwd, lm)), None)
+        hit = next((d for d in targets.search_dirs if search_reaches_private(d, globs, root)), None)
     if hit is None:
-        return None, lm.POLICY_ASK
-    status = lm.get_status(settings)
-    local = ("usa local_run(task, paths=[...]) del servidor aecb-local para que el contenido no salga del equipo"
-             if status.effective == lm.MODE_TOOL else "el modelo local no está disponible ahora")
-    return f"[aecb-local] {hit} es privado o contiene ficheros privados (local_model.private_globs): {local}.", settings.private_policy
+        return None, private.POLICY_ASK
+    message = f"{TAG} {hit} es privado o contiene ficheros privados (llm.private_globs): {advice(cfg, environ)}."
+    return message, private.strictest_policy(cfg)
 
 
 def response(reason: Optional[str], fmt: str, policy: str = "ask") -> Dict[str, Any]:

@@ -78,10 +78,11 @@ def test_check_mode_exit_codes(repo: Path):
 
 def test_addon_mirror_detects_and_fixes_drift(tmp_path: Path):
     (tmp_path / "scripts" / "py").mkdir(parents=True)
-    (tmp_path / "scripts" / "py" / "aecb_config.py").write_text("X = 1\n", encoding="utf-8")
+    for name in ("aecb_config.py", "aecb_private.py"):
+        (tmp_path / "scripts" / "py" / name).write_text("X = 1\n", encoding="utf-8")
     assert addon_compare(tmp_path).in_sync
     (tmp_path / "aecb-llm").mkdir()
-    assert addon_compare(tmp_path).missing == ("aecb-llm/scripts/py/aecb_config.py",)
+    assert addon_compare(tmp_path).missing == ("aecb-llm/scripts/py/aecb_config.py", "aecb-llm/scripts/py/aecb_private.py")
     assert addon_sync(tmp_path).status == "SYNCED"
     assert addon_compare(tmp_path).in_sync
     (tmp_path / "aecb-llm" / "scripts" / "py" / "aecb_config.py").write_text("X = 2\n", encoding="utf-8")
