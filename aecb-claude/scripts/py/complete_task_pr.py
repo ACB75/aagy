@@ -14,8 +14,12 @@ funciona en cualquier repo con solo los scripts del plugin (CA-06).
    ``.governance/docs-map.json`` (RF-15), sin que el plugin los conozca.
 4. Archiva las tareas ``[x]`` y, en ramas ``fix/*``, genera el postmortem.
 5. Commit, push y PR con las secciones comunes y ``Closes #N``.
-6. Sin auto-merge: solo fusiona con ``--merge`` (una persona lo pide) y después
-   recicla el worktree del agente o vuelve a la rama destino.
+6. Fusión según el modo de operación (``workflow_mode.py``, #175):
+   - ``manual`` (por defecto): pregunta antes de publicar y solo fusiona con ``--merge``
+     (una persona lo pide).
+   - ``auto``: no pregunta y fusiona solo si el gate de esta ejecución salió en verde;
+     con ``--skip-gate`` nunca fusiona sola.
+   Después recicla el worktree del agente o vuelve a la rama destino.
 
 Uso::
 
@@ -42,6 +46,7 @@ if str(_HERE) not in sys.path:
 
 from validate_branch import validate_branch_name  # noqa: E402
 import gh_projects_sync  # noqa: E402
+import workflow_mode  # noqa: E402
 
 ENCODING = "utf-8"
 PY = sys.executable or "python"
@@ -290,7 +295,7 @@ def merge_and_sync(plan: Plan, number: str, root: Path, run: Runner) -> None:
 
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Fase 4: revisión, gate, commit, push y PR (sin auto-merge).")
+    parser = argparse.ArgumentParser(description="Fase 4: revisión, gate, commit, push y PR (merge según el modo).")
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--title", default="")
     parser.add_argument("--body", default="")
@@ -311,7 +316,9 @@ def run_phase(args: argparse.Namespace, run: Runner = default_runner, gate_run: 
     if args.review_only:
         print("[OK] Modo --review-only: revisión completada sin cambios.")
         return 0
-    if not args.yes and ask("¿Commit, push y PR? (s/N): ").strip().lower() not in ("s", "y", "si", "sí", "yes"):
+    auto = workflow_mode.is_auto(root)
+    confirmed = args.yes or auto
+    if not confirmed and ask("¿Commit, push y PR? (s/N): ").strip().lower() not in ("s", "y", "si", "sí", "yes"):
         print("[CANCELADO] Operación cancelada por el usuario.")
         return 0
     if not args.skip_gate:
@@ -319,11 +326,15 @@ def run_phase(args: argparse.Namespace, run: Runner = default_runner, gate_run: 
     prepare_tree(plan, root, run)
     number = publish(plan, root, run)
     print(f"[OK] PR #{number} lista para revisión.")
-    if args.merge:
+    auto_merge = auto and not args.skip_gate
+    if args.merge or auto_merge:
         merge_and_sync(plan, number, root, run)
-        print(f"[OK] PR #{number} fusionada en '{plan.target}'.")
+        how = " (modo auto, gate en verde)" if auto_merge and not args.merge else ""
+        print(f"[OK] PR #{number} fusionada en '{plan.target}'{how}.")
+    elif auto:
+        print("[i] modo auto sin gate en esta ejecución (--skip-gate): la PR no se fusiona sola.")
     else:
-        print("[i] Sin auto-merge: la PR la fusiona una persona (o vuelve a ejecutar con --merge si te lo pide).")
+        print("[i] Sin auto-merge (modo manual): la PR la fusiona una persona (o vuelve a ejecutar con --merge si te lo pide).")
     return 0
 
 

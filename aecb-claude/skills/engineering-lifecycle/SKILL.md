@@ -38,7 +38,7 @@ Envoltorios: `<PLUGIN>/scripts/ps1/aecb.ps1 new-lifecycle-task` y `<PLUGIN>/scri
 
 1. Todas las plantillas heredan `TEMPLATE_BASE.md` (`doc_templates.py check`).
 2. Lo propio de un proyecto va en sus extensiones (`template_extensions` en `docs-map.json`), nunca en el plugin.
-3. Sin auto-merge: la PR la fusiona una persona.
+3. Fusión según `workflow.mode`: en `manual` (por defecto) la PR la fusiona una persona; en `auto` la fusiona `complete-task-pr` solo con el gate en verde.
 
 ## Paridad
 

@@ -30,7 +30,7 @@ Recibe el id de la tarea y la fase. Los documentos están en la carpeta de plane
 1. Sin cambios que rompan contratos, esquemas o SDK sin aprobación explícita.
 2. Lo propio del proyecto (SDK, base de datos, red, límites de recursos) lo comprueban las extensiones y checks que declara su repo, no este agente.
 3. Sonar Rating A (complejidad ≤ 15), cobertura ≥ 80 % en la lógica nueva y markdownlint limpio.
-4. Sin auto-merge: la PR la fusiona una persona.
+4. Fusión según `workflow.mode`: en `manual` (por defecto) la PR la fusiona una persona; en `auto` la fusiona `complete-task-pr` solo con el gate en verde.
 
 ## Paridad
 

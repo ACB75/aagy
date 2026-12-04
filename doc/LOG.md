@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-04: Modos de operación `auto` y `manual` (#175)
+
+1. **[`workflow_mode.py`](../scripts/py/workflow_mode.py)** (espejado): `workflow.mode` (`manual` por defecto). `auto` solo vale desde `env.json` o `AECB_WORKFLOW_MODE`; la capa de proyecto solo puede endurecer y el doctor avisa si pide `auto`.
+2. **Guarda `mode` en `hook_pretool.py`** ([`hook_mode_guard.py`](../scripts/py/hook_mode_guard.py)): en `manual` pregunta antes de cada commit, push, PR, fusión o acción destructiva (`ask` / `force_ask`); en `auto` deja pasar commit, push y PR y sigue preguntando ante fusiones directas y acciones destructivas.
+3. **`complete_task_pr.py`**: en `auto` no pregunta y fusiona solo si el gate de esa ejecución sale en verde (`--skip-gate` nunca fusiona). `self_improve.py --promote` toma el modo `auto` como confirmación; las otras 3 compuertas siguen.
+4. Textos de «sin auto-merge» alineados (skill `engineering-lifecycle`, agente `lifecycle-coordinator`, plantilla de fase 4, `MANUAL_WORKFLOW.md`, `rules/AGENTS.md`).
+
+---
+
 ## 2026-12-04: Automejora orientada a coste/rendimiento (#174)
 
 1. **[`self_improve_score.py`](../scripts/py/self_improve_score.py)** (espejado): coste en tokens por sesión según el tier, rendimiento por repeticiones observadas y veredicto `promote`/`review`/`skip`.

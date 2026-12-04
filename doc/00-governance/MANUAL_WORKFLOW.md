@@ -89,7 +89,21 @@ python -m pytest scripts/py/tests scripts/ps1/tests scripts/sh/tests -q
 # 4. Gate de calidad (el mismo que corre en pre-push)
 python scripts/py/ci_local.py run
 
-# 5. Revisión previa y PR (sin auto-merge: la fusiona una persona)
+# 5. Revisión previa y PR (fusión según workflow.mode)
 python scripts/py/complete_task_pr.py --review-only --title "[feat]-[aecb]: descripcion concisa"
 python scripts/py/complete_task_pr.py --yes --title "[feat]-[aecb]: descripcion concisa"
 ```
+
+### Modos de operación (`workflow.mode`, #175)
+
+| Modo | Guardarraíl (`hook_mode_guard.py`) | Fase 4 (`complete_task_pr.py`) |
+| :--- | :--- | :--- |
+| `manual` (por defecto) | Pregunta antes de cada `git commit`, `git push`, `gh pr create`, fusión o acción destructiva | Pregunta antes de publicar; fusiona solo con `--merge` |
+| `auto` | Commit, push y PR sin preguntar; sigue preguntando ante fusiones directas y acciones destructivas | No pregunta y fusiona solo si el gate de esa ejecución sale en verde; con `--skip-gate` no fusiona |
+
+- `auto` solo se activa desde la capa de entorno (`<AECB_ENV_DIR>/aecb/env.json`, `{"workflow": {"mode": "auto"}}`)
+  o con `AECB_WORKFLOW_MODE=auto`. En `.governance/aecb.json` un repo solo puede endurecer a `manual`; el doctor
+  avisa si pide `auto`.
+- Las denegaciones de `hook_safety` (comandos catastróficos, ramas mal nombradas) se aplican en los dos modos.
+- En `auto`, `self_improve.py --promote` no necesita `--confirm`: las otras 3 compuertas siguen siendo obligatorias.
+- Comprobar el modo efectivo: `python scripts/py/workflow_mode.py`.

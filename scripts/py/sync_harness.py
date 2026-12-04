@@ -71,6 +71,8 @@ MIRRORED_PY_MODULES: Tuple[str, ...] = (
     "security_events.py",
     "hook_supply_guard.py",
     "hook_manifest_guard.py",
+    "hook_mode_guard.py",
+    "workflow_mode.py",
     "workspace_audit.py",
     "docs_map.py",
     "doc_templates.py",
