@@ -65,6 +65,7 @@ Session / CLI Activity
               │
               ▼
   Pattern Discovery & Deduplication (--discover, >= 2 occurrences, prefers Tier-2 skill/script/hook)
+    drops local paths / consumer_refs, ranks by cost_perf ratio (tokens saved vs tokens per session)
               │
               ▼
   Controlled Promotion (--review / --promote <id> --confirm)
