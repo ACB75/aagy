@@ -47,11 +47,11 @@ en `WARN` mientras falten.
 
 ### 2.3. Benchmark de los modelos locales (`DOC-16`)
 
-Solo si usas el modelo local (Ollama). Ver [`MANUAL_local_model.md`](MANUAL_local_model.md).
+Solo si usas el modelo local (Ollama). Ver [`MANUAL_aecb_llm.md`](MANUAL_aecb_llm.md).
 
 ```bash
-python scripts/py/local_model.py bench            # todos los modelos configurados
-python scripts/py/local_model.py bench --models <modelo>
+python aecb-llm/scripts/py/aecb_llm.py bench            # todos los modelos configurados
+python aecb-llm/scripts/py/aecb_llm.py bench --models <modelo>
 ```
 
 ### 2.4. Comprobar

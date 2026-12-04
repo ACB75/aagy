@@ -10,11 +10,11 @@
 ## 0. Estado actual
 
 - **Documentos nuevos creados**:
-  - [`doc/00-governance/LOCAL_LLM_GOVERNANCE.md`](../../00-governance/LOCAL_LLM_GOVERNANCE.md): norma única de gobernanza para modelos locales, privacidad, routing, `.json` de sesiones y *session sink* HTTP.
+  - [`doc/00-governance/LLM_GOVERNANCE.md`](../../00-governance/LLM_GOVERNANCE.md): norma única de gobernanza para modelos locales, privacidad, routing, `.json` de sesiones y *session sink* HTTP.
   - [`doc/01-architecture/dgrms/DGRM_aecb_local_llm_telemetry_flow.mmd`](../../01-architecture/dgrms/DGRM_aecb_local_llm_telemetry_flow.mmd): diagrama de flujo completo de configuración, privacidad, MCP y telemetría.
 - **Documentos actualizados**:
   - [`README.md`](../../../README.md), [`aecb-claude/README.md`](../../../aecb-claude/README.md), [`.governance/docs-map.json`](../../../.governance/docs-map.json), [`doc/INDEX.md`](../../INDEX.md), [`doc/CONTEXT.md`](../../CONTEXT.md), [`doc/LOG.md`](../../LOG.md).
-  - [`doc/04-operations/runbooks/MANUAL_local_model.md`](../../04-operations/runbooks/MANUAL_local_model.md) y [`doc/01-architecture/api-contracts/README.md`](../../01-architecture/api-contracts/README.md).
+  - [`doc/04-operations/runbooks/MANUAL_aecb_llm.md`](../../04-operations/runbooks/MANUAL_aecb_llm.md) y [`doc/01-architecture/api-contracts/README.md`](../../01-architecture/api-contracts/README.md).
   - [`rules/AGENTS.md`](../../../rules/AGENTS.md), [`aecb-agy/skills/aecb-local/SKILL.md`](../../../aecb-agy/skills/aecb-local/SKILL.md), [`aecb-claude/commands/aecb-local.md`](../../../aecb-claude/commands/aecb-local.md), [`aecb-claude/commands/model-route.md`](../../../aecb-claude/commands/model-route.md).
   - [`doc/05-post-mortems/PM_fix_aecb_local_model_env_fallback_20261125_220641.md`](../../05-post-mortems/PM_fix_aecb_local_model_env_fallback_20261125_220641.md) (completado y marcado `REVISADO`).
 
@@ -27,14 +27,14 @@
 
 ## 2. Notas de versión (`v5.3.0` propuesta)
 
-- **feat**: Telemetría `.json` por sesión en `.git/aecb-local/sessions/<session_id>.json` (`local_model_telemetry.py`) con prompts, respuestas y `analytics`; *session sink* HTTP fail-open compatible con `SessionImportRequest`; `local_status` visible en `auto`/`tool`/`only` con `root` / `roots/list` y `listChanged`; registro automático de `aecb-local` en `install.ps1` / `install.sh`; nuevo documento [`LOCAL_LLM_GOVERNANCE.md`](../../00-governance/LOCAL_LLM_GOVERNANCE.md).
+- **feat**: Telemetría `.json` por sesión en `.git/aecb-local/sessions/<session_id>.json` (`local_model_telemetry.py`) con prompts, respuestas y `analytics`; *session sink* HTTP fail-open compatible con `SessionImportRequest`; `local_status` visible en `auto`/`tool`/`only` con `root` / `roots/list` y `listChanged`; registro automático de `aecb-local` en `install.ps1` / `install.sh`; nuevo documento [`LLM_GOVERNANCE.md`](../../00-governance/LLM_GOVERNANCE.md).
 - **fix**: Matchers `read_file` (Antigravity) y `NotebookEdit` (Claude Code) en `local_private_guard.py`; globs recursivos `**` en `is_private`; validación JSON con 1 reintento en `run_task`; bloqueo estricto de `local_run` en `mode=off`; aviso compacto en `SessionStart` cuando `AECB_ENV_DIR` apunta a ruta inexistente; cierre de [`PM_fix_aecb_local_model_env_fallback_20261125_220641.md`](../../05-post-mortems/PM_fix_aecb_local_model_env_fallback_20261125_220641.md).
 - **sec**: Redacción automática `[REDACTED: private_glob]` en `.json` y *session sink*; política opcional `local_model.private_policy: "block"`; validación de credenciales exclusivamente por variable de entorno (`token_env`) y URL en `DOC-16`.
 - **Retrocompatibilidad**: `100 % retrocompatible`. Se conserva `.git/aecb-local/usage.jsonl` sin contenido; las nuevas claves de `local_model` son opcionales.
 
 ## 3. Espina documental
 
-- [x] Gobernanza normativa en `doc/00-governance/LOCAL_LLM_GOVERNANCE.md` y `.governance/docs-map.json`.
+- [x] Gobernanza normativa en `doc/00-governance/LLM_GOVERNANCE.md` y `.governance/docs-map.json`.
 - [x] Manual, contratos, `README.md`, `aecb-claude/README.md`, `INDEX.md`, `CONTEXT.md` y skills/comandos actualizados.
 - [x] Diagrama [`DGRM_aecb_local_llm_telemetry_flow.mmd`](../../01-architecture/dgrms/DGRM_aecb_local_llm_telemetry_flow.mmd) creado y enlazado.
 - [x] `LOG.md` actualizado (`STATUS.md` se sincroniza al cierre de rama con `live_status.py sync`).

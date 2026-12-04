@@ -26,7 +26,7 @@ Envoltorios: `<PLUGIN>/scripts/ps1/aecb.ps1 gemini-deep-ops` y `<PLUGIN>/scripts
 
 ## Qué hacer
 
-1. `analyze-log` resume el log con una heurística y, si el modelo local está activo, con `local_run`.
+1. `analyze-log` resume el log con una heurística y, si el modelo local está activo, con `llm_run`.
 2. `postmortem` genera el bloque para `PM_<rama>_<fecha>.md` en la carpeta de postmortems.
 
 ## Reglas

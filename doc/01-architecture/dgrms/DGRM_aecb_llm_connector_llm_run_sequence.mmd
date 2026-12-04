@@ -1,9 +1,9 @@
 sequenceDiagram
   autonumber
   participant A as Claude Code / Antigravity
-  participant M as local_model_mcp.py
+  participant M as aecb_llm_mcp.py
   participant C as aecb_config
-  participant L as local_model.run_task
+  participant L as llm.run_task
   participant O as Ollama
   participant T as telemetry
   A->>M: initialize, roots/list
@@ -11,8 +11,8 @@ sequenceDiagram
   M->>C: load_settings(root)
   M->>O: GET /api/tags (sonda 0,8 s)
   O-->>M: modelos descargados
-  M-->>A: local_status y, si effective=tool, local_run
-  A->>M: tools/call local_run(task, text o paths, params, root)
+  M-->>A: llm_status y, si effective=tool, llm_run
+  A->>M: tools/call llm_run(task, text o paths, params, root)
   M->>M: _effective_root: root dentro de las raíces autorizadas
   M->>L: run_task(settings, args, root)
   L->>L: tarea del catálogo y resolve_task_model (tool o code)

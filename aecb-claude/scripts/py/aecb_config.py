@@ -67,20 +67,17 @@ EXIT_INVALID = 2
 
 # Claves de primer nivel que entiende cada capa. Una clave desconocida no rompe
 # nada, pero el doctor avisa (suele ser una errata).
-PROJECT_KEYS = frozenset({"projects", "sdk", "quality_gates", "ingress", "ci", "local_model", "llm", "budget",
+PROJECT_KEYS = frozenset({"projects", "sdk", "quality_gates", "ingress", "ci", "llm", "budget",
                           "consumer_refs", "ui", "session", "github"})
-ENV_KEYS = frozenset({"hosts", "domains", "paths", "local_model", "llm", "mcp_proxy", "secrets_env", "budget",
+ENV_KEYS = frozenset({"hosts", "domains", "paths", "llm", "mcp_proxy", "secrets_env", "budget",
                       "consumer_refs", "ui", "session", "security"})
 
 # Un valor con pinta de secreto no debe estar en el fichero de entorno.
 # Claves que solo se aceptan de la capa de entorno o de variables AECB_*. El repo
-# consumidor puede no ser de confianza: no puede redirigir datos (URL del modelo
-# local, sink de sesiones) ni rebajar la redacción. Se quitan al cargar la capa
+# consumidor puede no ser de confianza: no puede redirigir datos (URL del endpoint
+# LLM, sink de sesiones) ni rebajar la redacción. Se quitan al cargar la capa
 # de proyecto y el doctor avisa (REQ_aecb_security_stability_patch RF-01).
 ENV_ONLY_KEYS: Tuple[str, ...] = (
-    "local_model.url",
-    "local_model.session_sink",
-    "local_model.log_redact_private",
     "llm.url",
     "llm.token_env",
     "llm.ca_bundle",

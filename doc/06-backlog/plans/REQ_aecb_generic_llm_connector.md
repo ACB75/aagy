@@ -11,7 +11,7 @@
 
 Leído en `main` @ `8308db1`. Diagramas del estado actual (con los nombres de hoy, `aecb-local`):
 [dependencias](../../01-architecture/dgrms/DGRM_aecb_llm_connector_dependencies.mmd),
-[flujo de `local_run`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_local_run_sequence.mmd),
+[flujo de `local_run`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_llm_run_sequence.mmd),
 [modos](../../01-architecture/dgrms/DGRM_aecb_llm_connector_modes.mmd) y
 [capas de configuración](../../01-architecture/dgrms/DGRM_aecb_llm_connector_config_layers.mmd).
 
@@ -241,7 +241,7 @@ Leído en `main` @ `8308db1`. Diagramas del estado actual (con los nombres de ho
 - Propuesta y estrategias (Claude Doc): <https://claude.ai/artifact/PLVnXTvBDLFZKE1syovQWX>.
 - DAFO comparativo A/B/C (Claude Doc): <https://claude.ai/artifact/7DiantvGPBr9LTcHAHqxWT>.
 - Diseño de Antigravity que se incorpora como RF-17: `REQ_generic-llm-lazy-connector.md` y PR #184.
-- Diagramas: [`dependencies`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_dependencies.mmd), [`local_run_sequence`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_local_run_sequence.mmd), [`modes`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_modes.mmd), [`config_layers`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_config_layers.mmd), [`target_c`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_target_c.mmd), [`target_b`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_target_b.mmd), [`scaling_path`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_scaling_path.mmd), [`lazy_proxy_signals`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_lazy_proxy_signals.mmd).
+- Diagramas: [`dependencies`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_dependencies.mmd), [`local_run_sequence`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_llm_run_sequence.mmd), [`modes`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_modes.mmd), [`config_layers`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_config_layers.mmd), [`target_c`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_target_c.mmd), [`target_b`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_target_b.mmd), [`scaling_path`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_scaling_path.mmd), [`lazy_proxy_signals`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_lazy_proxy_signals.mmd).
 - Ollama: [compatibilidad OpenAI](https://docs.ollama.com/api/openai-compatibility) (`reasoning_effort`, `response_format`, sin parámetro de contexto) y [compatibilidad Anthropic](https://docs.ollama.com/api/anthropic-compatibility).
-- Antecedentes: [`REQ_aecb_local_llm_governance_telemetry.md`](REQ_aecb_local_llm_governance_telemetry.md), [`LOCAL_LLM_GOVERNANCE.md`](../../00-governance/LOCAL_LLM_GOVERNANCE.md), [`MANUAL_local_model.md`](../../04-operations/runbooks/MANUAL_local_model.md), [`ADR_aecb_0007_rename_and_harness_registry.md`](../../02-adr/ADR_aecb_0007_rename_and_harness_registry.md).
+- Antecedentes: [`REQ_aecb_local_llm_governance_telemetry.md`](REQ_aecb_local_llm_governance_telemetry.md), [`LLM_GOVERNANCE.md`](../../00-governance/LLM_GOVERNANCE.md), [`MANUAL_aecb_llm.md`](../../04-operations/runbooks/MANUAL_aecb_llm.md), [`ADR_aecb_0007_rename_and_harness_registry.md`](../../02-adr/ADR_aecb_0007_rename_and_harness_registry.md).
 - Artículos aportados por Master (3 dic 2026): "MCP no es una API con otro nombre" (Nacho Alonso) y "55.000 tokens antes de decir hola: cómo escalar MCP en una empresa" (Rafael Gálvez Ruiz).

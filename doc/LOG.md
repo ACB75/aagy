@@ -8,7 +8,7 @@
 ## 2026-12-03: Ranura `local_model.code` y tareas de codificación básica `code_*` con prompts en `aecb-local`
 
 1. **`local_model.py` y `local_model_mcp.py`**: añadida ranura agnóstica `local_model.code` (`AECB_LOCAL_CODE_MODEL`), `strict_code_model`, parámetro opcional `model_role` (`auto|tool|code`) con cadena de fallback `code -> only -> tool`, entrada opcional sin `paths`/`text` para tareas generativas y 4 tareas de codificación básica (`code_gen`, `code_refactor`, `code_test`, `code_prompt`) con `params.prompt`.
-2. **Paridad, gobernanza y tests**: añadida suite [`test_local_model_code.py`](../scripts/py/tests/test_local_model_code.py), espejado completo en `aecb-claude/` y actualizados `LOCAL_LLM_GOVERNANCE.md`, `rules/AGENTS.md` y `skills/aecb-local/SKILL.md`.
+2. **Paridad, gobernanza y tests**: añadida suite [`test_local_model_code.py`](../scripts/py/tests/test_local_model_code.py), espejado completo en `aecb-claude/` y actualizados `LLM_GOVERNANCE.md`, `rules/AGENTS.md` y `skills/aecb-local/SKILL.md`.
 
 ---
 
@@ -58,7 +58,7 @@
 
 1. **`local_model_telemetry.py`**: registro atómico por sesión en `.git/aecb-local/sessions/<session_id>.json` (prompts, respuestas y `analytics`) con redacción automática de `private_globs` (`[REDACTED: private_glob]`), rotación configurable, retrocompatibilidad con `usage.jsonl` y *session sink* HTTP fail-open (`SessionImportRequest`) tras `local_run` y en hook `Stop`.
 2. **MCP y privacidad**: `local_status` visible en `auto`/`tool`/`only` (`[]` solo en `off`), resolución de workspace vía `root` / `roots/list`, `listChanged`, validación JSON con 1 reintento, matchers `read_file` (Antigravity) y `NotebookEdit` (Claude Code) en `local_private_guard.py` con política `ask|block`, y registro automático en `install.ps1`/`install.sh`.
-3. **Gobernanza y documentación**: nuevo estándar [`LOCAL_LLM_GOVERNANCE.md`](00-governance/LOCAL_LLM_GOVERNANCE.md), diagrama [`DGRM_aecb_local_llm_telemetry_flow.mmd`](01-architecture/dgrms/DGRM_aecb_local_llm_telemetry_flow.mmd), actualización de `README.md`, manuales y cierre de [`PM_fix_aecb_local_model_env_fallback_20261125_220641.md`](05-post-mortems/PM_fix_aecb_local_model_env_fallback_20261125_220641.md).
+3. **Gobernanza y documentación**: nuevo estándar [`LLM_GOVERNANCE.md`](00-governance/LLM_GOVERNANCE.md), diagrama [`DGRM_aecb_local_llm_telemetry_flow.mmd`](01-architecture/dgrms/DGRM_aecb_local_llm_telemetry_flow.mmd), actualización de `README.md`, manuales y cierre de [`PM_fix_aecb_local_model_env_fallback_20261125_220641.md`](05-post-mortems/PM_fix_aecb_local_model_env_fallback_20261125_220641.md).
 
 ---
 

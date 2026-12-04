@@ -17,7 +17,7 @@
   - `aecb-claude/scripts/py/local_model_telemetry.py`, `aecb-claude/scripts/py/local_model.py`, `aecb-claude/scripts/py/local_model_mcp.py`, `aecb-claude/scripts/py/local_model_ops.py`, `aecb-claude/scripts/py/local_private_guard.py`, `aecb-claude/scripts/py/doctor_claude.py`, `aecb-claude/scripts/hooks/session_start_rules.py`
   - `hooks.json`, `aecb-claude/hooks/hooks.json`, `install.ps1`, `install.sh`
   - `rules/AGENTS.md`, `aecb-claude/rules/AGENTS.md`, `aecb-agy/skills/aecb-local/SKILL.md`, `aecb-claude/commands/aecb-local.md`, `aecb-claude/commands/model-route.md`
-  - `.governance/docs-map.json`, `README.md`, `aecb-claude/README.md`, `doc/00-governance/LOCAL_LLM_GOVERNANCE.md`, `doc/01-architecture/dgrms/DGRM_aecb_local_llm_telemetry_flow.mmd`, `doc/01-architecture/api-contracts/README.md`, `doc/04-operations/runbooks/MANUAL_local_model.md`, `doc/05-post-mortems/PM_fix_aecb_local_model_env_fallback_20261125_220641.md`, `doc/CONTEXT.md`, `doc/INDEX.md`, `doc/LOG.md`
+  - `.governance/docs-map.json`, `README.md`, `aecb-claude/README.md`, `doc/00-governance/LLM_GOVERNANCE.md`, `doc/01-architecture/dgrms/DGRM_aecb_local_llm_telemetry_flow.mmd`, `doc/01-architecture/api-contracts/README.md`, `doc/04-operations/runbooks/MANUAL_aecb_llm.md`, `doc/05-post-mortems/PM_fix_aecb_local_model_env_fallback_20261125_220641.md`, `doc/CONTEXT.md`, `doc/INDEX.md`, `doc/LOG.md`
   - `doc/06-backlog/plans/{REQ,PLAN,DOCS,REVIEW}_aecb_local_llm_governance_telemetry.md`
 
 ## 1. Contexto y objetivos
@@ -40,7 +40,7 @@ Consolidar el subsistema de LLM local (`aecb-local`) con activación MCP diagnos
 - `scripts/py/local_model_telemetry.py` (espejado en `aecb-claude/`): sesiones atómicas `.git/aecb-local/sessions/<session_id>.json` con prompts, respuestas y `analytics`, redacción `[REDACTED: private_glob]`, rotación y `POST` fail-open compatible con `SessionImportRequest` (auth por `token_env`).
 - `scripts/py/local_model.py` y `local_model_mcp.py`: `local_status` visible en `auto|tool|only` (`[]` en `off`), `root`/`roots/list`, `listChanged`, bloqueo `mode=off` en `run_task`/`call_tool`, reintento JSON x1, globs `**` y `register-agy` con `sys.executable`.
 - `scripts/py/local_private_guard.py`, `hooks.json`, `aecb-claude/hooks/hooks.json`, `aecb_doctor.py`, `doctor_claude.py`, `session_start_rules.py`, `install.ps1`, `install.sh`: matchers `read_file`/`NotebookEdit`, `private_policy=block`, respaldo `Stop` de telemetría, `DOC-16` ampliado y registro automático en Antigravity.
-- Gobernanza y docs: `doc/00-governance/LOCAL_LLM_GOVERNANCE.md`, `DGRM_aecb_local_llm_telemetry_flow.mmd`, `README.md`, `aecb-claude/README.md`, `MANUAL_local_model.md`, `api-contracts/README.md`, `PM_fix_aecb_local_model_env_fallback_20261125_220641.md`.
+- Gobernanza y docs: `doc/00-governance/LLM_GOVERNANCE.md`, `DGRM_aecb_local_llm_telemetry_flow.mmd`, `README.md`, `aecb-claude/README.md`, `MANUAL_aecb_llm.md`, `api-contracts/README.md`, `PM_fix_aecb_local_model_env_fallback_20261125_220641.md`.
 
 ## Verificación
 - `pytest` (8 suites de la tarea, 143 tests recogidos): `142 passed, 1 skipped` (exit 0).

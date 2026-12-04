@@ -19,7 +19,7 @@
 - **Se crea**:
   - Diagrama de arquitectura [`DGRM_aecb_local_llm_telemetry_flow.mmd`](../../01-architecture/dgrms/DGRM_aecb_local_llm_telemetry_flow.mmd).
   - Módulo `scripts/py/local_model_telemetry.py` (para mantener `local_model.py` bajo el límite ≤ 400/800 líneas de SonarQube Rating A) y su suite `scripts/py/tests/test_local_model_telemetry.py`.
-  - Documento normativo `doc/00-governance/LOCAL_LLM_GOVERNANCE.md` (y opcionalmente `ADR-0007` en `doc/02-adr/`).
+  - Documento normativo `doc/00-governance/LLM_GOVERNANCE.md` (y opcionalmente `ADR-0007` en `doc/02-adr/`).
 
 ## 1. Contexto y objetivos
 
@@ -97,8 +97,8 @@ flowchart LR
    - En `install.ps1` / `install.sh` (`target agy`): invocar de forma idempotente `local_model.py register-agy` (con parámetro opt-out `-NoRegisterMcp` / `AECB_NO_REGISTER_MCP=1`).
 
 7. **Gobernanza y documentación (Fase 3)**:
-   - Crear `doc/00-governance/LOCAL_LLM_GOVERNANCE.md` y registrarlo en [`.governance/docs-map.json`](../../../.governance/docs-map.json) y [`doc/INDEX.md`](../../INDEX.md).
-   - Actualizar [`README.md`](../../../README.md), [`aecb-claude/README.md`](../../../aecb-claude/README.md), [`doc/CONTEXT.md`](../../CONTEXT.md), [`doc/STATUS.md`](../../STATUS.md), [`doc/LOG.md`](../../LOG.md), [`MANUAL_local_model.md`](../../04-operations/runbooks/MANUAL_local_model.md), [`doc/01-architecture/api-contracts/README.md`](../../01-architecture/api-contracts/README.md), [`rules/AGENTS.md`](../../../rules/AGENTS.md) (≤ 12 KB), [`aecb-agy/skills/aecb-local/SKILL.md`](../../../aecb-agy/skills/aecb-local/SKILL.md), [`aecb-claude/commands/aecb-local.md`](../../../aecb-claude/commands/aecb-local.md), [`aecb-claude/commands/model-route.md`](../../../aecb-claude/commands/model-route.md) y completar [`PM_fix_aecb_local_model_env_fallback_20261125_220641.md`](../../05-post-mortems/PM_fix_aecb_local_model_env_fallback_20261125_220641.md). Evaluar `ADR-0007` para fijar el contrato del `.json` y del *session sink*.
+   - Crear `doc/00-governance/LLM_GOVERNANCE.md` y registrarlo en [`.governance/docs-map.json`](../../../.governance/docs-map.json) y [`doc/INDEX.md`](../../INDEX.md).
+   - Actualizar [`README.md`](../../../README.md), [`aecb-claude/README.md`](../../../aecb-claude/README.md), [`doc/CONTEXT.md`](../../CONTEXT.md), [`doc/STATUS.md`](../../STATUS.md), [`doc/LOG.md`](../../LOG.md), [`MANUAL_aecb_llm.md`](../../04-operations/runbooks/MANUAL_aecb_llm.md), [`doc/01-architecture/api-contracts/README.md`](../../01-architecture/api-contracts/README.md), [`rules/AGENTS.md`](../../../rules/AGENTS.md) (≤ 12 KB), [`aecb-agy/skills/aecb-local/SKILL.md`](../../../aecb-agy/skills/aecb-local/SKILL.md), [`aecb-claude/commands/aecb-local.md`](../../../aecb-claude/commands/aecb-local.md), [`aecb-claude/commands/model-route.md`](../../../aecb-claude/commands/model-route.md) y completar [`PM_fix_aecb_local_model_env_fallback_20261125_220641.md`](../../05-post-mortems/PM_fix_aecb_local_model_env_fallback_20261125_220641.md). Evaluar `ADR-0007` para fijar el contrato del `.json` y del *session sink*.
 
 ## 3. Pasos (TDD)
 
@@ -145,7 +145,7 @@ flowchart LR
 - [ ] **CA-05** (`test_local_model_telemetry.py`): redacción `[REDACTED: private_glob]` cuando intervienen `private_globs`, manteniendo intactos los contadores `analytics`.
 - [ ] **CA-06** (`test_local_model_telemetry.py`): `POST` fail-open al *session sink* con `SessionImportRequest` y cabecera `Authorization` leída de variable de entorno, sin fallos si el servidor remoto cae o agota timeout.
 - [ ] **CA-07** (`test_local_model.py`): validación JSON + 1 reintento acotado para tareas con `format="json"`.
-- [ ] **CA-08** (`lint-markdown.ps1`, `map-docs`, `audit-docs.py`): `doc/00-governance/LOCAL_LLM_GOVERNANCE.md`, `README.md`, `MANUAL_local_model.md` y postmortem `#137` completos y en verde.
+- [ ] **CA-08** (`lint-markdown.ps1`, `map-docs`, `audit-docs.py`): `doc/00-governance/LLM_GOVERNANCE.md`, `README.md`, `MANUAL_aecb_llm.md` y postmortem `#137` completos y en verde.
 - [ ] **CA-09** (`pytest`, `sync_harness.py --check`, `audit_plugin_parity.py`, `consumer_refs.py`): cero hits de proyectos consumidores, espejo en `IN_SYNC` y toda la suite en verde.
 
 ## 7. Paridad aecb-agy ↔ aecb-claude
@@ -173,6 +173,6 @@ flowchart LR
 - [`scripts/py/local_private_guard.py`](../../../scripts/py/local_private_guard.py)
 - [`scripts/py/aecb_config.py`](../../../scripts/py/aecb_config.py)
 - [`scripts/py/sync_harness.py`](../../../scripts/py/sync_harness.py)
-- [`MANUAL_local_model.md`](../../04-operations/runbooks/MANUAL_local_model.md)
+- [`MANUAL_aecb_llm.md`](../../04-operations/runbooks/MANUAL_aecb_llm.md)
 - [`PM_fix_aecb_local_model_env_fallback_20261125_220641.md`](../../05-post-mortems/PM_fix_aecb_local_model_env_fallback_20261125_220641.md)
 - [`README.md`](../../../README.md)

@@ -21,7 +21,7 @@ completed_at: "2026-11-24 21:44:35"
 
 ## 3. Entregables y Notas de Cierre
 
-PR feat/aecb/local-model-only: local_model.py only (claude y agy), reglas reducidas en SessionStart, MANUAL_local_model.md y plantilla de Continue.
+PR feat/aecb/local-model-only: local_model.py only (claude y agy), reglas reducidas en SessionStart, MANUAL_aecb_llm.md y plantilla de Continue.
 
 ## 4. Metadatos de Integración y Commit
 

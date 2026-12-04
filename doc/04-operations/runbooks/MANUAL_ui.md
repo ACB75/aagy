@@ -36,7 +36,7 @@ Opus | feat/aecb/ui-statusline-notify | ctx 120k/200k 60% | $0.42 | local:auto |
 - **Contexto**: verde, amarillo desde `ui.context_warn_pct` (60) y rojo con la pista `/compact` desde
   `ui.context_crit_pct` (80). Es el mismo criterio que la skill `context-budget`, visible siempre.
 - **Coste**: el que calcula Claude Code para la sesión (con suscripción es orientativo).
-- **local**: modo pedido del modelo local (`auto/off/tool/only`, ver [MANUAL_local_model.md](MANUAL_local_model.md)); no sondea Ollama.
+- **llm**: modo pedido del addon `aecb-llm` (`auto/off/tool/only`, ver [MANUAL_aecb_llm.md](MANUAL_aecb_llm.md)); no sondea Ollama.
 - **Épica y tarea**: la que el agente tiene reclamada con `backlog.py claim` ([MANUAL_shared_backlog.md](MANUAL_shared_backlog.md)).
 - El comando solo toca la `statusLine` de aecb. Si ya tienes otra, pide `--force`.
 - Al actualizar el plugin cambia su carpeta; el hook `SessionStart` (`aecb_ui.py repair`) corrige la ruta.

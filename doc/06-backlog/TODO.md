@@ -56,18 +56,6 @@
 
 > Plugin opcional aecb-llm (opción C) con un solo servidor MCP para los dos harness: núcleo /v1 compatible con OpenAI, conector local y remoto, y proxy MCP opcional apagado por defecto. REQ: doc/06-backlog/plans/REQ_aecb_generic_llm_connector.md
 
-- [ ] **Catálogo RBAC y BM25 del proxy MCP opcional**
-  <!-- aecb-task: id=mcp-catalog-bm25 epic=plugin-aislado-aecb-llm-conector-llm-generico issue=177 -->
-
-- [ ] **Pool perezoso stdio/http del proxy MCP opcional**
-  <!-- aecb-task: id=mcp-pool epic=plugin-aislado-aecb-llm-conector-llm-generico issue=178 deps=177 -->
-
-- [ ] **Meta-tools del proxy MCP opcional, activadas solo con registry**
-  <!-- aecb-task: id=mcp-meta-tools epic=plugin-aislado-aecb-llm-conector-llm-generico issue=179 deps=178 -->
-
-- [ ] **Plugin aislado aecb-llm, renombrado y migración desde aecb-local**
-  <!-- aecb-task: id=aecb-llm-plugin epic=plugin-aislado-aecb-llm-conector-llm-generico issue=185 -->
-
 - [ ] **Modo conector remoto HTTP stateless de aecb-llm**
   <!-- aecb-task: id=aecb-llm-remote epic=plugin-aislado-aecb-llm-conector-llm-generico issue=186 deps=185 -->
 

@@ -14,7 +14,7 @@ cambia nada y sale con código `3`. Si no hay nada que migrar, no pregunta.
 | :--- | :--- |
 | `M-1` | Plugins y marketplace anteriores de Claude Code (`claude plugin uninstall` / `marketplace remove`; manual si no hay CLI). |
 | `M-2` | Plugin global anterior de Antigravity: lo editado a mano y `.data/` pasan a `~/.gemini/config/plugins/aecb-agy`; lo demás lo pone la instalación nueva. |
-| `M-3` | Servidor MCP local anterior en `~/.gemini/antigravity/mcp_config.json` y `~/.claude.json` (lo registra de nuevo `local_model.py` como `aecb-local`). |
+| `M-3` | Servidor MCP local anterior en `~/.gemini/antigravity/mcp_config.json` y `~/.claude.json` (lo registra de nuevo `aecb_llm.py` como `aecb-llm`). |
 | `M-4` | Memoria y datos del home a `~/.aecb` (une carpetas; en conflicto conserva los dos ficheros y avisa). |
 | `M-5` | Ficheros del repo consumidor: `.governance/aecb.json`, `aecb-profiles.json`, `.agents/.aecb-*`, estado del backlog en el directorio común de git y referencias en texto. |
 | `M-6` | Variables de entorno a `AECB_*`: perfiles de shell (con `.bak`), entorno de usuario de Windows y `env` de `~/.claude/settings.json`. Las variables vivas que no estén en ningún perfil se avisan como paso manual. |

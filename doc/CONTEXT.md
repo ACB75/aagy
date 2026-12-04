@@ -26,5 +26,5 @@
 | **Paridad Manual CLI** | [doc/00-governance/MANUAL_WORKFLOW.md](00-governance/MANUAL_WORKFLOW.md) | Todo comando de plugin tiene CLI equivalente |
 | **Backlog y Ejecución** | [doc/06-backlog/TODO.md](06-backlog/TODO.md) | Sin tareas completadas `[x]` activas |
 | **Estado y Métricas** | [doc/STATUS.md](STATUS.md) | Sin historial narrativo extenso |
-| **Gobernanza LLM Local** | [doc/00-governance/LOCAL_LLM_GOVERNANCE.md](00-governance/LOCAL_LLM_GOVERNANCE.md) | Plugin agnóstico (`consumer_refs` = 0) y cero secretos |
+| **Gobernanza LLM Local** | [doc/00-governance/LLM_GOVERNANCE.md](00-governance/LLM_GOVERNANCE.md) | Plugin agnóstico (`consumer_refs` = 0) y cero secretos |
 | **Registro Histórico** | [doc/LOG.md](LOG.md) | Solo hitos e incidentes materiales (append-only) |
