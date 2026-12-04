@@ -4,8 +4,7 @@ Servidor MCP único de aecb-llm (aecb_llm_mcp.py, RF-15 a RF-17).
 
 Un solo servidor que registran los dos harness (paridad por construcción):
 
-- Herramientas del núcleo (``llm_status``, ``llm_run``), que se cablean con el
-  port del conector en #185 a través del protocolo ``Tools``.
+- Herramientas del núcleo (``llm_status``, ``llm_run``, ``aecb_llm_tools``).
 - Meta-tools del proxy MCP opcional, solo si al arrancar la capa de entorno
   declara un registry. Si no, el módulo del proxy ni se importa (CA-20).
 
@@ -192,10 +191,18 @@ def build_server(root: Optional[Path] = None, environ: Optional[Mapping[str, str
     return Server(toolsets, role)
 
 
+def core_tools(root: Optional[Path] = None, environ: Optional[Mapping[str, str]] = None,
+               allow_paths: bool = True) -> Tuple[List[Dict[str, Any]], Tools]:
+    """``llm_status`` y ``llm_run`` del núcleo."""
+    import aecb_llm_tools  # noqa: PLC0415 - evita cargar el núcleo en pruebas del proxy
+
+    return aecb_llm_tools.definitions(), aecb_llm_tools.CoreTools(root, environ, allow_paths)
+
+
 def main() -> int:  # pragma: no cover - punto de entrada
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding=aecb_llm_env.ENCODING)
-    serve(sys.stdin, sys.stdout, build_server())
+    serve(sys.stdin, sys.stdout, build_server(core=core_tools()))
     return 0
 
 
