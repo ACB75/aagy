@@ -1,4 +1,4 @@
-# ADR-0002: Arquitectura Multi-Harness y Diseño de Runtimes de Agentes Autónomos (`aecb-claude` vs `aecb`)
+# ADR-0002: Arquitectura Multi-Harness y Diseño de Runtimes de Agentes Autónomos (`claude` vs `aecb`)
 
 **Date**: 2026-11-01  
 **Status**: accepted  
@@ -25,7 +25,7 @@ Se adopta formalmente una **Arquitectura Multi-Harness Unificada** en el reposit
    - Se fusiona `aecb-consumer` dentro de `aecb`. Todos los comandos, esquemas, reglas SRE y subagentes se consolidan en una única distribución unificada `aecb`.
    - Las reglas específicas de infraestructura física o dominios locales se delegan al Nivel 2 de personalización (`<project>/.agents/rules/`), manteniendo el Nivel 1 (`aecb`) limpio y exportable a $N$ proyectos empresariales.
 2. **Estructura Multi-Harness en el Monorepo `aecb`**:
-   - **`aecb-claude/`**: Almacena los artefactos nativos para Claude Code (`CLAUDE.md`, `.claude/`, slash commands, hooks).
+   - **`claude/`**: Almacena los artefactos nativos para Claude Code (`CLAUDE.md`, `.claude/`, slash commands, hooks).
    - **`aecb/`**: Almacena la distribución completa para Google Antigravity (skills progresivos, subagentes tipados, schemas, comandos y reglas).
 3. **Contrato de Abstracción de Harness**:
    - Cada harness encapsula su propio *Action Space* (herramientas disponibles) y *Observation Space* (formato de salida estructurada), respetando los mismos principios de ingeniería de Google (5 Pilares, TDD RED-GREEN-REFACTOR, Trunk-Based PRs y SRE Baseline).
@@ -34,7 +34,7 @@ Se adopta formalmente una **Arquitectura Multi-Harness Unificada** en el reposit
 
 ## 3. Alternatives Considered
 
-### Alternative 1: Mantener repositorios completamente separados (`aecb-claude`, `aecb`, `aecb-consumer`)
+### Alternative 1: Mantener repositorios completamente separados (`claude`, `aecb`, `aecb-consumer`)
 
 - **Pros**: Independencia total de versionado.
 - **Cons**: Coste de mantenimiento triplicado, desincronización de skills y reglas, fricción extrema para propagar mejoras en linters o formatos de commit.

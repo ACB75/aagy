@@ -9,13 +9,13 @@
 
 ## 0. Estado actual
 
-`aecb` opera como plugin agnóstico de ingeniería multi-harness (`Antigravity` ↔ `aecb-claude` en `Claude Code`), con reglas acotadas por presupuesto de tokens, worktrees fijos por agente (`agent_worktree.py`), backlog compartido (`backlog.py`), servidor MCP local con Ollama (`aecb-llm`) y CI local bajo presupuesto `$0` (`ci_local.py`).
+`aecb` opera como plugin agnóstico de ingeniería multi-harness (`Antigravity` ↔ `claude` en `Claude Code`), con reglas acotadas por presupuesto de tokens, worktrees fijos por agente (`agent_worktree.py`), backlog compartido (`backlog.py`), servidor MCP local con Ollama (`llm`) y CI local bajo presupuesto `$0` (`ci_local.py`).
 
 ## 1. Contexto y objetivos
 
 - **Problema**: consolidar la paridad multi-harness, la seguridad de los hooks y el aislamiento agnóstico (`DOC-17`) mientras crece el catálogo de skills, scripts y telemetría.
 - **Objetivo**: guiar las prioridades de hardening, paridad y automatización con trazabilidad CAME hacia `doc/06-backlog/TODO.md`.
-- **Alcance**: núcleo del plugin (`scripts/py/`, `skills/`, `rules/`), distribución espejo `aecb-claude/`, hooks y servidor MCP local.
+- **Alcance**: núcleo del plugin (`scripts/py/`, `skills/`, `rules/`), distribución espejo `claude/`, hooks y servidor MCP local.
 - **Fuera de alcance**: configuración o credenciales propias de repositorios consumidores.
 
 ## 2. Matriz DAFO del proyecto
@@ -28,7 +28,7 @@
 | **Debilidades (Interno -)** | `D-01` | Escapes puntuales en guardrails de hooks (`aecb_llm_private_guard.py`, `hook_safety.py`) y confinamiento MCP | `Alto` | `doc/06-backlog/TODO.md` (`#141`) |
 | **Debilidades (Interno -)** | `D-02` | Fugas residuales `DOC-17` en docs/tests y escritura sin lock en telemetría JSON/JSONL | `Alto` | `doc/06-backlog/TODO.md` (`#142`) |
 | **Debilidades (Interno -)** | `D-03` | Desajuste menor en manifiestos (`package.json`) y scripts legacy en `audit-docs.py` | `Medio` | `doc/06-backlog/TODO.md` (`#143`) |
-| **Oportunidades (Externo +)** | `O-01` | Descarga de tareas mecánicas y privadas a modelos locales Ollama vía `aecb-llm` | `Alto` | `doc/00-governance/LLM_GOVERNANCE.md` |
+| **Oportunidades (Externo +)** | `O-01` | Descarga de tareas mecánicas y privadas a modelos locales Ollama vía `llm` | `Alto` | `doc/00-governance/LLM_GOVERNANCE.md` |
 | **Oportunidades (Externo +)** | `O-02` | Estandarización estratégica con plantillas DAFO y perfiles `stack` bajo demanda (`aecb-sync`) | `Medio` | `doc/00-governance/templates/` |
 | **Amenazas (Externo -)** | `A-01` | Saturación de ventana de contexto y consumo excesivo de tokens en sesiones largas | `Alto` | `rules/AGENTS.md` |
 | **Amenazas (Externo -)** | `A-02` | Deriva silenciosa entre harnesses al evolucionar hooks, skills o manifiestos | `Medio` | `scripts/py/audit_plugin_parity.py` |
@@ -66,7 +66,7 @@ flowchart TB
 
 - **Periodicidad**: en cada release menor/mayor de `aecb` o tras completar una épica de auditoría.
 - **Disparadores extraordinarios**: fallo en `DOC-16`/`DOC-17` o cambios en la API de hooks de `Antigravity` / `Claude Code`.
-- **Responsable**: mantenedor del plugin en rama dedicada dentro del worktree `aecb-aecb-agy`.
+- **Responsable**: mantenedor del plugin en rama dedicada dentro del worktree `aecb-antigravity`.
 
 <!-- aecb-extensions -->
 
@@ -75,9 +75,9 @@ flowchart TB
 - [x] **CA-01**: Cada factor (`F-*`, `D-*`, `O-*`, `A-*`) cita rutas reales dentro del repositorio sin `consumer_refs`.
 - [x] **CA-02**: Las debilidades críticas (`D-01`..`D-03`) están vinculadas a las issues `#141`..`#143` en `TODO.md`.
 
-## 7. Paridad aecb-agy ↔ aecb-claude
+## 7. Paridad antigravity ↔ claude
 
-Documento de gobernanza propio del repositorio `aecb`; las plantillas base y su motor se espejan en `aecb-claude/templates/lifecycle/` y `aecb-claude/scripts/py/`.
+Documento de gobernanza propio del repositorio `aecb`; las plantillas base y su motor se espejan en `claude/templates/lifecycle/` y `claude/scripts/py/`.
 
 ## 8. Preguntas abiertas
 

@@ -174,4 +174,4 @@ Warning message here
 
 ## Paridad
 
-Claude Code: el mismo skill `hookify-rules` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `hookify-rules` en el paquete `claude-extras`, espejado desde la raíz por `sync_harness.py`.

@@ -18,11 +18,11 @@
 - **Resumen de Cambios (Git Diff)**:
   `.gitignore                                         |   3 +
  README.md                                          |   4 +
- aecb-claude/README.md                                 |   4 +-
- aecb-claude/commands/aecb-doctor.md               |  44 ++
- aecb-claude/scripts/py/doctor_claude.py             | 564 ++++++++++++++++++++
- aecb-claude/scripts/py/doctor_core.py                 | 572 +++++++++++++++++++++
- aecb-claude/scripts/py/install_manifest.py            | 149 ++++++
+ claude/README.md                                 |   4 +-
+ claude/commands/aecb-doctor.md               |  44 ++
+ claude/scripts/py/doctor_claude.py             | 564 ++++++++++++++++++++
+ claude/scripts/py/doctor_core.py                 | 572 +++++++++++++++++++++
+ claude/scripts/py/install_manifest.py            | 149 ++++++
  .../GUIA_ARQUITECTURA_HARNESS_Y_ENTORNO_AGY.md     |   2 +-
  doc/04-operations/runbooks/MANUAL_aecb_doctor.md   | 102 ++++
  doc/06-backlog/plans/PLAN_aecb_doctor_commands.md  | 154 ++++++
@@ -48,7 +48,7 @@
  scripts/sh/aecb-doctor.sh                      |  19 +
  scripts/sh/aecb-sync.sh                            |  14 +-
  scripts/sh/tests/test_scripts_sh.py                |   2 +
- aecb-agy/skills/aecb-doctor/SKILL.md                        |  58 +++
+ antigravity/skills/aecb-doctor/SKILL.md                        |  58 +++
  33 files changed, 4204 insertions(+), 4 deletions(-)`
 
 ---

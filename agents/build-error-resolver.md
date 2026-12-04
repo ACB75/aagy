@@ -137,4 +137,4 @@ npx eslint . --fix
 
 ## Paridad
 
-Claude Code: el mismo subagente `build-error-resolver` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo subagente `build-error-resolver` en el núcleo de `claude`, espejado desde la raíz por `sync_harness.py`.

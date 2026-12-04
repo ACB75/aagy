@@ -20,7 +20,7 @@ def test_issue_templates_exist_and_have_frontmatter() -> None:
         assert text.startswith("---\n"), f"{name} debe iniciar con YAML frontmatter"
         assert "name:" in text and "about:" in text and "labels:" in text
         assert "harness:both" in text
-        assert "aecb-claude" in text
+        assert "claude" in text
 
 
 def test_pull_request_template_has_development_and_parity_checklist() -> None:
@@ -28,7 +28,7 @@ def test_pull_request_template_has_development_and_parity_checklist() -> None:
     text = PR_TEMPLATE.read_text(encoding="utf-8")
     assert "## 2. Issues" in text
     assert "Closes #" in text
-    assert "aecb-agy ↔ aecb-claude" in text
+    assert "antigravity ↔ claude" in text
     assert "sync_harness.py --check" in text
     assert "audit_plugin_parity.py" in text
     assert "ci_local.py run" in text

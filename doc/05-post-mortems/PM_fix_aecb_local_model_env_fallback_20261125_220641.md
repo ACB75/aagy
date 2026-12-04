@@ -14,8 +14,8 @@ Sin culpables: el objetivo es reforzar sistemas, guardrails y procesos.
 - **Entorno afectado**: `LOCAL / DEV` (Windows 11)
 - **Severidad**: `SEV-2`
 - **Cambios (git diff `#137`, commit `7ce3470`)**:
-  - `scripts/py/local_model.py` y `aecb-claude/scripts/py/local_model.py`: pasar `environ` sin materializar a `aecb_config.load(start, environ)` en `load_settings`.
-  - `scripts/py/aecb_statusline.py` y `aecb-claude/scripts/py/aecb_statusline.py`: pasar `environ` sin materializar a `aecb_config.load(start, environ)` en `load_ui`.
+  - `scripts/py/local_model.py` y `claude/scripts/py/local_model.py`: pasar `environ` sin materializar a `aecb_config.load(start, environ)` en `load_settings`.
+  - `scripts/py/aecb_statusline.py` y `claude/scripts/py/aecb_statusline.py`: pasar `environ` sin materializar a `aecb_config.load(start, environ)` en `load_ui`.
   - `.gitignore`: ignorar `.governance/local-model-bench.json`.
   - `scripts/py/tests/test_aecb_config.py`: test de regresión `test_windows_user_env_dir_fallback`.
 
@@ -23,12 +23,12 @@ Sin culpables: el objetivo es reforzar sistemas, guardrails y procesos.
 
 - **Problema**: Tras introducir el fallback de lectura de `AECB_ENV_DIR` desde `HKCU\Environment` en `aecb_config.load(start, environ)` (cuando `environ is None`), `local_model.load_settings` y `aecb_statusline.load_ui` seguían construyendo `env = dict(os.environ)` o `env = os.environ` antes de llamar a `aecb_config.load`, anulando el fallback en sesiones hijas que no heredaban la variable.
 - **Objetivo**: Garantizar que `load_settings` y `load_ui` propaguen `environ` directamente (`None` por defecto) a `aecb_config.load` y evitar regresiones mediante test unitario dedicado.
-- **Alcance**: `local_model.py`, `aecb_statusline.py`, espejos en `aecb-claude/`, `.gitignore` y `test_aecb_config.py`.
+- **Alcance**: `local_model.py`, `aecb_statusline.py`, espejos en `claude/`, `.gitignore` y `test_aecb_config.py`.
 - **Fuera de alcance**: Validación en tiempo de arranque de rutas rotas dentro de `HKCU\Environment\AECB_ENV_DIR` (cubierta en `feat/aecb/local-llm-governance-telemetry`).
 
 ## 2. Las 5W
 
-- **Who**: Subsistema `aecb_config.py`, `local_model.py`, `aecb_statusline.py` y sus espejos en `aecb-claude/`.
+- **Who**: Subsistema `aecb_config.py`, `local_model.py`, `aecb_statusline.py` y sus espejos en `claude/`.
 - **What**: En procesos sin `AECB_ENV_DIR` en `os.environ`, `local_model.load_settings()` y `aecb_statusline.load_ui()` ignoraban el registro `HKCU\Environment`, dejando `local_model.tool` y `ui` vacíos (`mode=auto` caía a `off`).
 - **When**: Detectado y corregido el `2026-11-25` (resuelto en commit `7ce3470`, `2026-11-25T22:07:07Z` / `23:07:07+01:00`).
 - **Where**: `local_model.load_settings()` y `aecb_statusline.load_ui()`.
@@ -53,11 +53,11 @@ Sin culpables: el objetivo es reforzar sistemas, guardrails y procesos.
 ## 5. Criterios de aceptación
 
 - [x] **CA-01**: `test_windows_user_env_dir_fallback` falla sin la corrección y pasa con ella (`local_model.load_settings(tmp_path).tool_model == "demo:1b"`).
-- [x] **CA-02**: `sync_harness.py --check` confirma paridad entre `scripts/py/` y `aecb-claude/scripts/py/`.
+- [x] **CA-02**: `sync_harness.py --check` confirma paridad entre `scripts/py/` y `claude/scripts/py/`.
 
-## 6. Paridad aecb-agy ↔ aecb-claude
+## 6. Paridad antigravity ↔ claude
 
-Resuelto en ambos plugins en el mismo commit `7ce3470` (`scripts/py/` y `aecb-claude/scripts/py/`).
+Resuelto en ambos plugins en el mismo commit `7ce3470` (`scripts/py/` y `claude/scripts/py/`).
 
 ## 7. Preguntas abiertas
 

@@ -11,7 +11,7 @@ de ``<tipo>/<proyecto>/<nombre>`` (validate_branch.py).
 
 Solo stdlib. Si el payload no es JSON, aplica los patrones al texto en bruto;
 ante un error de infraestructura deja pasar (fail-open) para no bloquear la sesión. Se espeja en
-aecb-claude/scripts/py/ mediante sync_harness.py.
+claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations

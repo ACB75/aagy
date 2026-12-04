@@ -9,7 +9,7 @@
 
 ## 1. Contexto y Metadatos de la Petición
 
-- **Proyecto / Módulo**: `aecb` / `aecb-claude` / `aecb` / `doc`
+- **Proyecto / Módulo**: `aecb` / `claude` / `aecb` / `doc`
 - **Tipo de Intervención**: Nueva Documentación Técnica Exhaustiva y Diseño Arquitectónico de Harnesses
 - **Fecha**: 2026-11-01
 - **Objetivo Principal**: Generar la documentación técnica integral del ecosistema AECB, explicando en profundidad matemática y arquitectónica el funcionamiento de los harnesses de IA, la interacción con el runtime de Google Antigravity (AGY), los flujos de trabajo, requerimientos, casos de uso, comportamientos esperados y principios de diseño para optimizar y evolucionar futuros agentes autónomos.
@@ -21,7 +21,7 @@
 ### 2.1. Requisitos Funcionales (`RF`)
 
 - **`RF-01` (Manual Técnico Maestro)**: Elaborar un manual exhaustivo en `doc/manual/GUIA_ARQUITECTURA_HARNESS_Y_ENTORNO_AGY.md` que cubra:
-  1. Visión general del ecosistema multi-harness (`aecb-claude` vs `aecb`).
+  1. Visión general del ecosistema multi-harness (`claude` vs `aecb`).
   2. Teoría, anatomía y ciclo de vida de los harnesses de agentes autónomos.
   3. Espacio de Acciones (*Action Space*) y Espacio de Observaciones (*Observation Space*).
   4. Entorno de ejecución Google Antigravity & Gemini (AGY runtime, plugins, progressive disclosure, deduplicación, permisos).

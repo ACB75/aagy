@@ -20,7 +20,7 @@ Uso::
 
 EXCEPTIONS.md y el check DOC-18 están en security_governance.py.
 
-Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
+Solo stdlib. Se espeja en claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations

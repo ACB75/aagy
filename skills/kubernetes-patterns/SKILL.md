@@ -760,4 +760,4 @@ spec:
 
 ## Paridad
 
-Claude Code: el mismo skill `kubernetes-patterns` en el paquete `aecb-claude-shared`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `kubernetes-patterns` en el paquete `claude-shared`, espejado desde la raíz por `sync_harness.py`.

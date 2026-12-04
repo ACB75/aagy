@@ -11,12 +11,12 @@ es añadir una entrada y su carpeta; el núcleo no cambia.
 Evidencias de ``implements`` (relativas a la carpeta del harness):
 ``hook:<Evento>`` (el fichero de hooks declara ese evento) y ``file:<ruta>``.
 
-``addons``: plugins opcionales que no son un harness (p. ej. ``aecb-llm``). Cada
+``addons``: plugins opcionales que no son un harness (p. ej. ``llm``). Cada
 uno trae un manifiesto por harness (paridad), la misma versión en todos y, si
 expone un servidor MCP, el script y su registro en cada ``mcp_configs``.
 Los plugins de harness funcionan sin ellos.
 
-Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
+Solo stdlib. Se espeja en claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations

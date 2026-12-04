@@ -1,4 +1,4 @@
-# ADR-0008: Conector LLM genérico como addon opcional `aecb-llm`
+# ADR-0008: Conector LLM genérico como addon opcional `llm`
 
 **Date**: 2026-12-04
 **Status**: accepted
@@ -10,7 +10,7 @@
 
 El conector de modelos de los harnesses solo servía para una máquina con Ollama: hablaba la API
 nativa de Ollama (`/api/tags`, `/api/chat`, `/api/pull`) contra una URL sin autenticación y vivía espejado dentro de
-`aecb-agy` y `aecb-claude`. No valía para el home-lab con varios nodos ni para una empresa con un gateway.
+`antigravity` y `claude`. No valía para el home-lab con varios nodos ni para una empresa con un gateway.
 Cada harness había propuesto un diseño:
 
 - **A** (Antigravity, PR #184): *Lazy MCP Proxy* completo dentro del plugin, con catálogo, RBAC, búsqueda BM25,
@@ -24,8 +24,8 @@ Un DAFO comparativo ([REQ](../06-backlog/plans/REQ_aecb_generic_llm_connector.md
 
 Opción **C**, que toma lo mejor de A y B:
 
-1. **Addon aislado y opcional `aecb-llm/`** con un solo código y un solo servidor MCP
-   ([`aecb_llm_mcp.py`](../../aecb-llm/scripts/py/aecb_llm_mcp.py)) que registran los dos harnesses. La paridad es
+1. **Addon aislado y opcional `llm/`** con un solo código y un solo servidor MCP
+   ([`aecb_llm_mcp.py`](../../llm/scripts/py/aecb_llm_mcp.py)) que registran los dos harnesses. La paridad es
    por construcción, sin espejo. `harnesses.json` lo declara en `addons.llm`.
 2. **Los plugins de harness no dependen de él.** Lo localizan con
    [`aecb_llm_locate.py`](../../scripts/py/aecb_llm_locate.py) y lo ejecutan como proceso aparte
@@ -38,7 +38,7 @@ Opción **C**, que toma lo mejor de A y B:
    `mcp_proxy.registry` o existe `<AECB_ENV_DIR>/aecb/mcp-registry.json`. La capa de proyecto nunca lo activa.
 5. **Dos transportes, un servidor**: `stdio` en local y HTTP *stateless* (`llm.server.transport=http`) como conector
    remoto, con Bearer obligatorio, `127.0.0.1` por defecto y sin `paths`.
-6. **Renombrado completo** del conector anterior a `aecb-llm` (`AECB_LLM_*`, `.git/aecb-llm/`, `llm.*`), con migración que avisa
+6. **Renombrado completo** del conector anterior a `llm` (`AECB_LLM_*`, `.git/llm/`, `llm.*`), con migración que avisa
    antes de actuar y se puede deshacer ([`aecb_migrate_llm.py`](../../scripts/py/aecb_migrate_llm.py), `--restore`).
 7. **Señales para crecer**, medidas con `aecb_llm.py usage` (`top5_hit_rate`, `searches_per_call`):
    - Activar el proxy con el primer MCP sensible, con varios usuarios o con un harness sin carga bajo demanda.
@@ -55,7 +55,7 @@ Opción **C**, que toma lo mejor de A y B:
 
 ### Negative
 
-- Una instalación más (`install -Target aecb-llm`) y una migración por máquina.
+- Una instalación más (`install -Target llm`) y una migración por máquina.
 - Se pierde `setup --pull`: descargar modelos es tarea del servidor de modelos (DOC-16 lo sugiere como texto).
 - El modo `only` de Claude Code necesita que el endpoint sirva también la API de Anthropic (`llm.anthropic_url`).
 

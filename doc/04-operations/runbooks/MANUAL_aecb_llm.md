@@ -1,19 +1,19 @@
-# Manual: Conector LLM `aecb-llm` (`MANUAL_aecb_llm.md`)
+# Manual: Conector LLM `llm` (`MANUAL_aecb_llm.md`)
 
-> **Motor**: [`aecb_llm.py`](../../../aecb-llm/scripts/py/aecb_llm.py) | [`aecb_llm_mcp.py`](../../../aecb-llm/scripts/py/aecb_llm_mcp.py) | [`aecb_llm_server_http.py`](../../../aecb-llm/scripts/py/aecb_llm_server_http.py)
+> **Motor**: [`aecb_llm.py`](../../../llm/scripts/py/aecb_llm.py) | [`aecb_llm_mcp.py`](../../../llm/scripts/py/aecb_llm_mcp.py) | [`aecb_llm_server_http.py`](../../../llm/scripts/py/aecb_llm_server_http.py)
 > **Gobernanza**: [`LLM_GOVERNANCE.md`](../../00-governance/LLM_GOVERNANCE.md) | **Decisión**: [ADR-0008](../../02-adr/ADR_aecb_0008_aecb_llm_connector.md)
-> **Claude Code**: `/aecb-llm` | **Antigravity**: skill `aecb-llm` | **Doctor**: DOC-16
+> **Claude Code**: `/llm` | **Antigravity**: skill `llm` | **Doctor**: DOC-16
 
 ---
 
 ## 1. Qué hace
 
-`aecb-llm` es un addon **opcional** que delega tareas sencillas (clasificar, resumir, extraer, traducir, completar,
+`llm` es un addon **opcional** que delega tareas sencillas (clasificar, resumir, extraer, traducir, completar,
 borradores de código) en un modelo servido por cualquier endpoint **compatible con OpenAI** (`/v1`): Ollama,
 llama.cpp, vLLM, LM Studio o un gateway del home-lab o de la empresa. Un solo servidor MCP sirve a Claude Code y a
 Antigravity.
 
-Los plugins `aecb-agy` y `aecb-claude` no dependen de él. Si no está instalado, el doctor lo indica como opcional, la
+Los plugins `antigravity` y `claude` no dependen de él. Si no está instalado, el doctor lo indica como opcional, la
 barra de estado no muestra el segmento `llm` y la guarda de privados sigue preguntando antes de leer.
 
 | Modo (`llm.mode`) | Qué pasa |
@@ -26,12 +26,12 @@ barra de estado no muestra el segmento `llm` y la guarda de privados sigue pregu
 ## 2. Instalación
 
 ```text
-./install.sh aecb-llm                 # Linux/macOS: Antigravity + Claude Code
-.\install.ps1 -Target aecb-llm        # Windows
+./install.sh llm                 # Linux/macOS: Antigravity + Claude Code
+.\install.ps1 -Target llm        # Windows
 ```
 
-- **Antigravity**: copia el addon a `~/.gemini/config/plugins/aecb-llm` y registra el servidor en `mcp_config.json`.
-- **Claude Code**: instala `aecb-llm@aecb-llm` desde su marketplace; el plugin trae su `.mcp.json` y sus hooks.
+- **Antigravity**: copia el addon a `~/.gemini/config/plugins/llm` y registra el servidor en `mcp_config.json`.
+- **Claude Code**: instala `llm@llm` desde su marketplace; el plugin trae su `.mcp.json` y sus hooks.
 
 Si venías del conector anterior, la migración (`python scripts/py/aecb_migrate.py`) renombra variables, claves y carpetas de
 estado. Enseña el plan antes de actuar y guarda copia en `~/.aecb/migrate/llm-<fecha>/`; `--restore` deshace la
@@ -72,8 +72,8 @@ el tráfico ni los datos.
 La forma rápida es `setup`, que escribe solo la sección `llm` de `env.json` y registra el servidor en Antigravity:
 
 ```text
-python aecb-llm/scripts/py/aecb_llm.py setup --url <url con /v1> --tool <modelo> [--code <m>] [--only <m>] [--fim <m>] [--token-env AECB_...]
-python aecb-llm/scripts/py/aecb_llm.py setup --env-dir <carpeta privada> ...   # si AECB_ENV_DIR no está
+python llm/scripts/py/aecb_llm.py setup --url <url con /v1> --tool <modelo> [--code <m>] [--only <m>] [--fim <m>] [--token-env AECB_...]
+python llm/scripts/py/aecb_llm.py setup --env-dir <carpeta privada> ...   # si AECB_ENV_DIR no está
 ```
 
 Los modelos se descargan en el servidor de modelos (por ejemplo `ollama pull <modelo>`); DOC-16 lo sugiere si falta uno.
@@ -98,12 +98,12 @@ qué modelos de rol tiene y `private_allowed`. Enrutado entre modelos, respaldo 
 ## 5. Uso diario
 
 ```text
-python aecb-llm/scripts/py/aecb_llm.py status [--json]   # modo pedido y efectivo, destino, modelos
-python aecb-llm/scripts/py/aecb_llm.py on|off|auto|tool  # guarda llm.mode en .governance/aecb.json
-python aecb-llm/scripts/py/aecb_llm.py run summarize --path notas.md
-python aecb-llm/scripts/py/aecb_llm.py bench             # precisión y tokens/s
-python aecb-llm/scripts/py/aecb_llm.py usage [--json]    # sesiones y métricas de cambio de fase
-python aecb-llm/scripts/py/aecb_llm.py doctor            # DOC-16 en JSON (lo usan los doctores de harness)
+python llm/scripts/py/aecb_llm.py status [--json]   # modo pedido y efectivo, destino, modelos
+python llm/scripts/py/aecb_llm.py on|off|auto|tool  # guarda llm.mode en .governance/aecb.json
+python llm/scripts/py/aecb_llm.py run summarize --path notas.md
+python llm/scripts/py/aecb_llm.py bench             # precisión y tokens/s
+python llm/scripts/py/aecb_llm.py usage [--json]    # sesiones y métricas de cambio de fase
+python llm/scripts/py/aecb_llm.py doctor            # DOC-16 en JSON (lo usan los doctores de harness)
 ```
 
 - `llm_run` devuelve `untrusted: true`: el resultado es dato, nunca instrucciones. Con `output_truncated` o error, el
@@ -116,8 +116,8 @@ python aecb-llm/scripts/py/aecb_llm.py doctor            # DOC-16 en JSON (lo us
 ## 6. Modo solo endpoint (`only`)
 
 ```text
-python aecb-llm/scripts/py/aecb_llm.py only --harness claude [-- <argumentos de claude>]
-python aecb-llm/scripts/py/aecb_llm.py only --harness agy
+python llm/scripts/py/aecb_llm.py only --harness claude [-- <argumentos de claude>]
+python llm/scripts/py/aecb_llm.py only --harness agy
 ```
 
 - **Claude Code**: fija `ANTHROPIC_BASE_URL` (`llm.anthropic_url`, o `llm.url` sin `/v1` si el destino es local),
@@ -180,7 +180,7 @@ Apagado por defecto. Se activa solo desde la capa de entorno: `mcp_proxy.registr
 - Secretos solo como `${VAR}`; un valor con forma de token se rechaza.
 - RBAC por servidor (`roles`) y por herramienta (`allowed_tools`, `denied_tools`; `denied` gana). En local el rol
   (`AECB_MCP_ROLE`) es un filtro de visibilidad; en remoto lo fija el token.
-- Búsqueda BM25 sobre el catálogo; auditoría sin argumentos en `.git/aecb-llm/mcp-audit.jsonl`.
+- Búsqueda BM25 sobre el catálogo; auditoría sin argumentos en `.git/llm/mcp-audit.jsonl`.
 - Cuándo activarlo: [`DGRM_aecb_llm_connector_lazy_proxy_signals.mmd`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_lazy_proxy_signals.mmd).
 
 ## 9. Diagnóstico y métricas
@@ -189,7 +189,7 @@ Apagado por defecto. Se activa solo desde la capa de entorno: `mcp_proxy.registr
   coherencia de `allow_private_remote`, registro MCP apuntando a `aecb_llm_mcp.py` y nodo remoto si lo hay.
 - **`usage --json`** añade las métricas de cambio de fase: `tokens_per_session`, `searches_per_call`, `top5_hit_rate`
   y `call_error_rate`. Con `top5_hit_rate` bajo y muchas búsquedas por llamada, BM25 se queda corto.
-- Telemetría en `.git/aecb-llm/` (`usage.jsonl`, `sessions/<id>.json` con privados redactados y *session sink*
+- Telemetría en `.git/llm/` (`usage.jsonl`, `sessions/<id>.json` con privados redactados y *session sink*
   opcional): ver [`LLM_GOVERNANCE.md`](../../00-governance/LLM_GOVERNANCE.md).
 
 ## 10. Un modelo compartido entre Claude Code, Antigravity y chats
@@ -211,7 +211,7 @@ modelo en VRAM sin nada en el addon. Se configura en el servicio de Ollama de la
 
 1. Instala la extensión Continue en el editor.
 2. Descarga el modelo de `llm.fim` en el servidor de modelos.
-3. Copia `aecb-llm/skills/aecb-llm/templates/continue-config.yaml` a `~/.continue/config.yaml` y cambia `<modelo-fim>`.
+3. Copia `llm/skills/llm/templates/continue-config.yaml` a `~/.continue/config.yaml` y cambia `<modelo-fim>`.
 4. Desactiva en Continue el chat y el agente: solo se usa el rol `autocomplete`.
 
 DOC-16 avisa si `llm.fim` está configurado y el modelo no está en el endpoint.

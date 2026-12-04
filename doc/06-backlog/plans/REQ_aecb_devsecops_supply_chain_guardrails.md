@@ -11,7 +11,7 @@
 
 | Pieza | Dónde | Hoy | Brecha detectada (IFCT122 M1–M5 + Auditoría) |
 | :--- | :--- | :--- | :--- |
-| Safety gate `PreToolUse` | `scripts/py/hook_safety.py`, `hooks.json`, `aecb-claude/hooks/hooks.json` | Bloquea 5 `DANGEROUS_PATTERNS` (`rm -rf /`, `mkfs`, `DROP DATABASE`, `/dev/sd*`, `dd`) y ramas inválidas (`validate_branch`). Fail-open ante errores. | No bloquea `curl\|bash`, `iwr\|iex`, `--no-verify`, `--insecure`/`-k`, `GIT_HOOKS_BYPASS=1`, `--extra-index-url` HTTP ni instalaciones sin pinning; carece de log estructurado M4 y de guardia sobre manifiestos/workflows/MCP (`hook_manifest_guard.py`). |
+| Safety gate `PreToolUse` | `scripts/py/hook_safety.py`, `hooks.json`, `claude/hooks/hooks.json` | Bloquea 5 `DANGEROUS_PATTERNS` (`rm -rf /`, `mkfs`, `DROP DATABASE`, `/dev/sd*`, `dd`) y ramas inválidas (`validate_branch`). Fail-open ante errores. | No bloquea `curl\|bash`, `iwr\|iex`, `--no-verify`, `--insecure`/`-k`, `GIT_HOOKS_BYPASS=1`, `--extra-index-url` HTTP ni instalaciones sin pinning; carece de log estructurado M4 y de guardia sobre manifiestos/workflows/MCP (`hook_manifest_guard.py`). |
 | Auditor estático SAST/config | `scripts/py/security_audit.py`, `scripts/py/sonar_audit.py` | 4 regex de secretos, 2 regex de inyección shell y AgentShield básico (`mcp_config.json`). `sonar_audit` solo analiza `.py`. | Ciego a `.java`, `.xml`, `.properties`, `.go`, `.html`, `Dockerfile`, `.sql`, `.tf`, `.mcp.json`/`.claude/` y secretos en `.md`/evidencias; sin distinción `Vulnerability` vs `Security Hotspot` (M3); sin cobertura OWASP 2025 (`A01`–`A10`), PII en logs/DTO ni *fail-open* (`A10`). |
 | CI local ($0) y Workflows | `scripts/py/ci_local.py`, `templates/github-actions/ci-quality-gate.yml` | Ejecuta 8 pasos locales; si falta una herramienta externa emite `SKIP` y sale `0`. `ci-quality-gate.yml` usa `@v4`/`@v5` sin SHA y `pip/npm install` sin pin. | Viola la regla M1 (1.6.5) y M5 de *fail-closed* ante controles obligatorios no ejecutados (`Pendiente`); no ejecuta gate de cadena de suministro ni resuelve scripts desde `<PLUGIN>` en repos consumidores; las plantillas propias no fijan SHA. |
 | Git hooks locales | `scripts/py/hooks/pre-commit`, `pre-push`, `scripts/sh/hooks/pre-commit` | `pre-commit` solo ejecuta `markdownlint` en `.md` y sugiere `--no-verify` o `GIT_HOOKS_BYPASS=1`. | No escanea secretos staged ni cambios sin pinning en manifiestos/workflows antes del commit e incita al bypass rutinario. |
@@ -22,10 +22,10 @@
 ## 1. Contexto y objetivos
 
 - **Problema**: El plugin protege frente a comandos destructivos puntuales y fugas básicas de secretos, pero presenta brechas críticas frente a los 5 módulos de referencia **IFCT122 (Desarrollo seguro de aplicaciones)** y **OWASP Top 10:2025**: ejecución y cambios sin pinning en cadena de suministro, ausencia de Política como Código (*Policy-as-Code*), *fail-open* cuando faltan herramientas en `ci_local.py`, falta de detección SAST/RGPD/logging estructurado, ausencia de puerta de verificación y decisión de release (M5), y deriva en plantillas propias de CI.
-- **Objetivo**: Incorporar un **harness DevSecOps *policy-driven*** multi-harness (`aecb` y `aecb-claude`) con presupuesto de contexto propio, guardarailes `PreToolUse` + Git `pre-commit` (`< 200ms`), auditoría automatizada SAST/SCA/Supply Chain `$0` con modo *fail-closed*, trazabilidad de evidencias sanitizadas y matriz de verificación/decisión de salida M5 bajo `doc/00-governance/security/`.
+- **Objetivo**: Incorporar un **harness DevSecOps *policy-driven*** multi-harness (`aecb` y `claude`) con presupuesto de contexto propio, guardarailes `PreToolUse` + Git `pre-commit` (`< 200ms`), auditoría automatizada SAST/SCA/Supply Chain `$0` con modo *fail-closed*, trazabilidad de evidencias sanitizadas y matriz de verificación/decisión de salida M5 bajo `doc/00-governance/security/`.
 - **Alcance**:
   - Propuesta combinada **A + C** (Core DevSecOps + Supply Chain Gate + *Policy-as-Code* en `.governance/aecb-security.json`).
-  - Implementación agnóstica en `aecb` y espejo completo en `aecb-claude` (`sync_harness.py`, `audit_plugin_parity.py`, `DOC-18`), además de *dogfooding* sobre las propias plantillas y repositorios del plugin.
+  - Implementación agnóstica en `aecb` y espejo completo en `claude` (`sync_harness.py`, `audit_plugin_parity.py`, `DOC-18`), además de *dogfooding* sobre las propias plantillas y repositorios del plugin.
   - Despliegue progresivo en repositorios consumidores (`warn` -> `enforce`) por perfil de stack (`python`, `angular`, `java-spring`, `go`, `network-infra`, `generic`).
   - Nueva carpeta estándar `doc/00-governance/security/` registrada en `.governance/docs-map.json` v2 y en `V2_DEFAULTS`.
 - **Fuera de alcance**:
@@ -63,7 +63,7 @@
 
 - **RF-05 · Gobernanza documental, Excepciones y Matriz de Verificación/Release (IFCT122 M1, M3, M4, M5)**:
   - Registrar `paths.security_governance: "doc/00-governance/security"` en `.governance/docs-map.json` v2 y en `V2_DEFAULTS` (`docs_map.py`).
-  - Provisionar plantillas (espejadas en `aecb-claude`) e inicializar en `aecb` (*dogfooding*) la estructura `doc/00-governance/security/`:
+  - Provisionar plantillas (espejadas en `claude`) e inicializar en `aecb` (*dogfooding*) la estructura `doc/00-governance/security/`:
     - `README.md`: alcance, roles/RACI (Desarrollo, Plataforma/Operaciones, Seguridad, Responsable funcional/datos — M4 4.8.11) y política de retención/evidencias.
     - `SECURITY_BACKLOG.md`: fichas de vulnerabilidad M3 (`id`, `fecha`, `componente/archivo`, `hallazgo`, `owasp_2025`, `cwe`, `riesgo_real`, `prioridad`, `causa`, `corrección`, `evidencia`, `estado`: `Identificado|En análisis|Confirmado|En corrección|Mitigado|Corregido|Verificado`).
     - `VERIFICATION_MATRIX.md` (IFCT122 M5): vinculación al **triplete candidato** (`git_commit`, `artifact`, `policy_sha256`), controles obligatorios y opcionales con **4 estados** (`Cumple` | `Incumple` | `Pendiente` | `No aplicable`), exigencia de pruebas **positivas + negativas**, regresión post-corrección, verificación de destinos secundarios/backups (M5 T4) y colector/alertado (M5 T5), y tabla de **Decisión de salida** (`APROBAR` | `APROBAR CON CONDICIONES` | `BLOQUEAR`) sin promedio de controles obligatorios, además de regla de **rollback seguro** (M5 T3: no revertir a versión vulnerable sin contención).
@@ -79,7 +79,7 @@
 
 ## 4. Impacto y retrocompatibilidad
 
-- **Contratos afectados**: `hooks.json`, `aecb-claude/hooks/hooks.json`, `scripts/py/ci_local.py`, `scripts/py/hook_safety.py`, `scripts/py/security_audit.py`, `scripts/py/workspace_audit.py`, `scripts/py/docs_map.py`, `scripts/py/aecb_config.py`, `scripts/py/doctor_core.py`, `scripts/py/aecb_doctor.py`, `aecb-claude/scripts/py/doctor_claude.py`, `scripts/py/sync_harness.py`, `scripts/py/hooks/pre-commit`, `scripts/sh/hooks/pre-commit`, `scripts/sh/aecb-sync.sh`, `scripts/ps1/aecb-sync.ps1`, `.governance/docs-map.json`, `templates/github-actions/ci-quality-gate.yml`.
+- **Contratos afectados**: `hooks.json`, `claude/hooks/hooks.json`, `scripts/py/ci_local.py`, `scripts/py/hook_safety.py`, `scripts/py/security_audit.py`, `scripts/py/workspace_audit.py`, `scripts/py/docs_map.py`, `scripts/py/aecb_config.py`, `scripts/py/doctor_core.py`, `scripts/py/aecb_doctor.py`, `claude/scripts/py/doctor_claude.py`, `scripts/py/sync_harness.py`, `scripts/py/hooks/pre-commit`, `scripts/sh/hooks/pre-commit`, `scripts/sh/aecb-sync.sh`, `scripts/ps1/aecb-sync.ps1`, `.governance/docs-map.json`, `templates/github-actions/ci-quality-gate.yml`.
 - **¿Rompe algo?**: `NO` en repositorios consumidores existentes si no tienen `.governance/aecb-security.json`, ya que inician con `"mode": "warn"` y `"fail_closed_on_missing": false` por defecto hasta su adopción gradual. En `aecb` propio se sincronizan todos los espejos antes de cerrar.
 - **Rollback**: Fijar `security.mode = "off"` en `env.json` (o `AECB_SECURITY_MODE=off`) o desactivar el paso `supply_chain` (`< 1 min`). El repo consumidor no puede relajar la política (regla "solo endurecer"). En caso de corrección de seguridad en `fix/*`, aplicar contención temporal documentada antes de revertir si el commit previo reabre exposición (IFCT122 M5).
 
@@ -94,9 +94,9 @@
 - [ ] **CA-07**: Dado `git commit` con un secreto simulado o tag `:latest` staged, el hook `pre-commit` lo rechaza antes del commit; y `aecb_doctor.py` / `doctor_claude.py` validan `DOC-18` con paridad 1:1.
 - [ ] **CA-08**: Dado el repositorio `aecb`, cuando se ejecuta `ci_local.py run` y los tests nuevos de `scripts/py/tests/`, entonces los checks nuevos y de paridad (`mirror`, `parity`, `workspace_audit`, `security`, `supply_chain`, `templates`) pasan en verde (`< 3000` tokens *eager*, `rules/AGENTS.md <= 12 KB` y `0` referencias a repositorios consumidores).
 
-## 6. Paridad aecb-agy ↔ aecb-claude
+## 6. Paridad antigravity ↔ claude
 
-Todos los scripts Python (`hook_safety.py`, `hook_manifest_guard.py`, `supply_chain_audit.py`, `security_audit.py`, `security_policy.py`), el check `DOC-18` (`doctor_core.py`, `aecb_doctor.py`, `doctor_claude.py`), plantillas de seguridad (`doc/00-governance/security/`), skills (`supply-chain-security`, `devsecops-verification`, `security-review`, `security-scan`) y el agente `supply-chain-auditor.md` se mantienen en `aecb` como fuente única y se espejan en `aecb-claude` mediante `sync_harness.py` y `CORE_PROFILE` (`aecb-sync.sh`/`aecb-sync.ps1`), verificando cobertura idéntica de hooks y CLI con `audit_plugin_parity.py`.
+Todos los scripts Python (`hook_safety.py`, `hook_manifest_guard.py`, `supply_chain_audit.py`, `security_audit.py`, `security_policy.py`), el check `DOC-18` (`doctor_core.py`, `aecb_doctor.py`, `doctor_claude.py`), plantillas de seguridad (`doc/00-governance/security/`), skills (`supply-chain-security`, `devsecops-verification`, `security-review`, `security-scan`) y el agente `supply-chain-auditor.md` se mantienen en `aecb` como fuente única y se espejan en `claude` mediante `sync_harness.py` y `CORE_PROFILE` (`aecb-sync.sh`/`aecb-sync.ps1`), verificando cobertura idéntica de hooks y CLI con `audit_plugin_parity.py`.
 
 ## 7. Preguntas abiertas
 

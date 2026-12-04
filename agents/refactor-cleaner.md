@@ -110,4 +110,4 @@ After each batch:
 
 ## Paridad
 
-Claude Code: el mismo subagente `refactor-cleaner` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo subagente `refactor-cleaner` en el núcleo de `claude`, espejado desde la raíz por `sync_harness.py`.

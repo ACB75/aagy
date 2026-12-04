@@ -27,7 +27,7 @@ Uso::
 
     python aecb_notify.py --event stop|notification [--dry-run]
 
-Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
+Solo stdlib. Se espeja en claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -61,7 +61,7 @@ TEXT_MAX = 180
 NOTIFY_AUTO, NOTIFY_ON, NOTIFY_OFF = "auto", "on", "off"
 AGY_IDLE = "idle"
 KEY_STARTED = "started"
-AGY_STATE_PREFIX = "aecb-agy-turn-"
+AGY_STATE_PREFIX = "antigravity-turn-"
 AGY_ID_RE = re.compile(r"[^A-Za-z0-9_.-]")
 AGY_CONFIRM_TEXT = "Antigravity espera tu confirmación."
 REMOTE_VARS = ("CI", "CLAUDE_CODE_REMOTE", "GITHUB_ACTIONS")

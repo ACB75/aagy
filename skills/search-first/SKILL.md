@@ -196,4 +196,4 @@ Result: 1 package + 1 schema file, no custom validation logic
 
 ## Paridad
 
-Claude Code: el mismo skill `search-first` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `search-first` en el núcleo de `claude`, espejado desde la raíz por `sync_harness.py`.

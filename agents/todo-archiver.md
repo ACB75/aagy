@@ -34,4 +34,4 @@ python "<PLUGIN>/scripts/py/backlog.py" gh-sync --check
 
 ## Paridad
 
-Claude Code: el mismo agente se espeja en `aecb-claude/agents/`.
+Claude Code: el mismo agente se espeja en `claude/agents/`.

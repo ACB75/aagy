@@ -263,8 +263,8 @@ def test_required_interpreter_windows_store(monkeypatch):
 
 
 def test_find_repo_root(tmp_path: Path):
-    (tmp_path / "aecb-claude").mkdir()
-    (tmp_path / "aecb-agy").mkdir()
+    (tmp_path / "claude").mkdir()
+    (tmp_path / "antigravity").mkdir()
     (tmp_path / "harnesses.json").write_text('{"harnesses": {}}', encoding="utf-8")
     nested = tmp_path / "a" / "b"
     nested.mkdir(parents=True)
@@ -277,10 +277,10 @@ def test_find_repo_root(tmp_path: Path):
 # --------------------------------------------------------------------------- #
 def _fake_repo(tmp_path: Path) -> Path:
     repo = tmp_path / "repo"
-    (repo / "aecb-claude" / ".claude-plugin").mkdir(parents=True)
-    (repo / "aecb-agy").mkdir()
-    (repo / "aecb-agy" / "plugin.json").write_text('{"name": "aecb-agy", "version": "4.1.0"}', encoding="utf-8")
-    (repo / "aecb-claude" / ".claude-plugin" / "plugin.json").write_text('{"name": "aecb-claude", "version": "4.2.0"}', encoding="utf-8")
+    (repo / "claude" / ".claude-plugin").mkdir(parents=True)
+    (repo / "antigravity").mkdir()
+    (repo / "antigravity" / "plugin.json").write_text('{"name": "antigravity", "version": "4.1.0"}', encoding="utf-8")
+    (repo / "claude" / ".claude-plugin" / "plugin.json").write_text('{"name": "claude", "version": "4.2.0"}', encoding="utf-8")
     return repo
 
 

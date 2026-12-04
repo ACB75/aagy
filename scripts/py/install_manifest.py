@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Manifiesto de instalación de aecb-agy / aecb-claude (install_manifest.py).
+Manifiesto de instalación de antigravity / claude (install_manifest.py).
 
 Los instaladores (install.ps1, install.sh, aecb-sync.ps1, aecb-sync.sh)
 escriben `.aecb-install.json` en el destino para que los doctors sepan qué
@@ -47,7 +47,7 @@ HARNESS_CLAUDE = "claude"
 HARNESSES = (HARNESS_AGY, HARNESS_CLAUDE)
 ENCODING = "utf-8"
 GIT_TIMEOUT_S = 3
-# En aecb-claude los packs son plugins aparte: no forman parte de la copia instalada del núcleo.
+# En claude los packs son plugins aparte: no forman parte de la copia instalada del núcleo.
 CLAUDE_EXCLUDE_TOP = ("packs",)
 # Nunca forman parte de lo instalado: datos de ejecución y cachés.
 SKIP_PARTS = frozenset({".data", "__pycache__", ".pytest_cache", ".git", ".DS_Store", "Thumbs.db"})
@@ -80,11 +80,11 @@ def default_repo_root() -> Path:
 
 
 def read_version(repo_root: Path, harness: str) -> str:
-    """Versión del plugin según el harness (aecb-agy/plugin.json o el de aecb-claude)."""
+    """Versión del plugin según el harness (antigravity/plugin.json o el de claude)."""
     if harness == HARNESS_CLAUDE:
-        manifest = repo_root / "aecb-claude" / ".claude-plugin" / "plugin.json"
+        manifest = repo_root / "claude" / ".claude-plugin" / "plugin.json"
     else:
-        manifest = repo_root / "aecb-agy" / "plugin.json"
+        manifest = repo_root / "antigravity" / "plugin.json"
     try:
         data = json.loads(manifest.read_text(encoding=ENCODING))
     except (OSError, ValueError):

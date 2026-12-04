@@ -13,7 +13,7 @@ completed_at: "2026-12-04 01:46:42"
 
 ### Detalle Original
 
-  <!-- aecb-task: id=mcp-pool epic=plugin-aislado-aecb-llm-conector-llm-generico issue=178 deps=177 -->
+  <!-- aecb-task: id=mcp-pool epic=plugin-aislado-llm-conector-llm-generico issue=178 deps=177 -->
 
 ## 2. Verificación y Criterios de Aceptación
 
@@ -21,7 +21,7 @@ completed_at: "2026-12-04 01:46:42"
 
 ## 4. Metadatos de Integración y Commit
 
-- **Rama / PR**: `feat/aecb-llm/aecb-llm-migrate`
+- **Rama / PR**: `feat/llm/llm-migrate`
 - **Commit SHA**: `1deba56`
 - **Fecha**: `2026-12-04 01:46:42`
 - **Gobernanza**: Quality Gate A / markdownlint OK

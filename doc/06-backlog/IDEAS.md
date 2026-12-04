@@ -45,4 +45,4 @@
 - Sector: Gobernanza Git / Lifecycle scripts
 - DataType: Nombres de rama, títulos de PR, `.governance/active-issue.json`
 - Objective: Que ramas y PRs no lleven el prefijo `gh-<N>`.
-- Description: Hoy `new_lifecycle_task.py` crea ramas `<type>/<project>/gh-<N>-<slug>`, y `aecb complete-task-pr` y `backlog.py` (`GH_ID_RE`, `gh-sync`) detectan la issue a partir de ese `gh-<N>`. Hay que quitar `gh` del nombre y mantener el vínculo con la issue por otra vía (por ejemplo `.governance/active-issue.json` o `Closes #N` en el cuerpo del PR), con paridad en `aecb-claude`.
+- Description: Hoy `new_lifecycle_task.py` crea ramas `<type>/<project>/gh-<N>-<slug>`, y `aecb complete-task-pr` y `backlog.py` (`GH_ID_RE`, `gh-sync`) detectan la issue a partir de ese `gh-<N>`. Hay que quitar `gh` del nombre y mantener el vínculo con la issue por otra vía (por ejemplo `.governance/active-issue.json` o `Closes #N` en el cuerpo del PR), con paridad en `claude`.

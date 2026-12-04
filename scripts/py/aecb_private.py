@@ -3,8 +3,8 @@
 Motor único de ficheros privados y destino del endpoint (aecb_private.py, RF-06, CA-15).
 
 Lo usan la guarda ``aecb_llm_private_guard.py`` de los plugins de harness y el
-addon ``aecb-llm``, que recibe una copia gestionada por ``sync_harness.py``.
-Solo stdlib: no importa nada de ``aecb-llm``, para que la guarda funcione sin él.
+addon ``llm``, que recibe una copia gestionada por ``sync_harness.py``.
+Solo stdlib: no importa nada de ``llm``, para que la guarda funcione sin él.
 
 - ``llm.private_globs``: unión de todas las capas; ninguna quita lo que otra protege.
 - ``llm.private_policy``: la más estricta gana (``block`` sobre ``ask``).

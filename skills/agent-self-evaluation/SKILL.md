@@ -104,4 +104,4 @@ python <PLUGIN>/scripts/py/self_improve.py --evaluate "All 146 tests passed (exi
 
 ## Paridad
 
-Claude Code: el mismo skill `agent-self-evaluation` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `agent-self-evaluation` en el núcleo de `claude`, espejado desde la raíz por `sync_harness.py`.

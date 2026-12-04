@@ -7,7 +7,7 @@ metadata:
 
 # shared-backlog
 
-Backlog común para Claude Code (`aecb-claude`) y Antigravity (`aecb`). Los dos agentes
+Backlog común para Claude Code (`claude`) y Antigravity (`aecb`). Los dos agentes
 leen y actualizan el mismo `TODO.md` y el mismo estado de coordinación, así que
 cualquiera puede coger, continuar o entregar una tarea del otro.
 
@@ -27,7 +27,7 @@ Si el repo usa worktrees fijos por agente (skill `agent-worktrees`), reclama des
 ## Uso
 
 En Antigravity el plugin instalado no trae `scripts/`. Usa el repo de origen del
-manifiesto `~/.gemini/config/plugins/aecb-agy/.aecb-install.json` (`source_repo`) y
+manifiesto `~/.gemini/config/plugins/antigravity/.aecb-install.json` (`source_repo`) y
 ejecuta siempre **desde la carpeta del repo en el que trabajas**:
 
 ```bash

@@ -29,7 +29,7 @@ Se carga sola cuando la tarea encaja con su `description`, o al pedirla por su n
 - `FAIL`: bloquea. Corrige o documenta una excepción válida.
 - `DEGRADED` (salida 75): sin red o timeout. No es un `PASS`: repite con red antes de aprobar.
 - `WAIVED`: cubierto por una excepción vigente.
-- Plantillas: `<PLUGIN>/doc/00-governance/templates/security/` (en aecb-claude, `templates/lifecycle/security/`).
+- Plantillas: `<PLUGIN>/doc/00-governance/templates/security/` (en claude, `templates/lifecycle/security/`).
 
 ## Reglas
 
@@ -40,4 +40,4 @@ Se carga sola cuando la tarea encaja con su `description`, o al pedirla por su n
 
 ## Paridad
 
-Misma skill en `aecb` y `aecb-claude` (perfil `generic`); los scripts son los mismos espejados por `sync_harness.py`.
+Misma skill en `aecb` y `claude` (perfil `generic`); los scripts son los mismos espejados por `sync_harness.py`.

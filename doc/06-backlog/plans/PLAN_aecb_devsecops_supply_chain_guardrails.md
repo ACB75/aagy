@@ -10,8 +10,8 @@
 ## 0. Estado actual
 
 - **Piezas reutilizables existentes**:
-  - Configuración por capas y catálogo Doctor (`scripts/py/aecb_config.py`, `scripts/py/doctor_core.py`, `scripts/py/aecb_doctor.py`, `aecb-claude/scripts/py/doctor_claude.py`).
-  - Hooks multi-harness y parser de rutas (`hooks.json`, `aecb-claude/hooks/hooks.json`, `scripts/py/hook_safety.py`, `scripts/py/hook_post_write.py` con `extract_path`, `scripts/py/validate_branch.py`).
+  - Configuración por capas y catálogo Doctor (`scripts/py/aecb_config.py`, `scripts/py/doctor_core.py`, `scripts/py/aecb_doctor.py`, `claude/scripts/py/doctor_claude.py`).
+  - Hooks multi-harness y parser de rutas (`hooks.json`, `claude/hooks/hooks.json`, `scripts/py/hook_safety.py`, `scripts/py/hook_post_write.py` con `extract_path`, `scripts/py/validate_branch.py`).
   - Auditorías e higiene CI (`scripts/py/ci_local.py`, `scripts/py/security_audit.py`, `scripts/py/sonar_audit.py`, `scripts/py/workspace_audit.py`, `scripts/py/consumer_refs.py`).
   - Espejo, paridad y mapa documental (`scripts/py/sync_harness.py`, `scripts/py/audit_plugin_parity.py`, `scripts/py/docs_map.py`, `scripts/sh/aecb-sync.sh`, `scripts/ps1/aecb-sync.ps1`).
   - Skills base existentes (`security-review`, `security-scan`, `mcp-dependency-review`, `safety-guard`, `production-audit`, `gateguard`, `error-handling`, `springboot-security`) y agente `agents/security-reviewer.md`.
@@ -19,15 +19,15 @@
   - No existe `scripts/py/security_policy.py` (esquema `.governance/aecb-security.json`, logger estructurado M4 con rotación acotada y validadores de `EXCEPTIONS.md` / `VERIFICATION_MATRIX.md`), ni `scripts/py/hook_manifest_guard.py`, ni `scripts/py/supply_chain_audit.py`.
   - `ci_local.py` marca herramientas ausentes como `SKIP` (viola M1 1.6.5 *fail-closed* y M5 `Pendiente`) y solo busca scripts dentro del propio `repo_root/scripts/py/`, lo que impide invocar el gate en repositorios consumidores sin copiar scripts.
   - `templates/github-actions/ci-quality-gate.yml` usa `actions/checkout@v4`, `actions/setup-node@v4`, `actions/setup-python@v5` sin SHA y `npm install -g markdownlint-cli` / `pip install pytest` sin pin.
-  - En la línea base actual (`ci_local.py run`), `security` y `workspace_audit` pasan, `markdownlint` marca `SKIP`, `mirror`/`parity` reportan deriva previa de `scripts/py/aecb_config.py` respecto a `aecb-claude/`, y `sonar` marca 7 avisos `MINOR S1192` preexistentes en `aecb_notify.py`, `aecb_ui.py` y `optimize_catalog_tokens.py`.
+  - En la línea base actual (`ci_local.py run`), `security` y `workspace_audit` pasan, `markdownlint` marca `SKIP`, `mirror`/`parity` reportan deriva previa de `scripts/py/aecb_config.py` respecto a `claude/`, y `sonar` marca 7 avisos `MINOR S1192` preexistentes en `aecb_notify.py`, `aecb_ui.py` y `optimize_catalog_tokens.py`.
 
 ## 1. Contexto y objetivos
 
 - **Problema**: Las protecciones actuales son reactivas y parciales (5 patrones de shell, 4 regex de secretos, 2 de inyección, sin control de cadena de suministro ni Política como Código), no cubren las 10 categorías **OWASP Top 10:2025**, permiten falsos verdes por omisión de herramientas (*fail-open*) y carecen de un circuito verificable de evidencias y decisión de release conforme a **IFCT122 Módulos 1 a 5**.
-- **Objetivo**: Implementar un harness DevSecOps *policy-driven* de coste `$0` en `aecb` y `aecb-claude` que combine prevención en tiempo real (`< 200ms`), auditoría automatizada multi-stack SAST/SCA/Supply Chain con soporte *fail-closed*, diagnóstico `DOC-18` y gobernanza trazable en `doc/00-governance/security/`.
+- **Objetivo**: Implementar un harness DevSecOps *policy-driven* de coste `$0` en `aecb` y `claude` que combine prevención en tiempo real (`< 200ms`), auditoría automatizada multi-stack SAST/SCA/Supply Chain con soporte *fail-closed*, diagnóstico `DOC-18` y gobernanza trazable en `doc/00-governance/security/`.
 - **Alcance**:
-  - Módulos Python compartidos (espejados 1:1 en `aecb-claude`): `security_policy.py`, `hook_manifest_guard.py`, `supply_chain_audit.py` y mejoras a `hook_safety.py`, `security_audit.py`, `ci_local.py`, `docs_map.py`, `aecb_config.py`, `doctor_core.py`, `workspace_audit.py`.
-  - Hooks `PreToolUse` (`hooks.json`, `aecb-claude/hooks/hooks.json`) y Git `pre-commit` (`scripts/py/hooks/pre-commit`, `scripts/sh/hooks/pre-commit`).
+  - Módulos Python compartidos (espejados 1:1 en `claude`): `security_policy.py`, `hook_manifest_guard.py`, `supply_chain_audit.py` y mejoras a `hook_safety.py`, `security_audit.py`, `ci_local.py`, `docs_map.py`, `aecb_config.py`, `doctor_core.py`, `workspace_audit.py`.
+  - Hooks `PreToolUse` (`hooks.json`, `claude/hooks/hooks.json`) y Git `pre-commit` (`scripts/py/hooks/pre-commit`, `scripts/sh/hooks/pre-commit`).
   - Gobernanza inicializada y plantillas para `doc/00-governance/security/` (`README.md`, `SECURITY_BACKLOG.md`, `VERIFICATION_MATRIX.md`, `EXCEPTIONS.md`, `evidences/README.md`).
   - Actualización de `skills/security-review/`, `skills/security-scan/`, `agents/security-reviewer.md`, creación de `skills/supply-chain-security/`, `skills/devsecops-verification/`, `agents/supply-chain-auditor.md`, registro en `CORE_PROFILE` y *dogfooding* en `templates/github-actions/ci-quality-gate.yml`.
 - **Fuera de alcance**:
@@ -100,7 +100,7 @@ flowchart LR
 - **Regla "solo endurecer" (misma que #141, `ENV_ONLY_KEYS`)**: la política efectiva es la fusión de la del entorno (`env.json` clave `security`, o `AECB_SECURITY_MODE`) y la del repo, quedándose siempre con el valor **más estricto**: `mode` = máximo de `off < warn < enforce`; `fail_closed_on_missing` = OR; `require_pinned_installs` = OR; `required_tools` = unión; `allowed_registries` = intersección si ambas capas lo declaran; `severity_gate.block_on` = unión. Si el repo intenta relajar, se ignora ese valor y `DOC-18` avisa.
 - **Retrocompatibilidad**: Si no existe `.governance/aecb-security.json`, `security_policy.load_policy(repo_root)` devuelve una instancia por defecto con `mode="warn"` y `fail_closed_on_missing=False`.
 - **`aecb_config.py`**: Se añade `"security"` a `PROJECT_KEYS` por si algún proyecto declara metadatos auxiliares en `.governance/aecb.json`, manteniendo `.governance/aecb-security.json` como contrato principal para evitar sobrecargar `DOC-17`.
-- **Nuevo check `DOC-18` ("Política y gobernanza de seguridad")**: Registrado en `DOC_CATALOG` de `scripts/py/doctor_core.py` e implementado simétricamente en `scripts/py/aecb_doctor.py` y `aecb-claude/scripts/py/doctor_claude.py`. Valida: JSON válido (`schema_version == 1`), existencia de `doc/00-governance/security/` si está declarada en `.governance/docs-map.json`, ausencia de excepciones caducadas y validez del triplete en `VERIFICATION_MATRIX.md` (`SKIP` limpio si el repo aún no adopta `.governance/aecb-security.json`, `FAIL`/`WARN` según `mode`).
+- **Nuevo check `DOC-18` ("Política y gobernanza de seguridad")**: Registrado en `DOC_CATALOG` de `scripts/py/doctor_core.py` e implementado simétricamente en `scripts/py/aecb_doctor.py` y `claude/scripts/py/doctor_claude.py`. Valida: JSON válido (`schema_version == 1`), existencia de `doc/00-governance/security/` si está declarada en `.governance/docs-map.json`, ausencia de excepciones caducadas y validez del triplete en `VERIFICATION_MATRIX.md` (`SKIP` limpio si el repo aún no adopta `.governance/aecb-security.json`, `FAIL`/`WARN` según `mode`).
 
 ### 2.4. Módulos y responsabilidades técnicas
 
@@ -140,7 +140,7 @@ flowchart LR
 
 4. **Gobernanza documental, Skills, Agentes y Paridad**:
    - **`.governance/docs-map.json` + `scripts/py/docs_map.py`**: Añadir `"security_governance": "doc/00-governance/security"` en `V2_DEFAULTS` y en `.governance/docs-map.json` de `aecb`.
-   - **Carpeta `doc/00-governance/security/` (inicializada en `aecb` y plantillas espejadas en `aecb-claude`)**:
+   - **Carpeta `doc/00-governance/security/` (inicializada en `aecb` y plantillas espejadas en `claude`)**:
      - `README.md`: alcance, política de clasificación/retención y matriz RACI simplificada (M4 4.8.11: Desarrollo, Plataforma/Operaciones, Seguridad, Responsable funcional/datos).
      - `SECURITY_BACKLOG.md`: tabla + ficha estándar M3 (5.4.3) con estados oficiales (`Identificado|En análisis|Confirmado|En corrección|Mitigado|Corregido|Verificado`).
      - `VERIFICATION_MATRIX.md`: ficha de **triplete candidato** (`git_commit`, `artifact`, `policy_sha256`), controles obligatorios y opcionales con **4 estados** (`Cumple|Incumple|Pendiente|No aplicable`), columnas de prueba **positiva + negativa**, verificación de **destinos secundarios y restauración de backups** (M5 T4), verificación **end-to-end del pipeline de auditoría/degradación** (M5 T5), regla de **rollback seguro** (M5 T3) y veredicto final (`APROBAR|APROBAR CON CONDICIONES|BLOQUEAR`).
@@ -150,7 +150,7 @@ flowchart LR
    - **Skills y Agentes**:
      - Actualizar `skills/security-review/SKILL.md`, `skills/security-review/cloud-infrastructure-security.md`, `skills/security-scan/SKILL.md` y `agents/security-reviewer.md` a OWASP Top 10:2025 (`A01`–`A10`), APIs (`BOLA`/listados/DTO mínimo), DAST ligero (cabeceras HTTP, cookies, 401 vs 403), privacidad RGPD (*shadow data*, copias temporales, retención/backups) y *fail-secure* (`A10`).
      - Crear `skills/supply-chain-security/SKILL.md` (`description <= 140c`), `skills/devsecops-verification/SKILL.md` (`description <= 140c`) y `agents/supply-chain-auditor.md` (`description <= 120c`, `model: flash`, sin herramientas de escritura). Ampliar `READ_ONLY_AGENT_REGEX` en `scripts/py/workspace_audit.py` para incluir `auditor`.
-     - Incorporar las dos nuevas skills y el nuevo agente en `CORE_PROFILE` (`generic`) de `scripts/sh/aecb-sync.sh` y `scripts/ps1/aecb-sync.ps1` para reflejarlos en `aecb-claude/` vía `sync_harness.py`, verificando que los tokens *eager* totales se mantienen por debajo de `3000` (estimado ~`2600` frente a `2524` actuales) y `rules/AGENTS.md <= 12 KB`.
+     - Incorporar las dos nuevas skills y el nuevo agente en `CORE_PROFILE` (`generic`) de `scripts/sh/aecb-sync.sh` y `scripts/ps1/aecb-sync.ps1` para reflejarlos en `claude/` vía `sync_harness.py`, verificando que los tokens *eager* totales se mantienen por debajo de `3000` (estimado ~`2600` frente a `2524` actuales) y `rules/AGENTS.md <= 12 KB`.
 
 ## 3. Pasos (TDD)
 
@@ -161,8 +161,8 @@ flowchart LR
   - `scripts/py/tests/test_supply_chain_audit.py`: lockfiles faltantes, dependency confusion / `.npmrc`, workflows con SHA vs tag `@v4`, inyección `${{ github.event.pull_request.title }}` en `run:`, fail-closed ante `required_tools` ausente (`Pendiente` -> exit != 0), SBOM SHA-256 y `EXCEPTIONS.md`.
   - Ampliar `test_security_audit.py` (OWASP 2025 `A01`–`A10`, `.java`/`.go`/`Dockerfile`/`.mcp.json`, `logger.debug(request)`, `except: pass`, fuga en `evidences/*.md`, `kind="hotspot"` vs `"vulnerability"`), `test_ci_local.py` (paso `supply_chain`, resolución dual `<PLUGIN>`/`repo`, `fail_closed_on_missing`), `test_docs_map.py` (`security_governance`), `test_doctor_core.py` y `test_doctor_parity.py` (`DOC-18`), `test_git_hooks.py` (`pre-commit` con secreto/pin staged), `test_github_templates.py` (SHA pinning en `ci-quality-gate.yml`) y `test_workspace_audit.py` (`auditor` read-only).
 - [ ] **GREEN**: Implementar secuencialmente:
-  1. `security_policy.py` + `aecb_config.py` + `docs_map.py` + `.governance/docs-map.json` + carpeta inicial `doc/00-governance/security/` (espejada en `aecb-claude`).
-  2. `hook_safety.py` + `hook_manifest_guard.py` + `hooks.json` + `aecb-claude/hooks/hooks.json` + `pre-commit` hooks.
+  1. `security_policy.py` + `aecb_config.py` + `docs_map.py` + `.governance/docs-map.json` + carpeta inicial `doc/00-governance/security/` (espejada en `claude`).
+  2. `hook_safety.py` + `hook_manifest_guard.py` + `hooks.json` + `claude/hooks/hooks.json` + `pre-commit` hooks.
   3. `security_rules_catalog.py` + `security_audit.py` + `supply_chain_audit.py` + `ci_local.py` + `templates/github-actions/ci-quality-gate.yml`.
   4. `doctor_core.py` (`DOC-18`) + `aecb_doctor.py` + `doctor_claude.py` + `workspace_audit.py`.
   5. Skills y agentes actualizados/nuevos + `aecb-sync.sh` / `aecb-sync.ps1` + `sync_harness.py` (`MIRRORED_PY_MODULES`, `SECURITY_TEMPLATES`).
@@ -187,7 +187,7 @@ flowchart LR
   - **Mitigación**: Descripciones concisas (`<= 120c` agentes, `<= 140c` skills), cero cambios innecesarios a `rules/AGENTS.md` (política lazy en skills y scripts deterministas) y verificación automática con `workspace_audit.py`.
 - **Riesgo 3 — Regla M5 de rollback seguro ante parches de seguridad (`fix/*`)**:
   - **Mitigación**: Si el cambio introducido en un parche de seguridad genera regresión funcional, **no se revierte ciegamente** a la versión vulnerable sin aplicar primero una medida de contención temporal (p. ej. deshabilitar el endpoint/flujo afectado o imponer `"mode": "enforce"` en un control compensatorio) y registrar la nueva evidencia en `VERIFICATION_MATRIX.md`.
-- **Riesgo 4 — Desincronización de paridad `aecb-agy ↔ aecb-claude` o Windows/POSIX**:
+- **Riesgo 4 — Desincronización de paridad `antigravity ↔ claude` o Windows/POSIX**:
   - **Mitigación**: `MIRRORED_PY_MODULES` + `CORE_PROFILE` + `test_hook_parity.py` + `test_doctor_parity.py` y uso exclusivo de `\n` en scripts `.sh`.
 - **Plan de rollback (`< 1 min`)**: En la máquina afectada, fijar `security.mode = "off"` en `env.json` o `AECB_SECURITY_MODE=off` (el repo consumidor no puede relajar la política). En `aecb`, `git revert <sha-del-squash>` sobre el commit de la feature (previa contención si hubiera algún bug crítico abierto).
 
@@ -202,20 +202,20 @@ flowchart LR
 - [ ] **CA-07**: Cubierto por `scripts/py/tests/test_git_hooks.py`, `test_doctor_core.py` y `test_doctor_parity.py` (`pre-commit` bloquea secreto/pin staged y `DOC-18` opera con paridad 1:1 en ambos plugins).
 - [ ] **CA-08**: Cubierto por `ci_local.py run`, `test_sync_harness.py`, `test_audit_plugin_parity.py`, `test_hook_parity.py`, `test_workspace_audit.py` y `test_consumer_refs.py` (en verde, `< 3000` tokens *eager*, `0` consumer refs).
 
-## 7. Paridad aecb-agy ↔ aecb-claude
+## 7. Paridad antigravity ↔ claude
 
 - **Ficheros espejados 1:1 (`sync_harness.py`)**:
   - `MIRRORED_PY_MODULES`: se añaden `security_policy.py`, `security_rules_catalog.py`, `hook_manifest_guard.py`, `supply_chain_audit.py` junto a los ya espejados (`hook_safety.py`, `security_audit.py`, `ci_local.py`, `aecb_config.py`, `docs_map.py`, `doctor_core.py`, `workspace_audit.py`).
-  - Plantillas de `doc/00-governance/security/` (`README.md`, `SECURITY_BACKLOG.md`, `VERIFICATION_MATRIX.md`, `EXCEPTIONS.md`, `evidences/README.md`) espejadas en `aecb-claude/templates/security/` mediante nueva constante `SECURITY_TEMPLATES` en `sync_harness.py`.
+  - Plantillas de `doc/00-governance/security/` (`README.md`, `SECURITY_BACKLOG.md`, `VERIFICATION_MATRIX.md`, `EXCEPTIONS.md`, `evidences/README.md`) espejadas en `claude/templates/security/` mediante nueva constante `SECURITY_TEMPLATES` en `sync_harness.py`.
   - Skills y agentes de `CORE_PROFILE` (`generic`): `supply-chain-security`, `devsecops-verification`, `security-review`, `security-scan`, `supply-chain-auditor.md`, `security-reviewer.md`.
 - **Asimetrías declaradas**:
   - `hooks.json` (`aecb`): top-level nombrado por grupo (`aecb-safety-gate`, `aecb-manifest-guard`), matchers `run_command` / `write_file` / `edit_file`, `--format agy`.
-  - `aecb-claude/hooks/hooks.json` (`claude`): objeto `hooks` estándar con matchers `Bash|PowerShell` y `Write|Edit|MultiEdit`, `--format claude`. Ambos ejecutan exactamente los mismos módulos `hook_safety.py` y `hook_manifest_guard.py` (verificado por `test_hook_parity.py`).
+  - `claude/hooks/hooks.json` (`claude`): objeto `hooks` estándar con matchers `Bash|PowerShell` y `Write|Edit|MultiEdit`, `--format claude`. Ambos ejecutan exactamente los mismos módulos `hook_safety.py` y `hook_manifest_guard.py` (verificado por `test_hook_parity.py`).
   - Doctors (`aecb_doctor.py` vs `doctor_claude.py`): implementan idéntico catálogo `DOC-01..DOC-18` desde `doctor_core.py` (verificado por `test_doctor_parity.py`).
 
 ## 8. Preguntas abiertas
 
-- **P-01**: ¿Qué hacer con los avisos preexistentes no bloqueantes detectados en la línea base (`7` S1192 `MINOR` en `aecb_notify.py`/`aecb_ui.py`/`optimize_catalog_tokens.py` y la deriva previa de `aecb_config.py`)? **Por defecto**: sincronizar `aecb-claude` con `sync_harness.py --fix` al implementar esta tarea; los 7 `MINOR` previos quedan documentados fuera de alcance salvo que coincidan con ficheros tocados.
+- **P-01**: ¿Qué hacer con los avisos preexistentes no bloqueantes detectados en la línea base (`7` S1192 `MINOR` en `aecb_notify.py`/`aecb_ui.py`/`optimize_catalog_tokens.py` y la deriva previa de `aecb_config.py`)? **Por defecto**: sincronizar `claude` con `sync_harness.py --fix` al implementar esta tarea; los 7 `MINOR` previos quedan documentados fuera de alcance salvo que coincidan con ficheros tocados.
 - **P-02**: ¿Cuándo activar `"mode": "enforce"` tras la implementación? **Por defecto**: el plugin se despliega compatible con `"warn"` por defecto, y el endurecimiento de cada repositorio consumidor se aborda en su propia sesión de backlog dedicada.
 
 ## 9. Referencias

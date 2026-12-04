@@ -554,4 +554,4 @@ Before ANY production deployment:
 
 ## Paridad
 
-Claude Code: el mismo skill `security-review` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `security-review` en el núcleo de `claude`, espejado desde la raíz por `sync_harness.py`.

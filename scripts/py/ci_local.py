@@ -10,7 +10,7 @@ así que no puede divergir de lo local (audit_plugin_parity.py lo comprueba).
 
 Pasos por defecto (cada uno se salta si su herramienta o su script no existen):
 markdownlint, pytest, workspace_audit, sonar_audit, security_audit, cadena de
-suministro, SAST delegado (sast_adapters.py), esqueleto de plantillas, espejo de aecb-claude y paridad de plugins.
+suministro, SAST delegado (sast_adapters.py), esqueleto de plantillas, espejo de claude y paridad de plugins.
 Los scripts de seguridad se buscan primero en el repo y si no en el plugin, así
 que el gate también corre en un repo consumidor.
 
@@ -26,7 +26,7 @@ Uso::
     python ci_local.py list
     python ci_local.py actions status|on|off
 
-Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
+Solo stdlib. Se espeja en claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -101,7 +101,7 @@ def _markdownlint() -> Tuple[str, ...]:
 
 
 def default_steps(root: Path) -> List[Step]:
-    tests = [d for d in ("scripts/py/tests", "aecb-llm/scripts/py/tests", "scripts/ps1/tests", "scripts/sh/tests") if (root / d).is_dir()]
+    tests = [d for d in ("scripts/py/tests", "llm/scripts/py/tests", "scripts/ps1/tests", "scripts/sh/tests") if (root / d).is_dir()]
     steps = [
         Step(MD_LINT, _markdownlint(), needs=(MD_CONFIG,)),
         Step("pytest", (PY, "-m", "pytest", "-q", "-rs", *tests), fast=False, needs=tuple(tests[:1])),

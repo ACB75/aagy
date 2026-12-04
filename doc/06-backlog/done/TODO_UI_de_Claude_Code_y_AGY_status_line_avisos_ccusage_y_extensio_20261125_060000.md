@@ -21,8 +21,8 @@ completed_at: "2026-11-25 06:00:00"
 
 ## 3. Entregables y Notas de Cierre
 
-`aecb_statusline.py`, `aecb_notify.py` y `aecb_ui.py` (espejados en aecb-claude), comando `/aecb-ui`, skill `aecb-ui`,
-hooks `SessionStart`/`Stop`/`Notification` en aecb-claude y `Stop` en aecb, clave `ui` en `aecb_config`,
+`aecb_statusline.py`, `aecb_notify.py` y `aecb_ui.py` (espejados en claude), comando `/aecb-ui`, skill `aecb-ui`,
+hooks `SessionStart`/`Stop`/`Notification` en claude y `Stop` en aecb, clave `ui` en `aecb_config`,
 REQ/PLAN en `doc/06-backlog/plans/` y runbook `MANUAL_ui.md`.
 
 ## 4. Metadatos de Integración y Commit

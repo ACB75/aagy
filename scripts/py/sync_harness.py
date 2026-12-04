@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
-Sincronizador de la distribución hermana aecb-claude (Claude Code) (sync_harness.py).
+Sincronizador de la distribución hermana claude (Claude Code) (sync_harness.py).
 
 Claude Code solo carga los archivos que viven dentro de la carpeta del plugin,
-así que aecb-claude/ necesita su propia copia de las skills, subagentes, reglas y
+así que claude/ necesita su propia copia de las skills, subagentes, reglas y
 motores Python que usan sus hooks. Este script la genera desde la raíz del
 repositorio (fuente única de verdad) y, con --check, detecta deriva sin escribir.
 
 Para no cargar el catálogo completo en cada sesión, el reparto sigue los perfiles
-de stack de scripts/sh/aecb-sync.sh (ADR-0004): el plugin núcleo aecb-claude lleva el
+de stack de scripts/sh/aecb-sync.sh (ADR-0004): el plugin núcleo claude lleva el
 perfil global `generic`; cada perfil de stack se publica como paquete opcional
-aecb-claude/packs/<perfil>/ (plugin `aecb-claude-<perfil>`) y lo que no está en ningún
+claude/packs/<perfil>/ (plugin `claude-<perfil>`) y lo que no está en ningún
 perfil va al paquete `extras`. Cada usuario o repo habilita solo los paquetes que
 necesita. Sin aecb-sync.sh todo va al núcleo.
 
@@ -45,7 +45,7 @@ STATUS_IN_SYNC = "IN_SYNC"
 STATUS_DRIFT = "DRIFT"
 STATUS_SYNCED = "SYNCED"
 
-# Motores Python que necesitan los hooks y comandos de aecb-claude (con sus dependencias).
+# Motores Python que necesitan los hooks y comandos de claude (con sus dependencias).
 MIRRORED_PY_MODULES: Tuple[str, ...] = (
     "self_improve.py",
     "self_improve_score.py",
@@ -134,7 +134,7 @@ MIRRORED_FILES: Tuple[Tuple[str, str], ...] = tuple(
 # Addons con código propio que necesitan módulos genéricos de la raíz (sin depender de
 # los plugins de harness): se copian a <addon>/scripts/py/ y --check vigila la deriva.
 ADDON_MIRRORS: Dict[str, Tuple[str, ...]] = {
-    "aecb-llm": ("aecb_config.py", "aecb_private.py"),
+    "llm": ("aecb_config.py", "aecb_private.py"),
 }
 
 CORE_PROFILE = "generic"
@@ -143,7 +143,7 @@ PACK_SHARED = "shared"
 DIR_PACKS = "packs"
 DIR_SKILLS = "skills"
 DIR_AGENTS = "agents"
-PACK_PREFIX = "aecb-claude-"  # por defecto; cada harness declara el suyo en harnesses.json
+PACK_PREFIX = "claude-"  # por defecto; cada harness declara el suyo en harnesses.json
 FILE_PLUGIN_MANIFEST = ".claude-plugin/plugin.json"
 FILE_MARKETPLACE = ".claude-plugin/marketplace.json"
 PY_DIR = Path("scripts", "py")
@@ -160,7 +160,7 @@ IGNORED_SUFFIXES = (".pyc", ".pyo")
 
 @dataclass(frozen=True)
 class SyncReport:
-    """Resultado de comparar (o sincronizar) los espejos de aecb-claude."""
+    """Resultado de comparar (o sincronizar) los espejos de claude."""
     status: str
     missing: Tuple[str, ...]
     changed: Tuple[str, ...]
@@ -214,7 +214,7 @@ def _available(repo_root: Path) -> Catalog:
 
 def plan_packs(repo_root: Path) -> Dict[str, Catalog]:
     """
-    Reparto {paquete: (skills, agentes)}; la clave "" es el núcleo aecb-claude.
+    Reparto {paquete: (skills, agentes)}; la clave "" es el núcleo claude.
     Cada skill y cada agente vive en un solo paquete: lo que comparten dos o más
     stacks va al paquete "shared" (se instala junto al del stack) y nunca se repite
     lo que ya trae el núcleo. Lo que no está en ningún perfil va a extras.
@@ -253,7 +253,7 @@ def _in_two_or_more(groups: Iterable[Set[str]]) -> Set[str]:
 
 
 def pack_root(pack: str) -> str:
-    """Ruta del paquete relativa a aecb-claude/ ("" para el núcleo)."""
+    """Ruta del paquete relativa a claude/ ("" para el núcleo)."""
     return f"{DIR_PACKS}/{pack}/" if pack else ""
 
 
@@ -418,7 +418,7 @@ def addon_sync(repo_root: Path) -> SyncReport:
     return SyncReport(STATUS_IN_SYNC if before.in_sync else STATUS_SYNCED, before.missing, before.changed, ())
 
 
-def print_report(report: SyncReport, checking: bool, label: str = "aecb-claude") -> None:
+def print_report(report: SyncReport, checking: bool, label: str = "claude") -> None:
     verb = "Faltan" if checking else "Copiados"
     logger.info("Estado %s: [%s]", label, report.status)
     for title, items in ((verb, report.missing), ("Distintos" if checking else "Actualizados", report.changed),

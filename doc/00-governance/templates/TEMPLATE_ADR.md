@@ -42,7 +42,7 @@ La opción elegida y por qué gana a las demás.
 
 - [ ] **CA-01**: `<cómo se comprueba que la decisión se cumple>`.
 
-## 6. Paridad aecb-agy ↔ aecb-claude
+## 6. Paridad antigravity ↔ claude
 
 Cómo se aplica la decisión en los dos plugins.
 

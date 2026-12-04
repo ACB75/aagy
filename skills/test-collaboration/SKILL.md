@@ -179,4 +179,4 @@ Inventory tasks modify governance documentation only by default. Do not change p
 
 ## Paridad
 
-Claude Code: el mismo skill `test-collaboration` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `test-collaboration` en el paquete `claude-extras`, espejado desde la raíz por `sync_harness.py`.

@@ -23,7 +23,7 @@ Cada decisión deja un ``security-event`` (security_events.py).
 
 Defensa en profundidad, no frontera: una regex se evade (``base64 -d | sh``).
 
-Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
+Solo stdlib. Se espeja en claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations

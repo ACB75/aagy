@@ -117,5 +117,5 @@ def test_sh_sync_hard_dry_run_and_parity_with_ps1(tmp_path):
     res = subprocess.run(["pwsh", "-NoProfile", "-File", str(ps1), "-Phase", "generic"],
                          capture_output=True, text=True, check=False, env={"HOME": str(home), "PATH": "/usr/local/bin:/usr/bin:/bin"})
     if res.returncode == 0:
-        ps1_files = set(im.read_manifest(home / ".gemini/config/plugins/aecb-agy").files["generic"])
+        ps1_files = set(im.read_manifest(home / ".gemini/config/plugins/antigravity").files["generic"])
         assert {f for f in ps1_files if not f.startswith("hooks")} == {f for f in sh_files if not f.startswith("hooks")}

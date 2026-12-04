@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Módulo de auditoría de paridad multi-harness entre Anything Everything Can Believe (aecb)
-y el subplugin para Claude Code (aecb-claude) (audit_plugin_parity.py).
+y el subplugin para Claude Code (claude) (audit_plugin_parity.py).
 
 Verifica la simetría y coherencia estructural entre el arnés Antigravity/Gemini
 y el arnés Claude Code para garantizar capacidades equivalentes sin deriva.
@@ -36,15 +36,15 @@ STATUS_PASS = "PASS"
 STATUS_FAIL = "FAIL"
 STATUS_SKIPPED = "SKIPPED"
 
-PLUGIN_NAME_AECB = "aecb-agy"
-PLUGIN_NAME_AECB_CLAUDE = "aecb-claude"
+PLUGIN_NAME_AECB = "antigravity"
+PLUGIN_NAME_AECB_CLAUDE = "claude"
 
 FILE_PLUGIN_JSON = "plugin.json"
 FILE_MARKETPLACE_JSON = "marketplace.json"
 DIR_SKILLS = "skills"
 DIR_AGENTS = "agents"
-DIR_AECB_CLAUDE = "aecb-claude"
-DIR_AECB_AGY = "aecb-agy"
+DIR_AECB_CLAUDE = "claude"
+DIR_AECB_AGY = "antigravity"
 PLUGIN_ROOT_REF = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([A-Za-z0-9_./-]+)")
 DIR_SCRIPTS_PY = Path("scripts", "py")
 DOCTOR_AECB = DIR_SCRIPTS_PY / "doctor_agy.py"
@@ -96,7 +96,7 @@ def _load_json_file(file_path: Path) -> Optional[Dict[str, Any]]:
 
 
 def _check_root_plugin(repo_root: Path, discrepancies: List[str]) -> str:
-    """Valida el manifiesto plugin.json del plugin de Antigravity (aecb-agy/)."""
+    """Valida el manifiesto plugin.json del plugin de Antigravity (antigravity/)."""
     if (repo_root / FILE_PLUGIN_JSON).is_file():
         discrepancies.append(f"La raíz es genérica y no se instala: '{FILE_PLUGIN_JSON}' va en '{DIR_AECB_AGY}/'.")
     root_manifest = repo_root / DIR_AECB_AGY / FILE_PLUGIN_JSON
@@ -205,7 +205,7 @@ def _check_doctor_parity(repo_root: Path, discrepancies: List[str]) -> None:
 
 
 def _check_claude_plugin(repo_root: Path, root_version: str, discrepancies: List[str]) -> Tuple[str, int, int]:
-    """Valida el subplugin aecb-claude para Claude Code."""
+    """Valida el subplugin claude para Claude Code."""
     claude_dir = repo_root / DIR_AECB_CLAUDE
     if not claude_dir.is_dir():
         discrepancies.append(f"No se encontró el subdirectorio del plugin Claude Code '{DIR_AECB_CLAUDE}/'.")
@@ -288,9 +288,9 @@ def _check_paid_skills(repo_root: Path, discrepancies: List[str]) -> None:
 # MANUAL_aecb_claude_parity_and_migration.md): se cubren con Stop + TTL y con `claim`. Notification
 # (avisos de permiso) lo suple la status line del CLI de Antigravity (MANUAL_ui.md §4.1).
 HOOK_ASYMMETRY_EVENTS = frozenset({"PreCompact", "SessionEnd", "Notification"})
-# Asimetría de intérprete (#143, P-07): aecb-claude usa `P=$(command -v python || command -v python3)`
+# Asimetría de intérprete (#143, P-07): claude usa `P=$(command -v python || command -v python3)`
 # porque Claude Code lanza los hooks en un shell POSIX (Git Bash en Windows). Antigravity no garantiza
-# ese shell en Windows, así que aecb-agy/hooks.json mantiene `python` a secas hasta validarlo en #122.
+# ese shell en Windows, así que antigravity/hooks.json mantiene `python` a secas hasta validarlo en #122.
 AGY_HOOK_INTERPRETER = "python "
 _POSIX_SUBSHELL = "$("
 AGY_PLUGIN_ROOT_REF = "${AECB_PLUGIN_ROOT}/"
@@ -301,7 +301,7 @@ _HOOK_PY = re.compile(r"scripts/py/([A-Za-z0-9_]+\.py)")
 
 
 def hook_coverage(repo_root: Path) -> Tuple[Dict[str, Set[str]], Dict[str, Set[str]]]:
-    """{evento: scripts de scripts/py} de aecb-agy y de aecb-claude."""
+    """{evento: scripts de scripts/py} de antigravity y de claude."""
     agy: Dict[str, Set[str]] = {}
     for group in (_load_json_file(repo_root / AGY_HOOKS) or {}).values():
         for event, entries in (group.items() if isinstance(group, dict) else ()):
@@ -315,7 +315,7 @@ _HOOK_COMMAND = re.compile(r'"command":\s*("(?:[^"\\]|\\.)*")')
 
 
 def _agy_hook_commands(repo_root: Path) -> List[str]:
-    """Todos los `command` de aecb-agy/hooks.json (misma técnica que hook_coverage: JSON serializado)."""
+    """Todos los `command` de antigravity/hooks.json (misma técnica que hook_coverage: JSON serializado)."""
     raw = json.dumps(_load_json_file(repo_root / AGY_HOOKS) or {})
     return [json.loads(match) for match in _HOOK_COMMAND.findall(raw)]
 
@@ -347,10 +347,10 @@ def _check_hook_parity(repo_root: Path, discrepancies: List[str]) -> None:
         return
     shared = set(ecc) - HOOK_ASYMMETRY_EVENTS
     if set(agy) != shared:
-        discrepancies.append(f"Eventos de hooks distintos: aecb={sorted(agy)}, aecb-claude sin asimetrías={sorted(shared)}.")
+        discrepancies.append(f"Eventos de hooks distintos: aecb={sorted(agy)}, claude sin asimetrías={sorted(shared)}.")
     for event in sorted(shared & set(agy)):
         if agy[event] != ecc[event]:
-            discrepancies.append(f"Hooks '{event}' con motores distintos: aecb={sorted(agy[event])}, aecb-claude={sorted(ecc[event])}.")
+            discrepancies.append(f"Hooks '{event}' con motores distintos: aecb={sorted(agy[event])}, claude={sorted(ecc[event])}.")
     for command in _agy_hook_commands(repo_root):
         if not command.startswith(AGY_HOOK_INTERPRETER) or _POSIX_SUBSHELL in command:
             discrepancies.append(f"hooks.json debe lanzar '{AGY_HOOK_INTERPRETER.strip()}' sin sintaxis POSIX: {command[:80]}")
@@ -365,7 +365,7 @@ AGY_ROOT_REF = re.compile(r"\$\{AECB_PLUGIN_ROOT\}/([A-Za-z0-9_./-]+)")
 
 
 def _check_agy_hook_targets(repo_root: Path, discrepancies: List[str]) -> None:
-    """H-13 (#122): cada script de aecb-agy/hooks.json debe existir (se instala desde la raíz genérica). Un hook
+    """H-13 (#122): cada script de antigravity/hooks.json debe existir (se instala desde la raíz genérica). Un hook
     que apunta a un script borrado hace que Python salga con 2, que en PreToolUse se lee como bloqueo."""
     agy_file = repo_root / AGY_HOOKS
     if not agy_file.is_file():
@@ -381,7 +381,7 @@ def _check_workflow_skeleton(repo_root: Path, discrepancies: List[str]) -> None:
         discrepancies.append(f"El workflow '{item.key}' no sigue el esqueleto común: {'; '.join(item.problems)}")
 
 
-PLUGIN_TREES: Tuple[str, ...] = ("aecb-claude/", "aecb-agy/", "skills/", "agents/", "rules/", DIR_SCRIPTS_PREFIX, "templates/")
+PLUGIN_TREES: Tuple[str, ...] = ("claude/", "antigravity/", "skills/", "agents/", "rules/", DIR_SCRIPTS_PREFIX, "templates/")
 
 
 def _check_consumer_refs(repo_root: Path, discrepancies: List[str]) -> None:
@@ -524,7 +524,7 @@ def print_report(result: ParityAuditResult) -> None:
     reset_code = "\033[0m"
 
     logger.info("=======================================================")
-    logger.info("   AUDITORIA DE PARIDAD MULTI-HARNESS (aecb-agy <-> aecb-claude)   ")
+    logger.info("   AUDITORIA DE PARIDAD MULTI-HARNESS (antigravity <-> claude)   ")
     logger.info("=======================================================")
     logger.info(f"Estado de Paridad:        {color_code}[{result.status}]{reset_code}")
     logger.info(f"Plugin Antigravity:       {result.root_plugin_name or 'N/A'}")
@@ -544,7 +544,7 @@ def print_report(result: ParityAuditResult) -> None:
 def parse_args(args: Optional[Sequence[str]] = None) -> argparse.Namespace:
     """Parsea los argumentos de línea de comandos."""
     parser = argparse.ArgumentParser(
-        description="Auditoría de paridad multi-harness entre Anything Everything Can Believe (aecb) y Claude Code (aecb-claude)."
+        description="Auditoría de paridad multi-harness entre Anything Everything Can Believe (aecb) y Claude Code (claude)."
     )
     parser.add_argument(
         "--repo-root",

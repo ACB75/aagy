@@ -106,7 +106,7 @@ def analyze_log(
     report = _heuristic_log_analysis(content)
     if mock:
         return report
-    # Presupuesto 0 $: el resumen lo hace el addon aecb-llm si está instalado; la API de Gemini no se usa.
+    # Presupuesto 0 $: el resumen lo hace el addon llm si está instalado; la API de Gemini no se usa.
     local = _local_summary(log_path)
     if not local:
         return report
@@ -115,7 +115,7 @@ def analyze_log(
 
 
 def _local_summary(log_path: Path) -> str:
-    """Resumen con ``llm_run(summarize, paths)`` del addon aecb-llm si está instalado y activo; "" si no."""
+    """Resumen con ``llm_run(summarize, paths)`` del addon llm si está instalado y activo; "" si no."""
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import aecb_llm_locate as locate  # noqa: PLC0415

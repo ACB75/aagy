@@ -10,13 +10,13 @@
 | ADR | Título | Estado | Fecha |
 | :--- | :--- | :---: | :---: |
 | [**0001**](ADR_aecb_0001_two_tier_global_plugin_and_project_scaffolding.md) | Arquitectura en dos niveles: Plugin Global (`aecb`) y Scaffolding por Proyecto (`.agents/`) | `superseded` (Nivel 2 → 0004) | 2026-10-24 |
-| [**0002**](ADR_aecb_0002_multi_harness_architecture_and_agent_runtime_design.md) | Arquitectura Multi-Harness y Diseño de Runtimes de Agentes Autónomos (`aecb-claude` vs `aecb`) | `accepted` | 2026-11-01 |
+| [**0002**](ADR_aecb_0002_multi_harness_architecture_and_agent_runtime_design.md) | Arquitectura Multi-Harness y Diseño de Runtimes de Agentes Autónomos (`claude` vs `aecb`) | `accepted` | 2026-11-01 |
 | [**0003**](ADR_aecb_0003_doc_structure_v2_and_manual_parity.md) | Arquitectura Documental `/doc` v2, `.governance/docs-map.json` Parametrizado y Paridad Manual | `accepted` | 2026-11-20 |
 | [**0004**](ADR_aecb_0004_stack_profiles_declared_by_consumer_repo.md) | Perfiles de Stack Declarados por el Repositorio Consumidor (Plugin Desacoplado) | `accepted` | 2026-11-21 |
 | [**0005**](ADR_aecb_0005_shared_backlog_multi_harness.md) | Backlog Compartido entre Claude Code y Antigravity | `accepted` | 2026-11-21 |
 | [**0006**](ADR_aecb_0006_agent_worktrees.md) | Un Worktree Fijo por Agente y Reciclado tras el Merge | `accepted` | 2026-11-22 |
 | [**0007**](ADR_aecb_0007_rename_and_harness_registry.md) | Rename a `aecb` y Registro de Harnesses | `accepted` | 2026-12-03 |
-| [**0008**](ADR_aecb_0008_aecb_llm_connector.md) | Conector LLM Genérico como Addon Opcional `aecb-llm` | `accepted` | 2026-12-04 |
+| [**0008**](ADR_aecb_0008_aecb_llm_connector.md) | Conector LLM Genérico como Addon Opcional `llm` | `accepted` | 2026-12-04 |
 
 ---
 

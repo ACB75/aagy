@@ -42,4 +42,4 @@ Envoltorios: `<PLUGIN>/scripts/ps1/aecb.ps1 new-lifecycle-task` y `<PLUGIN>/scri
 
 ## Paridad
 
-Claude Code: la skill se espeja en `aecb-claude` y las plantillas viajan en `templates/lifecycle/`. Mismo motor (`new_lifecycle_task.py`).
+Claude Code: la skill se espeja en `claude` y las plantillas viajan en `templates/lifecycle/`. Mismo motor (`new_lifecycle_task.py`).

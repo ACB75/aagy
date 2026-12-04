@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Anything Everything Can Believe (aecb-agy / aecb-claude) Multi-Distribution Installer (Linux / WSL / macOS)
-# Targets: agy | claude | aecb-claude | aecb-llm (addon opcional: Claude Code y Antigravity)
+# Anything Everything Can Believe (antigravity / claude) Multi-Distribution Installer (Linux / WSL / macOS)
+# Targets: agy | claude | claude | llm (addon opcional: Claude Code y Antigravity)
 # Finales de línea estrictamente POSIX LF (\n).
 # ==============================================================================
 
@@ -16,7 +16,7 @@ echo "         ANYTHING EVERYTHING CAN BELIEVE (AECB-AGY / AECB-CLAUDE) INSTALLE
 echo "================================================================="
 echo "Target distribution: ${TARGET}"
 
-if [ "${TARGET}" = "aecb-claude" ]; then
+if [ "${TARGET}" = "claude" ]; then
   TARGET="claude"
 fi
 
@@ -36,9 +36,9 @@ fi
 
 case "${TARGET}" in
   claude)
-    SOURCE_DIR="${SCRIPT_DIR}/aecb-claude"
+    SOURCE_DIR="${SCRIPT_DIR}/claude"
     PY="$(command -v python3 || command -v python)"
-    echo "[+] Syncing aecb-claude mirror (skills, agents, rules, Python engines)..."
+    echo "[+] Syncing claude mirror (skills, agents, rules, Python engines)..."
     "${PY}" "${SCRIPT_DIR}/scripts/py/sync_harness.py" --repo-root "${SCRIPT_DIR}"
     "${PY}" "${SCRIPT_DIR}/scripts/py/install_manifest.py" write --dest "${SOURCE_DIR}" --harness claude --profile full --repo-root "${SCRIPT_DIR}" || true
     if [ -d "${SOURCE_DIR}/.agents" ]; then
@@ -47,13 +47,13 @@ case "${TARGET}" in
     if [ "${AECB_NO_PLUGIN:-0}" = "1" ]; then
       echo "[i] AECB_NO_PLUGIN=1: skipping Claude Code plugin install."
     elif command -v claude >/dev/null 2>&1; then
-      echo "[+] Registering local marketplace and installing aecb-claude in Claude Code..."
+      echo "[+] Registering local marketplace and installing claude in Claude Code..."
       claude plugin marketplace add "${SOURCE_DIR}"
-      claude plugin install aecb-claude@aecb
+      claude plugin install claude@aecb
     else
       echo "[!] 'claude' CLI not found. Install manually with:"
       echo "    claude plugin marketplace add \"${SOURCE_DIR}\""
-      echo "    claude plugin install aecb-claude@aecb"
+      echo "    claude plugin install claude@aecb"
     fi
     if [ -n "${DESTINATION}" ]; then
       echo "[+] Copying project template (CLAUDE.md + .claude/) to: ${DESTINATION}"
@@ -61,29 +61,29 @@ case "${TARGET}" in
       cp -f "${SOURCE_DIR}/project-template/CLAUDE.md" "${DESTINATION}/"
       cp -rf "${SOURCE_DIR}/project-template/.claude" "${DESTINATION}/"
     fi
-    echo "[✓] aecb-claude (Claude Code) ready."
+    echo "[✓] claude (Claude Code) ready."
     ;;
   agy)
-    DEST="${DESTINATION:-${HOME}/.gemini/config/plugins/aecb-agy}"
+    DEST="${DESTINATION:-${HOME}/.gemini/config/plugins/antigravity}"
     echo "[+] Deploying unified Anything Everything Can Believe (aecb) plugin (Tier 1) to: ${DEST}"
     if [ -f "${SCRIPT_DIR}/scripts/sh/aecb-sync.sh" ]; then
       bash "${SCRIPT_DIR}/scripts/sh/aecb-sync.sh" generic "${DEST}"
     else
       mkdir -p "${DEST}/skills" "${DEST}/agents" "${DEST}/rules"
-      cp -f "${SCRIPT_DIR}/aecb-agy/plugin.json" "${DEST}/"
+      cp -f "${SCRIPT_DIR}/antigravity/plugin.json" "${DEST}/"
       cp -f "${SCRIPT_DIR}/rules/AGENTS.md" "${DEST}/rules/"
     fi
     echo "[✓] Unified aecb plugin installed successfully."
     ;;
-  aecb-llm)
+  llm)
     # Addon opcional: un servidor MCP (llm_status, llm_run) para los dos harness.
-    LLM_SRC="${SCRIPT_DIR}/aecb-llm"
+    LLM_SRC="${SCRIPT_DIR}/llm"
     PY="$(command -v python3 || command -v python || true)"
     if [ -n "${PY}" ]; then
       "${PY}" "${SCRIPT_DIR}/scripts/py/sync_harness.py" --repo-root "${SCRIPT_DIR}"
     fi
-    LLM_DEST="${DESTINATION:-${HOME}/.gemini/config/plugins/aecb-llm}"
-    echo "[+] Antigravity: copying aecb-llm to ${LLM_DEST}"
+    LLM_DEST="${DESTINATION:-${HOME}/.gemini/config/plugins/llm}"
+    echo "[+] Antigravity: copying llm to ${LLM_DEST}"
     mkdir -p "${LLM_DEST}"
     cp -rf "${LLM_SRC}/." "${LLM_DEST}/"
     find "${LLM_DEST}" -type d \( -name "__pycache__" -o -name "tests" \) -prune -exec rm -rf {} +
@@ -93,18 +93,18 @@ case "${TARGET}" in
     if [ "${AECB_NO_PLUGIN:-0}" = "1" ]; then
       echo "[i] AECB_NO_PLUGIN=1: skipping Claude Code plugin install."
     elif command -v claude >/dev/null 2>&1; then
-      echo "[+] Claude Code: registering the aecb-llm marketplace and installing the plugin..."
+      echo "[+] Claude Code: registering the llm marketplace and installing the plugin..."
       claude plugin marketplace add "${LLM_SRC}"
-      claude plugin install aecb-llm@aecb-llm
+      claude plugin install llm@llm
     else
       echo "[!] 'claude' CLI not found. Install manually with:"
       echo "    claude plugin marketplace add \"${LLM_SRC}\""
-      echo "    claude plugin install aecb-llm@aecb-llm"
+      echo "    claude plugin install llm@llm"
     fi
-    echo "[✓] aecb-llm ready. Configure it with: ${PY:-python3} ${LLM_DEST}/scripts/py/aecb_llm.py setup --url <url /v1> --tool <model>"
+    echo "[✓] llm ready. Configure it with: ${PY:-python3} ${LLM_DEST}/scripts/py/aecb_llm.py setup --url <url /v1> --tool <model>"
     ;;
   *)
-    echo "Error: Unknown target '${TARGET}'. Use 'agy', 'claude', 'aecb-claude' or 'aecb-llm'." >&2
+    echo "Error: Unknown target '${TARGET}'. Use 'agy', 'claude', 'claude' or 'llm'." >&2
     exit 1
     ;;
 esac

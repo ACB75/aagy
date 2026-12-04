@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Paso ``llm`` de la migración: del modelo local de los harness al addon ``aecb-llm``
+Paso ``llm`` de la migración: del modelo local de los harness al addon ``llm``
 (aecb_migrate_llm.py, RF-08, RF-09, CA-11, CA-12).
 
 Es, con su test, el único fichero que conoce los nombres anteriores del conector
@@ -13,8 +13,8 @@ Pasos (``aecb_migrate.py`` los añade a su plan, que se enseña y se confirma an
 - L-2 Perfiles de shell, L-3 variables de usuario de Windows y L-4 ajustes de Claude Code:
   variables ``AECB_LOCAL_*`` y ``AECB_OLLAMA_URL`` → ``AECB_LLM_*``.
 - L-5 Registros MCP ``aecb-local`` de Antigravity y Claude Code: se dan de baja
-  (el instalador de ``aecb-llm`` registra ``aecb-llm``).
-- L-6 Estado del repo: ``<git>/aecb-local/`` → ``<git>/aecb-llm/``.
+  (el instalador de ``llm`` registra ``llm``).
+- L-6 Estado del repo: ``<git>/aecb-local/`` → ``<git>/llm/``.
 - L-0 (manual) Instalar el addon si hay configuración antigua y no está instalado.
 
 Cada cambio deja copia en ``~/.aecb/migrate/llm-<fecha>/``; ``--restore`` deshace
@@ -36,7 +36,7 @@ ENCODING = "utf-8"
 OLD_KEY = "local_model"
 NEW_KEY = "llm"
 OLD_SERVER = "aecb-local"
-NEW_SERVER = "aecb-llm"
+NEW_SERVER = "llm"
 OLD_SEGMENT = "local"
 DROPPED_KEYS = ("num_ctx",)
 KEY_MCP = "mcpServers"
@@ -77,7 +77,7 @@ def rename_env_text(text: str) -> str:
     lines = []
     for line in text.splitlines(keepends=True):
         if any(name in line for name in DROPPED_ENV) and not line.lstrip().startswith("#"):
-            lines.append("# (aecb-llm: ya no se usa) " + line)
+            lines.append("# (llm: ya no se usa) " + line)
             continue
         lines.append(_ENV_TOKEN.sub(lambda m: new_env_name(m.group(0)) or m.group(0), line))
     return "".join(lines)
@@ -309,7 +309,7 @@ def mcp_steps(ctx: Context) -> List[Any]:
             fresh = _read_json(path) or {}
             fresh.get(KEY_MCP, {}).pop(OLD_SERVER, None)
             _write_json(path, fresh)
-            return f"'{OLD_SERVER}' dado de baja en {path}; el instalador de aecb-llm registra '{NEW_SERVER}'."
+            return f"'{OLD_SERVER}' dado de baja en {path}; el instalador de llm registra '{NEW_SERVER}'."
 
         steps.append(ctx.make_step("L-5", f"Servidor MCP anterior del conector ({label})",
                                    f"{path}: se quita '{OLD_SERVER}'.", apply))
@@ -334,5 +334,5 @@ def state_steps(ctx: Context, common_dir: Optional[Path], merge: Callable[[Path,
 def install_step(ctx: Context, found_old: bool, addon_found: bool) -> List[Any]:
     if not found_old or addon_found:
         return []
-    return [ctx.make_step("L-0", "Addon aecb-llm", "Había configuración del modelo local y aecb-llm no está "
-                          "instalado: instálalo con install.ps1 -Target aecb-llm (o install.sh aecb-llm).")]
+    return [ctx.make_step("L-0", "Addon llm", "Había configuración del modelo local y llm no está "
+                          "instalado: instálalo con install.ps1 -Target llm (o install.sh llm).")]

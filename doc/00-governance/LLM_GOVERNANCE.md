@@ -1,7 +1,7 @@
 # Gobernanza y Uso del Conector LLM (`LLM_GOVERNANCE.md`)
 
-> **Versión**: `2.0.0` | **Ámbito**: addon opcional `aecb-llm`, registrado por `aecb-agy` (Antigravity) y `aecb-claude` (Claude Code)
-> **Motores**: [`aecb_llm.py`](../../aecb-llm/scripts/py/aecb_llm.py), [`aecb_llm_mcp.py`](../../aecb-llm/scripts/py/aecb_llm_mcp.py), [`aecb_llm_telemetry.py`](../../aecb-llm/scripts/py/aecb_llm_telemetry.py), [`aecb_llm_private_guard.py`](../../scripts/py/aecb_llm_private_guard.py)
+> **Versión**: `2.0.0` | **Ámbito**: addon opcional `llm`, registrado por `antigravity` (Antigravity) y `claude` (Claude Code)
+> **Motores**: [`aecb_llm.py`](../../llm/scripts/py/aecb_llm.py), [`aecb_llm_mcp.py`](../../llm/scripts/py/aecb_llm_mcp.py), [`aecb_llm_telemetry.py`](../../llm/scripts/py/aecb_llm_telemetry.py), [`aecb_llm_private_guard.py`](../../scripts/py/aecb_llm_private_guard.py)
 > **Decisión**: [ADR-0008](../02-adr/ADR_aecb_0008_aecb_llm_connector.md) | **Manual**: [`MANUAL_aecb_llm.md`](../04-operations/runbooks/MANUAL_aecb_llm.md)
 > **Diagrama**: [`DGRM_aecb_local_llm_telemetry_flow.mmd`](../01-architecture/dgrms/DGRM_aecb_local_llm_telemetry_flow.mmd)
 
@@ -11,7 +11,7 @@
 
 1. **Agnóstico (`consumer_refs`)**: el addon no incluye nombres de modelo, URLs de máquina ni referencias a proyectos
    consumidores. Todo entra por las 3 capas de `aecb_config` (`AECB_*` > `.governance/aecb.json` > `<AECB_ENV_DIR>/aecb/env.json`).
-2. **Opcional y aislado**: los plugins de harness no importan `aecb-llm`. Lo localizan con
+2. **Opcional y aislado**: los plugins de harness no importan `llm`. Lo localizan con
    [`aecb_llm_locate.py`](../../scripts/py/aecb_llm_locate.py) y lo ejecutan como proceso aparte; sin él siguen funcionando.
 3. **Un dialecto, un endpoint**: solo API compatible con OpenAI contra `llm.url`. Enrutado, respaldo y cuotas son del
    gateway `/v1` externo.
@@ -67,7 +67,7 @@
 
 ## 5. Telemetría
 
-- `.git/aecb-llm/usage.jsonl` (sin contenido) y `sessions/<session_id>.json` (bajo lock, rotado por
+- `.git/llm/usage.jsonl` (sin contenido) y `sessions/<session_id>.json` (bajo lock, rotado por
   `session_log_max_files` y `session_log_max_prompts`). Con `log_redact_private=true` los privados se guardan como
   `[REDACTED: private_glob]`.
 - `analytics` incluye `destination` y la URL sin ruta ni credenciales; los tokens salen de `usage` del endpoint.

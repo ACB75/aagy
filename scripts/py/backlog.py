@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Backlog compartido entre agentes (Claude Code / aecb-claude y Antigravity / aecb).
+Backlog compartido entre agentes (Claude Code / claude y Antigravity / aecb).
 
 - Las tareas y épicas se definen en TODO.md (ruta resuelta con docs-map.json).
 - El estado vivo (dueño, estado, rama, notas de relevo) vive en
@@ -947,7 +947,7 @@ def issue_body_for(task: Task, todo_name: str) -> str:
     return (
         f"## 1. Motivación\n\nTarea `{task.task_id}` de `{todo_name}`.\n\n"
         "## 2. Criterios de aceptación\n\n- [ ] `python scripts/py/ci_local.py run` en verde.\n\n"
-        "## 3. Paridad aecb-agy ↔ aecb-claude\n\n- [ ] Comportamiento igual en los dos plugins o asimetría declarada.\n\n"
+        "## 3. Paridad antigravity ↔ claude\n\n- [ ] Comportamiento igual en los dos plugins o asimetría declarada.\n\n"
         "## 4. Artefactos\n\n- `<rutas>`\n"
     )
 

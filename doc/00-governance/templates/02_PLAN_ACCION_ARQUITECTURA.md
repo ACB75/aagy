@@ -64,7 +64,7 @@ flowchart LR
 
 - [ ] **CA-01**: los CA del REQ tienen un test que los cubre.
 
-## 8. Paridad aecb-agy ↔ aecb-claude
+## 8. Paridad antigravity ↔ claude
 
 Qué ficheros se espejan (`sync_harness.py`) y qué asimetrías hay.
 

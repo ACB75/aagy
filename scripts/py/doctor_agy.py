@@ -2,7 +2,7 @@
 """
 /aecb-doctor: diagnóstico de la instalación de aecb en Google Antigravity / Gemini (aecb_doctor.py).
 
-Revisa el plugin global (~/.gemini/config/plugins/aecb-agy), el repo aecb de origen
+Revisa el plugin global (~/.gemini/config/plugins/antigravity), el repo aecb de origen
 y el proyecto actual con el catálogo común DOC-01..DOC-19 de doctor_core.py,
 el mismo que usa /aecb-doctor en Claude Code (paridad 1:1).
 
@@ -35,9 +35,9 @@ import doctor_core as core  # noqa: E402
 from install_manifest import InstallManifest, drift_problems, read_manifest  # noqa: E402
 
 TARGET_NAME = "aecb (Antigravity)"
-PLUGIN_NAME = "aecb-agy"
-DIR_HARNESS = "aecb-agy"
-RUNTIME_BINARY = "antigravity"
+PLUGIN_NAME = "antigravity"
+DIR_HARNESS = PLUGIN_NAME
+RUNTIME_BINARY = PLUGIN_NAME
 DIR_SKILLS = "skills"
 DIR_AGENTS = "agents"
 DIR_RULES = "rules"
@@ -162,7 +162,7 @@ def _repo_version(repo_root: Optional[Path]) -> str:
 def _ecc_version(repo_root: Optional[Path]) -> str:
     if repo_root is None:
         return ""
-    data = core.load_json_dict(repo_root / "aecb-claude" / ".claude-plugin" / FILE_PLUGIN_JSON) or {}
+    data = core.load_json_dict(repo_root / "claude" / ".claude-plugin" / FILE_PLUGIN_JSON) or {}
     return str(data.get(KEY_VERSION, ""))
 
 
@@ -180,7 +180,7 @@ def check_version(ctx: AgyContext) -> core.CheckResult:
         problems.append(f"Versión instalada '{current}' distinta de la del repo '{repo_version}'.")
     ecc_version = _ecc_version(ctx.repo_root)
     if repo_version and ecc_version and ecc_version != repo_version:
-        problems.append(f"aecb-claude está en '{ecc_version}' y aecb en '{repo_version}'.")
+        problems.append(f"claude está en '{ecc_version}' y aecb en '{repo_version}'.")
     if problems:
         return core.result("DOC-04", core.STATUS_WARN, problems[0], *problems[1:], fix=sync_fix(ctx))
     commit = ctx.manifest.commit[:7] if ctx.manifest and ctx.manifest.commit else "?"
@@ -208,7 +208,7 @@ _PHASE_BLOCK = r"^\s*{phase}\)\s*\n\s*SKILLS=\(([^)]*)\)\s*\n\s*AGENTS=\(([^)]*)
 
 
 def _skill_dirs(repo_root: Path) -> Dict[str, Path]:
-    """{skill: carpeta}: catálogo genérico de la raíz más las skills del adaptador (aecb-agy/skills)."""
+    """{skill: carpeta}: catálogo genérico de la raíz más las skills del adaptador (antigravity/skills)."""
     found: Dict[str, Path] = {}
     for base in (repo_root / DIR_SKILLS, repo_root / DIR_HARNESS / DIR_SKILLS):
         if base.is_dir():
@@ -484,7 +484,7 @@ def git_hooks_installed(repo_root: Path) -> bool:
 def check_repo(ctx: AgyContext) -> core.CheckResult:
     if ctx.repo_root is None:
         return core.result("DOC-14", core.STATUS_SKIP, MSG_NO_REPO)
-    if not (ctx.repo_root / "aecb-claude").is_dir():
+    if not (ctx.repo_root / "claude").is_dir():
         return core.result("DOC-14", core.STATUS_SKIP, f"{ctx.repo_root} no es el repo aecb: la paridad solo se comprueba allí.")
     from audit_plugin_parity import audit_parity  # import tardío: solo existe en el repo
     parity = audit_parity(ctx.repo_root)
@@ -497,7 +497,7 @@ def check_repo(ctx: AgyContext) -> core.CheckResult:
 
 
 def check_agent_worktrees(ctx) -> core.CheckResult:
-    """DOC-15: worktree fijo por agente (<repo>-aecb-agy / <repo>-aecb-claude), si el repo lo usa."""
+    """DOC-15: worktree fijo por agente (<repo>-antigravity / <repo>-claude), si el repo lo usa."""
     if ctx.repo_root is None:
         return core.result("DOC-15", core.STATUS_SKIP, MSG_NO_REPO)
     try:
@@ -531,7 +531,7 @@ def check_security_policy(ctx) -> core.CheckResult:
 
 
 def _agy_llm_registered(_addon: Path) -> str:
-    """``yes`` si Antigravity registra ``aecb-llm`` apuntando a una carpeta del addon que existe."""
+    """``yes`` si Antigravity registra ``llm`` apuntando a una carpeta del addon que existe."""
     import aecb_llm_locate as locate  # noqa: PLC0415
 
     folder = locate.registered_agy_path()
@@ -539,7 +539,7 @@ def _agy_llm_registered(_addon: Path) -> str:
 
 
 def check_llm(ctx) -> core.CheckResult:
-    """DOC-16: addon aecb-llm (endpoint, modelos, registro del servidor MCP y bench). Sin él, SKIP."""
+    """DOC-16: addon llm (endpoint, modelos, registro del servidor MCP y bench). Sin él, SKIP."""
     return core.check_llm(ctx.project_dir, _agy_llm_registered, installed_version(ctx))
 
 
@@ -574,7 +574,7 @@ REGISTRY: Dict[str, core.CheckFunc] = {
 
 def parse_args(args: Optional[Sequence[str]] = None):
     parser = core.build_parser("Diagnóstico de la instalación de aecb en Antigravity / Gemini (/aecb-doctor).")
-    parser.add_argument("--plugin-dir", type=Path, default=None, help="Plugin a revisar (por defecto ~/.gemini/config/plugins/aecb-agy).")
+    parser.add_argument("--plugin-dir", type=Path, default=None, help="Plugin a revisar (por defecto ~/.gemini/config/plugins/antigravity).")
     return parser.parse_args(args)
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Estado vivo, catálogo y telemetría de sesiones de aecb-agy / aecb-claude (live_status.py).
+Estado vivo, catálogo y telemetría de sesiones de antigravity / claude (live_status.py).
 
 Genera y mantiene al día:
   1. `.agents/LIVE_TELEMETRY.md` (gitignored, refrescada en `SessionStart` y `Stop`
@@ -8,7 +8,7 @@ Genera y mantiene al día:
   2. `doc/STATUS.md` (versionada, actualizada con `live_status.py sync` y
      verificada con `live_status.py check`).
 
-Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
+Solo stdlib. Se espeja en claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ LIVE_DIR_NAME = ".agents"
 LIVE_PAGE_NAME = "LIVE_TELEMETRY.md"
 CACHE_FILE_NAME = "telemetry-cache.json"
 PLUGIN_JSON = "plugin.json"
-DIR_AECB_AGY = "aecb-agy"
+DIR_AECB_AGY = "antigravity"
 KEY_VERSION = "version"
 EVENT_STOP = "stop"
 EVENT_SESSION_START = "session_start"

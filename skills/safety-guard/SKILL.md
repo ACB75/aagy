@@ -86,4 +86,4 @@ Uses PreToolUse hooks to intercept Bash, Write, Edit, and MultiEdit tool calls. 
 
 ## Paridad
 
-Claude Code: el mismo skill `safety-guard` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `safety-guard` en el núcleo de `claude`, espejado desde la raíz por `sync_harness.py`.

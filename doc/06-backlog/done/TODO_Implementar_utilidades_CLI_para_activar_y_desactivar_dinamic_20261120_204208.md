@@ -14,7 +14,7 @@ completed_at: "2026-11-20 20:42:08"
 ### Detalle Original
 
 - **01 - ROLE:** Modular Plugin Architect & CLI Ergonomics Engineer.
-- **02 - CONTEXT:** `[Sector: AI Agent Plugin Management]` `[Data Type: PowerShell & Bash scripts, directory synchronization]` `[Objective: Proporcionar un comando rápido y seguro que permita al desarrollador promover temporalmente una skill de Tier 2 (ej. chrome-devtools, generative_ui, a11y-debugging) a la carpeta activa del plugin (~/.gemini/config/plugins/aecb-agy/skills/) para una tarea concreta, y retirarla al finalizar]` `[Restrictions: No comprometer archivos temporales en el repositorio Git; validar límites <= 140c de frontmatter en la skill promovida]`.
+- **02 - CONTEXT:** `[Sector: AI Agent Plugin Management]` `[Data Type: PowerShell & Bash scripts, directory synchronization]` `[Objective: Proporcionar un comando rápido y seguro que permita al desarrollador promover temporalmente una skill de Tier 2 (ej. chrome-devtools, generative_ui, a11y-debugging) a la carpeta activa del plugin (~/.gemini/config/plugins/antigravity/skills/) para una tarea concreta, y retirarla al finalizar]` `[Restrictions: No comprometer archivos temporales en el repositorio Git; validar límites <= 140c de frontmatter en la skill promovida]`.
 - **03 - PHASE 1 (ANALYSIS):**
   - Contamos con 170 skills en el repositorio pero solo 22 en el plugin activo para mantener el presupuesto siempre activo en ~945 tokens.
   - Cuando surge una tarea puntual que requiere una skill especializada (ej. depuración de memoria o UI generativa), el desarrollador debe copiar la carpeta manualmente o recargar el plugin completo.

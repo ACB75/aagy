@@ -29,7 +29,7 @@ git worktree remove .claude/worktrees/<nombre>   # uno a uno; añade --force sol
 git worktree prune                     # borra del registro los que ya no existen en disco
 ```
 
-Los worktrees fijos de agente (`<repo>-aecb-agy`, `<repo>-aecb-claude`) no se tocan aquí: se reciclan solos
+Los worktrees fijos de agente (`<repo>-antigravity`, `<repo>-claude`) no se tocan aquí: se reciclan solos
 tras el merge ([`MANUAL_agent_worktrees.md`](MANUAL_agent_worktrees.md)).
 
 ### 2.2. Instalar los git hooks del repositorio (`DOC-14`)
@@ -50,15 +50,15 @@ en `WARN` mientras falten.
 Solo si usas el modelo local (Ollama). Ver [`MANUAL_aecb_llm.md`](MANUAL_aecb_llm.md).
 
 ```bash
-python aecb-llm/scripts/py/aecb_llm.py bench            # todos los modelos configurados
-python aecb-llm/scripts/py/aecb_llm.py bench --models <modelo>
+python llm/scripts/py/aecb_llm.py bench            # todos los modelos configurados
+python llm/scripts/py/aecb_llm.py bench --models <modelo>
 ```
 
 ### 2.4. Comprobar
 
 ```bash
 python scripts/py/aecb_doctor.py                  # Antigravity
-python aecb-claude/scripts/py/doctor_claude.py     # Claude Code
+python claude/scripts/py/doctor_claude.py     # Claude Code
 ```
 
 Sin `FAIL` en la máquina de desarrollo con el plugin instalado. En un entorno limpio (CI, contenedor)

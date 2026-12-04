@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pruebas del paso ``llm`` de la migración (modelo local de los harness → addon aecb-llm; CA-11, CA-12)."""
+"""Pruebas del paso ``llm`` de la migración (modelo local de los harness → addon llm; CA-11, CA-12)."""
 
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def test_env_names_and_profiles() -> None:
     assert llm.new_env_name("AECB_LOCAL_NUM_CTX") is None
     assert llm.new_env_name("AECB_BUDGET") is None
     text = llm.rename_env_text("export AECB_LOCAL_FIM_MODEL=x\nexport AECB_LOCAL_NUM_CTX=1\n# AECB_LOCAL_NUM_CTX\n")
-    assert text.startswith("export AECB_LLM_FIM=x\n# (aecb-llm: ya no se usa) export")
+    assert text.startswith("export AECB_LLM_FIM=x\n# (llm: ya no se usa) export")
     assert llm.renamed_env({"AECB_OLLAMA_URL": "u", "AECB_LOCAL_NUM_CTX": "1"}) == {"AECB_LLM_URL": "u"}
 
 
@@ -105,7 +105,7 @@ def test_migration_applies_is_idempotent_and_restores(machine, capsys) -> None:
     assert "AECB_LLM_URL=http://h:1" in bashrc and "AECB_LLM_MODE=tool" in bashrc and "AECB_BUDGET=0" in bashrc
     assert "aecb-local" not in _read(home / ".gemini" / "antigravity" / "mcp_config.json")["mcpServers"]
     assert _read(home / ".claude" / "settings.json")["env"] == {"OTRA": "1", "AECB_LLM_TOOL": "m"}
-    assert (repo / ".git" / "aecb-llm" / "sessions" / "a.json").is_file()
+    assert (repo / ".git" / "llm" / "sessions" / "a.json").is_file()
     assert not (repo / ".git" / "aecb-local").exists()
     assert [s.id for s in mig.plan(env) if s.id.startswith("L-")] == []
     capsys.readouterr()
@@ -120,7 +120,7 @@ def test_migration_applies_is_idempotent_and_restores(machine, capsys) -> None:
 
 def test_state_merge_keeps_conflicts_and_addon_skips_install_step(machine, monkeypatch) -> None:
     env, _cfg = machine
-    _write(env.repo / ".git" / "aecb-llm" / "sessions" / "a.json", "distinto")
+    _write(env.repo / ".git" / "llm" / "sessions" / "a.json", "distinto")
     monkeypatch.setattr(aecb_llm_locate, "find", lambda *_a, **_k: Path("/addon"))
     steps = mig.plan(env)
     assert "L-0" not in [s.id for s in steps]

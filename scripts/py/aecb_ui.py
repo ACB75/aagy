@@ -18,7 +18,7 @@ Uso::
 El plugin no puede fijar ``statusLine`` por sí mismo: este script lo escribe en el
 ``settings.json`` de Claude Code y solo toca la entrada que es suya.
 
-Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
+Solo stdlib. Se espeja en claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations
@@ -281,7 +281,7 @@ def cmd_set(key: str, value: Any) -> int:
 # --------------------------------------------------------------------------- uso en Antigravity
 
 def _token_monitor() -> Any:
-    """session_token_monitor solo existe en aecb (Antigravity); aecb-claude no lo espeja."""
+    """session_token_monitor solo existe en aecb (Antigravity); claude no lo espeja."""
     import session_token_monitor  # noqa: WPS433
 
     return session_token_monitor

@@ -107,4 +107,4 @@ Invoke `module-regression` through the host's skill entry point, such as `$modul
 
 ## Paridad
 
-Claude Code: el mismo skill `module-regression` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `module-regression` en el paquete `claude-extras`, espejado desde la raíz por `sync_harness.py`.

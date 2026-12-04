@@ -3,7 +3,7 @@
 scripts/py/skill_promotion.py - Gestor de Promoción On-Demand de Skills Tier 2 a Tier 1
 
 Permite promover temporalmente una skill especializada de Tier 2 (skills/<name>)
-hacia el plugin activo de Antigravity (~/.gemini/config/plugins/aecb-agy/skills/),
+hacia el plugin activo de Antigravity (~/.gemini/config/plugins/antigravity/skills/),
 validando los límites de frontmatter (<= 140c) y registrándola en .active_promotions.json
 para su posterior retirada limpia (disable-skill).
 """
@@ -26,7 +26,7 @@ logger: logging.Logger = logging.getLogger("skill-promotion")
 REGISTRY_FILE = ".active_promotions.json"
 SKILL_DOC = "SKILL.md"
 MAX_SKILL_DESC_CHARS = 140
-PLUGIN_NAME_AECB = "aecb-agy"
+PLUGIN_NAME_AECB = "antigravity"
 
 
 def _default_repo_skills_dir() -> Path:

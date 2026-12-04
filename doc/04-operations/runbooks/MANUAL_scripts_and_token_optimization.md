@@ -65,7 +65,7 @@ Las guías de desarrollo por lenguaje (Angular, Go, Java, Python, TypeScript, We
 
 ## 4. Deduplicación de `AGENTS.md`
 
-Para evitar que Antigravity cargue dos veces el contenido completo de `AGENTS.md` (una como regla global del plugin `~/.gemini/config/plugins/aecb-agy` y otra como regla local del repositorio), el archivo en la raíz del repositorio actúa como un puntero de referencia:
+Para evitar que Antigravity cargue dos veces el contenido completo de `AGENTS.md` (una como regla global del plugin `~/.gemini/config/plugins/antigravity` y otra como regla local del repositorio), el archivo en la raíz del repositorio actúa como un puntero de referencia:
 
 - Conserva el marcador `<!-- GEMINI CONTEXT CACHING: STATIC PREFIX INVARIANT -->`.
 - Define las cabeceras canónicas `## 1. Core Engineering Invariants` y `## 2. Dynamic Task Lifecycle`.
@@ -77,11 +77,11 @@ Para evitar que Antigravity cargue dos veces el contenido completo de `AGENTS.md
 
 | Tope | Valor | Dónde se comprueba |
 | :--- | :--- | :--- |
-| Índice de reglas que inyecta `SessionStart` (aecb-claude) | ≤ 2 KB | `test_token_caps.py` |
+| Índice de reglas que inyecta `SessionStart` (claude) | ≤ 2 KB | `test_token_caps.py` |
 | `description` de skills, agentes y comandos (los dos plugins) | ≤ 200 caracteres | `optimize_catalog_tokens.py --check` y `workspace_audit.py` |
 | Mensaje de un hook (`hook_safety.py`) | una línea, ≤ 160 caracteres | `test_token_caps.py`; el detalle con `--verbose` o `AECB_HOOK_VERBOSE=1` |
 
-- La plantilla `CLAUDE.md` del consumidor (`aecb-claude/project-template/`) solo importa el `AGENTS.md`
+- La plantilla `CLAUDE.md` del consumidor (`claude/project-template/`) solo importa el `AGENTS.md`
   propio del proyecto: las reglas globales llegan una vez, por `SessionStart`.
 - Perfil por defecto `minimal` (`generic`): `install.ps1` / `install.sh` instalan solo el núcleo. Los
-  perfiles de stack se instalan bajo demanda (`aecb-sync <perfil>`; en Claude Code, `aecb-claude-<perfil>`).
+  perfiles de stack se instalan bajo demanda (`aecb-sync <perfil>`; en Claude Code, `claude-<perfil>`).

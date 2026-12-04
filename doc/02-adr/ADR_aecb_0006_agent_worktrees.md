@@ -11,8 +11,8 @@ El mantenedor, Claude Code y Antigravity trabajaban en la misma carpeta (`<padre
 
 ## Decision
 
-1. **Carpetas fijas hermanas del mismo clon**: `<repo>` es del mantenedor; `<repo>-aecb-agy` de Antigravity; `<repo>-aecb-claude` de Claude Code. Patrón genérico: vale para `app`, `aecb` y cualquier repo consumidor. Los worktrees de agente nunca tienen `main` en checkout: reposan desacoplados en `origin/main`.
-2. **CLI único** [`agent_worktree.py`](../../scripts/py/agent_worktree.py) (`init`, `where`, `status`, `recycle`, `guard`, `notice`), espejado en `aecb-claude`.
+1. **Carpetas fijas hermanas del mismo clon**: `<repo>` es del mantenedor; `<repo>-antigravity` de Antigravity; `<repo>-claude` de Claude Code. Patrón genérico: vale para `app`, `aecb` y cualquier repo consumidor. Los worktrees de agente nunca tienen `main` en checkout: reposan desacoplados en `origin/main`.
+2. **CLI único** [`agent_worktree.py`](../../scripts/py/agent_worktree.py) (`init`, `where`, `status`, `recycle`, `guard`, `notice`), espejado en `claude`.
 3. **Reciclado limpio en sitio**: tras comprobar con `gh` que la PR está fusionada (squash: no basta con ancestros), `git switch --detach origin/main` + `reset --hard` + `clean -ffdx`. Si Windows no deja borrar algo, se recrea el worktree. Así la carpeta abierta en el IDE sigue siendo válida.
 4. **Nunca se pierde trabajo**: si hay cambios sin commit, commits posteriores al último de la PR, commits sin push o stash de la rama, el reciclado se para y avisa (código 3).
 5. **Configuración y generados**: los `.env` ignorados se copian del principal; `node_modules` y `.venv` se regeneran desde su lockfile, solo si el principal los tiene.

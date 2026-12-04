@@ -164,4 +164,4 @@ When working with Angular tooling, consult the following references:
 
 ## Paridad
 
-Claude Code: el mismo skill `angular-developer` en el paquete `aecb-claude-angular`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `angular-developer` en el paquete `claude-angular`, espejado desde la raíz por `sync_harness.py`.

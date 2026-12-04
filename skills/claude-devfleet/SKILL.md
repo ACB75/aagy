@@ -119,4 +119,4 @@ DevFleet runs up to 3 concurrent agents by default (configurable via `DEVFLEET_M
 
 ## Paridad
 
-Claude Code: el mismo skill `claude-devfleet` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `claude-devfleet` en el paquete `claude-extras`, espejado desde la raíz por `sync_harness.py`.

@@ -123,4 +123,4 @@ Pair with:
 
 ## Paridad
 
-Claude Code: el mismo skill `canary-watch` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `canary-watch` en el paquete `claude-extras`, espejado desde la raíz por `sync_harness.py`.

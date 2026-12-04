@@ -28,7 +28,7 @@ Uso::
     python hook_pretool.py --format claude --agent claude
     python hook_pretool.py --format agy --agent agy --guards worktree,private
 
-Solo stdlib. Se espeja en aecb-claude/scripts/py/ mediante sync_harness.py.
+Solo stdlib. Se espeja en claude/scripts/py/ mediante sync_harness.py.
 """
 
 from __future__ import annotations

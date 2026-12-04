@@ -468,7 +468,7 @@ def _scaffold_todo_quick_entry(
             f"## 1. Motivación\n\nQué se hace y por qué.\n\n"
             f"## 2. Criterios de aceptación\n\n"
             f"- [ ] Tests en verde y `python scripts/py/ci_local.py run` en verde.\n\n"
-            f"## 3. Paridad aecb-agy ↔ aecb-claude\n\n- [ ] Igual en los dos plugins o asimetría declarada.\n\n"
+            f"## 3. Paridad antigravity ↔ claude\n\n- [ ] Igual en los dos plugins o asimetría declarada.\n\n"
             f"## 4. Artefactos\n\n- `<rutas>`; cierre con `complete-task-pr`.\n"
         )
         if ctx.dry_run:

@@ -77,4 +77,4 @@ pwsh -NoProfile -File <PLUGIN>/scripts/ps1/aecb.ps1 sonar-audit
 
 ## Paridad
 
-Claude Code: el mismo skill `sonarqube-quality-gate` en el núcleo de `aecb-claude`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `sonarqube-quality-gate` en el núcleo de `claude`, espejado desde la raíz por `sync_harness.py`.

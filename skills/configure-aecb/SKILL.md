@@ -58,7 +58,7 @@ claude plugin list --json
 claude plugin marketplace list --json
 ```
 
-Treat a single existing `aecb-claude@aecb` installation as a reconfiguration. Do not
+Treat a single existing `claude@aecb` installation as a reconfiguration. Do not
 interpret Claude's provider-owned "Open home page" control as installation
 evidence. Stop and report the recovery returned by setup for multiple AECB
 scopes, a legacy/manual install, malformed settings, or a marketplace collision;
@@ -136,7 +136,7 @@ the selected values. Then independently run:
 claude plugin list --json
 ```
 
-Continue only when exactly one enabled `aecb-claude@aecb` entry exists at the selected
+Continue only when exactly one enabled `claude@aecb` entry exists at the selected
 scope. When `$CLAUDE_PLUGIN_ROOT` is available, pass the successful setup
 `action` (`installed`, `updated`, `migrated`, `resumed`, or
 `already-migrated`) to the bundled renderer:
@@ -174,7 +174,7 @@ Ask for one confirmation, then install or idempotently refresh the installed
 cache and verify it:
 
 ```bash
-codex plugin add aecb-claude@aecb --json
+codex plugin add claude@aecb --json
 codex plugin list --json
 ```
 
@@ -224,4 +224,4 @@ Do not claim that Kimi installed or configured AECB lifecycle hooks.
 
 ## Paridad
 
-Claude Code: el mismo skill `configure-aecb` en el paquete `aecb-claude-extras`, espejado desde la raíz por `sync_harness.py`.
+Claude Code: el mismo skill `configure-aecb` en el paquete `claude-extras`, espejado desde la raíz por `sync_harness.py`.

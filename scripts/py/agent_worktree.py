@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Un git worktree fijo por agente (Claude Code / aecb-claude y Antigravity / aecb).
+Un git worktree fijo por agente (Claude Code / claude y Antigravity / aecb).
 
 Para un clon principal `<padre>/<repo>` (el de la persona) se mantienen dos worktrees
 hermanos del mismo clon:
 
-- `<padre>/<repo>-aecb-agy`      → Antigravity (agy)
-- `<padre>/<repo>-aecb-claude`  → Claude Code (claude)
+- `<padre>/<repo>-antigravity`      → Antigravity (agy)
+- `<padre>/<repo>-claude`  → Claude Code (claude)
 
 Comandos:
 
@@ -412,7 +412,7 @@ def init_argv(start: Path) -> Tuple[str, ...]:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Un git worktree fijo por agente (aecb-agy / aecb-claude).")
+    parser = argparse.ArgumentParser(description="Un git worktree fijo por agente (antigravity / claude).")
     parser.add_argument("--repo", default=".", help="Cualquier carpeta del repositorio (por defecto, la actual).")
     parser.add_argument("--quiet", action=FLAG, help="No imprime nada si no hay nada que hacer.")
     sub = parser.add_subparsers(dest="command", required=True)
