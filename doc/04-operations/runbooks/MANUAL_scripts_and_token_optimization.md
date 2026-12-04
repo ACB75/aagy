@@ -48,7 +48,7 @@ se retiraron. Equivalencias con otro nombre: `audit-workspace` → `workspace-au
 El directorio `rules/` solo debe contener reglas transversales invariantes de aplicación global en cada turno de conversación:
 
 1. `rules/AGENTS.md`: constitución y estándares universales de ingeniería (Google 5-Pillars, SRE, TBD,
-   SonarQube Rating A) y ciclo de vida de la PR (sin auto-merge: la fusiona una persona).
+   SonarQube Rating A) y ciclo de vida de la PR (fusión según `workflow.mode`: una persona en `manual`, el gate en verde en `auto`).
 
 ### Migración de Reglas de Stack a Skills
 

@@ -68,9 +68,9 @@ EXIT_INVALID = 2
 # Claves de primer nivel que entiende cada capa. Una clave desconocida no rompe
 # nada, pero el doctor avisa (suele ser una errata).
 PROJECT_KEYS = frozenset({"projects", "sdk", "quality_gates", "ingress", "ci", "llm", "budget",
-                          "consumer_refs", "ui", "session", "github"})
+                          "consumer_refs", "ui", "session", "github", "workflow"})
 ENV_KEYS = frozenset({"hosts", "domains", "paths", "llm", "mcp_proxy", "secrets_env", "budget",
-                      "consumer_refs", "ui", "session", "security"})
+                      "consumer_refs", "ui", "session", "security", "workflow"})
 
 # Un valor con pinta de secreto no debe estar en el fichero de entorno.
 # Claves que solo se aceptan de la capa de entorno o de variables AECB_*. El repo
@@ -353,10 +353,20 @@ def _actions_problems(cfg: Config) -> List[str]:
     return []
 
 
+def _mode_problems(cfg: Config) -> List[str]:
+    """``workflow.mode=auto`` en el proyecto no vale: un repo no puede activar el auto-merge (#175)."""
+    found, value = _dig(cfg.project.data, "workflow.mode")
+    if found and str(value).strip().lower() == "auto":
+        return [f"{cfg.project.path}: workflow.mode=auto se ignora en la capa de proyecto (solo puede endurecer a manual). "
+                f"Actívalo en <{ENV_DIR_VAR}>/{ENV_FILE.as_posix()} o con {ENV_PREFIX}WORKFLOW_MODE."]
+    return []
+
+
 def doctor_findings(start: Optional[Path] = None, environ: Optional[Mapping[str, str]] = None) -> Tuple[str, str, List[str]]:
     """Resultado del check de configuración externa para los dos doctors: (estado, mensaje, evidencias)."""
     cfg = load(start, environ)
-    problems = _layer_problems(cfg.project, PROJECT_KEYS) + _env_problems(cfg) + _actions_problems(cfg)
+    problems = (_layer_problems(cfg.project, PROJECT_KEYS) + _mode_problems(cfg) + _env_problems(cfg)
+                + _actions_problems(cfg))
     evidence = [
         f"Proyecto: {cfg.project.path or 'sin ' + PROJECT_FILE.as_posix()}",
         f"Entorno: {cfg.env.path or 'sin ' + ENV_DIR_VAR}",

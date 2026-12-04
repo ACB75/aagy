@@ -19,18 +19,9 @@
 
 > Status line, avisos de escritorio, `ccusage` opcional y extensiones de VS Code (#116, PR #119), con paridad hasta donde Antigravity lo permite. Runbook: doc/04-operations/runbooks/MANUAL_ui.md
 
-## Épica: Plugin autónomo, automejora coste/rendimiento y modos de operación
+## Épica: Plugin autónomo, automejora coste/rendimiento y modos de operación (cerrada 2026-12-04 por claude)
 
 > Evolución del plugin agnóstico para auto-detectar el stack del repo, optimizar tareas según historial de sesiones (coste/rendimiento) y soportar modo `auto` vs `manual`.
-
-- [ ] **Integrar dos modos de operación: `auto` (commit + PR + auto-merge en verde) y `manual` (guardrails por acción)**
-  <!-- aecb-task: id=operation-modes-auto-manual epic=plugin-autonomo-y-modos issue=175 -->
-  - **Motivación**: Permitir alternar por configuración (`aecb_config.py`: `workflow.mode` / `AECB_WORKFLOW_MODE`) entre flujo totalmente autónomo y flujo supervisado.
-  - **Criterios de aceptación**:
-    - **Modo `auto`**: los flujos de TODO/issues ejecutan commit, creación de PR y auto-merge automáticamente **solo** si todos los tests y quality gates pasan en verde (`exit 0`).
-    - **Modo `manual`** (por defecto): salta un guardrail explícito de confirmación ante cada commit, PR, push o acción destructiva.
-  - **Paridad**: Misma configuración y hooks en `aecb` y `aecb-claude`.
-  - **Artefactos**: `scripts/py/aecb_config.py`, `scripts/py/complete_task_pr.py`, `scripts/py/hook_safety.py`, `rules/AGENTS.md`, tests unitarios. Al implementarlo, alinear los textos que aún dicen "sin auto-merge" sin matizar (`skills/engineering-lifecycle/SKILL.md`, `agents/lifecycle-coordinator.md`, plantilla y `REVIEW` de fase 4, `MANUAL_WORKFLOW.md`, `complete_task_pr.py`).
 
 ## Épica: Auditoría integral 2026-11-29 (seguridad, DOC-17, paridad y calidad) (cerrada 2026-12-03 por claude)
 
@@ -38,6 +29,6 @@
 
 ## Épica: Flujo GitHub Issues y Projects v2 (cerrada 2026-11-21 por agy)
 
-## Épica: Plugin aislado aecb-llm: conector LLM genérico
+## Épica: Plugin aislado aecb-llm: conector LLM genérico (cerrada 2026-12-04 por claude)
 
 > Plugin opcional aecb-llm (opción C) con un solo servidor MCP para los dos harness: núcleo /v1 compatible con OpenAI, conector local y remoto, y proxy MCP opcional apagado por defecto. REQ: doc/06-backlog/plans/REQ_aecb_generic_llm_connector.md

@@ -12,6 +12,8 @@ guardas que antes eran hooks separados (#141, P-03; #139):
 4. ``private``: lecturas de ficheros privados del modelo local (aecb_llm_private_guard.py).
 5. ``manifest``: manifiestos, workflows, contenedores y configuración MCP o del
    agente antes de escribirlos (hook_manifest_guard.py).
+6. ``mode``: confirmación por acción según el modo de operación ``auto``/``manual``
+   (hook_mode_guard.py, #175).
 
 La primera denegación gana; si nadie deniega, vale la pregunta de ``private``.
 Cada guarda es fail-open por separado: si una falla, avisa por stderr y las
@@ -48,9 +50,11 @@ GUARD_WORKTREE = "worktree"
 GUARD_PRIVATE = "private"
 GUARD_SUPPLY = "supply"
 GUARD_MANIFEST = "manifest"
-ALL_GUARDS: Tuple[str, ...] = (GUARD_SAFETY, GUARD_SUPPLY, GUARD_WORKTREE, GUARD_PRIVATE, GUARD_MANIFEST)
+GUARD_MODE = "mode"
+ALL_GUARDS: Tuple[str, ...] = (GUARD_SAFETY, GUARD_SUPPLY, GUARD_WORKTREE, GUARD_PRIVATE, GUARD_MANIFEST, GUARD_MODE)
 DENY = "deny"
 ALLOW = "allow"
+ASK_AGY = "force_ask"
 K_DECISION = "decision"
 
 # Una decisión: (decisión, motivo). Vacía si la guarda no tiene nada que decir.
@@ -99,12 +103,25 @@ def _private(payload: Dict[str, Any], _raw: str, fmt: str, _agent: str) -> Optio
     return str(spec.get("permissionDecision") or ""), str(spec.get("permissionDecisionReason") or "")
 
 
+def _mode(payload: Dict[str, Any], raw: str, fmt: str, _agent: str) -> Optional[Decision]:
+    import hook_mode_guard  # noqa: PLC0415
+    import hook_safety  # noqa: PLC0415
+
+    command = hook_safety.extract_command(payload, fmt) if payload else hook_safety.command_from_raw(raw, fmt)
+    cwd = payload.get("cwd") if isinstance(payload, dict) else None
+    decision = hook_mode_guard.guard(command, Path(str(cwd)) if cwd else None)
+    if decision is None:
+        return None
+    return (ASK_AGY if fmt == FMT_AGY else decision[0]), decision[1]
+
+
 GUARDS: Dict[str, Callable[[Dict[str, Any], str, str, str], Optional[Decision]]] = {
     GUARD_SAFETY: _safety,
     GUARD_WORKTREE: _worktree,
     GUARD_PRIVATE: _private,
     GUARD_SUPPLY: _supply,
     GUARD_MANIFEST: _manifest,
+    GUARD_MODE: _mode,
 }
 
 

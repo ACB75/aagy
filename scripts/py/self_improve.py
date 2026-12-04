@@ -50,6 +50,7 @@ from instinct_manager import (
 from file_lock import LockTimeout, file_lock, write_atomic
 from security_audit import scan_agentshield_hooks, scan_agentshield_skills
 import self_improve_score as cost_perf
+import workflow_mode
 from workspace_audit import (
     MAX_RULE_FILE_BYTES,
     MAX_SKILL_DESC,
@@ -854,7 +855,9 @@ def _handle_capture_stop_cli(repo_root: Path, plugin_data: Optional[Path]) -> in
 
 
 def _run_promote_or_review_cli(args: argparse.Namespace, repo_root: Path, target_id: str) -> int:
-    is_confirmed = bool(args.confirm and args.promote and not args.dry_run)
+    # En modo auto las 4 compuertas siguen: la confirmación humana la sustituye el modo (#175).
+    confirmed = args.confirm or workflow_mode.is_auto(repo_root)
+    is_confirmed = bool(confirmed and args.promote and not args.dry_run)
     result = promote_candidate(
         repo_root=repo_root,
         candidate_id=target_id,
