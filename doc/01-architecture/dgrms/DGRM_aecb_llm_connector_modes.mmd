@@ -1,12 +1,14 @@
 flowchart TD
   S["mode pedido"] --> Q{"mode?"}
   Q -->|off| OFF["tools: [] y llm_run rechazado"]
-  Q -->|"auto / tool"| P["GET /api/tags"]
+  Q -->|"auto / tool"| P["GET /models en llm.url"]
   P -->|"no responde"| E0["effective = off<br/>solo llm_status"]
-  P -->|"responde"| M{"llm.tool<br/>descargado?"}
+  P -->|"responde"| M{"sirve llm.tool?"}
   M -->|no| E0
   M -->|"sí"| E1["effective = tool<br/>llm_status + llm_run"]
+  E1 --> R2{"registry en la capa de entorno?"}
+  R2 -->|"sí"| PX["+ 4 meta-tools del proxy"]
   Q -->|only| O{"harness"}
-  O -->|claude| OC["preflight modelo only<br/>ANTHROPIC_BASE_URL = Ollama<br/>claude --model only"]
-  O -->|agy| OA["SDK google-antigravity<br/>LocalOpenAIAgentConfig url/v1<br/>bucle agy-local"]
+  O -->|claude| OC["ANTHROPIC_BASE_URL = llm.anthropic_url<br/>(o llm.url sin /v1 si es local)<br/>claude --model only"]
+  O -->|agy| OA["SDK google-antigravity<br/>LocalOpenAIAgentConfig llm.url"]
   OC --> R["SessionStart: reglas reducidas"]

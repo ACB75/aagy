@@ -4,27 +4,27 @@ sequenceDiagram
   participant M as aecb_llm_mcp.py
   participant C as aecb_config
   participant L as llm.run_task
-  participant O as Ollama
+  participant E as Endpoint /v1
   participant T as telemetry
   A->>M: initialize, roots/list
   A->>M: tools/list
   M->>C: load_settings(root)
-  M->>O: GET /api/tags (sonda 0,8 s)
-  O-->>M: modelos descargados
+  M->>E: GET /models (sonda corta, Bearer si token_env)
+  E-->>M: modelos servidos
   M-->>A: llm_status y, si effective=tool, llm_run
   A->>M: tools/call llm_run(task, text o paths, params, root)
-  M->>M: _effective_root: root dentro de las raíces autorizadas
+  M->>M: root dentro de las raíces autorizadas
   M->>L: run_task(settings, args, root)
-  L->>L: tarea del catálogo y resolve_task_model (tool o code)
-  L->>L: build_instruction y read_paths (max_chars, truncated)
-  L->>O: POST /api/chat (stream=false, think=false, num_ctx)
-  O-->>L: message.content, eval_count, duration
+  L->>L: tarea del catálogo y modelo de rol (tool o code)
+  L->>L: privados solo si private_allowed (destino local o allow_private_remote)
+  L->>E: POST /chat/completions (sin streaming, reasoning_effort, response_format)
+  E-->>L: choices[0].message.content y usage
   alt format json y la respuesta no es JSON
-    L->>O: POST /api/chat de nuevo (un reintento)
+    L->>E: POST /chat/completions de nuevo (un reintento)
   end
-  L->>T: log_usage y record_from_run (redacta private_globs)
-  T-->>T: sessions/ID.json bajo lock y usage.jsonl
+  L->>L: recorta a max_output_chars (output_truncated)
+  L->>T: usage.jsonl y sessions/ID.json (redacta private_globs)
   T--)T: POST al session sink si está activo (fail-open)
-  L-->>M: result, model, truncated, fallback_used o error
+  L-->>M: result untrusted, model, destination o error
   M-->>A: content JSON, isError
-  Note over A: con error o truncated insuficiente, fallback al modelo principal
+  Note over A: con error o salida truncada insuficiente, lo hace el modelo principal

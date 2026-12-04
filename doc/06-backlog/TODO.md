@@ -55,6 +55,3 @@
 ## Épica: Plugin aislado aecb-llm: conector LLM genérico
 
 > Plugin opcional aecb-llm (opción C) con un solo servidor MCP para los dos harness: núcleo /v1 compatible con OpenAI, conector local y remoto, y proxy MCP opcional apagado por defecto. REQ: doc/06-backlog/plans/REQ_aecb_generic_llm_connector.md
-
-- [ ] **ADR, manual, gobernanza y cierre de paridad de la épica aecb-llm**
-  <!-- aecb-task: id=aecb-llm-docs epic=plugin-aislado-aecb-llm-conector-llm-generico issue=181 deps=177,178,179,180,185,186 -->

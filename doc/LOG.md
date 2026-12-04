@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-04: Conector LLM genérico como addon opcional `aecb-llm` (#172, #176–#181, #185, #186)
+
+1. **Decisión** ([ADR-0008](02-adr/ADR_aecb_0008_aecb_llm_connector.md)): opción C. Addon opcional `aecb-llm/` con un solo servidor MCP para Claude Code y Antigravity, núcleo solo `/v1` contra un endpoint autenticado, conector local (`stdio`) o remoto (HTTP *stateless*) y proxy MCP apagado salvo registry en la capa de entorno.
+2. **Harnesses**: sin dependencia del addon; lo localizan con `aecb_llm_locate.py` y lo ejecutan como proceso aparte. La guarda de privados (`aecb_private.py`) decide según el destino.
+3. **Migración** desde el conector anterior con `aecb_migrate.py` (avisa antes de actuar, `--restore` deshace). DOC-16 comprueba versión del addon y nodo remoto; `usage --json` da las métricas de cambio de fase.
+4. **Documentación**: [`MANUAL_aecb_llm.md`](04-operations/runbooks/MANUAL_aecb_llm.md) (contrato del gateway, modo remoto, proxy, modelo compartido con la cola de Ollama), [`LLM_GOVERNANCE.md`](00-governance/LLM_GOVERNANCE.md) 2.0.0 y diagramas del estado actual.
+
+---
+
 ## 2026-12-03: Ranura `local_model.code` y tareas de codificación básica `code_*` con prompts en `aecb-local`
 
 1. **`local_model.py` y `local_model_mcp.py`**: añadida ranura agnóstica `local_model.code` (`AECB_LOCAL_CODE_MODEL`), `strict_code_model`, parámetro opcional `model_role` (`auto|tool|code`) con cadena de fallback `code -> only -> tool`, entrada opcional sin `paths`/`text` para tareas generativas y 4 tareas de codificación básica (`code_gen`, `code_refactor`, `code_test`, `code_prompt`) con `params.prompt`.

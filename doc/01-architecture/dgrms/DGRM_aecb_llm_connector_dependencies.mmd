@@ -1,65 +1,45 @@
 flowchart LR
-  subgraph H["Harnesses"]
-    CC["Claude Code<br/>.mcp.json + hooks.json<br/>/aecb-llm, /model-route"]
-    AG["Antigravity<br/>mcp_config.json + hooks.json<br/>skill aecb-llm"]
+  subgraph H["Plugins de harness (sin dependencia de aecb-llm)"]
+    CC["aecb-claude<br/>/aecb-doctor, statusline, PreToolUse"]
+    AG["aecb-agy<br/>doctor, gemini_deep_ops, PreToolUse"]
+    LOC["aecb_llm_locate.py<br/>busca el addon"]
+    GRD["aecb_llm_private_guard.py<br/>sin red, sin addon"]
+    PRV["aecb_private.py"]
   end
-  subgraph P["aecb-llm (Python stdlib)"]
+  subgraph P["aecb-llm (addon opcional, Python stdlib)"]
     MCP["aecb_llm_mcp.py<br/>servidor MCP stdio"]
-    CORE["aecb_llm.py<br/>núcleo + CLI"]
-    ONLY["aecb_llm_only.py<br/>lanzador solo local"]
-    OPS["aecb_llm_ops.py<br/>bench + DOC-16"]
+    HTTP["aecb_llm_server_http.py<br/>HTTP stateless (opcional)"]
+    CORE["aecb_llm.py<br/>núcleo"]
+    CLI["aecb_llm_ops.py<br/>CLI + DOC-16"]
+    CLT["aecb_llm_client.py<br/>/v1"]
+    ONLY["aecb_llm_only.py"]
     TEL["aecb_llm_telemetry.py"]
-    GRD["aecb_llm_private_guard.py<br/>vía hook_pretool.py"]
+    MET["aecb_llm_metrics.py"]
+    PX["mcp_registry / search / pool<br/>proxy opcional"]
     CFG["aecb_config.py<br/>3 capas"]
-    LCK["file_lock.py"]
-    SSR["session_start_rules.py"]
-    DOC["doctor_claude.py / statusline"]
-  end
-  subgraph C["Configuración"]
-    ENV["Variables AECB_*"]
-    PRJ[".governance/aecb.json"]
-    ENVJ["AECB_ENV_DIR/aecb/env.json"]
   end
   subgraph X["Externo"]
-    OLL["Ollama :11434"]
-    MOD["Modelos: tool, code, only, fim"]
-    CLI["claude CLI"]
-    SDK["google-antigravity SDK"]
-    CNT["Continue (Tab FIM)"]
+    EP["Endpoint /v1<br/>Ollama, vLLM, gateway"]
+    OMCP["Otros MCP del registry"]
     SNK["Session sink HTTP"]
   end
-  subgraph S["Estado en .git/aecb-llm/"]
-    USG["usage.jsonl"]
-    SES["sessions/ID.json"]
-  end
-  CC -->|"MCP stdio"| MCP
-  AG -->|"MCP stdio"| MCP
+  CC -->|"MCP stdio o http"| MCP
+  AG -->|"MCP stdio o http"| MCP
+  CC --> LOC
+  AG --> LOC
+  LOC -.->|"subproceso: aecb_llm.py doctor/status"| CLI
   CC -->|"PreToolUse"| GRD
   AG -->|"PreToolUse"| GRD
-  CC -->|"SessionStart"| SSR
-  CC -->|"Stop: --flush"| TEL
-  AG -->|"Stop: --flush"| TEL
+  GRD --> PRV
+  HTTP --> MCP
   MCP --> CORE
-  MCP --> CFG
-  CORE --> CFG
-  CORE --> TEL
+  MCP -.->|"solo con registry"| PX
+  CLI --> CORE
+  CLI --> MET
   ONLY --> CORE
-  OPS --> CORE
-  OPS --> TEL
-  GRD --> CORE
-  SSR --> CORE
-  DOC --> OPS
-  TEL --> LCK
-  CFG --> ENV
-  CFG --> PRJ
-  CFG --> ENVJ
-  CORE -->|"/api/tags, /api/chat, /api/pull"| OLL
-  OLL --> MOD
-  ONLY -->|"ANTHROPIC_BASE_URL"| CLI
-  ONLY -.->|"LocalOpenAIAgentConfig /v1"| SDK
-  CLI --> OLL
-  SDK --> OLL
-  CNT -.->|"modelo fim"| OLL
-  TEL --> USG
-  TEL --> SES
+  CORE --> CFG
+  CORE --> CLT
+  CORE --> TEL
+  CLT -->|"GET /models, POST /chat/completions"| EP
+  PX -.-> OMCP
   TEL -.->|"POST fail-open"| SNK
