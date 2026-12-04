@@ -39,14 +39,14 @@
   - **[`DGRM_aecb_harness_dual_claude_vs_agy.mmd`](01-architecture/dgrms/DGRM_aecb_harness_dual_claude_vs_agy.mmd)**: Comparativa Claude Code CLI vs Google Antigravity.
   - **[`DGRM_aecb_actors.mmd`](01-architecture/dgrms/DGRM_aecb_actors.mmd)**: Mapa de actores y límites del ecosistema.
   - **[`DGRM_aecb_local_llm_telemetry_flow.mmd`](01-architecture/dgrms/DGRM_aecb_local_llm_telemetry_flow.mmd)**: Flujo de configuración, guarda `private_globs`, MCP `aecb-llm`, sesiones `.json` y *session sink* HTTP.
-  - **[`DGRM_aecb_llm_connector_dependencies.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_dependencies.mmd)**: Dependencias del conector LLM (estado actual, `aecb-llm`): harnesses, módulos, configuración, Ollama y estado.
+  - **[`DGRM_aecb_llm_connector_dependencies.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_dependencies.mmd)**: Dependencias del addon `aecb-llm`: plugins de harness sin dependencia, módulos, endpoint `/v1`, proxy opcional y estado.
   - **[`DGRM_aecb_llm_connector_llm_run_sequence.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_llm_run_sequence.mmd)**: Secuencia de una llamada `llm_run` de extremo a extremo.
   - **[`DGRM_aecb_llm_connector_modes.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_modes.mmd)**: Modos `auto`, `off`, `tool` y `only`, y el modo efectivo.
   - **[`DGRM_aecb_llm_connector_config_layers.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_config_layers.mmd)**: Resolución de la configuración del conector en tres capas.
   - **[`DGRM_aecb_llm_connector_target_c.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_target_c.mmd)**: Arquitectura objetivo `aecb-llm` (opción C): plugin aislado, conector local y remoto, proxy MCP opcional.
   - **[`DGRM_aecb_llm_connector_target_b.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_target_b.mmd)**: Arquitectura objetivo `aecb-llm` (estrategia B): plugin fino con API OpenAI y gateway fuera del plugin.
   - **[`DGRM_aecb_llm_connector_scaling_path.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_scaling_path.mmd)**: Camino de escalado del conector, de una máquina a empresa.
-  - **[`DGRM_aecb_llm_connector_lazy_proxy_signals.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_lazy_proxy_signals.mmd)**: Cuándo pasar a un lazy proxy MCP fuera del plugin.
+  - **[`DGRM_aecb_llm_connector_lazy_proxy_signals.mmd`](01-architecture/dgrms/DGRM_aecb_llm_connector_lazy_proxy_signals.mmd)**: Cuándo activar el módulo proxy MCP de `aecb-llm` y cuándo pasar a búsqueda híbrida.
 
 ---
 
@@ -57,6 +57,7 @@
   - **[`ADR-0002`](02-adr/ADR_aecb_0002_multi_harness_architecture_and_agent_runtime_design.md)**: Arquitectura Multi-Harness (`aecb` vs `aecb`).
   - **[`ADR-0003`](02-adr/ADR_aecb_0003_doc_structure_v2_and_manual_parity.md)**: Arquitectura documental `/doc` v2, `.governance/docs-map.json` parametrizado y paridad CLI manual.
   - **[`ADR-0005`](02-adr/ADR_aecb_0005_shared_backlog_multi_harness.md)**: Backlog compartido entre Claude Code y Antigravity (`backlog.py`, relevos y épicas).
+  - **[`ADR-0008`](02-adr/ADR_aecb_0008_aecb_llm_connector.md)**: Conector LLM genérico como addon opcional `aecb-llm` (opción C).
 
 ---
 
@@ -103,7 +104,7 @@
 - 🗂️ **[`doc/06-backlog/plans/`](06-backlog/plans/README.md)**: Requisitos y planes de las épicas abiertas; se borran al cerrarlas.
 - ⚡ **[`doc/06-backlog/quick/README.md`](06-backlog/quick/README.md)**: Notas ligeras para entradas directas vía `--phase TODO` y notas de relevo `HANDOFF_<id>.md`.
 - 🤝 **[`MANUAL_shared_backlog.md`](04-operations/runbooks/MANUAL_shared_backlog.md)**: Backlog compartido entre Claude Code y Antigravity (`backlog.py`).
-- 🦙 **[`MANUAL_aecb_llm.md`](04-operations/runbooks/MANUAL_aecb_llm.md)**: Modelo local con Ollama (`aecb_llm.py`, servidor MCP `aecb-llm`, modo solo local y autocompletado).
+- 🦙 **[`MANUAL_aecb_llm.md`](04-operations/runbooks/MANUAL_aecb_llm.md)**: Conector LLM `aecb-llm` (endpoint `/v1`, contrato del gateway, modo remoto, proxy MCP, modo `only`, modelo compartido y autocompletado).
 - 💶 **[`MANUAL_ci_local.md`](04-operations/runbooks/MANUAL_ci_local.md)**: CI local en `pre-push`, Actions opcionales apagadas y presupuesto 0 $ (`ci_local.py`).
 - 🧰 **[`MANUAL_local_maintenance.md`](04-operations/runbooks/MANUAL_local_maintenance.md)**: Checklist de la máquina de desarrollo fuera de los PR (podar los worktrees temporales de Claude Code, instalar git hooks, `aecb_llm.py bench`).
 - 🖥️ **[`MANUAL_ui.md`](04-operations/runbooks/MANUAL_ui.md)**: UI de Claude Code y Antigravity (status line, avisos de escritorio, `ccusage` opcional y extensiones de VS Code).

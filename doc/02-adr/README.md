@@ -16,6 +16,7 @@
 | [**0005**](ADR_aecb_0005_shared_backlog_multi_harness.md) | Backlog Compartido entre Claude Code y Antigravity | `accepted` | 2026-11-21 |
 | [**0006**](ADR_aecb_0006_agent_worktrees.md) | Un Worktree Fijo por Agente y Reciclado tras el Merge | `accepted` | 2026-11-22 |
 | [**0007**](ADR_aecb_0007_rename_and_harness_registry.md) | Rename a `aecb` y Registro de Harnesses | `accepted` | 2026-12-03 |
+| [**0008**](ADR_aecb_0008_aecb_llm_connector.md) | Conector LLM Genérico como Addon Opcional `aecb-llm` | `accepted` | 2026-12-04 |
 
 ---
 

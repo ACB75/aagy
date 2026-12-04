@@ -1,7 +1,7 @@
 # Estado de Salud y Métricas Operacionales | AECB / `aecb` Ecosystem
 
 > **Repositorio**: [ACB75/aecb](https://github.com/ACB75/aecb)
-> **Versión**: `5.2.0` (`/doc` v2) | **Fecha de Auditoría**: 2026-12-02
+> **Versión**: `6.0.0` (`/doc` v2) | **Fecha de Auditoría**: 2026-12-04
 > **Estado Operativo Global**: 🟢 **SALUDABLE (VERDE)**
 
 ---
@@ -40,14 +40,14 @@ Detalle en [`MANUAL_scripts_and_token_optimization.md`](04-operations/runbooks/M
 ## 3. Catálogo
 
 <!-- aecb-live-catalog:start -->
-> Última sincronización de catálogo: `2026-11-25T22:08:54Z` | `aecb` `5.2.0` ↔ `aecb-claude` `5.2.0`
+> Última sincronización de catálogo: `2026-12-04T01:59:06Z` | `aecb` `6.0.0` ↔ `aecb-claude` `6.0.0`
 
 | Pieza | `aecb` (Antigravity) | `aecb-claude` (Claude Code) |
 | :--- | :--- | :--- |
-| Skills | 166 en `skills/` | 14 en núcleo (`generic`); packs opcionales: `angular`, `extras`, `go`, `java-spring`, `network-infra`, `python`, `shared` |
+| Skills | 164 en `skills/` | 15 en núcleo (`generic`); packs opcionales: `angular`, `extras`, `go`, `java-spring`, `network-infra`, `python`, `shared` |
 | Subagentes | 47 en `agents/` | 12 en núcleo (`generic`); resto distribuido en `packs/` |
-| Comandos slash | Equivalentes por skill (sin `commands/`) | 28 en `aecb-claude/commands/` |
-| Reglas Tier 1 | `rules/AGENTS.md` (7,706 bytes, ~2,028 tokens) | Inyección condensada en `SessionStart` (≤ 2 KB) |
+| Comandos slash | Equivalentes por skill (sin `commands/`) | 27 en `aecb-claude/commands/` |
+| Reglas Tier 1 | `rules/AGENTS.md` (8,214 bytes, ~2,162 tokens) | Inyección condensada en `SessionStart` (≤ 2 KB) |
 | Hooks activos | `PostToolUse`, `PreToolUse`, `SessionStart`, `Stop` | `Notification`, `PostToolUse`, `PreCompact`, `PreToolUse`, `SessionEnd`, `SessionStart`, `Stop` |
 <!-- aecb-live-catalog:end -->
 
@@ -67,6 +67,8 @@ Origen documentado (2026-10-24: `affaan-m/ecc` → `ecc-agy` → `aecb`):
 | [**ADR-0005**](02-adr/ADR_aecb_0005_shared_backlog_multi_harness.md) | 2026-11-21 | **Backlog compartido**: `TODO.md` + estado en `.git/aecb-backlog/` y relevo entre agentes. |
 | [**ADR-0006**](02-adr/ADR_aecb_0006_agent_worktrees.md) | 2026-11-22 | **Worktrees fijos**: `<repo>-aecb-agy` y `<repo>-aecb-claude` con guarda PreToolUse y reciclado post-merge. |
 | `v5.0.0`–`v5.2.0` | 2026-11-25 | Motor único de hooks, LLM local (hoy addon `aecb-llm`), telemetría [`session_token_monitor`](04-operations/runbooks/MANUAL_session_token_telemetry.md) y [`aecb_ui`](04-operations/runbooks/MANUAL_ui.md). |
+| [**ADR-0007**](02-adr/ADR_aecb_0007_rename_and_harness_registry.md) · `v6.0.0` | 2026-12-03 | **Rename a `aecb`**: raíz genérica, `aecb-<harness>` por harness, registro `harnesses.json`, `/aecb-doctor --harness` y migración `aecb_migrate.py`. |
+| [**ADR-0008**](02-adr/ADR_aecb_0008_aecb_llm_connector.md) | 2026-12-04 | **Conector LLM `aecb-llm`**: addon opcional con endpoint `/v1`, conector local y remoto y proxy MCP apagado por defecto. |
 <!-- aecb-live-traceability:end -->
 
 ---

@@ -55,6 +55,8 @@
       "plugin_id": "aecb-llm",
       "manifests": {"agy": "plugin.json", "claude": ".claude-plugin/plugin.json"},
       "hooks": {"agy": "hooks.json", "claude": "hooks/hooks.json"},
+      "capabilities": ["llm", "mcp_proxy", "remote_http"],
+      "adr": "doc/02-adr/ADR_aecb_0008_aecb_llm_connector.md",
       "mcp_server": "aecb-llm",
       "server_script": "scripts/py/aecb_llm_mcp.py",
       "mcp_configs": {"claude": ".mcp.json"},

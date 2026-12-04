@@ -1,6 +1,6 @@
 flowchart TD
     subgraph Config["Configuracion externa 3 capas (aecb_config.py)"]
-        EnvVars["Variables AECB_*"]
+        EnvVars["Variables AECB_LLM_*"]
         ProjCfg[".governance/aecb.json (proyecto)"]
         MachCfg["<AECB_ENV_DIR>/aecb/env.json (entorno sin secretos)"]
         EnvVars --> Resolver["load_settings(root)"]
@@ -8,30 +8,30 @@ flowchart TD
         MachCfg --> Resolver
     end
 
-    subgraph Harnesses["Harnesses (paridad aecb-agy <-> aecb-claude)"]
-        Agy["Antigravity (hooks.json + mcp_config.json)"]
-        Claude["Claude Code (aecb-claude hooks.json + .mcp.json)"]
+    subgraph Harnesses["Plugins de harness (sin dependencia del addon)"]
+        Agy["Antigravity (aecb-agy hooks.json)"]
+        Claude["Claude Code (aecb-claude hooks.json)"]
     end
 
-    Agy -->|"PreToolUse: read_file, view_file, edit_file, write_file"| Guard["aecb_llm_private_guard.py\nprivate_policy: ask | block"]
+    Agy -->|"PreToolUse: read_file, view_file, edit_file, write_file"| Guard["aecb_llm_private_guard.py\nprivate_policy: ask | block\nconsejo segun destino"]
     Claude -->|"PreToolUse: Read, Edit, MultiEdit, Write, NotebookEdit"| Guard
     Guard -->|"force_ask / ask / deny"| Harnesses
 
-    Agy -->|"MCP stdio (listChanged)"| Mcp["aecb_llm_mcp.py\nroot / roots/list"]
-    Claude -->|"MCP stdio (listChanged)"| Mcp
+    Agy -->|"MCP stdio o http"| Mcp["aecb-llm: aecb_llm_mcp.py\nroot / roots/list"]
+    Claude -->|"MCP stdio o http"| Mcp
     Resolver --> Mcp
 
-    Mcp -->|"auto / tool / only"| StatusTool["llm_status (diagnostico)"]
+    Mcp --> StatusTool["llm_status (diagnostico)"]
     Mcp -->|"effective == tool"| RunTool["llm_run(task, text | paths, params, root)"]
 
-    RunTool --> Core["aecb_llm.py\nmode != off | is_private(**) | JSON retry x1"]
-    Core -->|"HTTP /api/tags y /api/chat (think=false)"| Ollama["Ollama local"]
-    Ollama -->|"Respuesta + eval_count / duration"| Core
+    RunTool --> Core["aecb_llm.py\nprivate_allowed | JSON retry x1 | max_output_chars"]
+    Core -->|"GET /models y POST /chat/completions"| Endpoint["Endpoint /v1 (local o remoto)"]
+    Endpoint -->|"content + usage"| Core
 
-    Core --> Telemetry["aecb_llm_telemetry.py\nRedaccion [REDACTED: private_glob]"]
-    Telemetry -->|"Escritura atomica + rotacion"| SessionJson[".git/aecb-llm/sessions/<session_id>.json\n(prompts + respuestas + analytics)"]
-    Telemetry -->|"Append sin contenido (compat)"| UsageJsonl[".git/aecb-llm/usage.jsonl"]
+    Core --> Telemetry["aecb_llm_telemetry.py\nRedaccion [REDACTED: private_glob]\ndestination + URL sin credenciales"]
+    Telemetry -->|"Escritura atomica + rotacion"| SessionJson[".git/aecb-llm/sessions/<session_id>.json"]
+    Telemetry -->|"Append sin contenido"| UsageJsonl[".git/aecb-llm/usage.jsonl"]
 
     Telemetry -->|"POST fail-open (timeout 2-5s, token_env)"| Sink["Session Sink HTTP externo\n(SessionImportRequest)"]
-    Agy -->|"Hook Stop (respaldo)"| Telemetry
-    Claude -->|"Hook Stop (respaldo)"| Telemetry
+    Claude -->|"Hook Stop del addon (respaldo)"| Telemetry
+    Agy -->|"Hook Stop del addon (respaldo)"| Telemetry

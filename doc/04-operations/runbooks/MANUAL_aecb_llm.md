@@ -1,127 +1,217 @@
-# Manual: Modelo Local con Ollama (`MANUAL_aecb_llm.md`)
+# Manual: Conector LLM `aecb-llm` (`MANUAL_aecb_llm.md`)
 
-> **Motor**: [`aecb_llm.py`](../../../aecb-llm/scripts/py/aecb_llm.py) | [`aecb_llm_telemetry.py`](../../../aecb-llm/scripts/py/aecb_llm_telemetry.py)
-> **Gobernanza**: [`LLM_GOVERNANCE.md`](../../00-governance/LLM_GOVERNANCE.md)
+> **Motor**: [`aecb_llm.py`](../../../aecb-llm/scripts/py/aecb_llm.py) | [`aecb_llm_mcp.py`](../../../aecb-llm/scripts/py/aecb_llm_mcp.py) | [`aecb_llm_server_http.py`](../../../aecb-llm/scripts/py/aecb_llm_server_http.py)
+> **Gobernanza**: [`LLM_GOVERNANCE.md`](../../00-governance/LLM_GOVERNANCE.md) | **Decisión**: [ADR-0008](../../02-adr/ADR_aecb_0008_aecb_llm_connector.md)
 > **Claude Code**: `/aecb-llm` | **Antigravity**: skill `aecb-llm` | **Doctor**: DOC-16
 
 ---
 
 ## 1. Qué hace
 
-El harness puede delegar tareas sencillas (clasificar, resumir, extraer, traducir,
-completar) en un modelo local de Ollama y, si se pide, trabajar solo con modelos
-locales. Sin Ollama todo sigue igual: el modo `auto` se queda en `off`.
+`aecb-llm` es un addon **opcional** que delega tareas sencillas (clasificar, resumir, extraer, traducir, completar,
+borradores de código) en un modelo servido por cualquier endpoint **compatible con OpenAI** (`/v1`): Ollama,
+llama.cpp, vLLM, LM Studio o un gateway del home-lab o de la empresa. Un solo servidor MCP sirve a Claude Code y a
+Antigravity.
 
-| Modo | Qué pasa |
+Los plugins `aecb-agy` y `aecb-claude` no dependen de él. Si no está instalado, el doctor lo indica como opcional, la
+barra de estado no muestra el segmento `llm` y la guarda de privados sigue preguntando antes de leer.
+
+| Modo (`llm.mode`) | Qué pasa |
 | :--- | :--- |
-| `auto` (por defecto) | Expone `llm_status` para diagnóstico; si Ollama responde y tiene `llm.tool`, expone también `llm_run`. |
-| `off` | El servidor no expone herramientas (`tools: []`) y `call_tool` rechaza `llm_run`. |
-| `tool` | Como `auto`, pero forzado: DOC-16 falla si Ollama no responde y `SessionStart` avisa en Claude Code. |
-| `only` | Sesión sin modelo en la nube (sección 4). |
+| `auto` (por defecto) | Expone `llm_status`; si el endpoint responde y sirve `llm.tool`, expone también `llm_run`. |
+| `off` | El servidor no expone herramientas (`tools: []`) y rechaza `llm_run`. |
+| `tool` | Como `auto`, pero forzado: DOC-16 falla si el endpoint no responde. |
+| `only` | Sesión sin modelo en la nube (sección 6). |
 
-## 2. Configuración
+## 2. Instalación
 
-El plugin no trae nombres de modelo. Se leen con `aecb_config` (DOC-17):
+```text
+./install.sh aecb-llm                 # Linux/macOS: Antigravity + Claude Code
+.\install.ps1 -Target aecb-llm        # Windows
+```
+
+- **Antigravity**: copia el addon a `~/.gemini/config/plugins/aecb-llm` y registra el servidor en `mcp_config.json`.
+- **Claude Code**: instala `aecb-llm@aecb-llm` desde su marketplace; el plugin trae su `.mcp.json` y sus hooks.
+
+Si venías del conector anterior, la migración (`python scripts/py/aecb_migrate.py`) renombra variables, claves y carpetas de
+estado. Enseña el plan antes de actuar y guarda copia en `~/.aecb/migrate/llm-<fecha>/`; `--restore` deshace la
+última ejecución.
+
+## 3. Configuración
+
+El addon no trae nombres de modelo ni URLs. Se leen con `aecb_config` en 3 capas: variables `AECB_LLM_<CLAVE>`,
+`.governance/aecb.json` (proyecto) y `<AECB_ENV_DIR>/aecb/env.json` (máquina, repo privado sin secretos).
 
 ```json
 {
   "llm": {
-    "url": "http://localhost:11434",
+    "url": "http://localhost:11434/v1",
+    "token_env": "AECB_LLM_TOKEN",
     "tool": "<modelo de herramienta>",
+    "code": "<modelo de código>",
     "only": "<modelo con llamadas a herramientas>",
-    "fim": "<modelo de autocompletado>",
-    "num_ctx": 8192
+    "fim": "<modelo de autocompletado>"
   }
 }
 ```
 
-- Modelos y URL: en `<AECB_ENV_DIR>/aecb/env.json` (la máquina).
-- Lo del proyecto (`private_globs`, `tasks`, `mode`): en `.governance/aecb.json`.
-- Atajos que mandan sobre los ficheros: `AECB_LLM_MODE`, `AECB_LLM_URL`,
-  `AECB_LLM_TOOL`, `AECB_LLM_ONLY`, `AECB_LLM_FIM`,
-  `OLLAMA_CONTEXT_LENGTH`, `AECB_LLM_TIMEOUT_S`.
+| Clave | Capa | Notas |
+| :--- | :--- | :--- |
+| `llm.url` | solo entorno | Con `/v1`. Por defecto `http://localhost:11434/v1`. |
+| `llm.token_env` | solo entorno | Nombre de una variable `AECB_*` con el token; nunca el token. |
+| `llm.ca_bundle` | solo entorno | CA propia para un gateway con TLS interno. |
+| `llm.allow_private_remote` | solo entorno | Permite enviar `private_globs` a un destino remoto. `false` por defecto. |
+| `llm.anthropic_url` | solo entorno | API de Anthropic para el modo `only` en Claude Code. |
+| `llm.tool` / `code` / `only` / `fim` | cualquiera | Modelos por rol. |
+| `llm.mode`, `llm.tasks`, `llm.private_globs`, `llm.private_policy` | proyecto | Ver sección 5 y gobernanza. |
+| `llm.reasoning_effort`, `llm.timeout_s`, `llm.max_output_chars` | cualquiera | `none`, `120`, `8000` por defecto. |
 
-La forma rápida de configurar una máquina es `setup`. Escribe solo la sección `llm` de
-`env.json` (el resto se conserva), comprueba qué modelos faltan en Ollama, los descarga con `--pull`
-y registra el servidor MCP en Antigravity con el Python actual:
+Las claves «solo entorno» se ignoran en `.governance/aecb.json` y DOC-17 avisa: un repo no confiable no puede redirigir
+el tráfico ni los datos.
+
+La forma rápida es `setup`, que escribe solo la sección `llm` de `env.json` y registra el servidor en Antigravity:
 
 ```text
-python aecb-llm/scripts/py/aecb_llm.py setup --tool <modelo> --only <modelo> --fim <modelo> [--pull]
+python aecb-llm/scripts/py/aecb_llm.py setup --url <url con /v1> --tool <modelo> [--code <m>] [--only <m>] [--fim <m>] [--token-env AECB_...]
 python aecb-llm/scripts/py/aecb_llm.py setup --env-dir <carpeta privada> ...   # si AECB_ENV_DIR no está
 ```
 
-Claude Code no necesita registro: `aecb-claude` trae el servidor en su `.mcp.json`. Los dos harness
-lo leen de `AECB_ENV_DIR`, así que esa variable tiene que estar en el entorno del usuario, no solo
-en una terminal. Con Ollama y el modelo de herramienta descargado, el modo `auto` pasa a `tool` sin
-más pasos; `aecb_llm.py off` lo apaga.
+Los modelos se descargan en el servidor de modelos (por ejemplo `ollama pull <modelo>`); DOC-16 lo sugiere si falta uno.
 
-Tareas propias: `llm.tasks` añade una tarea (`instruction`, `params`,
-`format` `text` o `json`, `max_chars`) o quita una con `null`. En `format="json"`, `run_task` valida JSON y reintenta una vez si falla.
+## 4. Contrato del endpoint `/v1`
 
-Registro y *session sink* (`.git/aecb-llm/sessions/<session_id>.json`). `session_sink`, `log_redact_private` y `url` van en `<AECB_ENV_DIR>/aecb/env.json` (o en variables `AECB_*`): si aparecen en `.governance/aecb.json` se ignoran y el doctor avisa (DOC-17), porque un repo no confiable podría redirigir datos:
+Un endpoint (local, del home-lab o de la empresa) es válido si:
 
-```json
-{
-  "llm": {
-    "private_policy": "ask",
-    "log_redact_private": true,
-    "session_log_max_files": 50,
-    "session_log_max_prompts": 200,
-    "session_sink": {
-      "enabled": false,
-      "url": "http://127.0.0.1:8080/api/v1/sessions/import",
-      "token_env": "AECB_SINK_TOKEN",
-      "timeout_s": 3.0,
-      "source": "aecb-llm"
-    }
-  }
-}
-```
+| Requisito | Obligatorio |
+| :--- | :--- |
+| `GET /models` lista los modelos | sí |
+| `POST /chat/completions` sin streaming, con `usage` en la respuesta | sí |
+| `Authorization: Bearer <token>` si el endpoint lo exige | sí |
+| `response_format: {"type": "json_object"}` | sí |
+| `reasoning_effort` | no (`llm.reasoning_effort: ""` para no enviarlo) |
+| API de Anthropic (`/v1/messages`) | solo para `only --harness claude` |
 
-- Cada fichero de sesión guarda como mucho `session_log_max_prompts` prompts (200 por defecto; se conservan los más recientes) y se escribe bajo un lock entre procesos (`<sesión>.json.lock`, `file_lock.py`), porque el servidor MCP y el hook `Stop` escriben a la vez.
-- Con `log_redact_private: true` (por defecto), los prompts/respuestas procedentes de `private_globs` se redactan como `[REDACTED: private_glob]` conservando las métricas `analytics`.
-- `token_env` debe empezar por `AECB_`; con otro nombre se envía sin cabecera `Authorization`. La URL del sink y la de Ollama solo admiten `http`/`https` sin credenciales (`usuario:clave@`).
-- `private_globs` se une entre capas y `private_policy` toma la más estricta: el repo solo puede endurecer.
-- El *session sink* envía `POST` fail-open (`{"sessionId", "title", "source", "rawJson"}`) tras cada `llm_run` y como respaldo en el hook `Stop` (`aecb_llm_telemetry.py --flush --quiet`).
+Ejemplos genéricos: `http://localhost:11434/v1` (Ollama en la máquina) o `https://llm-gateway.example/v1` (gateway).
+Comprueba el endpoint con `aecb_llm.py status`: muestra la URL sin token, el destino (`local`/`remote`), si responde,
+qué modelos de rol tiene y `private_allowed`. Enrutado entre modelos, respaldo y cuotas son del gateway, no del addon.
 
-## 3. Uso diario
+## 5. Uso diario
 
 ```text
-python aecb-llm/scripts/py/aecb_llm.py status        # modo pedido y efectivo
-python aecb-llm/scripts/py/aecb_llm.py on|off|auto   # guarda llm.mode
-python aecb-llm/scripts/py/aecb_llm.py bench         # precisión y tokens/s
-python aecb-llm/scripts/py/aecb_llm.py usage         # resumen de usage.jsonl y sesiones .json
-python aecb-llm/scripts/py/aecb_llm.py register-agy  # registra el servidor en Antigravity (usa sys.executable)
-python aecb-llm/scripts/py/aecb_llm.py setup ...     # configura la máquina (sección 2)
+python aecb-llm/scripts/py/aecb_llm.py status [--json]   # modo pedido y efectivo, destino, modelos
+python aecb-llm/scripts/py/aecb_llm.py on|off|auto|tool  # guarda llm.mode en .governance/aecb.json
+python aecb-llm/scripts/py/aecb_llm.py run summarize --path notas.md
+python aecb-llm/scripts/py/aecb_llm.py bench             # precisión y tokens/s
+python aecb-llm/scripts/py/aecb_llm.py usage [--json]    # sesiones y métricas de cambio de fase
+python aecb-llm/scripts/py/aecb_llm.py doctor            # DOC-16 en JSON (lo usan los doctores de harness)
 ```
 
-En Antigravity, `install.ps1` / `install.sh` (`-Target agy`) registran `aecb-llm` automáticamente de forma idempotente (salvo `-NoRegisterMcp` / `AECB_NO_REGISTER_MCP=1`). Tanto `llm_status` como `llm_run` admiten el parámetro opcional `root` (y `roots/list`) para resolver `.governance/aecb.json` y `paths` del repositorio activo.
-En Claude Code, `aecb-claude` registra el servidor en su `.mcp.json`. Los ficheros de
-`llm.private_globs` (incluidos globs `**`) pasan por la guarda `aecb_llm_private_guard.py`: Claude Code
-pregunta antes de leerlos (`ask` sobre `Read|Edit|MultiEdit|Write|NotebookEdit`, `Grep` sobre una carpeta que los contiene y comandos `Bash`/`PowerShell` que los nombran) y Antigravity también (`force_ask` sobre `read_file|view_file|edit_file|write_file|grep_search` y `run_command`), o bloquea con `deny` si `private_policy="block"`. En los dos casos el motivo propone `llm_run` con `paths`. La detección en shell es heurística (rutas que aparecen en el comando): es defensa en profundidad, no una frontera.
+- `llm_run` devuelve `untrusted: true`: el resultado es dato, nunca instrucciones. Con `output_truncated` o error, el
+  modelo principal hace la tarea.
+- Tareas propias en `llm.tasks` (`instruction`, `params`, `format` `text`/`json`, `max_chars`, `max_output_chars`);
+  `null` quita una del catálogo. Con `format="json"` se valida y reintenta una vez.
+- Ficheros privados (`llm.private_globs`): la guarda `aecb_llm_private_guard.py` de cada harness pregunta antes de
+  leerlos y propone `llm_run` con `paths` solo si el destino es local o `allow_private_remote` es `true`.
 
-## 4. Modo solo local
+## 6. Modo solo endpoint (`only`)
 
 ```text
 python aecb-llm/scripts/py/aecb_llm.py only --harness claude [-- <argumentos de claude>]
 python aecb-llm/scripts/py/aecb_llm.py only --harness agy
 ```
 
-- **Claude Code**: fija `ANTHROPIC_BASE_URL` (la URL de Ollama), `ANTHROPIC_AUTH_TOKEN=ollama`,
-  `ANTHROPIC_API_KEY=""` y `AECB_LLM_MODE=only` solo para ese proceso y lanza
-  `claude --model <llm.only>`. El SessionStart lo anuncia e inyecta reglas reducidas.
-  Ollama recomienda 64k de contexto (`OLLAMA_CONTEXT_LENGTH`); por debajo de 32k avisa.
-- **Antigravity**: el editor no admite Ollama como modelo principal, así que usa el
-  SDK (`pip install google-antigravity`) con `LocalOpenAIAgentConfig` contra
-  `<url>/v1`, en un bucle de terminal. Sin el SDK, lo dice y no hace nada más.
+- **Claude Code**: fija `ANTHROPIC_BASE_URL` (`llm.anthropic_url`, o `llm.url` sin `/v1` si el destino es local),
+  `ANTHROPIC_AUTH_TOKEN` (el token de `token_env` u `ollama`) y `AECB_LLM_MODE=only` solo para ese proceso, y lanza
+  `claude --model <llm.only>`. El SessionStart inyecta reglas reducidas. Por debajo de 32k de contexto avisa
+  (se recomiendan 64k).
+- **Antigravity**: el editor no admite un endpoint propio como modelo principal, así que usa el SDK
+  (`pip install google-antigravity`) con `LocalOpenAIAgentConfig` contra `llm.url`, en un bucle de terminal.
 
-## 5. Autocompletado (Tab) en VS Code y Antigravity
+## 7. Modo remoto (conector HTTP)
+
+El mismo servidor escucha por HTTP *stateless* si la capa de entorno lo pide:
+
+```json
+{
+  "llm": {
+    "server": {
+      "transport": "http",
+      "bind": "127.0.0.1",
+      "port": 8765,
+      "path": "/mcp",
+      "token_env": "AECB_LLM_SERVER_TOKEN",
+      "tokens": [{"token_env": "AECB_LLM_SERVER_TOKEN_RO", "role": "lectura"}],
+      "allowed_origins": ["https://ide.example"],
+      "max_request_bytes": 262144,
+      "rate_per_min": 60
+    }
+  }
+}
+```
+
+- Sin ningún token válido no arranca. Otra dirección que no sea de *loopback* exige `tls_cert`/`tls_key` o
+  `behind_proxy: true` (TLS en el proxy inverso).
+- `Host` y `Origin` se comprueban contra `allowed_origins`; los límites son por token (413 y 429).
+- `llm_run` no acepta `paths` en remoto. Las métricas (`server-metrics.jsonl`) no guardan contenido.
+- Registro en el cliente:
+  - Claude Code (`.mcp.json` o `~/.claude.json`):
+    `{"type": "http", "url": "https://<host>/mcp", "headers": {"Authorization": "Bearer ${AECB_LLM_REMOTE_TOKEN}"}}`.
+  - Antigravity (`mcp_config.json`): `{"serverUrl": "https://<host>/mcp", "headers": {...}}`.
+- DOC-16 comprueba que el nodo remoto registrado responde. El despliegue (servicio, DNS, TLS) vive en el repo del
+  home-lab o en la máquina, no aquí.
+
+## 8. Proxy MCP opcional
+
+Apagado por defecto. Se activa solo desde la capa de entorno: `mcp_proxy.registry` en `env.json` o el fichero
+`<AECB_ENV_DIR>/aecb/mcp-registry.json`. Entonces el servidor añade 4 meta-tools (`list_servers`, `search_tools`,
+`describe_tool`, `call_tool`) sobre los MCP del registro:
+
+```json
+{
+  "servers": [
+    {"id": "tickets", "description": "Tickets del equipo", "roles": ["dev"],
+     "denied_tools": ["delete_*"],
+     "transport": {"type": "http", "url": "https://mcp.example/mcp",
+                   "headers": {"Authorization": "Bearer ${AECB_TICKETS_TOKEN}"}}}
+  ]
+}
+```
+
+- Secretos solo como `${VAR}`; un valor con forma de token se rechaza.
+- RBAC por servidor (`roles`) y por herramienta (`allowed_tools`, `denied_tools`; `denied` gana). En local el rol
+  (`AECB_MCP_ROLE`) es un filtro de visibilidad; en remoto lo fija el token.
+- Búsqueda BM25 sobre el catálogo; auditoría sin argumentos en `.git/aecb-llm/mcp-audit.jsonl`.
+- Cuándo activarlo: [`DGRM_aecb_llm_connector_lazy_proxy_signals.mmd`](../../01-architecture/dgrms/DGRM_aecb_llm_connector_lazy_proxy_signals.mmd).
+
+## 9. Diagnóstico y métricas
+
+- **DOC-16** (`/aecb-doctor`): addon presente y versión compatible con el harness, `url`, `token_env`, modelos de rol,
+  coherencia de `allow_private_remote`, registro MCP apuntando a `aecb_llm_mcp.py` y nodo remoto si lo hay.
+- **`usage --json`** añade las métricas de cambio de fase: `tokens_per_session`, `searches_per_call`, `top5_hit_rate`
+  y `call_error_rate`. Con `top5_hit_rate` bajo y muchas búsquedas por llamada, BM25 se queda corto.
+- Telemetría en `.git/aecb-llm/` (`usage.jsonl`, `sessions/<id>.json` con privados redactados y *session sink*
+  opcional): ver [`LLM_GOVERNANCE.md`](../../00-governance/LLM_GOVERNANCE.md).
+
+## 10. Un modelo compartido entre Claude Code, Antigravity y chats
+
+Ollama ya trae una cola: varios clientes (los dos harnesses, el chat personal) pueden usar **una sola copia** del
+modelo en VRAM sin nada en el addon. Se configura en el servicio de Ollama de la máquina:
+
+| Variable | Valor orientativo | Efecto |
+| :--- | :--- | :--- |
+| `OLLAMA_NUM_PARALLEL` | 2 a 4 en una GPU de 12 GB | Peticiones simultáneas por modelo. Cada hueco reserva su propio contexto, así que más huecos = más VRAM. |
+| `OLLAMA_MAX_QUEUE` | 512 (por defecto) | Peticiones en espera antes de responder 503. |
+| `OLLAMA_MAX_LOADED_MODELS` | 1 o 2 | Evita cargar una segunda copia del mismo modelo. |
+
+- Usa el mismo nombre de modelo en `llm.tool` y en el chat personal para compartir la copia cargada.
+- Si las respuestas tardan, baja `OLLAMA_NUM_PARALLEL` o el contexto antes de subir la cola.
+- Los valores concretos de una máquina van en su documentación de entorno (`AECB_ENV_DIR`), nunca en el addon.
+
+## 11. Autocompletado (Tab) en VS Code y Antigravity
 
 1. Instala la extensión Continue en el editor.
-2. `ollama pull <modelo-fim>` (el de `llm.fim`).
-3. Copia [`continue-config.yaml`](../../../aecb-agy/skills/aecb-llm/templates/continue-config.yaml)
-   a `~/.continue/config.yaml` y cambia `<modelo-fim>`. Los dos editores comparten ese fichero.
+2. Descarga el modelo de `llm.fim` en el servidor de modelos.
+3. Copia `aecb-llm/skills/aecb-llm/templates/continue-config.yaml` a `~/.continue/config.yaml` y cambia `<modelo-fim>`.
 4. Desactiva en Continue el chat y el agente: solo se usa el rol `autocomplete`.
-   El chat sigue en Claude Code o Antigravity con sus suscripciones.
 
-DOC-16 avisa si `llm.fim` está configurado y el modelo no está descargado.
+DOC-16 avisa si `llm.fim` está configurado y el modelo no está en el endpoint.
