@@ -5,6 +5,13 @@
 
 ---
 
+## 2026-12-04: Automejora orientada a coste/rendimiento (#174)
+
+1. **[`self_improve_score.py`](../scripts/py/self_improve_score.py)** (espejado): coste en tokens por sesión según el tier, rendimiento por repeticiones observadas y veredicto `promote`/`review`/`skip`.
+2. **`self_improve.py --discover`** ordena por `ratio`, añade `cost_perf` al JSON y descarta candidatos no portables (rutas absolutas locales y `consumer_refs`), que tampoco se pueden promover.
+
+---
+
 ## 2026-12-04: Auto-escaneo de stack del repositorio (#173)
 
 1. **[`stack_detect.py`](../scripts/py/stack_detect.py)** (espejado en `aecb-claude`): detección determinista por nombres de fichero hasta dos carpetas, sin leer contenido ni escribir.

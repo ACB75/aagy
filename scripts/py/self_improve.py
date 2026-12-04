@@ -49,6 +49,7 @@ from instinct_manager import (
 )
 from file_lock import LockTimeout, file_lock, write_atomic
 from security_audit import scan_agentshield_hooks, scan_agentshield_skills
+import self_improve_score as cost_perf
 from workspace_audit import (
     MAX_RULE_FILE_BYTES,
     MAX_SKILL_DESC,
@@ -506,8 +507,11 @@ def discover_candidates(
     _merge_instincts_into_buckets(instincts, grouped)
 
     candidates: List[PromotionCandidate] = []
+    terms = cost_perf.consumer_terms(repo_root)
     for item in grouped.values():
         if item[KEY_OCCURRENCES] < min_occurrences:
+            continue
+        if cost_perf.leaks(f"{item[KEY_CANDIDATE_ID]}\n{item[KEY_TRIGGER]}\n{item[KEY_LEARNING]}", terms):
             continue
         rec_tier = _recommend_tier(item[KEY_DOMAIN], item[KEY_LEARNING])
         if tier_filter and rec_tier != tier_filter:
@@ -877,20 +881,23 @@ def _run_discover_cli(args: argparse.Namespace, repo_root: Path) -> int:
         tier_filter=args.tier,
         plugin_data_dir=args.plugin_data,
     )
+    ranked = cost_perf.rank(candidates)
     if args.json:
-        print(json.dumps({"candidates": [c.to_dict() for c in candidates]}, indent=2))
+        print(json.dumps({"candidates": [{**c.to_dict(), "cost_perf": s.to_dict()} for c, s in ranked]}, indent=2))
         return 0
 
-    logger.info("=== CANDIDATOS DE AUTOMEJORA DETECTADOS (%d) ===", len(candidates))
-    for cand in candidates:
+    logger.info("=== CANDIDATOS DE AUTOMEJORA DETECTADOS (%d, por coste/rendimiento) ===", len(ranked))
+    for cand, balance in ranked:
         logger.info(
-            "  • [%s/%s] %s (%dx, conf=%.2f -> %s): %s",
+            "  • [%s/%s] %s (%dx, conf=%.2f -> %s, ratio=%.2f %s): %s",
             cand.scope,
             cand.domain,
             cand.candidate_id,
             cand.occurrences,
             cand.confidence,
             cand.recommended_tier,
+            balance.ratio,
+            balance.verdict,
             cand.trigger,
         )
     return 0

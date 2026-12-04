@@ -23,13 +23,6 @@
 
 > Evolución del plugin agnóstico para auto-detectar el stack del repo, optimizar tareas según historial de sesiones (coste/rendimiento) y soportar modo `auto` vs `manual`.
 
-- [ ] **Automejora y autodescubrimiento orientado a balance coste/rendimiento desde historial de sesiones**
-  <!-- aecb-task: id=self-improve-cost-perf epic=plugin-autonomo-y-modos issue=174 -->
-  - **Motivación**: Analizar el historial de sesiones y observaciones para proponer e implementar nuevas skills, agentes o hooks optimizando el balance coste (tokens en catálogo/contexto) vs rendimiento (ahorro de tiempo/pasos repetidos).
-  - **Criterios de aceptación**: Scoring coste/rendimiento en `self_improve.py --discover`, filtro automático de `consumer_refs` y rutas absolutas locales, síntesis de artefactos pasando los 4 gates (`AgentShield`, `Budget Gate`, `Smoke-Test`, confirmación según modo).
-  - **Paridad**: Mismo motor Python en `aecb` y `aecb-claude`.
-  - **Artefactos**: `scripts/py/self_improve.py`, `scripts/py/tests/test_self_improve.py`, `skills/agent-self-evaluation/SKILL.md`.
-
 - [ ] **Integrar dos modos de operación: `auto` (commit + PR + auto-merge en verde) y `manual` (guardrails por acción)**
   <!-- aecb-task: id=operation-modes-auto-manual epic=plugin-autonomo-y-modos issue=175 -->
   - **Motivación**: Permitir alternar por configuración (`aecb_config.py`: `workflow.mode` / `AECB_WORKFLOW_MODE`) entre flujo totalmente autónomo y flujo supervisado.

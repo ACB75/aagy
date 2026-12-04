@@ -48,6 +48,7 @@ STATUS_SYNCED = "SYNCED"
 # Motores Python que necesitan los hooks y comandos de aecb-claude (con sus dependencias).
 MIRRORED_PY_MODULES: Tuple[str, ...] = (
     "self_improve.py",
+    "self_improve_score.py",
     "harness_registry.py",
     "aecb_doctor.py",
     "aecb_migrate.py",

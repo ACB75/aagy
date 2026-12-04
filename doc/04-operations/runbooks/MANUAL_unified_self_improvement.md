@@ -43,6 +43,18 @@ pwsh -NoProfile -File scripts/ps1/aecb.ps1 self-improve --discover --json
 bash scripts/sh/aecb.sh self-improve --discover --repo-root . --scope all
 ```
 
+Balance coste/rendimiento ([`self_improve_score.py`](../../../scripts/py/self_improve_score.py), #174). `--discover`
+ordena por `ratio` y la salida JSON añade `cost_perf` a cada candidato:
+
+| Campo | Qué mide |
+| :--- | :--- |
+| `cost_tokens` | Tokens que el artefacto añade a cada sesión: una regla entera, la descripción de una skill o agente, casi nada para un script o hook. |
+| `benefit_tokens` | `occurrences × confidence × (200 + tokens del aprendizaje)`: pasos repetidos que el agente ya no redescubre. |
+| `ratio` / `verdict` | `promote` desde 2, `review` desde 1, `skip` por debajo. |
+
+Los candidatos con rutas absolutas locales (`C:\`, `/home/`, `/Users/`, `~/`), patrones genéricos de `consumer_refs`
+o términos declarados en `consumer_refs` se descartan antes de puntuar y no se pueden promover (DOC-17).
+
 ### 2.2. Revisión de Compuertas y Promoción Segura (`--review` / `--promote`)
 
 ```powershell
