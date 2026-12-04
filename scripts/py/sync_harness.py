@@ -129,6 +129,12 @@ MIRRORED_FILES: Tuple[Tuple[str, str], ...] = tuple(
     ("rules/AGENTS.md", "rules/AGENTS.md"),
 )
 
+# Addons con código propio que necesitan módulos genéricos de la raíz (sin depender de
+# los plugins de harness): se copian a <addon>/scripts/py/ y --check vigila la deriva.
+ADDON_MIRRORS: Dict[str, Tuple[str, ...]] = {
+    "aecb-llm": ("aecb_config.py",),
+}
+
 CORE_PROFILE = "generic"
 PACK_EXTRAS = "extras"
 PACK_SHARED = "shared"
@@ -381,6 +387,34 @@ def sync(repo_root: Path, harness_id: str = DEFAULT_HARNESS) -> SyncReport:
     return SyncReport(status, before.missing, before.changed, before.extra)
 
 
+def addon_compare(repo_root: Path) -> SyncReport:
+    """Compara las copias de los addons con la raíz sin modificar nada."""
+    missing: List[str] = []
+    changed: List[str] = []
+    for addon, names in ADDON_MIRRORS.items():
+        if not (repo_root / addon).is_dir():
+            continue
+        for name in names:
+            dst = repo_root / addon / "scripts" / "py" / name
+            src = repo_root / "scripts" / "py" / name
+            if not dst.is_file():
+                missing.append(f"{addon}/scripts/py/{name}")
+            elif _normalized_bytes(dst) != _normalized_bytes(src):
+                changed.append(f"{addon}/scripts/py/{name}")
+    status = STATUS_IN_SYNC if not missing and not changed else STATUS_DRIFT
+    return SyncReport(status, tuple(missing), tuple(changed), ())
+
+
+def addon_sync(repo_root: Path) -> SyncReport:
+    """Regenera las copias de los addons."""
+    before = addon_compare(repo_root)
+    for rel in before.missing + before.changed:
+        dst = repo_root / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(repo_root / "scripts" / "py" / Path(rel).name, dst)
+    return SyncReport(STATUS_IN_SYNC if before.in_sync else STATUS_SYNCED, before.missing, before.changed, ())
+
+
 def print_report(report: SyncReport, checking: bool, label: str = "aecb-claude") -> None:
     verb = "Faltan" if checking else "Copiados"
     logger.info("Estado %s: [%s]", label, report.status)
@@ -420,11 +454,14 @@ def main(args: Optional[Sequence[str]] = None) -> int:
             logger.error("No se encontró '%s/' en %s", harness.dir, repo_root)
             return 1
         reports[harness.id] = compare(repo_root, harness.id) if parsed.check else sync(repo_root, harness.id)
+    if not parsed.harness:
+        reports["addons"] = addon_compare(repo_root) if parsed.check else addon_sync(repo_root)
     if parsed.json:
         print(json.dumps({k: r.to_dict() for k, r in reports.items()}, indent=2, ensure_ascii=False))
     else:
         for harness_id, report in reports.items():
-            print_report(report, parsed.check, registry.get(harness_id).dir)
+            label = "addons" if harness_id == "addons" else registry.get(harness_id).dir
+            print_report(report, parsed.check, label)
     ok = all(r.in_sync for r in reports.values())
     return 0 if (ok or not parsed.check) else 1
 

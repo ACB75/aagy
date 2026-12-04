@@ -67,8 +67,10 @@ EXIT_INVALID = 2
 
 # Claves de primer nivel que entiende cada capa. Una clave desconocida no rompe
 # nada, pero el doctor avisa (suele ser una errata).
-PROJECT_KEYS = frozenset({"projects", "sdk", "quality_gates", "ingress", "ci", "local_model", "budget", "consumer_refs", "ui", "session", "github"})
-ENV_KEYS = frozenset({"hosts", "domains", "paths", "local_model", "secrets_env", "budget", "consumer_refs", "ui", "session", "security"})
+PROJECT_KEYS = frozenset({"projects", "sdk", "quality_gates", "ingress", "ci", "local_model", "llm", "budget",
+                          "consumer_refs", "ui", "session", "github"})
+ENV_KEYS = frozenset({"hosts", "domains", "paths", "local_model", "llm", "mcp_proxy", "secrets_env", "budget",
+                      "consumer_refs", "ui", "session", "security"})
 
 # Un valor con pinta de secreto no debe estar en el fichero de entorno.
 # Claves que solo se aceptan de la capa de entorno o de variables AECB_*. El repo
@@ -79,6 +81,15 @@ ENV_ONLY_KEYS: Tuple[str, ...] = (
     "local_model.url",
     "local_model.session_sink",
     "local_model.log_redact_private",
+    "llm.url",
+    "llm.token_env",
+    "llm.ca_bundle",
+    "llm.allow_private_remote",
+    "llm.anthropic_url",
+    "llm.session_sink",
+    "llm.log_redact_private",
+    "llm.server",
+    "mcp_proxy",
     "paths.workspace",
 )
 

@@ -18,7 +18,7 @@ for _p in (_SCRIPTS_DIR, _HOOKS_DIR):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from sync_harness import compare, main, sync  # noqa: E402
+from sync_harness import addon_compare, addon_sync, compare, main, sync  # noqa: E402
 import hook_post_write as post_write_lint  # noqa: E402
 import hook_safety as safety_check  # noqa: E402
 
@@ -74,6 +74,22 @@ def test_check_mode_exit_codes(repo: Path):
     assert main(["--repo-root", str(repo), "--check"]) == 1
     assert main(["--repo-root", str(repo)]) == 0
     assert main(["--repo-root", str(repo), "--check"]) == 0
+
+
+def test_addon_mirror_detects_and_fixes_drift(tmp_path: Path):
+    (tmp_path / "scripts" / "py").mkdir(parents=True)
+    (tmp_path / "scripts" / "py" / "aecb_config.py").write_text("X = 1\n", encoding="utf-8")
+    assert addon_compare(tmp_path).in_sync
+    (tmp_path / "aecb-llm").mkdir()
+    assert addon_compare(tmp_path).missing == ("aecb-llm/scripts/py/aecb_config.py",)
+    assert addon_sync(tmp_path).status == "SYNCED"
+    assert addon_compare(tmp_path).in_sync
+    (tmp_path / "aecb-llm" / "scripts" / "py" / "aecb_config.py").write_text("X = 2\n", encoding="utf-8")
+    assert addon_compare(tmp_path).changed == ("aecb-llm/scripts/py/aecb_config.py",)
+
+
+def test_real_repository_addon_mirror_is_in_sync():
+    assert addon_compare(_REPO_ROOT).in_sync
 
 
 def test_real_repository_mirror_is_in_sync():
