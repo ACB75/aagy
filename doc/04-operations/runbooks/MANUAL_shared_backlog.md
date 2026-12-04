@@ -47,6 +47,8 @@ python3 scripts/py/backlog.py add "Script de backup" --epic backup-nocturno --de
 python3 scripts/py/backlog.py next --agent agy --epic backup-nocturno --claim
 python3 scripts/py/backlog.py epic sync backup-nocturno
 python3 scripts/py/backlog.py epic close backup-nocturno --agent claude
+python3 scripts/py/backlog.py gh-sync --create-missing --close-done   # vuelca 4 secciones + enlaces; usa --no-sync-bodies para omitir placeholders <rutas>
+python3 scripts/py/backlog.py gh-sync --check                         # solo lectura: paridad issues ↔ TODO.md
 ```
 
 ---

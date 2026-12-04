@@ -50,7 +50,7 @@ Dentro del repo aecb puedes usar `python <PLUGIN>/scripts/py/backlog.py` o los w
 | Contexto para nueva sesión | `backlog.py session-context <id> --json` |
 | Terminar y archivar | `backlog.py done <id> --agent agy --note "verificado con ..." [--gh]` |
 | Añadir tarea | `backlog.py add "<título>" [--epic <id>] [--issue <N>] [--detail "<texto>"]` |
-| Sincronizar GitHub Issues | `backlog.py gh-sync [--create-missing] [--close-done] [--import-open] [--epic <id>]` |
+| Sincronizar GitHub Issues | `backlog.py gh-sync [--create-missing] [--close-done] [--import-open] [--no-sync-bodies] [--epic <id>]` |
 | Comprobar paridad issues ↔ TODO (sin cambiar nada) | `backlog.py gh-sync --check` |
 
 ## Qué hacer

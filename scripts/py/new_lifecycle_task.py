@@ -347,6 +347,9 @@ def format_lifecycle_artifacts_comment(
     repo_root: Path,
 ) -> str:
     """Construye un comentario Markdown con enlaces a REQ/PLAN, criterios de aceptación y diagramas Mermaid."""
+    import backlog_issue_body as bib  # noqa: PLC0415
+
+    link_ctx = bib.resolve_repo_link_context(repo_root)
     lines = [
         f"## Artefactos del Ciclo de Vida (`{task_id}`)",
         "",
@@ -354,11 +357,7 @@ def format_lifecycle_artifacts_comment(
         "",
     ]
     for path in artifacts:
-        try:
-            rel = path.resolve().relative_to(repo_root.resolve()).as_posix()
-        except ValueError:
-            rel = path.name
-        lines.append(f"- `{rel}`")
+        lines.append(f"- {bib.format_artifact_list_item(path, repo_root, link_ctx)}")
 
     criteria, mermaids = _extract_criteria_and_mermaid(artifacts)
     if criteria:

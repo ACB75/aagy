@@ -19,7 +19,7 @@ Para ver, coger, guardar, pasar o terminar una tarea del backlog que debe sobrev
 /aecb-todo checkpoint "<hecho / siguiente>"
 /aecb-todo handoff "<nota>"      # dejarla para que la continúe agy
 /aecb-todo done <id> "<cómo se verificó>" [--gh]
-/aecb-todo gh-sync [--create-missing] [--close-done] [--import-open]
+/aecb-todo gh-sync [--create-missing] [--close-done] [--import-open] [--no-sync-bodies]
 /aecb-todo gh-sync --check       # solo informa de diferencias issues ↔ TODO (exit 1)
 /aecb-todo init                  # crear el backlog en un repo que no lo tiene
 ```
