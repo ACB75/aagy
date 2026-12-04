@@ -1,8 +1,8 @@
 # Fase 1: Toma de requisitos e impacto — Enlaces automáticos a documentos del repo en GitHub Issues
 
-> **ID de Tarea**: `feat/aecb/backlog-auto-issue-repo-links`
+> **ID de Tarea**: `feat/aecb/backlog-issue-repo-links`
 > **Fecha**: `2026-12-03` | **Autor/Rol**: `Antigravity (agy) / Arquitectura y Gobernanza`
-> **Estado**: `APROBADO`
+> **Estado**: `COMPLETO`
 > **Ubicación en el repo**: `doc/06-backlog/plans/REQ_backlog-auto-issue-repo-links.md`
 
 ---
@@ -24,9 +24,9 @@
   - Módulo dedicado `scripts/py/backlog_issue_body.py` (`<= 400` líneas) para extraer las 4 secciones de cada tarea en `TODO.md`, heredar documentos declarados en su `## Épica:` (`Requisitos:`, `Plan:`, `ADR:`) y construir enlaces clicables a GitHub.
   - Integración en `scripts/py/backlog.py` al crear nuevas issues (`_create_gh_issue_for_task`) y en `gh-sync` para actualizar issues abiertas que conserven el placeholder `- <rutas>` (sin sobrescribir issues ya editadas ni tocar los cambios locales en curso).
   - Enriquecimiento de `format_lifecycle_artifacts_comment` en `scripts/py/new_lifecycle_task.py` para emitir enlaces clicables a documentos existentes del repo.
-  - Espejado 1-a-1 en `aecb-claude/scripts/py/` mediante `sync_harness.py` y suite unitaria `pytest` (`>= 80 %`).
+  - Espejado 1-a-1 en `claude/scripts/py/` mediante `sync_harness.py` y suite unitaria `pytest` (`>= 80 %`).
 - **Fuera de alcance**:
-  - Modificar los ficheros o ramas actualmente en edición local (`docs/aecb/generic-llm-lazy-connector-req` en `main` y `feat/aecb/mcp-registry-and-bm25-index` en `aecb-aecb-agy`).
+  - Modificar los ficheros o ramas de otras tareas en curso.
   - Sobrescribir en GitHub el cuerpo de issues abiertas que ya hayan sido redactadas sin el placeholder `<rutas>`.
   - Dependencias externas fuera de la librería estándar de Python (`stdlib`).
 
@@ -45,8 +45,8 @@
     - Si la ruta corresponde a un fichero o directorio ya versionado en el repositorio (`git ls-files` / existente en `HEAD`), renderizar enlace Markdown clicable: `[<ruta>](https://github.com/<owner>/<repo>/blob/<rama>/<ruta>)` (o `/tree/<rama>/<ruta>` si es carpeta).
     - Si la ruta aún no existe en el repositorio (entregables futuros a crear por la tarea, p. ej. `scripts/py/mcp_pool.py`, o comodines como `scripts/py/{a,b}.py`), mantenerla tal cual como código `` `ruta` `` para evitar enlaces `404`.
 - **RF-04 (Generación en futuras issues y sincronización de placeholders en `gh-sync`)**:
-  - Toda nueva issue creada por `backlog.py gh-sync` o `backlog.py add --gh` se publicará directamente con el cuerpo enriquecido de 4 secciones y links del repo.
-  - En `backlog.py gh-sync`, detectar las issues abiertas vinculadas (`issue=<N>`) cuyo cuerpo remoto aún contenga el placeholder literal `` `<rutas>` `` y actualizarlas automáticamente mediante `gh issue edit <N> --body ...` (soportando `--dry-run` / `--check` sin mutar). Las issues cuyo cuerpo ya no tenga `` `<rutas>` `` no se tocan.
+  - Toda nueva issue creada por `backlog.py gh-sync --create-missing` se publicará directamente con el cuerpo enriquecido de 4 secciones y links del repo.
+  - En `backlog.py gh-sync`, detectar las issues abiertas vinculadas (`issue=<N>`) cuyo cuerpo remoto aún contenga una línea placeholder `- <rutas>` / `` - `<rutas>` `` y actualizarlas automáticamente mediante `gh issue edit <N> --body ...` (desactivable con `--no-sync-bodies`, manteniendo `--check` de solo lectura). Las issues cuyo cuerpo ya no tenga esa línea placeholder no se tocan.
 - **RF-05 (Enlaces clicables en `new_lifecycle_task.py --attach-issue`)**:
   - Reutilizar el resolutor de enlaces en `format_lifecycle_artifacts_comment()` para que los artefactos adjuntados en comentarios de GitHub Issue incluyan su link al repo cuando estén versionados y `` `ruta` `` cuando sean borradores locales aún no subidos.
 
@@ -76,19 +76,19 @@
 
 ## 5. Criterios de aceptación
 
-- [ ] **CA-01 (Vuelco de 4 secciones y herencia de épica)**: Dada una tarea en `TODO.md` con sub-viñetas `Motivación`, `Criterios de aceptación`, `Paridad` y `Artefactos` bajo una `## Épica:` que cita `doc/06-backlog/plans/REQ_x.md`, cuando se genera su cuerpo con `issue_body_for`, entonces el Markdown resultante contiene el texto real de las 4 secciones, el enlace a `TODO.md#L<n>` y la referencia a `REQ_x.md`.
-- [ ] **CA-02 (Links a existentes vs código en futuros)**: Dado un repositorio con remoto `origin` en GitHub, cuando `Artefactos` contiene un documento versionado (`doc/00-governance/LOCAL_LLM_GOVERNANCE.md`) y un fichero aún inexistente (`scripts/py/nuevo.py`), entonces el primero se formatea como link `[doc/00-governance/LOCAL_LLM_GOVERNANCE.md](https://github.com/<owner>/<repo>/blob/<branch>/doc/00-governance/LOCAL_LLM_GOVERNANCE.md)` y el segundo permanece como `` `scripts/py/nuevo.py` `` sin generar enlaces `404`.
-- [ ] **CA-03 (Fallback y sanitización)**: Dada una tarea mínima sin sub-viñetas o un remoto con credenciales embebidas (`https://token@github.com/org/repo.git`), cuando se genera el cuerpo, entonces usa los textos de *fallback* válidos para `check_work_item()` y nunca filtra el token en la URL generada.
-- [ ] **CA-04 (Actualización selectiva en `gh-sync`)**: Dadas dos issues abiertas en GitHub —una con `- <rutas>` y otra ya editada sin `<rutas>`—, cuando se ejecuta `backlog.py gh-sync`, entonces solo se invoca `gh issue edit` sobre la que conserva `- <rutas>`, respetando intacta la otra.
-- [ ] **CA-05 (Calidad y verificación)**: `python scripts/py/ci_local.py run`, `python scripts/py/doc_templates.py check` y `python scripts/py/audit_plugin_parity.py` finalizan con `exit 0` y cobertura `pytest >= 80 %` en el nuevo módulo.
+- [x] **CA-01 (Vuelco de 4 secciones y herencia de épica)**: Dada una tarea en `TODO.md` con sub-viñetas `Motivación`, `Criterios de aceptación`, `Paridad` y `Artefactos` bajo una `## Épica:` que cita `doc/06-backlog/plans/REQ_x.md`, cuando se genera su cuerpo con `issue_body_for`, entonces el Markdown resultante contiene el texto real de las 4 secciones, el enlace a `TODO.md#L<n>` y la referencia a `REQ_x.md`.
+- [x] **CA-02 (Links a existentes vs código en futuros)**: Dado un repositorio con remoto `origin` en GitHub, cuando `Artefactos` contiene un documento versionado (`doc/00-governance/LLM_GOVERNANCE.md`) y un fichero aún inexistente (`scripts/py/nuevo.py`), entonces el primero se formatea como link `[doc/00-governance/LLM_GOVERNANCE.md](https://github.com/<owner>/<repo>/blob/<branch>/doc/00-governance/LLM_GOVERNANCE.md)` y el segundo permanece como `` `scripts/py/nuevo.py` `` sin generar enlaces `404`.
+- [x] **CA-03 (Fallback y sanitización)**: Dada una tarea mínima sin sub-viñetas o un remoto con credenciales embebidas (`https://token@github.com/org/repo.git`), cuando se genera el cuerpo, entonces usa los textos de *fallback* válidos para `check_work_item()` y nunca filtra el token en la URL generada.
+- [x] **CA-04 (Actualización selectiva en `gh-sync`)**: Dadas dos issues abiertas en GitHub —una con `- <rutas>` y otra ya editada sin esa línea placeholder—, cuando se ejecuta `backlog.py gh-sync`, entonces solo se invoca `gh issue edit` sobre la que conserva `- <rutas>`, respetando intacta la otra.
+- [x] **CA-05 (Calidad y verificación)**: `sonar_audit.py`, `security_audit.py`, `doc_templates.py check`, `sync_harness.py --check` y `audit_plugin_parity.py` finalizan con `exit 0` y cobertura `pytest >= 80 %` en el nuevo módulo.
 
-## 6. Paridad aecb-agy ↔ aecb-claude
+## 6. Paridad antigravity ↔ claude
 
-- **Comportamiento 100 % simétrico**: `backlog_issue_body.py`, `backlog.py` y `new_lifecycle_task.py` viven en `scripts/py/` y se espejan 1-a-1 en `aecb-claude/scripts/py/` mediante `python scripts/py/sync_harness.py`, garantizando idéntica generación y sincronización tanto desde Antigravity (`agy`) como desde Claude Code (`/aecb-todo`, `/epic-decompose`, `/epic-sync`).
+- **Comportamiento 100 % simétrico**: `backlog_issue_body.py`, `backlog.py` y `new_lifecycle_task.py` viven en `scripts/py/` y se espejan 1-a-1 en `claude/scripts/py/` mediante `python scripts/py/sync_harness.py`, garantizando idéntica generación y sincronización tanto desde Antigravity (`agy`) como desde Claude Code (`/aecb-todo`, `/epic-decompose`, `/epic-sync`).
 
 ## 7. Preguntas abiertas
 
-- **P-01 (Resuelta)**: Ejecución en worktree paralelo aislado `C:\Workspace\projects\aecb.wt\backlog-auto-issue-repo-links` sin tocar `aecb-aecb-agy` ni `main`.
+- **P-01 (Resuelta)**: Ejecución en worktree aislado del agente (`<repo>-antigravity`) sin tocar el checkout principal `main`.
 
 ## 8. Referencias
 

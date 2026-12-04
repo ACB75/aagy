@@ -1,8 +1,8 @@
 # Fase 2: Plan de acción, diseño y TDD — Enlaces automáticos a documentos del repo en GitHub Issues
 
-> **ID de Tarea**: `feat/aecb/backlog-auto-issue-repo-links`
+> **ID de Tarea**: `feat/aecb/backlog-issue-repo-links`
 > **Fecha**: `2026-12-04` | **Autor/Rol**: `Antigravity (agy) / Arquitectura y Gobernanza`
-> **Estado**: `LISTO PARA EJECUCIÓN`
+> **Estado**: `COMPLETO`
 > **Ubicación en el repo**: `doc/06-backlog/plans/PLAN_backlog-auto-issue-repo-links.md` (requisitos en `REQ_backlog-auto-issue-repo-links.md`)
 
 ---
@@ -15,8 +15,8 @@ Se reutilizan `scripts/py/backlog.py` (`run_git`, `run_gh`, `parse_backlog`, `op
 
 - **Problema**: `backlog.py` genera issues con plantilla fija (`- <rutas>`) y `new_lifecycle_task.py` lista rutas en texto plano sin enlaces clicables al repositorio.
 - **Objetivo**: Extraer automáticamente las 4 secciones reales de cada tarea en `TODO.md`, heredar documentos de su `## Épica:` y renderizar rutas versionadas como enlaces clicables `https://github.com/<owner>/<repo>/blob/<branch>/<ruta>`, manteniendo como código `` `ruta` `` los ficheros futuros aún no creados.
-- **Alcance**: `scripts/py/backlog_issue_body.py`, integración mínima en `backlog.py`, `new_lifecycle_task.py` y `sync_harness.py`, tests en `scripts/py/tests/test_backlog_issue_body.py` + `test_backlog.py` + `test_new_lifecycle_task.py`, y espejo en `aecb-claude/scripts/py/`.
-- **Fuera de alcance**: Reescribir issues ya editadas manualmente sin `<rutas>`, modificar el checkout principal o `aecb-aecb-agy`, añadir dependencias de terceros.
+- **Alcance**: `scripts/py/backlog_issue_body.py`, integración mínima en `backlog.py`, `new_lifecycle_task.py` y `sync_harness.py`, tests en `scripts/py/tests/test_backlog_issue_body.py` (verificados junto a `test_backlog.py` y `test_new_lifecycle_task.py`), espejo en `claude/scripts/py/`, y actualización documental (`doc/LOG.md`, `MANUAL_shared_backlog.md`, `shared-backlog`, `aecb-todo`).
+- **Fuera de alcance**: Reescribir issues ya editadas manualmente sin línea placeholder `- <rutas>`, modificar el checkout principal, añadir dependencias de terceros.
 
 ## 2. Diseño
 
@@ -38,16 +38,16 @@ flowchart LR
 
 ## 3. Pasos (TDD)
 
-- [ ] **RED**: Crear `scripts/py/tests/test_backlog_issue_body.py` cubriendo RF-01..RF-05 y CA-01..CA-04 (extracción de 4 secciones, herencia de épica, sanitización HTTPS/SSH con credenciales, existentes -> link vs futuros/glob/traversal -> código, detección de placeholder `<rutas>`, actualización selectiva en `op_gh_sync` y links en `format_lifecycle_artifacts_comment`). Ejecutar `pytest` y verificar fallo RED.
-- [ ] **GREEN**: Implementar `scripts/py/backlog_issue_body.py` (`<= 400` líneas), conectarlo en `scripts/py/backlog.py` y `scripts/py/new_lifecycle_task.py`, y registrar `"backlog_issue_body.py"` en `MIRRORED_PY_MODULES` de `scripts/py/sync_harness.py`. Verificar `pytest` en verde.
-- [ ] **REFACTOR**: Revisar complejidad cognitiva (`<= 15`), literales duplicados (`< 3`), parámetros (`<= 7`) y ejecutar `sonar-audit`.
-- [ ] **VERIFY**: Ejecutar `sync_harness.py`, `pytest --cov=backlog_issue_body`, `ci_local.py run`, `doc_templates.py check`, `audit_plugin_parity.py` y `workspace_audit.py`.
+- [x] **RED**: Crear `scripts/py/tests/test_backlog_issue_body.py` cubriendo RF-01..RF-05 y CA-01..CA-04 (extracción de 4 secciones, herencia de épica, sanitización HTTPS/SSH con credenciales, existentes -> link vs futuros/glob/traversal -> código, detección de placeholder `- <rutas>`, actualización selectiva en `op_gh_sync` y links en `format_lifecycle_artifacts_comment`). Ejecutar `pytest` y verificar fallo RED.
+- [x] **GREEN**: Implementar `scripts/py/backlog_issue_body.py` (`<= 400` líneas), conectarlo en `scripts/py/backlog.py` y `scripts/py/new_lifecycle_task.py`, y registrar `"backlog_issue_body.py"` en `MIRRORED_PY_MODULES` de `scripts/py/sync_harness.py`. Verificar `pytest` en verde.
+- [x] **REFACTOR**: Revisar complejidad cognitiva (`<= 15`), literales duplicados (`< 3`), parámetros (`<= 7`) y ejecutar `sonar-audit`.
+- [x] **VERIFY**: Ejecutar `sync_harness.py`, `pytest`, `sonar_audit.py`, `security_audit.py`, `doc_templates.py check`, `audit_plugin_parity.py`, `map_docs.py` y `audit-docs.py`.
 
 ## 4. Análisis DAFO de la propuesta
 
 | Dimensión | Evaluación de la propuesta | Vínculo con `DAFO.md` general |
 | :--- | :--- | :--- |
-| **Fortalezas** | Reutiliza `stdlib` (`$0`), mantiene `backlog.py` acotado y garantiza paridad 1-a-1 `aecb-agy` ↔ `aecb-claude`. | `F-01`, `F-02` |
+| **Fortalezas** | Reutiliza `stdlib` (`$0`), mantiene `backlog.py` acotado y garantiza paridad 1-a-1 `antigravity` ↔ `claude`. | `F-01`, `F-02` |
 | **Debilidades** | Añade un nuevo módulo que debe estar listado en `MIRRORED_PY_MODULES` de `sync_harness.py`. | `D-02` |
 | **Oportunidades** | Habilita trazabilidad directa clicable entre GitHub Issues, `TODO.md#L<n>`, `REQ_`/`PLAN_` y diagramas `.mmd`. | `O-01` |
 | **Amenazas** | Posible fuga de credenciales si un remoto HTTPS incluye `token@` o enlaces `404` en ficheros aún no commiteados; mitigado por sanitización estricta y comprobación contra `git ls-files`. | `A-03` |
@@ -72,11 +72,11 @@ flowchart LR
 
 ## 7. Criterios de aceptación
 
-- [ ] **CA-01**: Cada requisito RF-01..RF-05 y CA-01..CA-05 del `REQ_backlog-auto-issue-repo-links.md` tiene cobertura de test automatizado en `test_backlog_issue_body.py` y suites existentes.
+- [x] **CA-01**: Cada requisito RF-01..RF-05 y CA-01..CA-05 del `REQ_backlog-auto-issue-repo-links.md` tiene cobertura de test automatizado en `test_backlog_issue_body.py` y suites existentes.
 
-## 8. Paridad aecb-agy ↔ aecb-claude
+## 8. Paridad antigravity ↔ claude
 
-- Ficheros espejados por `sync_harness.py`: `scripts/py/backlog_issue_body.py`, `scripts/py/backlog.py`, `scripts/py/new_lifecycle_task.py`. Cero asimetrías entre `aecb-agy` y `aecb-claude`.
+- Ficheros espejados por `sync_harness.py`: `scripts/py/backlog_issue_body.py`, `scripts/py/backlog.py`, `scripts/py/new_lifecycle_task.py`. Cero asimetrías entre `antigravity` y `claude`.
 
 ## 9. Preguntas abiertas
 

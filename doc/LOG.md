@@ -1,7 +1,22 @@
 # Registro Histórico de Decisiones y Cambios Materiales | AECB / `aecb` Ecosystem
 
 > **Espina Dorsal de Gobernanza Documental**: [ACB75/aecb](https://github.com/ACB75/aecb)  
-> **Versión Canónica**: `5.2.0`
+> **Versión Canónica**: `6.0.0`
+
+---
+
+## 2026-12-04: Enlaces automáticos al repo y 4 secciones reales en GitHub Issues (#202)
+
+1. **[`backlog_issue_body.py`](../scripts/py/backlog_issue_body.py)** (espejado en `claude/scripts/py/`): extrae `Motivación`, `Criterios de aceptación`, `Paridad` y `Artefactos` de cada tarea en `TODO.md`, hereda rutas documentales del bloque `> ...` bajo `## Épica:`, sanitiza remotos `origin` (sin credenciales) y formatea ficheros versionados (`git ls-files -z`) como enlaces HTTPS (`/blob/` o `/tree/`) dejando rutas futuras o inseguras como código.
+2. **[`backlog.py`](../scripts/py/backlog.py)**: `issue_body_for` vuelca las 4 secciones reales (retrocompatible), `gh-sync` pide `body` en la misma llamada y actualiza issues abiertas que conserven una línea placeholder `- <rutas>` (desactivable con `--no-sync-bodies`, añadiendo `"updated"` al payload).
+3. **[`new_lifecycle_task.py`](../scripts/py/new_lifecycle_task.py)**: `format_lifecycle_artifacts_comment()` emite enlaces clicables para artefactos versionados y código para borradores locales.
+
+---
+
+## 2026-12-04: Renombrado de harnesses/addon a `antigravity`, `claude` y `llm` y saneamiento documental (#201)
+
+1. **Estructura simplificada**: directorios, `plugin_id` y destinos de instalación renombrados de `aecb-agy/`, `aecb-claude/` y `aecb-llm/` a `antigravity/`, `claude/` y `llm/` en `harnesses.json`, manifiestos, hooks, instaladores, scripts y tests.
+2. **Documentación y enlaces**: añadida guía y diagramas Mermaid de `llm` en `README.md`, actualizada la tabla de trazabilidad en `doc/STATUS.md` (`#198`–`#200`) y reparados 55 enlaces rotos detectados por `map_docs.py`.
 
 ---
 
@@ -33,6 +48,13 @@
 2. **Harnesses**: sin dependencia del addon; lo localizan con `aecb_llm_locate.py` y lo ejecutan como proceso aparte. La guarda de privados (`aecb_private.py`) decide según el destino.
 3. **Migración** desde el conector anterior con `aecb_migrate.py` (avisa antes de actuar, `--restore` deshace). DOC-16 comprueba versión del addon y nodo remoto; `usage --json` da las métricas de cambio de fase.
 4. **Documentación**: [`MANUAL_aecb_llm.md`](04-operations/runbooks/MANUAL_aecb_llm.md) (contrato del gateway, modo remoto, proxy, modelo compartido con la cola de Ollama), [`LLM_GOVERNANCE.md`](00-governance/LLM_GOVERNANCE.md) 2.0.0 y diagramas del estado actual.
+
+---
+
+## 2026-12-03: 6.0.0 Rename a `aecb`, registro `harnesses.json` y migración sin legado (#163, #164)
+
+1. **Arquitectura `aecb` 6.0.0** ([ADR-0007](02-adr/ADR_aecb_0007_rename_and_harness_registry.md)): raíz genérica no instalable, registro [`harnesses.json`](../harnesses.json) validado por [`harness_registry.py`](../scripts/py/harness_registry.py) y espejado con [`sync_harness.py`](../scripts/py/sync_harness.py).
+2. **Doctor único y migración**: `/aecb-doctor --harness agy|claude|all` con `DOC-19` y [`aecb_migrate.py`](../scripts/py/aecb_migrate.py) (`M-1..M-7`, plan con confirmación). Versión `6.0.0` alineada en todos los manifiestos.
 
 ---
 

@@ -18,7 +18,7 @@ from pathlib import Path
 import re
 import subprocess
 from typing import FrozenSet, Iterable, List, Optional, Sequence, Tuple
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 ENCODING = "utf-8"
 DEFAULT_BRANCH = "main"
@@ -26,8 +26,10 @@ PLACEHOLDER_TOKEN = "<rutas>"
 DEFAULT_CI_LINE = "- [ ] `python scripts/py/ci_local.py run` en verde."
 DEFAULT_PARITY_LINE = "- [ ] Comportamiento igual en los dos plugins o asimetría declarada."
 GITHUB_HOST = "github.com"
+GIT_TIMEOUT_SECONDS = 10
 
 _SSH_REMOTE_RE = re.compile(r"^(?:ssh://)?[^@\s]+@github\.com[:/](?P<repo>[^\s]+)$", re.IGNORECASE)
+_SLUG_PART_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 _EPIC_HEADER_RE = re.compile(r"^##\s+[ÉE]pica\s*:", re.IGNORECASE)
 _SECTION_HEADER_RE = re.compile(r"^##\s+")
 _SUB_FIELD_RE = re.compile(
@@ -35,7 +37,10 @@ _SUB_FIELD_RE = re.compile(
     re.IGNORECASE,
 )
 _BACKTICK_RE = re.compile(r"`([^`]+)`")
-_DOC_PATH_RE = re.compile(r"(?:^|[\s(`\"'])((?:doc|docs|scripts|skills|agents|rules|\.governance|\.github)/[A-Za-z0-9._/\-{}*]+)")
+_DOC_PATH_RE = re.compile(
+    r"(?:^|[\s(`\"'])((?:doc|docs|scripts|skills|agents|rules|antigravity|claude|llm|\.governance|\.github)/[A-Za-z0-9._/\-{}*]+)"
+)
+_PLACEHOLDER_LINE_RE = re.compile(r"^\s*-\s+`?<rutas>`?\s*$", re.MULTILINE)
 _GLOB_CHARS = frozenset({"*", "?", "{", "}", "[", "]"})
 
 
@@ -70,12 +75,13 @@ def _run_git(cwd: Path, *args: str) -> Optional[str]:
             encoding=ENCODING,
             errors="replace",
             check=False,
+            timeout=GIT_TIMEOUT_SECONDS,
         )
-    except OSError:
+    except (OSError, subprocess.SubprocessError):
         return None
     if proc.returncode != 0:
         return None
-    return proc.stdout.strip()
+    return proc.stdout
 
 
 def _clean_repo_slug(raw_path: str) -> Optional[str]:
@@ -83,7 +89,7 @@ def _clean_repo_slug(raw_path: str) -> Optional[str]:
     if slug.endswith(".git"):
         slug = slug[:-4]
     parts = [p for p in slug.split("/") if p]
-    if len(parts) != 2:
+    if len(parts) != 2 or not all(_SLUG_PART_RE.match(p) for p in parts):
         return None
     return f"{parts[0]}/{parts[1]}"
 
@@ -107,12 +113,12 @@ def sanitize_github_remote(raw_url: str) -> Optional[str]:
 def resolve_repo_link_context(repo_root: Path) -> RepoLinkContext:
     """Resuelve remoto GitHub, rama base y ficheros versionados (fail-open sin git)."""
     root = repo_root.resolve()
-    remote_raw = _run_git(root, "remote", "get-url", "origin") or ""
+    remote_raw = (_run_git(root, "remote", "get-url", "origin") or "").strip()
     base_url = sanitize_github_remote(remote_raw)
-    head_ref = _run_git(root, "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD") or ""
+    head_ref = (_run_git(root, "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD") or "").strip()
     branch = head_ref.split("/", 1)[1] if "/" in head_ref else DEFAULT_BRANCH
-    ls_out = _run_git(root, "ls-files") or ""
-    tracked = frozenset(line.strip().replace("\\", "/") for line in ls_out.splitlines() if line.strip())
+    ls_out = _run_git(root, "ls-files", "-z") or ""
+    tracked = frozenset(item.strip().replace("\\", "/") for item in ls_out.split("\0") if item.strip())
     return RepoLinkContext(root=root, base_url=base_url, branch=branch or DEFAULT_BRANCH, tracked_files=tracked)
 
 
@@ -147,14 +153,16 @@ def format_repo_path(
     rel = _normalize_rel_path(display, ctx.root)
     if not rel:
         return f"`{display}`"
+    encoded_branch = quote(ctx.branch, safe="/")
+    encoded_rel = quote(rel, safe="/")
     if rel in ctx.tracked_files:
         suffix = f"#L{line_no}" if line_no and line_no > 0 else ""
         label = f"{rel}{suffix}"
-        return f"[{label}]({ctx.base_url}/blob/{ctx.branch}/{rel}{suffix})"
+        return f"[{label}]({ctx.base_url}/blob/{encoded_branch}/{encoded_rel}{suffix})"
     prefix = f"{rel}/"
     if any(item.startswith(prefix) for item in ctx.tracked_files):
         label = display if display.endswith("/") else prefix
-        return f"[{label}]({ctx.base_url}/tree/{ctx.branch}/{rel})"
+        return f"[{label}]({ctx.base_url}/tree/{encoded_branch}/{encoded_rel})"
     return f"`{display}`"
 
 
@@ -275,8 +283,8 @@ def build_issue_body(
 
 
 def has_placeholder_artifacts(body: str) -> bool:
-    """True si el cuerpo remoto de una GitHub Issue conserva el placeholder `<rutas>`."""
-    return PLACEHOLDER_TOKEN in (body or "")
+    """True si el cuerpo remoto de una GitHub Issue conserva una línea placeholder `- <rutas>`."""
+    return bool(_PLACEHOLDER_LINE_RE.search(body or ""))
 
 
 def format_artifact_list_item(
