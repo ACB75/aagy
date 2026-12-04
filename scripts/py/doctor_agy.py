@@ -540,7 +540,7 @@ def _agy_llm_registered(_addon: Path) -> str:
 
 def check_llm(ctx) -> core.CheckResult:
     """DOC-16: addon aecb-llm (endpoint, modelos, registro del servidor MCP y bench). Sin él, SKIP."""
-    return core.check_llm(ctx.project_dir, _agy_llm_registered)
+    return core.check_llm(ctx.project_dir, _agy_llm_registered, installed_version(ctx))
 
 
 

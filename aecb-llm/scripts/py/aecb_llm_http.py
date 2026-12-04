@@ -33,7 +33,14 @@ _TOKEN_ENV_RE = re.compile(r"^AECB_[A-Z0-9_]+$")
 
 
 class HttpError(RuntimeError):
-    """Error controlado del transporte: quien llama lo convierte en resultado estructurado."""
+    """Error controlado del transporte: quien llama lo convierte en resultado estructurado.
+
+    ``status`` es el código HTTP si el servidor respondió (0 si no llegó a responder).
+    """
+
+    def __init__(self, message: str, status: int = 0) -> None:
+        super().__init__(message)
+        self.status = status
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -136,8 +143,8 @@ def request(
             got = {k.lower(): v for k, v in response.headers.items()}
     except urllib.error.HTTPError as exc:
         if 300 <= exc.code < 400:
-            raise HttpError(f"{where} respondió con una redirección (HTTP {exc.code}); no se sigue.") from None
-        raise HttpError(f"{where} respondió HTTP {exc.code}.") from None
+            raise HttpError(f"{where} respondió con una redirección (HTTP {exc.code}); no se sigue.", exc.code) from None
+        raise HttpError(f"{where} respondió HTTP {exc.code}.", exc.code) from None
     except (urllib.error.URLError, OSError) as exc:
         reason = getattr(exc, "reason", exc)
         raise HttpError(f"{where} no responde: {type(reason).__name__}") from None

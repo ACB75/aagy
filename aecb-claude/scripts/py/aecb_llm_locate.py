@@ -31,6 +31,7 @@ CLI_SCRIPT = Path("scripts") / "py" / "aecb_llm.py"
 AGY_CONFIG = Path(".gemini") / "antigravity" / "mcp_config.json"
 AGY_PLUGINS = Path(".gemini") / "config" / "plugins"
 CLAUDE_CACHE = Path(".claude") / "plugins" / "cache"
+CLAUDE_JSON = Path(".claude.json")
 CLI_TIMEOUT_S = 20.0
 ENCODING = "utf-8"
 _HERE = Path(__file__).resolve().parent
@@ -45,16 +46,33 @@ def _home(environ: Mapping[str, str]) -> Path:
     return Path(raw).expanduser() if raw else Path.home()
 
 
+def _entry(config: Path) -> Dict[str, Any]:
+    """Registro ``aecb-llm`` de un fichero de configuración MCP, o ``{}``."""
+    try:
+        data = json.loads(config.read_text(encoding=ENCODING) or "{}")
+    except (OSError, ValueError):
+        return {}
+    servers = data.get("mcpServers") if isinstance(data, dict) else None
+    entry = servers.get(ADDON) if isinstance(servers, dict) else None
+    return entry if isinstance(entry, dict) else {}
+
+
+def remote_url(environ: Optional[Mapping[str, str]] = None) -> str:
+    """URL del conector remoto registrado (Antigravity ``serverUrl`` o Claude Code ``url``), o ``""``."""
+    home = _home(os.environ if environ is None else environ)
+    for config in (home / AGY_CONFIG, home / CLAUDE_JSON):
+        entry = _entry(config)
+        url = str(entry.get("serverUrl") or entry.get("url") or "").strip()
+        if url:
+            return url
+    return ""
+
+
 def registered_agy_path(environ: Optional[Mapping[str, str]] = None) -> Optional[Path]:
     """Carpeta del addon según el ``mcp_config.json`` de Antigravity, o ``None``."""
     env = os.environ if environ is None else environ
-    try:
-        data = json.loads((_home(env) / AGY_CONFIG).read_text(encoding=ENCODING) or "{}")
-    except (OSError, ValueError):
-        return None
-    entry = (data.get("mcpServers") or {}).get(ADDON) if isinstance(data, dict) else None
-    args = entry.get("args") if isinstance(entry, dict) else None
-    if not args:
+    args = _entry(_home(env) / AGY_CONFIG).get("args")
+    if not isinstance(args, list) or not args:
         return None
     script = Path(str(args[0]))
     return script.parents[2] if len(script.parents) > 2 else None

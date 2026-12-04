@@ -330,3 +330,45 @@ def test_hooks_notice_and_events(tmp_path: Path, fake, monkeypatch, capsys) -> N
     assert hooks.main(["session-start"]) == 0
     assert "additionalContext" in capsys.readouterr().out
     assert hooks.main(["stop"]) == 0
+
+
+def test_doctor_reports_version_and_remote_node(tmp_path: Path, fake, monkeypatch, capsys) -> None:
+    handler, url = fake
+    handler.reply = staticmethod(lambda _payload: "pong")
+    repo, environ = make_repo(tmp_path, None, {"llm": {"mode": "off"}})
+    monkeypatch.chdir(repo)
+    for key, value in environ.items():
+        monkeypatch.setenv(key, value)
+    assert ops.main(["doctor", "--remote-url", url + "/models"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["version"] == ops.addon_version() != "" and data["harness_min"] == ops.HARNESS_MIN_VERSION
+    assert data["status"] == ops.STATUS_SKIP and "responde" in data["evidence"][-1]
+    assert ops.main(["doctor", "--remote-url", "http://127.0.0.1:9/mcp"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["status"] == ops.STATUS_WARN and "no responde" in data["message"]
+    assert ops.probe_remote("ftp://x") != ""
+
+
+def test_usage_shows_phase_metrics(tmp_path: Path, monkeypatch, capsys) -> None:
+    import aecb_llm_metrics as metrics
+
+    repo, environ = make_repo(tmp_path, None, {})
+    monkeypatch.chdir(repo)
+    state = repo / ".git" / "aecb-llm"
+    (state / "sessions").mkdir(parents=True)
+    (state / "sessions" / "s.json").write_text(json.dumps({"prompts": [
+        {"analytics": {"ok": True, "prompt_tokens": 10, "completion_tokens": 5}}]}), encoding="utf-8")
+    (state / "sessions" / "roto.json").write_text("{", encoding="utf-8")
+    rows = [{"meta_tool": "search_tools", "hits": ["gh.issues", "gh.prs"]},
+            {"meta_tool": "call_tool", "server": "gh", "tool": "prs", "outcome": "ok"},
+            {"meta_tool": "search_tools", "hits": []},
+            {"meta_tool": "call_tool", "server": "gh", "tool": "x", "outcome": "error"}]
+    (state / "mcp-audit.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\nno-json\n", encoding="utf-8")
+    phase = metrics.phase_metrics(repo)
+    assert phase == {"tokens_per_session": 15.0, "searches": 2, "calls": 2, "searches_per_call": 1.0,
+                     "top5_hit_rate": 0.5, "call_error_rate": 0.5}
+    assert ops.main(["usage", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["phase"]["calls"] == 2
+    assert ops.main(["usage"]) == 0
+    assert "top5_hit_rate=0.5" in capsys.readouterr().out
+    assert metrics.proxy_metrics([])["top5_hit_rate"] is None

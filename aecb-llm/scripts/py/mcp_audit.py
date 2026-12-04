@@ -3,23 +3,25 @@
 Auditoría sin PII del proxy MCP opcional (mcp_audit.py, RF-17).
 
 Una línea JSON por llamada a una meta-tool en ``.git/aecb-llm/mcp-audit.jsonl``:
-momento, meta-tool, rol, servidor, herramienta, resultado y duración. Nunca
-argumentos, consultas, resultados ni cabeceras. Escribir la auditoría nunca
+momento, meta-tool, rol, servidor, herramienta, resultado y duración; en
+``search_tools``, los ids ``servidor.herramienta`` de los 5 primeros resultados
+(para ``top5_hit_rate``). Nunca argumentos, consultas, resultados ni cabeceras. Escribir la auditoría nunca
 rompe la llamada: si falla, se descarta la línea.
 """
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 import json
 from pathlib import Path
 import time
-from typing import Optional
+from typing import List, Optional
 
 import aecb_llm_env
 
 AUDIT_FILE = "mcp-audit.jsonl"
 MAX_FIELD_CHARS = 128
+TOP_HITS = 5
 
 OUTCOME_OK = "ok"
 OUTCOME_DENIED = "denied"
@@ -36,6 +38,7 @@ class AuditEvent:
     tool: str = ""
     duration_ms: int = 0
     confirmation: str = ""
+    hits: List[str] = field(default_factory=list)
 
 
 class AuditLog:
@@ -53,6 +56,9 @@ class AuditLog:
             return
         line = {key: (value[:MAX_FIELD_CHARS] if isinstance(value, str) else value)
                 for key, value in asdict(event).items()}
+        line["hits"] = [str(h)[:MAX_FIELD_CHARS] for h in event.hits[:TOP_HITS]]
+        if not line["hits"]:
+            line.pop("hits")
         line["ts"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)

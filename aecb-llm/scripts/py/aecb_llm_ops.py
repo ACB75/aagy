@@ -9,8 +9,8 @@ Uso::
     python aecb_llm.py run summarize --path build.log
     python aecb_llm.py only --harness claude|agy
     python aecb_llm.py bench [--models a,b]
-    python aecb_llm.py usage
-    python aecb_llm.py doctor [--registered yes|no|unknown]   # DOC-16 en JSON
+    python aecb_llm.py usage [--json]                           # sesiones y métricas de fase
+    python aecb_llm.py doctor [--registered yes|no|unknown] [--remote-url <url>]   # DOC-16 en JSON
     python aecb_llm.py register-agy [--config <mcp_config.json>]
     python aecb_llm.py setup --url <url /v1> --tool <m> [--token-env AECB_...]
 
@@ -49,6 +49,9 @@ STATUS_PASS = "PASS"
 STATUS_WARN = "WARN"
 STATUS_FAIL = "FAIL"
 STATUS_SKIP = "SKIP"
+HARNESS_MIN_VERSION = "6.0.0"
+MANIFEST = Path(".claude-plugin") / "plugin.json"
+PROBE_TIMEOUT_S = 5.0
 
 
 def _write_json(path: Path, data: Mapping[str, Any]) -> None:
@@ -175,6 +178,24 @@ def measured_models(settings: core.Settings, root: Optional[Path] = None) -> Lis
 
 # --------------------------------------------------------------------------- DOC-16
 
+def addon_version() -> str:
+    try:
+        data = json.loads((_HERE.parent.parent / MANIFEST).read_text(encoding=core.ENCODING))
+    except (OSError, ValueError):
+        return ""
+    return str(data.get("version") or "") if isinstance(data, dict) else ""
+
+
+def probe_remote(url: str) -> str:
+    """``""`` si el nodo remoto responde (cualquier código HTTP vale: 401 sin token es lo normal)."""
+    ping = {"jsonrpc": "2.0", "id": 1, "method": "ping"}
+    try:
+        http.request(url, ping, PROBE_TIMEOUT_S)
+    except http.HttpError as exc:
+        return "" if exc.status else str(exc)
+    return ""
+
+
 def _config_problems(settings: core.Settings, registered: Optional[bool]) -> List[str]:
     problems: List[str] = []
     if http.url_problem(settings.url):
@@ -280,14 +301,27 @@ def _cmd_only(args: argparse.Namespace, settings: core.Settings) -> int:
 def _cmd_doctor(args: argparse.Namespace, _settings: core.Settings) -> int:
     registered = {"yes": True, "no": False}.get(args.registered)
     status, message, evidence, missing = doctor_findings(None, registered)
-    print(json.dumps({"status": status, "message": message, "evidence": evidence, "missing": missing},
-                     ensure_ascii=False))
+    if args.remote_url:
+        problem = probe_remote(args.remote_url)
+        evidence.append(f"Nodo remoto {http.safe_url(args.remote_url)}: {problem or 'responde'}")
+        if problem and status in (STATUS_PASS, STATUS_SKIP):
+            status, message = STATUS_WARN, f"El nodo remoto registrado no responde: {problem}"
+    print(json.dumps({"status": status, "message": message, "evidence": evidence, "missing": missing,
+                      "version": addon_version(), "harness_min": HARNESS_MIN_VERSION}, ensure_ascii=False))
     return 0
 
 
-def _cmd_usage(_args: argparse.Namespace, _settings: core.Settings) -> int:
+def _cmd_usage(args: argparse.Namespace, _settings: core.Settings) -> int:
+    import aecb_llm_metrics as metrics  # noqa: PLC0415
+
     summary = telemetry.sessions_summary()
+    phase = metrics.phase_metrics()
+    if args.json:
+        print(json.dumps({**summary, "phase": phase}, ensure_ascii=False, indent=2))
+        return 0
     print(f"{TAG} sesiones .json: {summary['sessions']} ({summary['prompts']} prompts). {summary['dir']}")
+    shown = ", ".join(f"{k}={'-' if v is None else v}" for k, v in phase.items())
+    print(f"  métricas de fase: {shown}")
     return 0
 
 
@@ -329,9 +363,10 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     only.add_argument("--harness", choices=("claude", "agy"), default="claude")
     only.add_argument("extra", nargs=argparse.REMAINDER)
     sub.add_parser("bench").add_argument("--models", default="")
-    sub.add_parser("usage")
+    sub.add_parser("usage").add_argument("--json", action="store_true")
     doctor = sub.add_parser("doctor", help="DOC-16 en JSON para los doctores de los harness.")
     doctor.add_argument("--registered", choices=("yes", "no", "unknown"), default="unknown")
+    doctor.add_argument("--remote-url", default="", help="URL del nodo remoto registrado, para comprobar que responde.")
     reg = sub.add_parser("register-agy")
     reg.add_argument("--config", type=Path, default=None)
     reg.add_argument("--python", default=sys.executable or "python")
