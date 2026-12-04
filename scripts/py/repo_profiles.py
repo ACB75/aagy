@@ -13,8 +13,14 @@ Las listas de cada perfil se leen de `scripts/sh/aecb-sync.sh` (fuente única,
 igual que /aecb-doctor). Solo toca los elementos que gestiona: las skills y
 agentes propios del repositorio nunca se modifican.
 
+Con ``--auto``, un repositorio sin ``.governance/aecb-profiles.json`` recibe los perfiles
+que detecta ``stack_detect.py`` por sus ficheros (``pom.xml``, ``go.mod``...). La
+declaración siempre manda y ``--auto`` nunca escribe en ``.governance/``.
+
 Uso:
   python scripts/py/repo_profiles.py install --repo C:\\Ruta\\A\\MiRepo
+  python scripts/py/repo_profiles.py install --auto --repo C:\\Ruta\\A\\MiRepo
+  python scripts/py/repo_profiles.py detect  --repo C:\\Ruta\\A\\MiRepo
   python scripts/py/repo_profiles.py status  --repo C:\\Ruta\\A\\MiRepo
 """
 
@@ -33,6 +39,7 @@ if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
 from doctor_agy import expected_catalog  # noqa: E402
+import stack_detect  # noqa: E402
 
 PROFILES_FILE = ".governance/aecb-profiles.json"
 AGENTS_DIR = ".agents"
@@ -43,6 +50,9 @@ FORBIDDEN_PROFILES = frozenset({GLOBAL_PROFILE, "all", "status"})
 KEY_PROFILES = "profiles"
 KEY_SKILLS = "skills"
 KEY_AGENTS = "agents"
+KEY_SOURCE = "source"
+SOURCE_DECLARED = "declared"
+SOURCE_DETECTED = "detected"
 BLOCK_BEGIN = "# BEGIN aecb-profiles (gestionado por repo_profiles.py; no editar)"
 BLOCK_END = "# END aecb-profiles"
 DEFAULT_AECB_ROOT = Path(__file__).resolve().parents[2]
@@ -133,9 +143,17 @@ def _write_gitignore_block(dest: Path, skills: Sequence[str], agents: Sequence[s
     gitignore.write_text((body + "\n\n" if body else "") + "\n".join(lines) + "\n", encoding="utf-8")
 
 
-def install(repo: Path, aecb_root: Path = DEFAULT_AECB_ROOT) -> Tuple[Selection, List[str]]:
+def chosen_profiles(repo: Path, auto: bool = False) -> Tuple[Tuple[str, ...], str]:
+    """Perfiles declarados o, con ``auto`` y sin declaración, los detectados; y su origen."""
+    if auto and not (repo / PROFILES_FILE).is_file():
+        return stack_detect.detect(repo), SOURCE_DETECTED
+    return read_profiles(repo), SOURCE_DECLARED
+
+
+def install(repo: Path, aecb_root: Path = DEFAULT_AECB_ROOT, auto: bool = False) -> Tuple[Selection, List[str]]:
     """Instala/actualiza los perfiles del repositorio de forma idempotente."""
-    selection = resolve_selection(aecb_root, read_profiles(repo))
+    profiles, source = chosen_profiles(repo, auto)
+    selection = resolve_selection(aecb_root, profiles)
     dest = repo / AGENTS_DIR
     previous = _read_lock(dest)
     for name in set(previous[KEY_SKILLS]) - set(selection.skills):
@@ -145,7 +163,7 @@ def install(repo: Path, aecb_root: Path = DEFAULT_AECB_ROOT) -> Tuple[Selection,
     warnings: List[str] = []
     skills = _install_items(aecb_root / KEY_SKILLS, dest / KEY_SKILLS, selection.skills, set(previous[KEY_SKILLS]), warnings)
     agents = _install_items(aecb_root / KEY_AGENTS, dest / KEY_AGENTS, selection.agents, set(previous[KEY_AGENTS]), warnings)
-    lock = {KEY_PROFILES: list(selection.profiles), KEY_SKILLS: skills, KEY_AGENTS: agents}
+    lock = {KEY_PROFILES: list(selection.profiles), KEY_SOURCE: source, KEY_SKILLS: skills, KEY_AGENTS: agents}
     (dest / LOCK_FILE).write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
     _write_gitignore_block(dest, skills, agents)
     return Selection(selection.profiles, tuple(skills), tuple(agents)), warnings
@@ -153,8 +171,9 @@ def install(repo: Path, aecb_root: Path = DEFAULT_AECB_ROOT) -> Tuple[Selection,
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Instala en <repo>/.agents/ los perfiles de stack que declara el repo.")
-    parser.add_argument("action", choices=("install", "status"))
+    parser.add_argument("action", choices=("install", "status", "detect"))
     parser.add_argument("--repo", type=Path, required=True, help="Raíz del repositorio consumidor.")
+    parser.add_argument("--auto", action="store_true", help="Sin perfiles declarados, usa los detectados.")
     parser.add_argument("--aecb-root", type=Path, default=DEFAULT_AECB_ROOT, help="Raíz del repo aecb de origen.")
     return parser.parse_args(argv)
 
@@ -162,6 +181,12 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(argv)
     repo = args.repo.resolve()
+    if args.action == "detect":
+        listed = stack_detect.declared(repo)
+        print(json.dumps({"detected": list(stack_detect.detect(repo)),
+                          "declared": list(listed) if listed is not None else None,
+                          "installed": list(stack_detect.installed(repo))}))
+        return 0
     try:
         if args.action == "status":
             lock = _read_lock(repo / AGENTS_DIR)
@@ -169,7 +194,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(f"Skills gestionadas ({len(lock[KEY_SKILLS])}): {', '.join(lock[KEY_SKILLS])}")
             print(f"Agentes gestionados ({len(lock[KEY_AGENTS])}): {', '.join(lock[KEY_AGENTS])}")
             return 0
-        selection, warnings = install(repo, args.aecb_root.resolve())
+        if args.auto and chosen_profiles(repo, True) == ((), SOURCE_DETECTED):
+            print(f"[OK] No se ha detectado ningún stack en {repo}: nada que instalar.")
+            return 0
+        selection, warnings = install(repo, args.aecb_root.resolve(), args.auto)
     except ValueError as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 1

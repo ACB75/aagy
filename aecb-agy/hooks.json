@@ -143,6 +143,11 @@
             "type": "command",
             "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/aecb_ui.py\" --quiet repair",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "python \"${AECB_PLUGIN_ROOT}/scripts/py/stack_detect.py\" --hook --format agy",
+            "timeout": 5
           }
         ]
       }

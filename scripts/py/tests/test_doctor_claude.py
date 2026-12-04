@@ -51,6 +51,7 @@ def _make_plugin(root: Path, version: str = "1.0.0") -> Path:
     _write(root / "scripts" / "py" / "aecb_ui.py", "print('ui')\n")
     _write(root / "scripts" / "py" / "aecb_notify.py", "print('notify')\n")
     _write(root / "scripts" / "py" / "live_status.py", "print('live')\n")
+    _write(root / "scripts" / "py" / "stack_detect.py", "print()\n")
     for engine in ("hook_pretool.py", "hook_safety.py", "hook_post_write.py", "validate_branch.py"):
         shutil.copy2(_ECC / "scripts" / "py" / engine, root / "scripts" / "py" / engine)
     return root

@@ -5,6 +5,12 @@
 
 ---
 
+## 2026-12-04: Auto-escaneo de stack del repositorio (#173)
+
+1. **[`stack_detect.py`](../scripts/py/stack_detect.py)** (espejado en `aecb-claude`): detección determinista por nombres de fichero hasta dos carpetas, sin leer contenido ni escribir.
+2. **`aecb-sync -Repo <repo> -Auto`** / **`--repo <repo> --auto`** y `repo_profiles.py install --auto|detect`: sin `.governance/aecb-profiles.json` instala los perfiles detectados (el lock guarda `source`); la declaración siempre manda.
+3. **`SessionStart`** en Claude Code (contexto) y Antigravity (salida del hook): una línea de aviso si hay stack sin perfiles declarados ni instalados. Nunca instala por su cuenta ([ADR-0004](02-adr/ADR_aecb_0004_stack_profiles_declared_by_consumer_repo.md), punto 5).
+
 ## 2026-12-04: Conector LLM genérico como addon opcional `aecb-llm` (#172, #176–#181, #185, #186)
 
 1. **Decisión** ([ADR-0008](02-adr/ADR_aecb_0008_aecb_llm_connector.md)): opción C. Addon opcional `aecb-llm/` con un solo servidor MCP para Claude Code y Antigravity, núcleo solo `/v1` contra un endpoint autenticado, conector local (`stdio`) o remoto (HTTP *stateless*) y proxy MCP apagado salvo registry en la capa de entorno.

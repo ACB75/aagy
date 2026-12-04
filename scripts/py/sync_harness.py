@@ -96,6 +96,7 @@ MIRRORED_PY_MODULES: Tuple[str, ...] = (
     "live_status.py",
     "live_status_collect.py",
     "live_status_render.py",
+    "stack_detect.py",
 )
 
 # Plantillas del lifecycle: el plugin las trae por si el repo consumidor no tiene las suyas.

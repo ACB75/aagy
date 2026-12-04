@@ -15,6 +15,7 @@ El Nivel 2 de ADR-0001 sincronizaba skills de dominio en `<project>/.agents/` co
 2. **El consumidor declara, el plugin instala**: cada repositorio declara sus perfiles en `<repo>/.governance/aecb-profiles.json` (`{"profiles": [...]}`). `aecb-sync -Repo <repo>` / `aecb-sync.sh --repo <repo>` delega en [`repo_profiles.py`](../../scripts/py/repo_profiles.py), que instala una sola vez la unión de perfiles (menos lo ya incluido en `generic`) en `<repo>/.agents/`.
 3. **Sin versionar copias**: lo instalado se registra en `.agents/.aecb-profiles.lock.json` y en un bloque gestionado de `.agents/.gitignore`; las skills y agentes propios del repositorio nunca se tocan.
 4. **Fuente única**: las listas de cada perfil siguen viviendo en `scripts/sh/aecb-sync.sh` (las lee `/aecb-doctor` y `repo_profiles.py`).
+5. **Auto-escaneo opcional (#173, 2026-12-04)**: [`stack_detect.py`](../../scripts/py/stack_detect.py) detecta el stack por nombres de fichero (`pom.xml`, `angular.json`, `go.mod`, `pyproject.toml`, `Dockerfile`, `*.tf`...) hasta dos carpetas de profundidad, sin leer contenido ni escribir. `aecb-sync -Repo <repo> -Auto` / `--repo <repo> --auto` instala lo detectado solo si el repo no declara perfiles; la declaración siempre manda y `.governance/` nunca se escribe. El `SessionStart` de los dos harnesses avisa en una línea si hay stack sin perfiles declarados ni instalados; nunca instala por su cuenta.
 
 ## Consequences
 

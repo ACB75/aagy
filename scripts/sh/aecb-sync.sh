@@ -9,10 +9,12 @@
 set -euo pipefail
 
 APPLY_FLAGS=()
+PROFILE_FLAGS=()
 POSITIONAL=()
 for arg in "$@"; do
   case "$arg" in
     --hard|--force|--dry-run) APPLY_FLAGS+=("$arg") ;;
+    --auto) PROFILE_FLAGS+=("$arg") ;;
     *) POSITIONAL+=("$arg") ;;
   esac
 done
@@ -27,7 +29,7 @@ if [ "$PHASE" = "--repo" ]; then
     echo "[aecb-sync] Migración no completada: repite $py scripts/py/aecb_migrate.py --repo $2" >&2
     exit 3
   }
-  exec "$py" "$SCRIPT_DIR/../py/repo_profiles.py" install --repo "$2"
+  exec "$py" "$SCRIPT_DIR/../py/repo_profiles.py" install ${PROFILE_FLAGS[@]+"${PROFILE_FLAGS[@]}"} --repo "$2"
 fi
 DEST_DIR="${2:-$HOME/.gemini/config/plugins/aecb-agy}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -110,6 +112,7 @@ case "$PHASE" in
   *)
     echo "Uso: $0 {status|generic|network-infra|java-spring|angular|go|python|all} [target_dir]"
     echo "     $0 --repo <ruta_repo>   # instala en <repo>/.agents/ los perfiles de <repo>/.governance/aecb-profiles.json"
+    echo "     $0 --repo <ruta_repo> --auto   # sin perfiles declarados, instala los que detecta por sus ficheros"
     exit 1
     ;;
 esac
