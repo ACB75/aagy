@@ -46,3 +46,11 @@
 - DataType: Nombres de rama, títulos de PR, `.governance/active-issue.json`
 - Objective: Que ramas y PRs no lleven el prefijo `gh-<N>`.
 - Description: Hoy `new_lifecycle_task.py` crea ramas `<type>/<project>/gh-<N>-<slug>`, y `aecb complete-task-pr` y `backlog.py` (`GH_ID_RE`, `gh-sync`) detectan la issue a partir de ese `gh-<N>`. Hay que quitar `gh` del nombre y mantener el vínculo con la issue por otra vía (por ejemplo `.governance/active-issue.json` o `Closes #N` en el cuerpo del PR), con paridad en `claude`.
+
+## Idea 4: Renombrar los plugins `claude` y `claude-*`, nombres reservados en Claude Code
+
+- Status: Draft
+- Sector: Plugin Claude Code / Marketplace
+- DataType: `claude/.claude-plugin/plugin.json`, `claude/.claude-plugin/marketplace.json`, packs `claude-<perfil>`, doctor, docs
+- Objective: Que `claude plugin validate claude` pase sin errores y que el plugin no dependa de un nombre que Claude Code reserva.
+- Description: Desde Claude Code 2.1.332, `claude plugin validate` rechaza los nombres `claude`, `claude-*`, `anthropic-*`, `cc-plugin-*` y similares (8 errores: `claude` y los packs `claude-go`, `claude-python`, `claude-java-spring`, `claude-angular`, `claude-network-infra`, `claude-shared`, `claude-extras`). El plugin instalado (`claude@aecb` 6.0.0) sigue cargando, pero hay que elegir un nombre propio (por ejemplo `aecb` y `aecb-<perfil>`), actualizar manifiestos, scripts de instalación, `aecb_doctor.py` (DOC-02, DOC-19 para detectar el nombre viejo como resto), docs y la reinstalación en los repos consumidores, con paridad en `antigravity`. Añadir también `claude plugin validate` al doctor y un `icon.png` cuadrado (aviso ICON_MISSING). Detectado al verificar la instalación desde home-lab el 2026-12-04 (doctor 15 PASS · 3 WARN · 0 FAIL).
